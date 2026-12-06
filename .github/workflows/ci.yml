@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Verification only. This workflow never publishes or deploys anything.
+jobs:
+  checks:
+    name: Format, vet, test and licences
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Modules are tidy and verified
+        run: |
+          go mod verify
+          go mod tidy -diff
+      - name: Formatting
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then echo "::error::Not formatted: $unformatted"; exit 1; fi
+      - name: Vet
+        run: go vet ./...
+      - name: Tests (race detector)
+        run: go test -race -count=1 ./...
+      - name: Known vulnerabilities
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+      - name: Dependency licences and THIRD_PARTY_LICENSES.txt
+        run: go run ./scripts/checklicenses
+      - name: Changelog and release notes exist for the version
+        run: |
+          version=$(cat VERSION)
+          test -f ".github/release-notes-v$version.md" || { echo "::error::.github/release-notes-v$version.md is missing"; exit 1; }
+          grep -q "## \[$version\]" CHANGELOG.md || { echo "::error::CHANGELOG.md has no entry for $version"; exit 1; }
+
+  stack:
+    name: Compose stack and sign-in
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Generate settings
+        run: |
+          go run ./cmd/suite-portal init --language en > .env
+          grep -q '^PORTAL_URL=http://localhost:8480$' .env
+      - name: Compose file and Caddyfile are valid
+        run: |
+          docker compose config --quiet
+          docker run --rm --env-file .env -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2.11.9-alpine \
+            caddy validate --config /etc/caddy/Caddyfile
+          python3 -c 'import json; json.load(open("keycloak/jsp-suite-realm.json"))'
+      - name: Start the proxy, Keycloak and the dashboard
+        run: |
+          version=$(cat VERSION)
+          docker build --build-arg VERSION="$version" -t "ghcr.io/jsp-it/jsp-business-suite:${version%.*}" .
+          docker compose up -d --wait --wait-timeout 300 proxy keycloak portal
+      - name: Sign in through Keycloak
+        run: |
+          set -a; . ./.env; set +a
+          python3 scripts/e2e_signin.py http://localhost:8480 "$SUITE_ADMIN_EMAIL" "$SUITE_ADMIN_PASSWORD" "ci-$(openssl rand -hex 12)"
+      - name: Logs
+        if: failure()
+        run: docker compose logs --no-color proxy keycloak portal | tail -200
+      - name: Stop
+        if: always()
+        run: docker compose down -v
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build image
+        run: docker build --build-arg VERSION="$(cat VERSION)" -t jsp-business-suite:ci .
+      - name: Image checks
+        run: |
+          test "$(docker inspect -f '{{.Config.User}}' jsp-business-suite:ci)" = "nonroot:nonroot"
+          test "$(docker run --rm jsp-business-suite:ci version)" = "$(cat VERSION)"
+          docker run --rm jsp-business-suite:ci init --domain apps.example.com --https --admin-email it@example.com | grep -q '^PORTAL_URL=https://apps.example.com$'
+      - name: Build the arm64 image as the release does
+        run: |
+          docker buildx create --name ci --use
+          docker buildx build --platform linux/arm64 --build-arg VERSION="$(cat VERSION)" .
