@@ -113,8 +113,9 @@ services:
       keycloak-db:
         condition: service_healthy
     healthcheck:
-      # The image has no curl; ask the management port with bash.
-      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '\"UP\"' <&3"]
+      # The image has no curl; ask with bash. The realm's discovery document answers only after the first start's
+      # realm import has finished (the health endpoint is ready earlier).
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /realms/jsp-suite/.well-known/openid-configuration HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '\"issuer\"' <&3"]
       interval: 15s
       timeout: 5s
       retries: 20
@@ -161,12 +162,12 @@ services:
       - documents-data:/data
 
   calendar:
-    image: ghcr.io/jsp-it/business-calendar:0.2
+    image: ghcr.io/jsp-it/business-calendar:0.1
     restart: unless-stopped
     networks: [suite]
 
   pricelists:
-    image: ghcr.io/jsp-it/price-list-builder:0.2
+    image: ghcr.io/jsp-it/price-list-builder:0.1
     restart: unless-stopped
     networks: [suite]
 
