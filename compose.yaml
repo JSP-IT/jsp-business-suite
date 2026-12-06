@@ -161,6 +161,125 @@ services:
     volumes:
       - documents-data:/data
 
+  checklists:
+    <<: *app
+    image: ghcr.io/jsp-it/business-checklists:0.2
+    environment:
+      <<: *oidc
+      OIDC_CLIENT_ID: business-checklists
+      OIDC_CLIENT_SECRET: ${CHECKLISTS_CLIENT_SECRET}
+      PUBLIC_URL: ${CHECKLISTS_URL}
+      COOKIE_SECURE: ${SUITE_HTTPS:-false}
+      TRUST_PROXY: "true"
+      TZ: Europe/Helsinki
+    volumes:
+      - checklists-data:/data
+
+  meetings:
+    <<: *app
+    image: ghcr.io/jsp-it/meeting-minutes:0.2
+    environment:
+      <<: *oidc
+      OIDC_CLIENT_ID: meeting-minutes
+      OIDC_CLIENT_SECRET: ${MEETINGS_CLIENT_SECRET}
+      PUBLIC_URL: ${MEETINGS_URL}
+      COOKIE_SECURE: ${SUITE_HTTPS:-false}
+      TRUST_PROXY: "true"
+      TZ: Europe/Helsinki
+    volumes:
+      - meetings-data:/data
+
+  booking:
+    <<: *app
+    image: ghcr.io/jsp-it/office-booking:0.2
+    environment:
+      <<: *oidc
+      OIDC_CLIENT_ID: office-booking
+      OIDC_CLIENT_SECRET: ${BOOKING_CLIENT_SECRET}
+      PUBLIC_URL: ${BOOKING_URL}
+      App__DefaultLanguage: ${SUITE_LANGUAGE}
+      Security__SecureCookies: ${SUITE_HTTPS:-false}
+      # Only the proxy and the dashboard reach the app inside the suite network.
+      Security__TrustedNetworks: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+    volumes:
+      - booking-data:/data
+
+  contracts:
+    <<: *app
+    image: ghcr.io/jsp-it/contract-reminder:0.2
+    environment: &contracts-env
+      <<: *oidc
+      OIDC_CLIENT_ID: contract-reminder
+      OIDC_CLIENT_SECRET: ${CONTRACTS_CLIENT_SECRET}
+      APP_URL: ${CONTRACTS_URL}
+      APP_LOCALE: ${SUITE_LANGUAGE}
+      APP_TIMEZONE: Europe/Helsinki
+      SESSION_SECURE_COOKIE: ${SUITE_HTTPS:-false}
+      # Only the proxy and the dashboard reach the app inside the suite network.
+      TRUSTED_PROXIES: "*"
+      # Reminder emails: set MAIL_MAILER=smtp and the MAIL_* settings of the app's README.
+      MAIL_MAILER: log
+    volumes:
+      - contracts-data:/data
+
+  contracts-scheduler:
+    <<: *app
+    image: ghcr.io/jsp-it/contract-reminder:0.2
+    command: ["php", "artisan", "schedule:work"]
+    environment:
+      <<: *contracts-env
+      RUN_MIGRATIONS: "false"
+    volumes:
+      - contracts-data:/data
+    depends_on:
+      contracts:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+
+  onboarding:
+    <<: *app
+    image: ghcr.io/jsp-it/employee-onboarding:0.2
+    environment: &onboarding-env
+      <<: *oidc
+      OIDC_CLIENT_ID: employee-onboarding
+      OIDC_CLIENT_SECRET: ${ONBOARDING_CLIENT_SECRET}
+      APP_URL: ${ONBOARDING_URL}
+      APP_LOCALE: ${SUITE_LANGUAGE}
+      APP_TIMEZONE: Europe/Helsinki
+      SESSION_SECURE_COOKIE: ${SUITE_HTTPS:-false}
+      TRUSTED_PROXIES: "*"
+    volumes:
+      - onboarding-data:/data
+
+  onboarding-scheduler:
+    <<: *app
+    image: ghcr.io/jsp-it/employee-onboarding:0.2
+    command: ["php", "artisan", "schedule:work"]
+    environment:
+      <<: *onboarding-env
+      RUN_MIGRATIONS: "false"
+    volumes:
+      - onboarding-data:/data
+    depends_on:
+      onboarding:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+
+  quotes:
+    <<: *app
+    image: ghcr.io/jsp-it/quotation-calculator:0.2
+    environment:
+      <<: *oidc
+      OIDC_CLIENT_ID: quotation-calculator
+      OIDC_CLIENT_SECRET: ${QUOTES_CLIENT_SECRET}
+      PUBLIC_URL: ${QUOTES_URL}
+      QuotationCalculator__ForwardedHeaders: "true"
+      QuotationCalculator__SecureCookies: ${SUITE_HTTPS:-false}
+    volumes:
+      - quotes-data:/data
+
   calendar:
     image: ghcr.io/jsp-it/business-calendar:0.1
     restart: unless-stopped
@@ -179,3 +298,9 @@ volumes:
   proxy-config:
   keycloak-db:
   documents-data:
+  checklists-data:
+  meetings-data:
+  booking-data:
+  contracts-data:
+  onboarding-data:
+  quotes-data:

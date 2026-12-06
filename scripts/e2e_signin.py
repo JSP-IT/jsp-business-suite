@@ -112,8 +112,16 @@ def main():
     for app in a.app:
         base = portal.replace("://", f"://{app}.", 1)
         url, status, body = b.follow(base + "/auth/oidc/login")
+        # Some apps finish on a page of their own that moves on with a meta refresh (a same-site navigation).
+        m = re.search(r'<meta http-equiv="refresh" content="\d+;\s*url=([^"]+)"', body, re.I)
+        if status == 200 and m:
+            url, status, body = b.follow(urllib.parse.urljoin(url, html.unescape(m.group(1))))
         if status != 200 or not url.startswith(base + "/"):
             fail(f"single sign-on to {app} ended at {url} (status {status})", body)
+        # Signed in: the app's start page opens without sending the browser to a sign-in page.
+        url, status, body = b.follow(base + "/")
+        if status != 200 or "/login" in url or "/auth/" in url:
+            fail(f"{app} did not keep the session: {url} (status {status})", body)
         print(f"  signed in to {app}: {url}")
     print("OK")
 

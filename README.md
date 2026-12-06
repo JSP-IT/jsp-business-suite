@@ -170,6 +170,7 @@ internet for that. Add `--language en` for English as the default language.
 | --- | --- |
 | `SUITE_DOMAIN`, `SUITE_PORT` | Base domain and public port. The apps get sub-domains of the domain. |
 | `SUITE_BIND` | Address the proxy listens on: `127.0.0.1` (this computer only) or `0.0.0.0`. |
+| `SUITE_HTTPS` | `true` when the addresses are `https`: the apps then use secure cookies. |
 | `SUITE_LANGUAGE` | Default language: `fi` or `en`. |
 | `SUITE_ORGANIZATION` | Organization name in the dashboard header. |
 | `PORTAL_URL`, `AUTH_URL`, `<APP>_URL`, `OIDC_ISSUER` | Public addresses, derived from the domain by `init`. |

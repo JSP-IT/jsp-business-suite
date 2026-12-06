@@ -123,6 +123,8 @@ func Write(w io.Writer, o Options, now time.Time) error {
 	} else {
 		line("SUITE_BIND=0.0.0.0")
 	}
+	line("# true when the addresses below are https: the apps then use secure cookies.")
+	line("SUITE_HTTPS=%t", o.HTTPS)
 	line("SUITE_LANGUAGE=%s", o.Language)
 	line("SUITE_ORGANIZATION=\"%s\"", o.Organization)
 	if o.Version != "" {

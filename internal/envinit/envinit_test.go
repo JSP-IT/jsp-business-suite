@@ -37,7 +37,7 @@ func TestLocalDefaults(t *testing.T) {
 	}
 	m := parse(t, b.String())
 	want := map[string]string{
-		"SUITE_DOMAIN": "localhost", "SUITE_PORT": "8480", "SUITE_BIND": "127.0.0.1", "SUITE_LANGUAGE": "fi",
+		"SUITE_DOMAIN": "localhost", "SUITE_PORT": "8480", "SUITE_BIND": "127.0.0.1", "SUITE_LANGUAGE": "fi", "SUITE_HTTPS": "false",
 		"PORTAL_URL": "http://localhost:8480", "AUTH_URL": "http://auth.localhost:8480",
 		"OIDC_ISSUER":   "http://auth.localhost:8480/realms/jsp-suite",
 		"CONTRACTS_URL": "http://contracts.localhost:8480", "PRICELISTS_URL": "http://pricelists.localhost:8480",
@@ -81,7 +81,7 @@ func TestHTTPS(t *testing.T) {
 	}
 	m := parse(t, b.String())
 	if m["PORTAL_URL"] != "https://apps.example.com" || m["AUTH_URL"] != "https://auth.apps.example.com" ||
-		m["SUITE_PORT"] != "443" || m["SUITE_BIND"] != "0.0.0.0" || m["SUITE_ORGANIZATION"] != "Example Oy" {
+		m["SUITE_PORT"] != "443" || m["SUITE_BIND"] != "0.0.0.0" || m["SUITE_HTTPS"] != "true" || m["SUITE_ORGANIZATION"] != "Example Oy" {
 		t.Errorf("https settings: %v", m)
 	}
 	o = Options{Domain: "apps.example.com", HTTPS: true, Port: 8443, AdminEmail: "it@example.com"}
