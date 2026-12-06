@@ -1,0 +1,353 @@
+package web
+
+import (
+	"context"
+	"errors"
+	"io"
+	"log/slog"
+	"net/http"
+	"net/http/cookiejar"
+	"net/http/httptest"
+	"net/url"
+	"regexp"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/JSP-IT/jsp-business-suite/internal/auth"
+	"github.com/JSP-IT/jsp-business-suite/internal/config"
+	"github.com/JSP-IT/jsp-business-suite/internal/summary"
+)
+
+// fakeOIDC stands in for Keycloak.
+type fakeOIDC struct {
+	tokens     *auth.Tokens
+	exchangeOK bool
+	down       bool
+	refreshed  int
+	lastNonce  string
+}
+
+func (f *fakeOIDC) AuthCodeURL(_ context.Context, state, nonce, verifier string) (string, error) {
+	if f.down {
+		return "", auth.ErrNoProvider
+	}
+	f.lastNonce = nonce
+	return "https://auth.example.test/auth?state=" + url.QueryEscape(state), nil
+}
+
+func (f *fakeOIDC) Exchange(_ context.Context, code, verifier, nonce string) (*auth.Tokens, error) {
+	if !f.exchangeOK || code != "good" || nonce != f.lastNonce || verifier == "" {
+		return nil, errors.New("exchange refused")
+	}
+	t := *f.tokens
+	return &t, nil
+}
+
+func (f *fakeOIDC) Refresh(context.Context, string) (*auth.Tokens, error) {
+	f.refreshed++
+	t := *f.tokens
+	t.Expiry = time.Now().Add(5 * time.Minute)
+	t.IDToken = ""
+	return &t, nil
+}
+
+func (f *fakeOIDC) LogoutURL(_ context.Context, idToken, post string) string {
+	return "https://auth.example.test/logout?id_token_hint=" + idToken + "&post_logout_redirect_uri=" + url.QueryEscape(post)
+}
+
+// fakeSummaries answers per base URL.
+type fakeSummaries struct {
+	calls int
+	lang  string
+	token string
+	byURL map[string]*summary.Summary
+	errs  map[string]error
+}
+
+func (f *fakeSummaries) Fetch(_ context.Context, baseURL, publicURL, token, lang string) (*summary.Summary, error) {
+	f.calls++
+	f.lang, f.token = lang, token
+	if err := f.errs[baseURL]; err != nil {
+		return nil, err
+	}
+	return f.byURL[baseURL], nil
+}
+
+type testEnv struct {
+	t    *testing.T
+	ts   *httptest.Server
+	oidc *fakeOIDC
+	sums *fakeSummaries
+}
+
+func newTestEnv(t *testing.T) *testEnv {
+	t.Helper()
+	cfg := config.Config{
+		PublicURL: "http://suite.example.test", Issuer: "https://auth.example.test/realms/jsp-suite", ClientID: "suite-portal",
+		Language: "fi", SessionIdle: time.Hour, SessionMax: 2 * time.Hour, SummaryTTL: time.Minute, Downloads: true,
+		Organization: "Example Oy",
+	}
+	raw := map[string]string{
+		"PORTAL_URL": "http://x", "OIDC_ISSUER": "http://x", "OIDC_CLIENT_SECRET": "s",
+		"CONTRACTS_URL": "https://contracts.example.test", "CONTRACTS_INTERNAL_URL": "http://contracts:8080",
+		"DOCUMENTS_URL": "https://documents.example.test", "QUOTES_URL": "https://quotes.example.test",
+		"CALENDAR_URL": "https://calendar.example.test",
+	}
+	loaded, err := config.Load(func(k string) string { return raw[k] })
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.Modules = loaded.Modules
+	o := &fakeOIDC{exchangeOK: true, tokens: &auth.Tokens{
+		AccessToken: "at", RefreshToken: "rt", IDToken: "idt", Expiry: time.Now().Add(5 * time.Minute),
+		Subject: "sub-1", Name: "Maija Meikäläinen", Email: "maija@example.com",
+		Roles: map[string][]string{"suite-portal": {"user"}, "contract-reminder": {"editor"}, "document-expiry-tracker": {"viewer"}},
+	}}
+	s := &fakeSummaries{byURL: map[string]*summary.Summary{
+		"http://contracts:8080": {Contract: 1, Items: []summary.Item{
+			{ID: "due", Label: "Irtisanomisaika päättymässä", Value: 2, Tone: "warning", URL: "https://contracts.example.test/contracts"},
+			{ID: "all", Label: "<script>alert(1)</script>", Value: 7, Tone: "neutral"},
+		}},
+		"https://documents.example.test": {Contract: 1},
+	}, errs: map[string]error{}}
+	srv, err := New(cfg, o, auth.NewStore(cfg.SessionIdle, cfg.SessionMax), s, slog.New(slog.NewTextHandler(io.Discard, nil)), "test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ts := httptest.NewServer(srv.Handler())
+	t.Cleanup(ts.Close)
+	return &testEnv{t: t, ts: ts, oidc: o, sums: s}
+}
+
+type browser struct {
+	e *testEnv
+	c *http.Client
+}
+
+func (e *testEnv) browser() *browser {
+	jar, _ := cookiejar.New(nil)
+	return &browser{e: e, c: &http.Client{Jar: jar, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+}
+
+func (b *browser) get(path string, header ...string) (*http.Response, string) {
+	req, _ := http.NewRequest(http.MethodGet, b.e.ts.URL+path, nil)
+	for i := 0; i+1 < len(header); i += 2 {
+		req.Header.Set(header[i], header[i+1])
+	}
+	return b.do(req)
+}
+
+func (b *browser) post(path string, form url.Values) (*http.Response, string) {
+	req, _ := http.NewRequest(http.MethodPost, b.e.ts.URL+path, strings.NewReader(form.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	return b.do(req)
+}
+
+func (b *browser) do(req *http.Request) (*http.Response, string) {
+	b.e.t.Helper()
+	resp, err := b.c.Do(req)
+	if err != nil {
+		b.e.t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(resp.Body)
+	return resp, string(body)
+}
+
+// signIn goes through the sign-in and returns the redirect after the callback.
+func (b *browser) signIn(next string) *http.Response {
+	b.e.t.Helper()
+	resp, _ := b.get("/auth/login?next=" + url.QueryEscape(next))
+	if resp.StatusCode != http.StatusSeeOther {
+		b.e.t.Fatalf("login: status %d", resp.StatusCode)
+	}
+	loc, _ := url.Parse(resp.Header.Get("Location"))
+	resp, _ = b.get("/auth/oidc/callback?code=good&state=" + url.QueryEscape(loc.Query().Get("state")))
+	return resp
+}
+
+func TestWelcomeAndHeaders(t *testing.T) {
+	e := newTestEnv(t)
+	resp, body := e.browser().get("/", "Accept-Language", "en-GB,en;q=0.9")
+	if resp.StatusCode != http.StatusOK || !strings.Contains(body, "Your business apps in one place") || !strings.Contains(body, `href="/auth/login"`) {
+		t.Fatalf("welcome: %d", resp.StatusCode)
+	}
+	csp := resp.Header.Get("Content-Security-Policy")
+	if !strings.Contains(csp, "script-src 'self'") || !strings.Contains(csp, "form-action 'self' https://auth.example.test") {
+		t.Errorf("CSP: %q", csp)
+	}
+	for _, h := range []string{"X-Content-Type-Options", "X-Frame-Options", "Referrer-Policy"} {
+		if resp.Header.Get(h) == "" {
+			t.Errorf("missing %s", h)
+		}
+	}
+	if resp, _ := e.browser().get("/healthz"); resp.StatusCode != http.StatusOK {
+		t.Errorf("healthz: %d", resp.StatusCode)
+	}
+	if resp, body := e.browser().get("/nope"); resp.StatusCode != http.StatusNotFound || !strings.Contains(body, "Sivua ei löytynyt") {
+		t.Errorf("not found: %d", resp.StatusCode)
+	}
+	if resp, _ := e.browser().get("/static/app.css"); resp.StatusCode != http.StatusOK {
+		t.Errorf("static: %d", resp.StatusCode)
+	}
+}
+
+func TestSignInAndDashboard(t *testing.T) {
+	e := newTestEnv(t)
+	b := e.browser()
+	resp := b.signIn("/?x=1")
+	if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != "/?x=1" {
+		t.Fatalf("callback: %d %q", resp.StatusCode, resp.Header.Get("Location"))
+	}
+	resp, body := b.get("/")
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("home: %d", resp.StatusCode)
+	}
+	for _, want := range []string{"Hei, Maija Meikäläinen", "Contract Reminder", "Document Expiry Tracker", "Business Calendar",
+		"Stock Counter", "https://github.com/JSP-IT/stock-counter/releases/latest", `data-summary="/summary/contracts"`, "Example Oy", "Kirjaudu ulos"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("home lacks %q", want)
+		}
+	}
+	if strings.Contains(body, "Quotation Calculator") {
+		t.Error("an app without a role is shown")
+	}
+	if strings.Contains(body, "Käyttäjien hallinta") {
+		t.Error("a non-admin sees user management")
+	}
+	if m := regexp.MustCompile(`>\s*(home|summary|nav|error|welcome|desc)\.[a-z_.]+\s*<`).FindString(body); m != "" {
+		t.Errorf("untranslated key %q", m)
+	}
+
+	// Numbers: escaped, cached, in the person's language.
+	resp, frag := b.get("/summary/contracts", "Accept-Language", "en")
+	if resp.StatusCode != http.StatusOK || !strings.Contains(frag, "Irtisanomisaika päättymässä") || !strings.Contains(frag, "tone-warning") ||
+		strings.Contains(frag, "<script>") || !strings.Contains(frag, "&lt;script&gt;") || !strings.Contains(frag, "(needs attention)") {
+		t.Errorf("summary fragment: %d %s", resp.StatusCode, frag)
+	}
+	if e.sums.lang != "en" || e.sums.token != "at" {
+		t.Errorf("summary request: lang %q token %q", e.sums.lang, e.sums.token)
+	}
+	b.get("/summary/contracts", "Accept-Language", "en")
+	if e.sums.calls != 1 {
+		t.Errorf("summary not cached: %d calls", e.sums.calls)
+	}
+	if _, frag := b.get("/summary/documents"); !strings.Contains(frag, "Ei huomioitavaa") {
+		t.Errorf("empty summary: %s", frag)
+	}
+	if resp, _ := b.get("/summary/quotes"); resp.StatusCode != http.StatusNotFound {
+		t.Errorf("summary of an app without a role: %d", resp.StatusCode)
+	}
+	if resp, _ := b.get("/summary/calendar"); resp.StatusCode != http.StatusNotFound {
+		t.Errorf("summary of a browser module: %d", resp.StatusCode)
+	}
+	e.sums.errs["https://documents.example.test"] = summary.ErrForbidden
+	e.sums.byURL["https://documents.example.test"] = nil
+	if _, frag := b.get("/summary/documents", "Accept-Language", "en"); !strings.Contains(frag, "did not accept your sign-in") {
+		t.Errorf("forbidden summary: %s", frag)
+	}
+
+	// Sign-out needs the CSRF token and goes to the provider.
+	resp, _ = b.post("/auth/logout", url.Values{"csrf": {"wrong"}})
+	if resp.StatusCode != http.StatusBadRequest {
+		t.Errorf("logout without CSRF: %d", resp.StatusCode)
+	}
+	csrf := regexp.MustCompile(`name="csrf" value="([^"]+)"`).FindStringSubmatch(body)
+	if csrf == nil {
+		t.Fatal("no CSRF field")
+	}
+	resp, _ = b.post("/auth/logout", url.Values{"csrf": {csrf[1]}})
+	loc := resp.Header.Get("Location")
+	if resp.StatusCode != http.StatusSeeOther || !strings.Contains(loc, "id_token_hint=idt") || !strings.Contains(loc, url.QueryEscape("http://suite.example.test/")) {
+		t.Errorf("logout: %d %q", resp.StatusCode, loc)
+	}
+	if _, body := b.get("/"); !strings.Contains(body, "/auth/login") {
+		t.Error("still signed in after sign-out")
+	}
+	if _, frag := b.get("/summary/contracts"); !strings.Contains(frag, "Kirjaudu uudelleen") {
+		t.Errorf("summary after sign-out: %s", frag)
+	}
+}
+
+func TestAdminAndRefresh(t *testing.T) {
+	e := newTestEnv(t)
+	e.oidc.tokens.Roles["suite-portal"] = []string{"admin"}
+	e.oidc.tokens.Expiry = time.Now().Add(10 * time.Second) // about to expire: the next page refreshes
+	b := e.browser()
+	b.signIn("/")
+	_, body := b.get("/")
+	if !strings.Contains(body, "https://auth.example.test/admin/jsp-suite/console/") {
+		t.Error("admin lacks the user management link")
+	}
+	if e.oidc.refreshed != 1 {
+		t.Errorf("refreshed %d times", e.oidc.refreshed)
+	}
+}
+
+func TestSignInFailures(t *testing.T) {
+	e := newTestEnv(t)
+
+	// No role in the portal.
+	e.oidc.tokens.Roles = map[string][]string{"contract-reminder": {"admin"}}
+	if resp := e.browser().signIn("/"); resp.StatusCode != http.StatusForbidden {
+		t.Errorf("no portal role: %d", resp.StatusCode)
+	}
+	e.oidc.tokens.Roles["suite-portal"] = []string{"user"}
+
+	// Wrong state, missing cookie, reused state, provider error.
+	b := e.browser()
+	resp, _ := b.get("/auth/login")
+	loc, _ := url.Parse(resp.Header.Get("Location"))
+	state := loc.Query().Get("state")
+	if resp, _ := b.get("/auth/oidc/callback?code=good&state=other"); resp.StatusCode != http.StatusBadRequest {
+		t.Errorf("wrong state: %d", resp.StatusCode)
+	}
+	if resp, _ := e.browser().get("/auth/oidc/callback?code=good&state=" + url.QueryEscape(state)); resp.StatusCode != http.StatusBadRequest {
+		t.Errorf("no state cookie: %d", resp.StatusCode)
+	}
+	b2 := e.browser()
+	resp, _ = b2.get("/auth/login")
+	loc, _ = url.Parse(resp.Header.Get("Location"))
+	if resp, _ := b2.get("/auth/oidc/callback?error=access_denied&state=" + url.QueryEscape(loc.Query().Get("state"))); resp.StatusCode != http.StatusBadRequest {
+		t.Errorf("provider error: %d", resp.StatusCode)
+	}
+
+	// Open redirect attempts end at the dashboard.
+	for _, next := range []string{"//evil.example", "https://evil.example", "/\\evil", "x"} {
+		b := e.browser()
+		if resp := b.signIn(next); resp.Header.Get("Location") != "/" {
+			t.Errorf("next %q redirects to %q", next, resp.Header.Get("Location"))
+		}
+	}
+
+	// Provider down.
+	e.oidc.down = true
+	if resp, body := e.browser().get("/auth/login"); resp.StatusCode != http.StatusServiceUnavailable || !strings.Contains(body, "Kirjautumispalveluun") {
+		t.Errorf("provider down: %d", resp.StatusCode)
+	}
+}
+
+func TestLanguageSwitch(t *testing.T) {
+	e := newTestEnv(t)
+	b := e.browser()
+	resp, _ := b.get("/language?lang=en&next=/")
+	if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != "/" {
+		t.Fatalf("switch: %d", resp.StatusCode)
+	}
+	if _, body := b.get("/"); !strings.Contains(body, "Sign in") || !strings.Contains(body, `lang="en"`) {
+		t.Error("language did not change")
+	}
+	if resp, _ := b.get("/language?lang=sv&next=https://evil.example"); resp.Header.Get("Location") != "/" {
+		t.Errorf("bad switch: %q", resp.Header.Get("Location"))
+	}
+}
+
+func TestUsersURL(t *testing.T) {
+	if got := usersURL("http://auth.localhost:8480/realms/jsp-suite"); got != "http://auth.localhost:8480/admin/jsp-suite/console/" {
+		t.Errorf("usersURL: %q", got)
+	}
+	if usersURL("https://login.example.com/") != "" {
+		t.Error("usersURL for a non-Keycloak issuer")
+	}
+}

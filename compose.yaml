@@ -1,0 +1,306 @@
+# JSP Business Suite: every module behind one reverse proxy, with single sign-on through Keycloak.
+# Create .env first:  docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.1 init > .env
+# Then:               docker compose up -d
+name: jsp-business-suite
+
+x-oidc: &oidc
+  OIDC_ISSUER: ${OIDC_ISSUER}
+  OIDC_PROVIDER_NAME: JSP Business Suite
+  AUTH_LOCAL_LOGIN: "false"
+  SUITE_URL: ${PORTAL_URL}
+
+x-app: &app
+  restart: unless-stopped
+  networks: [suite]
+  depends_on:
+    keycloak:
+      condition: service_healthy
+
+services:
+  proxy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    ports:
+      - "${SUITE_BIND:-127.0.0.1}:${SUITE_PORT}:${SUITE_PORT}"
+    environment:
+      PORTAL_URL: ${PORTAL_URL}
+      AUTH_URL: ${AUTH_URL}
+      CHECKLISTS_URL: ${CHECKLISTS_URL}
+      MEETINGS_URL: ${MEETINGS_URL}
+      BOOKING_URL: ${BOOKING_URL}
+      CONTRACTS_URL: ${CONTRACTS_URL}
+      DOCUMENTS_URL: ${DOCUMENTS_URL}
+      ONBOARDING_URL: ${ONBOARDING_URL}
+      QUOTES_URL: ${QUOTES_URL}
+      CALENDAR_URL: ${CALENDAR_URL}
+      PRICELISTS_URL: ${PRICELISTS_URL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - proxy-data:/data
+      - proxy-config:/config
+    networks:
+      suite:
+        # Inside the network every public host name leads to the proxy, so the apps reach Keycloak at the same
+        # issuer URL as the browser.
+        aliases:
+          - ${SUITE_DOMAIN}
+          - auth.${SUITE_DOMAIN}
+          - checklists.${SUITE_DOMAIN}
+          - meetings.${SUITE_DOMAIN}
+          - booking.${SUITE_DOMAIN}
+          - contracts.${SUITE_DOMAIN}
+          - documents.${SUITE_DOMAIN}
+          - onboarding.${SUITE_DOMAIN}
+          - quotes.${SUITE_DOMAIN}
+          - calendar.${SUITE_DOMAIN}
+          - pricelists.${SUITE_DOMAIN}
+
+  keycloak-db:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+    volumes:
+      - keycloak-db:/var/lib/postgresql
+    networks: [suite]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "keycloak", "-d", "keycloak"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    restart: unless-stopped
+    command: ["start", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+      KC_HOSTNAME: ${AUTH_URL}
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      # Read by the realm import (keycloak/jsp-suite-realm.json) on the first start only.
+      SUITE_LANGUAGE: ${SUITE_LANGUAGE}
+      SUITE_ADMIN_EMAIL: ${SUITE_ADMIN_EMAIL}
+      SUITE_ADMIN_PASSWORD: ${SUITE_ADMIN_PASSWORD}
+      PORTAL_URL: ${PORTAL_URL}
+      PORTAL_CLIENT_SECRET: ${PORTAL_CLIENT_SECRET}
+      CHECKLISTS_URL: ${CHECKLISTS_URL}
+      CHECKLISTS_CLIENT_SECRET: ${CHECKLISTS_CLIENT_SECRET}
+      MEETINGS_URL: ${MEETINGS_URL}
+      MEETINGS_CLIENT_SECRET: ${MEETINGS_CLIENT_SECRET}
+      BOOKING_URL: ${BOOKING_URL}
+      BOOKING_CLIENT_SECRET: ${BOOKING_CLIENT_SECRET}
+      CONTRACTS_URL: ${CONTRACTS_URL}
+      CONTRACTS_CLIENT_SECRET: ${CONTRACTS_CLIENT_SECRET}
+      DOCUMENTS_URL: ${DOCUMENTS_URL}
+      DOCUMENTS_CLIENT_SECRET: ${DOCUMENTS_CLIENT_SECRET}
+      ONBOARDING_URL: ${ONBOARDING_URL}
+      ONBOARDING_CLIENT_SECRET: ${ONBOARDING_CLIENT_SECRET}
+      QUOTES_URL: ${QUOTES_URL}
+      QUOTES_CLIENT_SECRET: ${QUOTES_CLIENT_SECRET}
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+    networks: [suite]
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
+    healthcheck:
+      # The image has no curl; ask with bash. The realm's discovery document answers only after the first start's
+      # realm import has finished (the health endpoint is ready earlier).
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /realms/jsp-suite/.well-known/openid-configuration HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '\"issuer\"' <&3"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+  portal:
+    <<: *app
+    image: ghcr.io/jsp-it/jsp-business-suite:${SUITE_VERSION:-0.1}
+    environment:
+      PORTAL_URL: ${PORTAL_URL}
+      OIDC_ISSUER: ${OIDC_ISSUER}
+      OIDC_CLIENT_ID: suite-portal
+      OIDC_CLIENT_SECRET: ${PORTAL_CLIENT_SECRET}
+      SUITE_LANGUAGE: ${SUITE_LANGUAGE}
+      SUITE_ORGANIZATION: ${SUITE_ORGANIZATION:-}
+      CHECKLISTS_URL: ${CHECKLISTS_URL}
+      CHECKLISTS_INTERNAL_URL: http://checklists:3000
+      MEETINGS_URL: ${MEETINGS_URL}
+      MEETINGS_INTERNAL_URL: http://meetings:3000
+      BOOKING_URL: ${BOOKING_URL}
+      BOOKING_INTERNAL_URL: http://booking:8080
+      CONTRACTS_URL: ${CONTRACTS_URL}
+      CONTRACTS_INTERNAL_URL: http://contracts:8080
+      DOCUMENTS_URL: ${DOCUMENTS_URL}
+      DOCUMENTS_INTERNAL_URL: http://documents:8080
+      ONBOARDING_URL: ${ONBOARDING_URL}
+      ONBOARDING_INTERNAL_URL: http://onboarding:8080
+      QUOTES_URL: ${QUOTES_URL}
+      QUOTES_INTERNAL_URL: http://quotes:8080
+      CALENDAR_URL: ${CALENDAR_URL}
+      PRICELISTS_URL: ${PRICELISTS_URL}
+
+  documents:
+    <<: *app
+    image: ghcr.io/jsp-it/document-expiry-tracker:0.2
+    environment:
+      <<: *oidc
+      OIDC_CLIENT_ID: document-expiry-tracker
+      OIDC_CLIENT_SECRET: ${DOCUMENTS_CLIENT_SECRET}
+      BASE_URL: ${DOCUMENTS_URL}
+      TRUST_PROXY: "true"
+      DEFAULT_LANGUAGE: ${SUITE_LANGUAGE}
+    volumes:
+      - documents-data:/data
+
+  checklists:
+    <<: *app
+    image: ghcr.io/jsp-it/business-checklists:0.2
+    environment:
+      <<: *oidc
+      OIDC_CLIENT_ID: business-checklists
+      OIDC_CLIENT_SECRET: ${CHECKLISTS_CLIENT_SECRET}
+      PUBLIC_URL: ${CHECKLISTS_URL}
+      COOKIE_SECURE: ${SUITE_HTTPS:-false}
+      TRUST_PROXY: "true"
+      TZ: Europe/Helsinki
+    volumes:
+      - checklists-data:/data
+
+  meetings:
+    <<: *app
+    image: ghcr.io/jsp-it/meeting-minutes:0.2
+    environment:
+      <<: *oidc
+      OIDC_CLIENT_ID: meeting-minutes
+      OIDC_CLIENT_SECRET: ${MEETINGS_CLIENT_SECRET}
+      PUBLIC_URL: ${MEETINGS_URL}
+      COOKIE_SECURE: ${SUITE_HTTPS:-false}
+      TRUST_PROXY: "true"
+      TZ: Europe/Helsinki
+    volumes:
+      - meetings-data:/data
+
+  booking:
+    <<: *app
+    image: ghcr.io/jsp-it/office-booking:0.2
+    environment:
+      <<: *oidc
+      OIDC_CLIENT_ID: office-booking
+      OIDC_CLIENT_SECRET: ${BOOKING_CLIENT_SECRET}
+      PUBLIC_URL: ${BOOKING_URL}
+      App__DefaultLanguage: ${SUITE_LANGUAGE}
+      Security__SecureCookies: ${SUITE_HTTPS:-false}
+      # Only the proxy and the dashboard reach the app inside the suite network.
+      Security__TrustedNetworks: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+    volumes:
+      - booking-data:/data
+
+  contracts:
+    <<: *app
+    image: ghcr.io/jsp-it/contract-reminder:0.2
+    environment: &contracts-env
+      <<: *oidc
+      OIDC_CLIENT_ID: contract-reminder
+      OIDC_CLIENT_SECRET: ${CONTRACTS_CLIENT_SECRET}
+      APP_URL: ${CONTRACTS_URL}
+      APP_LOCALE: ${SUITE_LANGUAGE}
+      APP_TIMEZONE: Europe/Helsinki
+      SESSION_SECURE_COOKIE: ${SUITE_HTTPS:-false}
+      # Only the proxy and the dashboard reach the app inside the suite network.
+      TRUSTED_PROXIES: "*"
+      # Reminder emails: set MAIL_MAILER=smtp and the MAIL_* settings of the app's README.
+      MAIL_MAILER: log
+    volumes:
+      - contracts-data:/data
+
+  contracts-scheduler:
+    <<: *app
+    image: ghcr.io/jsp-it/contract-reminder:0.2
+    command: ["php", "artisan", "schedule:work"]
+    environment:
+      <<: *contracts-env
+      RUN_MIGRATIONS: "false"
+    volumes:
+      - contracts-data:/data
+    depends_on:
+      contracts:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+
+  onboarding:
+    <<: *app
+    image: ghcr.io/jsp-it/employee-onboarding:0.2
+    environment: &onboarding-env
+      <<: *oidc
+      OIDC_CLIENT_ID: employee-onboarding
+      OIDC_CLIENT_SECRET: ${ONBOARDING_CLIENT_SECRET}
+      APP_URL: ${ONBOARDING_URL}
+      APP_LOCALE: ${SUITE_LANGUAGE}
+      APP_TIMEZONE: Europe/Helsinki
+      SESSION_SECURE_COOKIE: ${SUITE_HTTPS:-false}
+      TRUSTED_PROXIES: "*"
+    volumes:
+      - onboarding-data:/data
+
+  onboarding-scheduler:
+    <<: *app
+    image: ghcr.io/jsp-it/employee-onboarding:0.2
+    command: ["php", "artisan", "schedule:work"]
+    environment:
+      <<: *onboarding-env
+      RUN_MIGRATIONS: "false"
+    volumes:
+      - onboarding-data:/data
+    depends_on:
+      onboarding:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+
+  quotes:
+    <<: *app
+    image: ghcr.io/jsp-it/quotation-calculator:0.2
+    environment:
+      <<: *oidc
+      OIDC_CLIENT_ID: quotation-calculator
+      OIDC_CLIENT_SECRET: ${QUOTES_CLIENT_SECRET}
+      PUBLIC_URL: ${QUOTES_URL}
+      QuotationCalculator__ForwardedHeaders: "true"
+      QuotationCalculator__SecureCookies: ${SUITE_HTTPS:-false}
+    volumes:
+      - quotes-data:/data
+
+  calendar:
+    image: ghcr.io/jsp-it/business-calendar:0.1
+    restart: unless-stopped
+    networks: [suite]
+
+  pricelists:
+    image: ghcr.io/jsp-it/price-list-builder:0.1
+    restart: unless-stopped
+    networks: [suite]
+
+networks:
+  suite:
+
+volumes:
+  proxy-data:
+  proxy-config:
+  keycloak-db:
+  documents-data:
+  checklists-data:
+  meetings-data:
+  booking-data:
+  contracts-data:
+  onboarding-data:
+  quotes-data:

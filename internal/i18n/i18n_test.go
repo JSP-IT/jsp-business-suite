@@ -1,0 +1,65 @@
+package i18n
+
+import (
+	"io/fs"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+	"testing"
+)
+
+func TestBothLanguagesHaveTheSameKeys(t *testing.T) {
+	en, fi := Keys("en"), Keys("fi")
+	slices.Sort(en)
+	slices.Sort(fi)
+	if !slices.Equal(en, fi) {
+		t.Errorf("keys differ:\nen %v\nfi %v", en, fi)
+	}
+	for _, k := range en {
+		if strings.TrimSpace(T("fi", k)) == "" || strings.TrimSpace(T("en", k)) == "" {
+			t.Errorf("empty text for %s", k)
+		}
+	}
+}
+
+// Every key used in a template or in Go code exists.
+func TestUsedKeysExist(t *testing.T) {
+	used := regexp.MustCompile(`"((?:suite|nav|welcome|home|summary|tone|error|desc)\.[a-z_.]+)"`)
+	root := filepath.Join("..", "..")
+	err := filepath.WalkDir(filepath.Join(root, "internal"), func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() || !(strings.HasSuffix(path, ".go") || strings.HasSuffix(path, ".html")) ||
+			strings.HasSuffix(path, "i18n.go") || strings.HasSuffix(path, "_test.go") {
+			return err
+		}
+		b, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		for _, m := range used.FindAllStringSubmatch(string(b), -1) {
+			if strings.HasSuffix(m[1], ".html") {
+				continue // a template file name, not a key
+			}
+			if T("en", m[1]) == m[1] {
+				t.Errorf("%s uses unknown key %s", path, m[1])
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestFromAcceptLanguage(t *testing.T) {
+	cases := map[string]string{"": "fi", "en-GB,en;q=0.9": "en", "sv-FI, fi;q=0.8": "fi", "de": "fi", "EN": "en"}
+	for h, want := range cases {
+		if got := FromAcceptLanguage(h, "fi"); got != want {
+			t.Errorf("%q: %q, want %q", h, got, want)
+		}
+	}
+	if T("fi", "home.greeting", "Anna") != "Hei, Anna" || T("xx", "nav.signout") != "Sign out" || T("en", "no.such") != "no.such" {
+		t.Error("T")
+	}
+}

@@ -1,0 +1,11 @@
+{{define "title"}}{{t .Lang "error.title"}} · {{t .Lang "suite.name"}}{{end}}
+{{define "content"}}
+<section class="hero">
+  <h1>{{t .Lang "error.title"}}</h1>
+  <p class="lead" role="alert">{{t .Lang .Message}}</p>
+  <p>
+    {{if or (eq .Message "error.signin_failed") (eq .Message "error.provider_down")}}<a class="button" href="/auth/login">{{t .Lang "error.retry"}}</a>{{end}}
+    <a href="/">{{t .Lang "error.back"}}</a>
+  </p>
+</section>
+{{end}}

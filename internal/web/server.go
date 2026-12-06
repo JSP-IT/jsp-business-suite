@@ -1,0 +1,376 @@
+// Package web serves the suite dashboard: server-rendered pages, plus a small script that loads each app's
+// numbers after the page has appeared. Every page works without JavaScript; the numbers then load as links.
+package web
+
+import (
+	"context"
+	"crypto/subtle"
+	"embed"
+	"errors"
+	"html/template"
+	"io/fs"
+	"log/slog"
+	"net/http"
+	"net/url"
+	"strings"
+	"time"
+
+	"github.com/JSP-IT/jsp-business-suite/internal/auth"
+	"github.com/JSP-IT/jsp-business-suite/internal/config"
+	"github.com/JSP-IT/jsp-business-suite/internal/i18n"
+	"github.com/JSP-IT/jsp-business-suite/internal/modules"
+	"github.com/JSP-IT/jsp-business-suite/internal/summary"
+)
+
+//go:embed templates/*.html
+var templateFS embed.FS
+
+//go:embed static
+var staticFS embed.FS
+
+// OIDC is what the server needs from the sign-in provider; tests replace it.
+type OIDC interface {
+	AuthCodeURL(ctx context.Context, state, nonce, verifier string) (string, error)
+	Exchange(ctx context.Context, code, verifier, nonce string) (*auth.Tokens, error)
+	Refresh(ctx context.Context, refreshToken string) (*auth.Tokens, error)
+	LogoutURL(ctx context.Context, idToken, postLogout string) string
+}
+
+// Summaries fetches an app's numbers; tests replace it.
+type Summaries interface {
+	Fetch(ctx context.Context, baseURL, publicURL, accessToken, lang string) (*summary.Summary, error)
+}
+
+// Server handles HTTP requests.
+type Server struct {
+	cfg       config.Config
+	oidc      OIDC
+	sessions  *auth.Store
+	summaries Summaries
+	cache     *summary.Cache
+	pages     map[string]*template.Template
+	log       *slog.Logger
+	version   string
+	csp       string
+}
+
+// New builds a server.
+func New(cfg config.Config, o OIDC, sessions *auth.Store, s Summaries, log *slog.Logger, version string) (*Server, error) {
+	srv := &Server{cfg: cfg, oidc: o, sessions: sessions, summaries: s, log: log, version: version,
+		cache: &summary.Cache{TTL: cfg.SummaryTTL}}
+	if err := srv.parseTemplates(); err != nil {
+		return nil, err
+	}
+	formAction := "'self'"
+	if u, err := url.Parse(cfg.Issuer); err == nil {
+		formAction += " " + u.Scheme + "://" + u.Host
+	}
+	srv.csp = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; " +
+		"form-action " + formAction + "; frame-ancestors 'none'; base-uri 'none'"
+	return srv, nil
+}
+
+func (s *Server) cookieName() string {
+	if s.cfg.CookieSecure {
+		return "__Host-suite_session"
+	}
+	return "suite_session"
+}
+
+func (s *Server) stateCookieName() string {
+	if s.cfg.CookieSecure {
+		return "__Host-suite_signin"
+	}
+	return "suite_signin"
+}
+
+const langCookie = "suite_lang"
+
+// Handler returns the routes wrapped in the common middleware.
+func (s *Server) Handler() http.Handler {
+	mux := http.NewServeMux()
+	static, _ := fs.Sub(staticFS, "static")
+	mux.Handle("GET /static/", http.StripPrefix("/static/", cacheStatic(http.FileServer(http.FS(static)))))
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		_, _ = w.Write([]byte("ok\n"))
+	})
+	mux.HandleFunc("GET /{$}", s.home)
+	mux.HandleFunc("GET /auth/login", s.login)
+	mux.HandleFunc("GET /auth/oidc/callback", s.callback)
+	mux.HandleFunc("POST /auth/logout", s.logout)
+	mux.HandleFunc("GET /language", s.language)
+	mux.HandleFunc("GET /summary/{module}", s.summary)
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		s.errorPage(w, r, http.StatusNotFound, "error.not_found")
+	})
+	return s.headers(mux)
+}
+
+func (s *Server) headers(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		h.Set("Content-Security-Policy", s.csp)
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("Referrer-Policy", "same-origin")
+		h.Set("X-Frame-Options", "DENY")
+		h.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()")
+		h.Set("Cross-Origin-Opener-Policy", "same-origin")
+		if s.cfg.CookieSecure {
+			h.Set("Strict-Transport-Security", "max-age=31536000")
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+func cacheStatic(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "public, max-age=3600")
+		next.ServeHTTP(w, r)
+	})
+}
+
+// lang picks the language: the cookie, then the browser's Accept-Language, then the default.
+func (s *Server) lang(r *http.Request) string {
+	if c, err := r.Cookie(langCookie); err == nil && i18n.Supported(c.Value) {
+		return c.Value
+	}
+	return i18n.FromAcceptLanguage(r.Header.Get("Accept-Language"), s.cfg.Language)
+}
+
+func (s *Server) session(r *http.Request) (*auth.Session, bool) {
+	c, err := r.Cookie(s.cookieName())
+	if err != nil {
+		return nil, false
+	}
+	return s.sessions.Get(c.Value)
+}
+
+// tokens returns the session's tokens, refreshing them when the access token is about to expire. It returns
+// nil when the session can no longer get tokens.
+func (s *Server) tokens(ctx context.Context, sess *auth.Session) *auth.Tokens {
+	t := sess.Tokens()
+	if t == nil {
+		return nil
+	}
+	if time.Until(t.Expiry) > 30*time.Second {
+		return t
+	}
+	if t.RefreshToken == "" {
+		return nil
+	}
+	nt, err := s.oidc.Refresh(ctx, t.RefreshToken)
+	if err != nil {
+		s.log.Info("token refresh failed", "err", err)
+		return nil
+	}
+	sess.SetTokens(nt)
+	return sess.Tokens()
+}
+
+func (s *Server) setCookie(w http.ResponseWriter, name, value string, maxAge int, sameSite http.SameSite) {
+	http.SetCookie(w, &http.Cookie{Name: name, Value: value, Path: "/", MaxAge: maxAge, HttpOnly: true,
+		Secure: s.cfg.CookieSecure, SameSite: sameSite})
+}
+
+// localPath accepts only a path on this site.
+func localPath(next string) string {
+	if next == "" || !strings.HasPrefix(next, "/") || strings.HasPrefix(next, "//") || strings.HasPrefix(next, "/\\") ||
+		strings.ContainsAny(next, "\r\n\\") {
+		return "/"
+	}
+	return next
+}
+
+func (s *Server) login(w http.ResponseWriter, r *http.Request) {
+	p := auth.Pending{State: auth.Token(), Nonce: auth.Token(), Verifier: auth.Token() + auth.Token(),
+		Next: localPath(r.URL.Query().Get("next"))}
+	target, err := s.oidc.AuthCodeURL(r.Context(), p.State, p.Nonce, p.Verifier)
+	if err != nil {
+		s.log.Warn("sign-in provider not reachable", "err", err)
+		s.errorPage(w, r, http.StatusServiceUnavailable, "error.provider_down")
+		return
+	}
+	if !s.sessions.Begin(p) {
+		s.errorPage(w, r, http.StatusServiceUnavailable, "error.provider_down")
+		return
+	}
+	// The callback is a cross-site navigation from the provider, so this cookie must be SameSite=Lax.
+	s.setCookie(w, s.stateCookieName(), p.State, 600, http.SameSiteLaxMode)
+	http.Redirect(w, r, target, http.StatusSeeOther)
+}
+
+func (s *Server) callback(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+	c, err := r.Cookie(s.stateCookieName())
+	s.setCookie(w, s.stateCookieName(), "", -1, http.SameSiteLaxMode)
+	state := q.Get("state")
+	if err != nil || state == "" || subtle.ConstantTimeCompare([]byte(c.Value), []byte(state)) != 1 {
+		s.errorPage(w, r, http.StatusBadRequest, "error.signin_failed")
+		return
+	}
+	p, ok := s.sessions.Finish(state)
+	if !ok {
+		s.errorPage(w, r, http.StatusBadRequest, "error.signin_failed")
+		return
+	}
+	if e := q.Get("error"); e != "" {
+		s.log.Info("sign-in refused by provider", "error", e)
+		s.errorPage(w, r, http.StatusBadRequest, "error.signin_failed")
+		return
+	}
+	t, err := s.oidc.Exchange(r.Context(), q.Get("code"), p.Verifier, p.Nonce)
+	if err != nil {
+		if errors.Is(err, auth.ErrNoProvider) {
+			s.errorPage(w, r, http.StatusServiceUnavailable, "error.provider_down")
+			return
+		}
+		s.log.Warn("sign-in failed", "err", err)
+		s.errorPage(w, r, http.StatusBadRequest, "error.signin_failed")
+		return
+	}
+	if !t.HasRole(s.cfg.ClientID) {
+		s.errorPage(w, r, http.StatusForbidden, "error.no_access")
+		return
+	}
+	sess := s.sessions.Create(t)
+	s.setCookie(w, s.cookieName(), sess.ID, 0, http.SameSiteLaxMode)
+	s.log.Info("signed in", "subject", t.Subject)
+	http.Redirect(w, r, p.Next, http.StatusSeeOther)
+}
+
+func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
+	sess, ok := s.session(r)
+	if !ok {
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+		return
+	}
+	if subtle.ConstantTimeCompare([]byte(r.PostFormValue("csrf")), []byte(sess.CSRF)) != 1 {
+		s.errorPage(w, r, http.StatusBadRequest, "error.bad_request")
+		return
+	}
+	var idToken string
+	if t := sess.Tokens(); t != nil {
+		idToken = t.IDToken
+	}
+	s.sessions.Delete(sess.ID)
+	s.cache.Forget(sess.ID + "|")
+	s.setCookie(w, s.cookieName(), "", -1, http.SameSiteLaxMode)
+	target := s.oidc.LogoutURL(r.Context(), idToken, s.cfg.PublicURL+"/")
+	if target == "" {
+		target = "/"
+	}
+	http.Redirect(w, r, target, http.StatusSeeOther)
+}
+
+func (s *Server) language(w http.ResponseWriter, r *http.Request) {
+	if l := r.URL.Query().Get("lang"); i18n.Supported(l) {
+		http.SetCookie(w, &http.Cookie{Name: langCookie, Value: l, Path: "/", MaxAge: 365 * 24 * 3600,
+			Secure: s.cfg.CookieSecure, SameSite: http.SameSiteLaxMode})
+	}
+	http.Redirect(w, r, localPath(r.URL.Query().Get("next")), http.StatusSeeOther)
+}
+
+// tile is one module on the dashboard.
+type tile struct {
+	config.Enabled
+	Description string
+}
+
+func (s *Server) home(w http.ResponseWriter, r *http.Request) {
+	lang := s.lang(r)
+	sess, ok := s.session(r)
+	if !ok {
+		s.render(w, r, http.StatusOK, "welcome", map[string]any{"Lang": lang})
+		return
+	}
+	t := s.tokens(r.Context(), sess)
+	if t == nil {
+		s.sessions.Delete(sess.ID)
+		http.Redirect(w, r, "/auth/login", http.StatusSeeOther)
+		return
+	}
+	var apps, browser []tile
+	for _, m := range s.cfg.Modules {
+		tl := tile{Enabled: m, Description: i18n.T(lang, "desc."+m.ID)}
+		switch {
+		case m.Kind == modules.Server && t.HasRole(m.Repo):
+			apps = append(apps, tl)
+		case m.Kind == modules.Browser:
+			browser = append(browser, tl)
+		}
+	}
+	var downloads []tile
+	if s.cfg.Downloads {
+		for _, m := range modules.All {
+			if m.Kind == modules.Download {
+				downloads = append(downloads, tile{Enabled: config.Enabled{Module: m, URL: m.ReleasesURL()},
+					Description: i18n.T(lang, "desc."+m.ID)})
+			}
+		}
+	}
+	name := t.Name
+	if name == "" {
+		name = t.Email
+	}
+	s.render(w, r, http.StatusOK, "home", map[string]any{
+		"Lang": lang, "Session": sess, "Name": name, "Apps": apps, "Browser": browser, "Downloads": downloads,
+		"IsAdmin": t.HasRoleNamed(s.cfg.ClientID, "admin"), "UsersURL": usersURL(s.cfg.Issuer),
+	})
+}
+
+// usersURL is the realm's own admin console, where realm admins manage people.
+func usersURL(issuer string) string {
+	i := strings.LastIndex(issuer, "/realms/")
+	if i < 0 {
+		return ""
+	}
+	return issuer[:i] + "/admin/" + issuer[i+len("/realms/"):] + "/console/"
+}
+
+func (s *Server) summary(w http.ResponseWriter, r *http.Request) {
+	lang := s.lang(r)
+	w.Header().Set("Cache-Control", "no-store")
+	m, ok := s.cfg.Module(r.PathValue("module"))
+	if !ok || m.Kind != modules.Server {
+		http.NotFound(w, r)
+		return
+	}
+	data := map[string]any{"Lang": lang, "Module": m}
+	sess, ok := s.session(r)
+	var t *auth.Tokens
+	if ok {
+		t = s.tokens(r.Context(), sess)
+	}
+	if t == nil {
+		data["Message"] = "summary.signin"
+		s.render(w, r, http.StatusOK, "summary", data)
+		return
+	}
+	if !t.HasRole(m.Repo) {
+		http.NotFound(w, r)
+		return
+	}
+	key := sess.ID + "|" + m.ID + "|" + lang
+	sum, ok := s.cache.Get(key)
+	if !ok {
+		var err error
+		sum, err = s.summaries.Fetch(r.Context(), m.InternalURL, m.URL, t.AccessToken, lang)
+		switch {
+		case errors.Is(err, summary.ErrForbidden):
+			data["Message"] = "summary.forbidden"
+		case err != nil:
+			s.log.Warn("summary failed", "module", m.ID, "err", err)
+			data["Message"] = "summary.unavailable"
+		default:
+			s.cache.Put(key, sum)
+		}
+	}
+	if sum != nil {
+		data["Summary"] = sum
+		if len(sum.Items) == 0 {
+			data["Message"] = "summary.empty"
+		}
+	}
+	s.render(w, r, http.StatusOK, "summary", data)
+}

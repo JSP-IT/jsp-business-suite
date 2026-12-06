@@ -1,0 +1,3 @@
+{{with .Summary}}{{if .Items}}<ul class="items" role="list">{{range .Items}}
+<li class="item tone-{{.Tone}}">{{if .URL}}<a href="{{.URL}}">{{end}}<span class="value">{{.Value}}</span> <span class="label">{{.Label}}</span>{{if or (eq .Tone "warning") (eq .Tone "danger") (eq .Tone "good")}}<span class="visually-hidden"> ({{t $.Lang (print "tone." .Tone)}})</span>{{end}}{{if .URL}}</a>{{end}}</li>{{end}}
+</ul>{{end}}{{end}}{{with .Message}}<p class="muted">{{t $.Lang .}}</p>{{end}}

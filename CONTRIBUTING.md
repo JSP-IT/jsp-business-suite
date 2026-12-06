@@ -1,0 +1,59 @@
+# Contributing
+
+Thank you for helping to improve JSP Business Suite. Bug reports, translations, documentation and code are all
+welcome.
+
+This repository holds the suite: the Docker Compose setup, the Keycloak realm, the proxy configuration and the
+dashboard. Each app has its own repository; problems inside an app belong there.
+
+## Reporting issues
+
+- Search the existing issues first.
+- For bugs, describe what you did, what you expected and what happened, and include the version, the domain setup
+  (local `*.localhost` or your own domain, HTTP or HTTPS) and the browser. `docker compose logs <service>` often
+  shows the cause.
+- Never include `.env`, secrets, tokens or real people's information in issues or screenshots.
+- Report security problems privately as described in [SECURITY.md](SECURITY.md), not in public issues.
+
+## Development setup
+
+Requirements: [Go 1.27](https://go.dev/dl/), Docker with Compose and Python 3 (for the end-to-end script).
+
+```bash
+go run ./cmd/suite-portal init --port 8480 > .env
+docker build -t ghcr.io/jsp-it/jsp-business-suite:0.1 .
+docker compose up -d --wait proxy keycloak portal
+```
+
+Open http://localhost:8480 and sign in with `SUITE_ADMIN_EMAIL` and `SUITE_ADMIN_PASSWORD` from `.env`. Start the
+apps you need too, for example `docker compose up -d documents`. `docker compose down -v` starts over from nothing.
+
+## Before you open a pull request
+
+```bash
+gofmt -l .                          # prints nothing
+go vet ./...
+go test -race ./...
+go run ./scripts/checklicenses      # after dependency changes: go run ./scripts/checklicenses -write
+python3 scripts/e2e_signin.py http://localhost:8480 admin@example.com '<password>' '<new password>' --app documents
+```
+
+## Guidelines
+
+- **The integration contract** ([docs/integration.md](docs/integration.md)) is shared with every app. Changes to it
+  need a new contract version and must stay compatible with the released apps.
+- **The realm** in `keycloak/jsp-suite-realm.json` is imported only on the first start. Changes to it reach new
+  installations only; describe in the changelog what existing installations must change by hand.
+- **Texts:** add every new text to both languages in `internal/i18n`. Tests check that the keys match.
+- **No inline styles or scripts:** the Content Security Policy blocks them. Use classes in
+  `internal/web/static/app.css` and `app.js`. The dashboard must keep working without JavaScript.
+- **Privacy:** do not log tokens or personal data, and do not add external services, fonts or analytics.
+- **Dependencies:** only permissively licensed modules; `scripts/checklicenses` runs in CI and keeps
+  `THIRD_PARTY_LICENSES.txt` up to date. Pin image versions in `compose.yaml`.
+- Update [CHANGELOG.md](CHANGELOG.md) under *Unreleased*.
+
+## Releases
+
+Maintainers release by updating `VERSION`, `CHANGELOG.md`, `.github/release-notes-vX.Y.Z.md` and the dashboard image
+version in `compose.yaml`, merging, and pushing an annotated tag `vX.Y.Z` on `main`. The release workflow builds the
+installation bundle, `SHA256SUMS`, the GitHub release and the container image.
