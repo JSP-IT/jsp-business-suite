@@ -1,3 +1,267 @@
 # JSP Business Suite
 
-The JSP-IT business apps as one self-hosted suite with single sign-on and a shared dashboard.
+[![CI](https://github.com/JSP-IT/jsp-business-suite/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JSP-IT/jsp-business-suite/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/JSP-IT/jsp-business-suite)](https://github.com/JSP-IT/jsp-business-suite/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Go 1.27](https://img.shields.io/badge/Go-1.27-00add8)
+![Keycloak](https://img.shields.io/badge/Keycloak-26-4d4d4d)
+![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ed)
+
+The JSP-IT business apps as **one self-hosted suite**: one sign-in for every app, one dashboard that shows what
+needs attention in each of them, and one Docker Compose setup that runs them all behind a reverse proxy with
+automatic HTTPS. Finnish and English.
+
+> **Status: v0.1.0.** First release. See the [changelog](CHANGELOG.md).
+
+## Contents
+
+- [What is in the suite](#what-is-in-the-suite)
+- [How it works](#how-it-works)
+- [Quick start on your own computer](#quick-start-on-your-own-computer)
+- [People, groups and roles](#people-groups-and-roles)
+- [Running it for your organization](#running-it-for-your-organization)
+- [Choosing the apps](#choosing-the-apps)
+- [Backup, restore and upgrades](#backup-restore-and-upgrades)
+- [Dashboard configuration](#dashboard-configuration)
+- [Security](#security)
+- [Adding an app to the suite](#adding-an-app-to-the-suite)
+- [Development](#development)
+- [License](#license)
+
+## What is in the suite
+
+| App | Address | What it does |
+| --- | --- | --- |
+| **Dashboard** | `https://<domain>` | The apps you have access to, with their numbers: overdue tasks, contract deadlines, expiring documents and more. |
+| [Business Checklists](https://github.com/JSP-IT/business-checklists) | `checklists.<domain>` | Recurring routines with schedules, assignments and completion history. |
+| [Meeting Minutes](https://github.com/JSP-IT/meeting-minutes) | `meetings.<domain>` | Meeting minutes, decisions and action items. |
+| [Office Booking](https://github.com/JSP-IT/office-booking) | `booking.<domain>` | Meeting rooms, desks and shared resources. |
+| [Contract Reminder](https://github.com/JSP-IT/contract-reminder) | `contracts.<domain>` | Contract deadlines, notice periods and renewals. |
+| [Document Expiry Tracker](https://github.com/JSP-IT/document-expiry-tracker) | `documents.<domain>` | Certificates, permits, inspections and insurance that expire. |
+| [Employee Onboarding](https://github.com/JSP-IT/employee-onboarding) | `onboarding.<domain>` | Onboarding plans, tasks and confirmations for new employees. |
+| [Quotation Calculator](https://github.com/JSP-IT/quotation-calculator) | `quotes.<domain>` | Quotations with margins, discounts and VAT. |
+| [Business Calendar](https://github.com/JSP-IT/business-calendar) | `calendar.<domain>` | The business year on a planning wheel. Keeps its data in the browser. |
+| [Price List Builder](https://github.com/JSP-IT/price-list-builder) | `pricelists.<domain>` | Branded price lists. Keeps its data in the browser. |
+| Sign-in (Keycloak) | `auth.<domain>` | Single sign-on, users, groups and passwords. |
+
+The dashboard also links to the desktop and mobile apps
+[Expense Calculator](https://github.com/JSP-IT/expense-calculator),
+[CSV Excel Toolbox](https://github.com/JSP-IT/csv-excel-toolbox) and
+[Stock Counter](https://github.com/JSP-IT/stock-counter), which people install themselves.
+
+Every app is also a standalone open-source product. The suite runs their published container images unchanged.
+
+## How it works
+
+```
+                 browser
+                    │  https://<domain>, https://contracts.<domain>, https://auth.<domain> …
+            ┌───────▼────────┐
+            │  Caddy proxy   │  one host name per app, automatic HTTPS
+            └─┬───┬───┬───┬──┘
+   ┌──────────┘   │   │   └───────────────┐
+┌──▼───────┐ ┌────▼───▼─────┐      ┌──────▼──────┐
+│Dashboard │ │  the apps    │◄────►│  Keycloak   │  users, groups, roles,
+│(portal)  │ │ (own data)   │ OIDC │ + PostgreSQL│  single sign-on
+└──────────┘ └──────────────┘      └─────────────┘
+```
+
+- **One sign-in.** Every app signs people in through Keycloak with OpenID Connect. Signing in once gives access
+  to every app the person has a role in. The apps have no passwords of their own in the suite.
+- **Roles from groups.** Keycloak groups give each person a role in each app (see
+  [People, groups and roles](#people-groups-and-roles)). Each app creates its user at the first sign-in.
+- **Dashboard.** The dashboard shows a tile for each app the person can use. Each tile asks the app for a few
+  numbers with the person's own access token, so people only see numbers they are allowed to see.
+- **Separate data.** Every app keeps its own database in its own Docker volume. Apps never read each other's data.
+- **One host name per app.** Each app runs at the root of its own host, keeps its own cookies and, for the
+  browser-only apps, its own browser storage.
+
+The [integration contract](docs/integration.md) describes exactly what an app implements to join the suite.
+
+## Quick start on your own computer
+
+You need Docker with Compose. Nothing else: no DNS changes and no certificates, because browsers send every
+`*.localhost` address to your own computer.
+
+```bash
+# Download the installation bundle (jsp-business-suite-vX.Y.Z.tar.gz) of the latest release, then:
+tar xzf jsp-business-suite-v0.1.0.tar.gz && cd jsp-business-suite-v0.1.0
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.1 init > .env
+docker compose up -d
+```
+
+`init` writes `.env` with the addresses and fresh random secrets. The first start takes a minute or two while
+Keycloak sets up its database.
+
+Open **http://localhost:8480** and sign in as `admin@example.com` with the `SUITE_ADMIN_PASSWORD` from `.env`.
+Keycloak asks you to choose a new password. The dashboard then shows every app.
+
+On Windows PowerShell 5, `>` writes UTF-16, which Docker Compose cannot read. Let `cmd` write the file instead:
+
+```powershell
+cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.1 init > .env"
+```
+
+To stop: `docker compose down`. Your data stays in the Docker volumes. To start over from nothing:
+`docker compose down -v` (deletes all data).
+
+## People, groups and roles
+
+People are managed in Keycloak. Suite administrators open **Manage users** on the dashboard, which leads to the
+Keycloak console of the suite (`https://auth.<domain>/admin/jsp-suite/console/`), and sign in with their own
+suite account.
+
+To add a person:
+
+1. **Users → Add user.** Fill in the email address, first and last name, and turn on **Email verified**. A verified
+   email links the person to a user that may already exist in an app with the same address.
+2. **Credentials → Set password.** Give a temporary password: Keycloak asks the person for a new one at the first
+   sign-in.
+3. **Groups → Join group.** Choose one of the groups below.
+
+| Group | Dashboard | Checklists | Meetings | Booking | Contracts | Documents | Onboarding | Quotes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Staff** | user | employee | editor | employee | viewer | viewer | employee | user |
+| **Managers** | user | manager | editor | employee | editor | editor | supervisor | user |
+| **Administrators** | admin | admin | admin | admin | admin | admin | admin | admin |
+
+For anything else, give a person client roles directly: **Users → (person) → Role mapping → Assign role → Filter
+by clients**. Each app's roles are listed under its client, for example `contract-reminder` has `viewer`, `editor`
+and `admin`. A person with several roles in one app gets the most privileged one. A person with no role in an app
+does not see it on the dashboard and cannot sign in to it.
+
+Roles take effect at the person's next sign-in to the app. To take someone's access away, disable the user in
+Keycloak (**Enabled** off); their sessions in the apps end when they expire (at most a working day).
+
+The first administrator comes from `.env` (`SUITE_ADMIN_EMAIL`, `SUITE_ADMIN_PASSWORD`) and is in the
+Administrators group. Their account can also manage users in Keycloak.
+
+## Running it for your organization
+
+You need a server with Docker, a domain for the suite and DNS records that point the domain and all its
+sub-domains to the server, for example:
+
+```
+apps.example.com.     A     203.0.113.10
+*.apps.example.com.   A     203.0.113.10
+```
+
+Then:
+
+```bash
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.1 init \
+  --domain apps.example.com --https --admin-email it@example.com --organization "Example Oy" > .env
+docker compose up -d
+```
+
+With `--https` Caddy gets certificates from Let's Encrypt automatically. Port 443 must be reachable from the
+internet for that. Add `--language en` for English as the default language.
+
+### Email
+
+- **Keycloak** sends password reset and verification emails. Set the server under **Realm settings → Email** in
+  the Keycloak console, then turn on **Forgot password** under **Realm settings → Login**.
+- **The apps** send their own reminders (contracts, documents, checklists, onboarding). Add each app's `SMTP_*`
+  settings to its service in `compose.yaml`; see each app's README.
+
+### Settings in `.env`
+
+| Variable | Meaning |
+| --- | --- |
+| `SUITE_DOMAIN`, `SUITE_PORT` | Base domain and public port. The apps get sub-domains of the domain. |
+| `SUITE_BIND` | Address the proxy listens on: `127.0.0.1` (this computer only) or `0.0.0.0`. |
+| `SUITE_LANGUAGE` | Default language: `fi` or `en`. |
+| `SUITE_ORGANIZATION` | Organization name in the dashboard header. |
+| `PORTAL_URL`, `AUTH_URL`, `<APP>_URL`, `OIDC_ISSUER` | Public addresses, derived from the domain by `init`. |
+| `SUITE_ADMIN_EMAIL`, `SUITE_ADMIN_PASSWORD` | The first suite administrator (temporary password). Used only on the first start. |
+| `KEYCLOAK_ADMIN_USER`, `KEYCLOAK_ADMIN_PASSWORD` | Keycloak's own administrator in the `master` realm, for Keycloak maintenance only. |
+| `KEYCLOAK_DB_PASSWORD` | Password of Keycloak's database. |
+| `PORTAL_CLIENT_SECRET`, `<APP>_CLIENT_SECRET` | Secrets that the dashboard and each app share with Keycloak. |
+
+The realm (clients, roles, groups and the first administrator) is imported from
+[`keycloak/jsp-suite-realm.json`](keycloak/jsp-suite-realm.json) on the first start only. After that, change it
+in the Keycloak console. If you change a client secret in `.env` later, change it in Keycloak too (**Clients →
+(client) → Credentials**).
+
+## Choosing the apps
+
+To leave an app out, remove its service (and its volume) from `compose.yaml` and its block from `Caddyfile`. The
+dashboard shows only the apps whose `<APP>_URL` it gets, so remove that line from the `portal` service as well.
+Its Keycloak client can stay.
+
+## Backup, restore and upgrades
+
+All data is in Docker volumes: Keycloak's database (`keycloak-db`), each app's data volume and the proxy's
+certificates. Back up `.env` too: it holds the secrets.
+
+- **Keycloak:** `docker compose exec keycloak-db pg_dump -U keycloak keycloak > keycloak.sql`
+- **The apps:** each app's README describes its backup. The SQLite apps can be copied while stopped:
+  `docker compose stop` and copy the volumes, for example with
+  `docker run --rm -v jsp-business-suite_documents-data:/data -v "$PWD":/backup alpine tar czf /backup/documents.tgz -C /data .`
+
+To upgrade, download the new release's bundle, keep your `.env`, read the [changelog](CHANGELOG.md) and run
+`docker compose pull && docker compose up -d`. Each app migrates its own database on start.
+
+## Dashboard configuration
+
+The dashboard (`ghcr.io/jsp-it/jsp-business-suite`) reads environment variables; `compose.yaml` sets them from
+`.env`.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `PORTAL_URL` | – | The dashboard's public address. |
+| `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` (or `_FILE`) | –, `suite-portal`, – | Keycloak realm and the dashboard's client. |
+| `<APP>_URL` | – | Public address of an app; the app is shown only when this is set. `<APP>` is `CHECKLISTS`, `MEETINGS`, `BOOKING`, `CONTRACTS`, `DOCUMENTS`, `ONBOARDING`, `QUOTES`, `CALENDAR` or `PRICELISTS`. |
+| `<APP>_INTERNAL_URL` | `<APP>_URL` | Where the dashboard asks the app for its numbers (inside the Compose network). |
+| `SUITE_LANGUAGE` | `fi` | Default language when the browser does not ask for Finnish or English. |
+| `SUITE_ORGANIZATION` | – | Organization name in the header. |
+| `SUITE_DOWNLOADS` | `true` | `false` hides the desktop and mobile apps. |
+| `SESSION_IDLE_HOURS`, `SESSION_MAX_HOURS` | `8`, `12` | Dashboard session limits. |
+| `SUMMARY_CACHE_SECONDS` | `30` | How long a person's numbers are reused. |
+| `COOKIE_SECURE` | from `PORTAL_URL` | Secure cookies (`__Host-` prefix) and HSTS. |
+| `HOST`, `PORT`, `LOG_LEVEL` | `0.0.0.0`, `8080`, `info` | Listening address and logging. |
+
+The image also has `suite-portal init` (writes `.env`; `--help` lists its options), `healthcheck` and `version`.
+
+## Security
+
+- **Sign-in** is OpenID Connect's authorization code flow with PKCE, `state` and `nonce`, in the dashboard and in
+  every app. ID and access tokens are checked for signature, issuer, audience and expiry.
+- **Keycloak** locks an account for a while after repeated failed sign-ins, requires passwords of at least 12
+  characters and has self-registration turned off. The first administrator's password is temporary.
+- **Numbers on the dashboard** come from each app with the person's own access token, whose audience must include
+  that app. The apps count only what the person may see.
+- **Secrets** are generated by `init` (256 bits each) and stay in `.env`. Keep it private.
+- **Network.** Only the proxy publishes a port. Locally it listens on `127.0.0.1` only. Keycloak's `master` realm
+  console is reachable at `auth.<domain>/admin/`; its administrator password is in `.env`. Restrict
+  `auth.<domain>/admin/master` at the proxy if you do not need it.
+- **The dashboard** keeps sessions in memory (a restart signs people in again with one redirect), sends a strict
+  Content Security Policy and never stores tokens in the browser.
+
+See [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
+
+## Adding an app to the suite
+
+An app joins the suite by implementing the [integration contract](docs/integration.md): single sign-on with the
+standard settings, roles from Keycloak client roles, a summary endpoint for the dashboard and a published
+container image. Then it gets a client in the realm, a service in `compose.yaml`, a block in `Caddyfile` and an
+entry in [`internal/modules`](internal/modules/modules.go).
+
+## Development
+
+```bash
+go test ./...                      # unit tests
+go run ./scripts/checklicenses     # dependency licences
+go run ./cmd/suite-portal init --port 8480 > .env
+docker build -t ghcr.io/jsp-it/jsp-business-suite:0.1 .
+docker compose up -d proxy keycloak portal
+python3 scripts/e2e_signin.py http://localhost:8480 admin@example.com '<SUITE_ADMIN_PASSWORD>' '<new password>'
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE). The dashboard's third-party licences are in
+[THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt). Keycloak (Apache-2.0), Caddy (Apache-2.0), PostgreSQL
+(PostgreSQL License) and each app run from their own images under their own licences.
