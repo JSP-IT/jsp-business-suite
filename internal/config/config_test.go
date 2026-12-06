@@ -86,3 +86,19 @@ func TestSecretFile(t *testing.T) {
 		t.Errorf("config: %+v", c)
 	}
 }
+
+func TestSignInURL(t *testing.T) {
+	e := Enabled{URL: "https://contracts.apps.example.com"}
+	for target, want := range map[string]string{
+		"https://contracts.apps.example.com":                  "/auth/oidc/login?next=%2F",
+		"https://contracts.apps.example.com/":                 "/auth/oidc/login?next=%2F",
+		"https://contracts.apps.example.com/contracts?due=30": "/auth/oidc/login?next=%2Fcontracts%3Fdue%3D30",
+		"https://contracts.apps.example.com.evil.example/x":   "/auth/oidc/login?next=%2F",
+		"https://other.apps.example.com/contracts":            "/auth/oidc/login?next=%2F",
+		"": "/auth/oidc/login?next=%2F",
+	} {
+		if got := e.SignInURL(target); got != e.URL+want {
+			t.Errorf("SignInURL(%q) = %q", target, got)
+		}
+	}
+}

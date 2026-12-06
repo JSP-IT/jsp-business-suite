@@ -54,7 +54,8 @@ redirect URIs are built from it:
 
 - Authorization code flow with PKCE (`S256`), `state` and `nonce`. Scopes: `openid profile email`.
 - `GET /auth/oidc/login?next=<path>` starts sign-in. `next` must be a local path (it starts with a single `/`);
-  anything else falls back to `/`.
+  anything else falls back to `/`. The dashboard opens the app, and the page behind each summary number, through
+  this address, so it must work also for a person who is already signed in to the app.
 - The `state`, `nonce`, PKCE verifier and `next` are kept in a short-lived (10 minutes), `HttpOnly`,
   `SameSite=Lax` cookie or in the server-side session. `SameSite=Strict` does not work here, because the callback
   is a cross-site navigation from Keycloak.

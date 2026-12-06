@@ -43,7 +43,9 @@ type Pending struct {
 	Nonce    string
 	Verifier string
 	Next     string
-	Created  time.Time
+	// Retry marks a sign-in that the portal started again by itself, so it is not started a third time.
+	Retry   bool
+	Created time.Time
 }
 
 // Store keeps sessions and pending sign-ins.

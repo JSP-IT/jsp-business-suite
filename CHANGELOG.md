@@ -6,6 +6,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Changed
+
+- The dashboard opens a server app, and the page behind each number, through the app's single sign-on, so a person signed in to the suite gets straight in without the app's own sign-in page.
+
+### Fixed
+
+- A sign-in page left open too long, or opened before the dashboard restarted, no longer ends on "Sign-in did not succeed": the dashboard starts the sign-in again, and with the Keycloak session still valid the person is signed in without a question.
+
 ## [0.1.0] - 2026-12-06
 
 First release.

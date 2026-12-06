@@ -16,14 +16,14 @@
       <div class="tile-head">
         <span class="mono" aria-hidden="true">{{.Monogram}}</span>
         <div>
-          <h3><a href="{{.URL}}/">{{.Name}}</a></h3>
+          <h3><a href="{{.SignInURL .URL}}">{{.Name}}</a></h3>
           <p class="desc">{{.Description}}</p>
         </div>
       </div>
       <div class="numbers" data-summary="/summary/{{.ID}}" aria-live="polite">
         <p class="muted js-only">{{t $.Lang "summary.loading"}}</p>
       </div>
-      <a class="button small" href="{{.URL}}/" aria-label="{{t $.Lang "home.open_app" .Name}}">{{t $.Lang "home.open"}}</a>
+      <a class="button small" href="{{.SignInURL .URL}}" aria-label="{{t $.Lang "home.open_app" .Name}}">{{t $.Lang "home.open"}}</a>
     </li>
     {{end}}
   </ul>

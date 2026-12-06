@@ -184,7 +184,7 @@ func localPath(next string) string {
 
 func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	p := auth.Pending{State: auth.Token(), Nonce: auth.Token(), Verifier: auth.Token() + auth.Token(),
-		Next: localPath(r.URL.Query().Get("next"))}
+		Next: localPath(r.URL.Query().Get("next")), Retry: r.URL.Query().Get("retry") == "1"}
 	target, err := s.oidc.AuthCodeURL(r.Context(), p.State, p.Nonce, p.Verifier)
 	if err != nil {
 		s.log.Warn("sign-in provider not reachable", "err", err)
@@ -200,18 +200,38 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, target, http.StatusSeeOther)
 }
 
+// restartSignIn sends the browser to start the sign-in again, marked as a retry.
+func (s *Server) restartSignIn(w http.ResponseWriter, r *http.Request, next string) {
+	http.Redirect(w, r, "/auth/login?retry=1&next="+url.QueryEscape(localPath(next)), http.StatusSeeOther)
+}
+
 func (s *Server) callback(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	c, err := r.Cookie(s.stateCookieName())
 	s.setCookie(w, s.stateCookieName(), "", -1, http.SameSiteLaxMode)
 	state := q.Get("state")
-	if err != nil || state == "" || subtle.ConstantTimeCompare([]byte(c.Value), []byte(state)) != 1 {
+	if state == "" {
 		s.errorPage(w, r, http.StatusBadRequest, "error.signin_failed")
 		return
 	}
 	p, ok := s.sessions.Finish(state)
 	if !ok {
-		s.errorPage(w, r, http.StatusBadRequest, "error.signin_failed")
+		// A sign-in page left open too long, or one started before the portal restarted. The provider usually
+		// still has a session, so starting again signs the person in without a question.
+		s.log.Info("sign-in expired or unknown, starting again")
+		s.restartSignIn(w, r, "/")
+		return
+	}
+	if err != nil || subtle.ConstantTimeCompare([]byte(c.Value), []byte(state)) != 1 {
+		// Another sign-in in the same browser replaced the cookie, or the browser did not keep it. Start again
+		// once; a second miss means the browser does not keep cookies.
+		if p.Retry {
+			s.log.Info("sign-in state cookie missing again")
+			s.errorPage(w, r, http.StatusBadRequest, "error.signin_failed")
+			return
+		}
+		s.log.Info("sign-in state cookie does not match, starting again")
+		s.restartSignIn(w, r, p.Next)
 		return
 	}
 	if e := q.Get("error"); e != "" {
@@ -367,7 +387,16 @@ func (s *Server) summary(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if sum != nil {
-		data["Summary"] = sum
+		// The numbers open the app through its single sign-on, like the tile's own link. The cached answer stays as is.
+		view := *sum
+		view.Items = make([]summary.Item, len(sum.Items))
+		for i, it := range sum.Items {
+			if it.URL != "" {
+				it.URL = m.SignInURL(it.URL)
+			}
+			view.Items[i] = it
+		}
+		data["Summary"] = &view
 		if len(sum.Items) == 0 {
 			data["Message"] = "summary.empty"
 		}

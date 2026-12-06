@@ -210,6 +210,13 @@ func TestSignInAndDashboard(t *testing.T) {
 			t.Errorf("home lacks %q", want)
 		}
 	}
+	// Server apps open through their single sign-on, so the app's own sign-in page is skipped.
+	if !strings.Contains(body, `href="https://contracts.example.test/auth/oidc/login?next=%2F"`) {
+		t.Error("the tile of a server app does not open through single sign-on")
+	}
+	if strings.Contains(body, `href="https://contracts.example.test/"`) {
+		t.Error("the tile of a server app links to the app's start page")
+	}
 	if strings.Contains(body, "Quotation Calculator") {
 		t.Error("an app without a role is shown")
 	}
@@ -225,6 +232,9 @@ func TestSignInAndDashboard(t *testing.T) {
 	if resp.StatusCode != http.StatusOK || !strings.Contains(frag, "Irtisanomisaika päättymässä") || !strings.Contains(frag, "tone-warning") ||
 		strings.Contains(frag, "<script>") || !strings.Contains(frag, "&lt;script&gt;") || !strings.Contains(frag, "(needs attention)") {
 		t.Errorf("summary fragment: %d %s", resp.StatusCode, frag)
+	}
+	if !strings.Contains(frag, `href="https://contracts.example.test/auth/oidc/login?next=%2Fcontracts"`) {
+		t.Errorf("a number does not open its page through single sign-on: %s", frag)
 	}
 	if e.sums.lang != "en" || e.sums.token != "at" {
 		t.Errorf("summary request: lang %q token %q", e.sums.lang, e.sums.token)
@@ -295,17 +305,42 @@ func TestSignInFailures(t *testing.T) {
 	}
 	e.oidc.tokens.Roles["suite-portal"] = []string{"user"}
 
-	// Wrong state, missing cookie, reused state, provider error.
+	// An unknown or expired state (a sign-in page left open, or one from before a restart) starts the sign-in again.
 	b := e.browser()
-	resp, _ := b.get("/auth/login")
+	resp, _ := b.get("/auth/login?next=" + url.QueryEscape("/x"))
 	loc, _ := url.Parse(resp.Header.Get("Location"))
 	state := loc.Query().Get("state")
-	if resp, _ := b.get("/auth/oidc/callback?code=good&state=other"); resp.StatusCode != http.StatusBadRequest {
-		t.Errorf("wrong state: %d", resp.StatusCode)
+	if resp, _ := b.get("/auth/oidc/callback?code=good&state=other"); resp.StatusCode != http.StatusSeeOther ||
+		resp.Header.Get("Location") != "/auth/login?retry=1&next=%2F" {
+		t.Errorf("unknown state: %d %q", resp.StatusCode, resp.Header.Get("Location"))
 	}
-	if resp, _ := e.browser().get("/auth/oidc/callback?code=good&state=" + url.QueryEscape(state)); resp.StatusCode != http.StatusBadRequest {
-		t.Errorf("no state cookie: %d", resp.StatusCode)
+	if resp, _ := b.get("/auth/oidc/callback?code=good"); resp.StatusCode != http.StatusBadRequest {
+		t.Errorf("no state: %d", resp.StatusCode)
 	}
+
+	// A known state without its cookie starts again once, keeping where the person was going; the second time
+	// the browser evidently does not keep cookies, so it gets the error page instead of a loop.
+	nb := e.browser()
+	resp, _ = nb.get("/auth/oidc/callback?code=good&state=" + url.QueryEscape(state))
+	if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != "/auth/login?retry=1&next=%2Fx" {
+		t.Fatalf("no state cookie: %d %q", resp.StatusCode, resp.Header.Get("Location"))
+	}
+	if resp, _ := nb.get("/auth/oidc/callback?code=good&state=" + url.QueryEscape(state)); resp.StatusCode != http.StatusSeeOther {
+		t.Errorf("reused state: %d", resp.StatusCode)
+	}
+	resp, _ = e.browser().get("/auth/login?retry=1&next=%2Fx")
+	loc, _ = url.Parse(resp.Header.Get("Location"))
+	if resp, body := e.browser().get("/auth/oidc/callback?code=good&state=" + url.QueryEscape(loc.Query().Get("state"))); resp.StatusCode != http.StatusBadRequest ||
+		!strings.Contains(body, "Kirjautuminen ei onnistunut") {
+		t.Errorf("no state cookie on the retry: %d", resp.StatusCode)
+	}
+
+	// The retry signs in normally when the cookie is there.
+	rb := e.browser()
+	if resp := rb.signIn("/x"); resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != "/x" {
+		t.Errorf("sign-in after a restart: %d %q", resp.StatusCode, resp.Header.Get("Location"))
+	}
+
 	b2 := e.browser()
 	resp, _ = b2.get("/auth/login")
 	loc, _ = url.Parse(resp.Header.Get("Location"))

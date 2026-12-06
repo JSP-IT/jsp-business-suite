@@ -102,6 +102,7 @@ def main():
             url, status, body = b.follow(action, {"username": a.email, "password": a.password})
     if status != 200 or not url.startswith(portal + "/") or "/auth/logout" not in body:
         fail(f"did not reach the signed-in dashboard (status {status}, {url})", body)
+    dashboard = body
     tiles = re.findall(r'data-summary="([^"]+)"', body)
     print(f"signed in; dashboard has {len(tiles)} app tiles")
     for path in tiles:
@@ -109,9 +110,19 @@ def main():
         if status != 200:
             fail(f"{path}: status {status}", fragment)
         print(f"  {path}: {text(fragment)[:120]}")
+    # A sign-in page that was left open (its state is no longer known) starts again and, with the Keycloak session,
+    # ends signed in instead of on an error page.
+    url, status, body = b.follow(portal + "/auth/oidc/callback?state=stale&code=stale")
+    if status != 200 or not url.startswith(portal + "/") or "/auth/logout" not in body:
+        fail(f"a stale sign-in did not start again (status {status}, {url})", body)
+    print("  a stale sign-in starts again")
     for app in a.app:
         base = portal.replace("://", f"://{app}.", 1)
-        url, status, body = b.follow(base + "/auth/oidc/login")
+        # Open the app the way a person does: the tile's link on the dashboard.
+        link = re.search(r'href="(' + re.escape(base) + r'/auth/oidc/login\?next=[^"]*)"', dashboard)
+        if not link:
+            fail(f"the dashboard has no single sign-on link to {app}", dashboard)
+        url, status, body = b.follow(html.unescape(link.group(1)))
         # Some apps finish on a page of their own that moves on with a meta refresh (a same-site navigation).
         m = re.search(r'<meta http-equiv="refresh" content="\d+;\s*url=([^"]+)"', body, re.I)
         if status == 200 and m:
