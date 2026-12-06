@@ -41,7 +41,7 @@ jobs:
           cp docs/*.md "stage/$name/docs/"
           tar -C stage -czf "dist/$name.tar.gz" "$name"
           (cd stage && zip -qr "../dist/$name.zip" "$name")
-          (cd dist && sha256sum * > SHA256SUMS)
+          (cd dist && sha256sum -- * > SHA256SUMS)
           cat dist/SHA256SUMS
       - name: Create GitHub release
         env:
