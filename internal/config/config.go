@@ -20,6 +20,16 @@ type Enabled struct {
 	InternalURL string // base URL the portal uses for the summary request
 }
 
+// SignInURL opens a page of a server app through its single sign-on, so a person who is signed in to the suite
+// gets there without the app's own sign-in page. target is a URL in the app; anything else opens the start page.
+func (e Enabled) SignInURL(target string) string {
+	next := "/"
+	if rest, ok := strings.CutPrefix(target, e.URL); ok && strings.HasPrefix(rest, "/") {
+		next = rest
+	}
+	return e.URL + "/auth/oidc/login?next=" + url.QueryEscape(next)
+}
+
 // Config holds every setting.
 type Config struct {
 	Host         string
