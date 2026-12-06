@@ -1,0 +1,88 @@
+package config
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+func env(m map[string]string) Getenv { return func(k string) string { return m[k] } }
+
+func base() map[string]string {
+	return map[string]string{
+		"PORTAL_URL":             "https://apps.example.com/",
+		"OIDC_ISSUER":            "https://auth.apps.example.com/realms/jsp-suite/",
+		"OIDC_CLIENT_SECRET":     " secret ",
+		"CONTRACTS_URL":          "https://contracts.apps.example.com",
+		"DOCUMENTS_URL":          "https://documents.apps.example.com",
+		"DOCUMENTS_INTERNAL_URL": "http://documents:8080/",
+		"CALENDAR_URL":           "https://calendar.apps.example.com",
+	}
+}
+
+func TestLoad(t *testing.T) {
+	c, err := Load(env(base()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.PublicURL != "https://apps.example.com" || c.Issuer != "https://auth.apps.example.com/realms/jsp-suite" ||
+		c.ClientID != "suite-portal" || c.ClientSecret != "secret" || !c.CookieSecure || c.Language != "fi" ||
+		c.Port != 8080 || !c.Downloads || c.SessionIdle != 8*time.Hour || c.SummaryTTL != 30*time.Second {
+		t.Errorf("config: %+v", c)
+	}
+	if len(c.Modules) != 3 {
+		t.Fatalf("modules: %+v", c.Modules)
+	}
+	d, ok := c.Module("documents")
+	if !ok || d.URL != "https://documents.apps.example.com" || d.InternalURL != "http://documents:8080" || d.Repo != "document-expiry-tracker" {
+		t.Errorf("documents: %+v", d)
+	}
+	if ct, _ := c.Module("contracts"); ct.InternalURL != ct.URL {
+		t.Errorf("internal URL should default to the public one: %+v", ct)
+	}
+	if _, ok := c.Module("quotes"); ok {
+		t.Error("a module without a URL is enabled")
+	}
+}
+
+func TestLoadErrors(t *testing.T) {
+	cases := map[string]func(m map[string]string){
+		"OIDC_ISSUER is required": func(m map[string]string) { delete(m, "OIDC_ISSUER") },
+		"PORTAL_URL":              func(m map[string]string) { m["PORTAL_URL"] = "apps.example.com" },
+		"OIDC_CLIENT_SECRET":      func(m map[string]string) { delete(m, "OIDC_CLIENT_SECRET") },
+		"SUITE_LANGUAGE":          func(m map[string]string) { m["SUITE_LANGUAGE"] = "sv" },
+		"PORT":                    func(m map[string]string) { m["PORT"] = "70000" },
+		"COOKIE_SECURE":           func(m map[string]string) { m["COOKIE_SECURE"] = "maybe" },
+		"CONTRACTS_URL":           func(m map[string]string) { m["CONTRACTS_URL"] = "https://x.example.com/?q=1" },
+		"DOCUMENTS_INTERNAL_URL":  func(m map[string]string) { m["DOCUMENTS_INTERNAL_URL"] = "ftp://documents" },
+		"SESSION_IDLE_HOURS":      func(m map[string]string) { m["SESSION_IDLE_HOURS"] = "0" },
+		"OIDC_CLIENT_SECRET_FILE": func(m map[string]string) { m["OIDC_CLIENT_SECRET_FILE"] = filepath.Join(t.TempDir(), "missing") },
+	}
+	for want, mod := range cases {
+		m := base()
+		mod(m)
+		if _, err := Load(env(m)); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%s: error %v", want, err)
+		}
+	}
+}
+
+func TestSecretFile(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "secret")
+	if err := os.WriteFile(path, []byte("from-file\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	m := base()
+	m["OIDC_CLIENT_SECRET_FILE"] = path
+	m["COOKIE_SECURE"] = "false"
+	m["SUITE_LANGUAGE"] = "EN"
+	c, err := Load(env(m))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.ClientSecret != "from-file" || c.CookieSecure || c.Language != "en" {
+		t.Errorf("config: %+v", c)
+	}
+}

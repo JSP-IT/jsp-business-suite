@@ -1,0 +1,77 @@
+{{define "content"}}
+<div class="intro">
+  <div>
+    <h1>{{t .Lang "home.greeting" .Name}}</h1>
+    <p class="lead">{{t .Lang "home.lead"}}</p>
+  </div>
+  {{if and .IsAdmin .UsersURL}}<a class="button secondary" href="{{.UsersURL}}">{{t .Lang "nav.manage_users"}}</a>{{end}}
+</div>
+
+<section aria-labelledby="apps-title">
+  <h2 id="apps-title">{{t .Lang "home.apps"}}</h2>
+  {{if .Apps}}
+  <ul class="tiles" role="list">
+    {{range .Apps}}
+    <li class="tile m-{{.ID}}">
+      <div class="tile-head">
+        <span class="mono" aria-hidden="true">{{.Monogram}}</span>
+        <div>
+          <h3><a href="{{.URL}}/">{{.Name}}</a></h3>
+          <p class="desc">{{.Description}}</p>
+        </div>
+      </div>
+      <div class="numbers" data-summary="/summary/{{.ID}}" aria-live="polite">
+        <p class="muted js-only">{{t $.Lang "summary.loading"}}</p>
+      </div>
+      <a class="button small" href="{{.URL}}/" aria-label="{{t $.Lang "home.open_app" .Name}}">{{t $.Lang "home.open"}}</a>
+    </li>
+    {{end}}
+  </ul>
+  {{else}}
+  <p class="notice">{{t .Lang "home.apps.none"}}</p>
+  {{end}}
+</section>
+
+{{if .Browser}}
+<section aria-labelledby="browser-title">
+  <h2 id="browser-title">{{t .Lang "home.browser"}}</h2>
+  <p class="muted">{{t .Lang "home.browser.lead"}}</p>
+  <ul class="tiles compact" role="list">
+    {{range .Browser}}
+    <li class="tile m-{{.ID}}">
+      <div class="tile-head">
+        <span class="mono" aria-hidden="true">{{.Monogram}}</span>
+        <div>
+          <h3><a href="{{.URL}}/">{{.Name}}</a></h3>
+          <p class="desc">{{.Description}}</p>
+        </div>
+      </div>
+      <a class="button small" href="{{.URL}}/" aria-label="{{t $.Lang "home.open_app" .Name}}">{{t $.Lang "home.open"}}</a>
+    </li>
+    {{end}}
+  </ul>
+</section>
+{{end}}
+
+{{if .Downloads}}
+<section aria-labelledby="downloads-title">
+  <h2 id="downloads-title">{{t .Lang "home.downloads"}}</h2>
+  <p class="muted">{{t .Lang "home.downloads.lead"}}</p>
+  <ul class="tiles compact" role="list">
+    {{range .Downloads}}
+    <li class="tile m-{{.ID}}">
+      <div class="tile-head">
+        <span class="mono" aria-hidden="true">{{.Monogram}}</span>
+        <div>
+          <h3><a href="{{.URL}}">{{.Name}}</a></h3>
+          <p class="desc">{{.Description}}</p>
+          <p class="platforms">{{.Platforms}}</p>
+        </div>
+      </div>
+      <a class="button small secondary" href="{{.URL}}" aria-label="{{t $.Lang "home.download_app" .Name}}">{{t $.Lang "home.download"}}</a>
+    </li>
+    {{end}}
+  </ul>
+</section>
+{{end}}
+{{end}}

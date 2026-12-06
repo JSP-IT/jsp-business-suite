@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="{{.Lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{block "title" .}}{{t .Lang "suite.name"}}{{end}}</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/app.css?v={{version}}">
+<script src="/static/app.js?v={{version}}" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">{{t .Lang "nav.skip"}}</a>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="/">
+      <img src="/static/icon.svg" alt="" width="28" height="28">
+      <span>{{t .Lang "suite.name"}}</span>{{with organization}}<span class="org">{{.}}</span>{{end}}
+    </a>
+    <nav class="top-nav" aria-label="{{t .Lang "nav.language"}}">
+      {{if eq .Lang "fi"}}<a href="/language?lang=en&amp;next={{.Path}}" lang="en" hreflang="en">{{t .Lang "nav.language.en"}}</a>{{else}}<a href="/language?lang=fi&amp;next={{.Path}}" lang="fi" hreflang="fi">{{t .Lang "nav.language.fi"}}</a>{{end}}
+      {{with .Session}}<form method="post" action="/auth/logout"><input type="hidden" name="csrf" value="{{.CSRF}}"><button type="submit" class="link">{{t $.Lang "nav.signout"}}</button></form>{{end}}
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+{{template "content" .}}
+</main>
+<footer class="foot wrap">
+  <span>{{t .Lang "suite.name"}} {{version}}</span>
+  <a href="https://github.com/JSP-IT/jsp-business-suite">GitHub</a>
+</footer>
+</body>
+</html>
