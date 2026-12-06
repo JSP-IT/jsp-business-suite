@@ -1,0 +1,175 @@
+# Integration contract
+
+This document describes what a JSP-IT app implements to join JSP Business Suite: single sign-on through
+Keycloak, a summary endpoint for the suite dashboard, a link back to the suite and a published container image.
+Every part is optional for the app: with the settings below left empty, the app works exactly as it does on its
+own.
+
+Contract version: **1**.
+
+## Host names
+
+The suite serves every module on its own host name under one base domain (`SUITE_DOMAIN`):
+
+| Host | Module |
+|------|--------|
+| `SUITE_DOMAIN` | Suite dashboard (portal) |
+| `auth.SUITE_DOMAIN` | Keycloak |
+| `quotes.SUITE_DOMAIN` | quotation-calculator |
+| `checklists.SUITE_DOMAIN` | business-checklists |
+| `meetings.SUITE_DOMAIN` | meeting-minutes |
+| `booking.SUITE_DOMAIN` | office-booking |
+| `contracts.SUITE_DOMAIN` | contract-reminder |
+| `documents.SUITE_DOMAIN` | document-expiry-tracker |
+| `onboarding.SUITE_DOMAIN` | employee-onboarding |
+| `calendar.SUITE_DOMAIN` | business-calendar (browser only) |
+| `pricelists.SUITE_DOMAIN` | price-list-builder (browser only) |
+
+Apps always run at the root of their host, so no app needs sub-path support. Each app keeps its own cookies and,
+for the browser-only apps, its own browser storage.
+
+Inside the Compose network every host name above is a network alias of the reverse proxy. An app therefore
+reaches Keycloak at the same issuer URL as the browser, and the issuer in tokens always matches.
+
+## Settings
+
+The names are the same in every app, whatever its framework.
+
+| Variable | Meaning |
+|----------|---------|
+| `OIDC_ISSUER` | Issuer URL, e.g. `https://auth.example.com/realms/jsp-suite`. Single sign-on is on when this is set. Discovery uses `OIDC_ISSUER/.well-known/openid-configuration`. |
+| `OIDC_CLIENT_ID` | The app's client id. In the suite this is the repository name, e.g. `contract-reminder`. |
+| `OIDC_CLIENT_SECRET`, `OIDC_CLIENT_SECRET_FILE` | Client secret (confidential client), or a file that holds it. |
+| `OIDC_PROVIDER_NAME` | Optional name on the sign-in button, e.g. `JSP Business Suite`. Default: a translated "single sign-on". |
+| `AUTH_LOCAL_LOGIN` | `true` (default) or `false`. With `false`, and single sign-on on, the app has no password sign-in, no first-run setup page and no password management: people are managed in Keycloak. |
+| `SUITE_URL` | Optional URL of the suite dashboard. When set, the app shows a link back to it. |
+
+Each app also has a setting for its own public base URL (its existing one, such as `APP_URL` or `BASE_URL`). The
+redirect URIs are built from it:
+
+- Redirect URI: `<public base URL>/auth/oidc/callback`
+- Post-logout redirect URI: `<public base URL>/`
+
+## Sign-in
+
+- Authorization code flow with PKCE (`S256`), `state` and `nonce`. Scopes: `openid profile email`.
+- `GET /auth/oidc/login?next=<path>` starts sign-in. `next` must be a local path (it starts with a single `/`);
+  anything else falls back to `/`.
+- The `state`, `nonce`, PKCE verifier and `next` are kept in a short-lived (10 minutes), `HttpOnly`,
+  `SameSite=Lax` cookie or in the server-side session. `SameSite=Strict` does not work here, because the callback
+  is a cross-site navigation from Keycloak.
+- The callback validates the ID token: signature (keys from the discovery document's `jwks_uri`), `iss`,
+  `aud` contains the client id, `exp`, `nonce`.
+- If the token gives the person no role in this app (see [Roles](#roles)), the app refuses with a translated
+  "You do not have access to this app. Ask your administrator." page and status 403, and creates no session.
+- On success the app starts its normal session for the linked local user.
+
+### Linking people to local users
+
+Each user table gets an `oidc_subject` column (unique, nullable): the token's `sub`.
+
+1. A user whose `oidc_subject` equals `sub` is that person.
+2. Otherwise, a user whose email equals the token's `email` (case-insensitive) is linked, but only when
+   `email_verified` is `true`. If the email is taken and not verified, sign-in is refused with a translated
+   message.
+3. Otherwise a new user is created.
+
+On every sign-in the app updates the user's name, email and role from the token. A user deactivated in the app
+stays blocked: the app's own active/disabled flag still applies. Users created by single sign-on have no usable
+password.
+
+### Roles
+
+Keycloak puts the person's roles for the app in the claim `resource_access.<client id>.roles` of the ID token
+and the access token. The role names are the app's own role names in lowercase. Matching is case-insensitive.
+When the claim holds more than one of the app's roles, the most privileged one wins. Roles that the app does not
+know are ignored.
+
+| App | Roles, least to most privileged |
+|-----|---------------------------------|
+| quotation-calculator | `user`, `admin` |
+| business-checklists | `employee`, `manager`, `admin` |
+| meeting-minutes | `viewer`, `editor`, `admin` |
+| office-booking | `employee`, `admin` |
+| contract-reminder | `viewer`, `editor`, `admin` |
+| document-expiry-tracker | `viewer`, `editor`, `admin` |
+| employee-onboarding | `employee`, `supervisor`, `admin` |
+
+With single sign-on on, Keycloak decides each person's role. An app that lets admins edit roles says next to the
+role that it is managed in Keycloak, and the next sign-in overwrites a local change.
+
+The last-admin guards of the apps do not apply to roles that come from Keycloak.
+
+### Sign-out
+
+Sign-out ends the app session and then, if the session came from single sign-on, redirects to the discovery
+document's `end_session_endpoint` with `id_token_hint` and `post_logout_redirect_uri`. The app keeps the ID token
+(or at least what it needs for the hint) with its session.
+
+Signing out of one app ends the Keycloak session. Sessions that other apps already have run until they expire.
+
+## Summary endpoint
+
+The suite dashboard shows a few numbers from each app.
+
+```
+GET /api/suite/summary
+Authorization: Bearer <access token>
+Accept-Language: fi
+```
+
+- The access token is a Keycloak JWT that the dashboard got for the person. The app validates its signature, `iss`
+  and `exp`, and requires that `aud` contains the app's client id. The dashboard client has an audience mapper
+  for every app client, so its tokens qualify.
+- The person is resolved as in [Linking](#linking-people-to-local-users) (a new user may be created). The role
+  comes from the access token. A person with no role in the app gets 403. A deactivated user gets 403.
+- The numbers respect the person's permissions in the app, just like the app's own pages do.
+- The endpoint is available only when `OIDC_ISSUER` is set; otherwise it answers 404.
+- Errors: 401 with `WWW-Authenticate: Bearer` for a missing or invalid token, 403 as above.
+- Responses carry `Cache-Control: no-store`.
+- `Accept-Language` chooses `fi` or `en` for the labels (default: the app's default language).
+
+Response:
+
+```json
+{
+  "contract": 1,
+  "app": "contract-reminder",
+  "items": [
+    {
+      "id": "notice_due",
+      "label": "Notice periods ending within 30 days",
+      "value": 3,
+      "tone": "warning",
+      "url": "https://contracts.example.com/contracts?filter=notice"
+    }
+  ]
+}
+```
+
+- At most four items, in the order the app wants them shown.
+- `id`: stable, lowercase with underscores. `label`: translated, short. `value`: a whole number.
+- `tone`: `neutral`, `good`, `warning` or `danger`. Use `warning` and `danger` only when the value is not zero.
+- `url`: absolute URL of the app page that lists the counted things, built from the app's public base URL.
+
+## Container image
+
+Each release publishes a multi-arch (`linux/amd64`, `linux/arm64`) image to GitHub Container Registry:
+
+- `ghcr.io/jsp-it/<repository>:<version>` (e.g. `0.2.0`) and `ghcr.io/jsp-it/<repository>:<major>.<minor>`.
+- OCI labels: `org.opencontainers.image.source`, `.version`, `.revision`, `.licenses`, `.title`,
+  `.description`.
+- Only the publishing job has `packages: write`.
+
+## Testing
+
+Each app tests at least:
+
+- role mapping (several roles, unknown roles, no role, case),
+- linking (by `sub`, by verified email, refused unverified email, new user, deactivated user),
+- token validation (wrong issuer, wrong audience, expired, bad signature, wrong nonce), with a test key set and
+  no network access,
+- the summary endpoint (401, 403, 404 when single sign-on is off, a valid response with labels in both
+  languages),
+- that `AUTH_LOCAL_LOGIN=false` turns off password sign-in and the setup page,
+- that the app behaves as before when `OIDC_ISSUER` is empty.

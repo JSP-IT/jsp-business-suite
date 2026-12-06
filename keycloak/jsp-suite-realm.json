@@ -1,0 +1,668 @@
+{
+  "realm": "jsp-suite",
+  "enabled": true,
+  "displayName": "JSP Business Suite",
+  "displayNameHtml": "JSP Business Suite",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "registrationEmailAsUsername": true,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "verifyEmail": false,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 10,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "passwordPolicy": "length(12) and notUsername and notEmail and maxLength(128)",
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "fi",
+    "en"
+  ],
+  "defaultLocale": "${SUITE_LANGUAGE}",
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 28800,
+  "ssoSessionMaxLifespan": 43200,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "browserSecurityHeaders": {
+    "contentSecurityPolicy": "frame-src 'self'; frame-ancestors 'self'; object-src 'none';",
+    "xContentTypeOptions": "nosniff",
+    "referrerPolicy": "no-referrer",
+    "strictTransportSecurity": "max-age=31536000; includeSubDomains",
+    "xFrameOptions": "SAMEORIGIN",
+    "xRobotsTag": "none"
+  },
+  "roles": {
+    "client": {
+      "suite-portal": [
+        {
+          "name": "user",
+          "description": "Uses the suite dashboard"
+        },
+        {
+          "name": "admin",
+          "description": "Sees links to user management"
+        }
+      ],
+      "quotation-calculator": [
+        {
+          "name": "user"
+        },
+        {
+          "name": "admin"
+        }
+      ],
+      "business-checklists": [
+        {
+          "name": "employee"
+        },
+        {
+          "name": "manager"
+        },
+        {
+          "name": "admin"
+        }
+      ],
+      "meeting-minutes": [
+        {
+          "name": "viewer"
+        },
+        {
+          "name": "editor"
+        },
+        {
+          "name": "admin"
+        }
+      ],
+      "office-booking": [
+        {
+          "name": "employee"
+        },
+        {
+          "name": "admin"
+        }
+      ],
+      "contract-reminder": [
+        {
+          "name": "viewer"
+        },
+        {
+          "name": "editor"
+        },
+        {
+          "name": "admin"
+        }
+      ],
+      "document-expiry-tracker": [
+        {
+          "name": "viewer"
+        },
+        {
+          "name": "editor"
+        },
+        {
+          "name": "admin"
+        }
+      ],
+      "employee-onboarding": [
+        {
+          "name": "employee"
+        },
+        {
+          "name": "supervisor"
+        },
+        {
+          "name": "admin"
+        }
+      ]
+    }
+  },
+  "groups": [
+    {
+      "name": "Administrators",
+      "path": "/Administrators",
+      "clientRoles": {
+        "quotation-calculator": [
+          "admin"
+        ],
+        "business-checklists": [
+          "admin"
+        ],
+        "meeting-minutes": [
+          "admin"
+        ],
+        "office-booking": [
+          "admin"
+        ],
+        "contract-reminder": [
+          "admin"
+        ],
+        "document-expiry-tracker": [
+          "admin"
+        ],
+        "employee-onboarding": [
+          "admin"
+        ],
+        "suite-portal": [
+          "admin"
+        ]
+      },
+      "subGroups": []
+    },
+    {
+      "name": "Managers",
+      "path": "/Managers",
+      "clientRoles": {
+        "quotation-calculator": [
+          "user"
+        ],
+        "business-checklists": [
+          "manager"
+        ],
+        "meeting-minutes": [
+          "editor"
+        ],
+        "office-booking": [
+          "employee"
+        ],
+        "contract-reminder": [
+          "editor"
+        ],
+        "document-expiry-tracker": [
+          "editor"
+        ],
+        "employee-onboarding": [
+          "supervisor"
+        ],
+        "suite-portal": [
+          "user"
+        ]
+      },
+      "subGroups": []
+    },
+    {
+      "name": "Staff",
+      "path": "/Staff",
+      "clientRoles": {
+        "quotation-calculator": [
+          "user"
+        ],
+        "business-checklists": [
+          "employee"
+        ],
+        "meeting-minutes": [
+          "editor"
+        ],
+        "office-booking": [
+          "employee"
+        ],
+        "contract-reminder": [
+          "viewer"
+        ],
+        "document-expiry-tracker": [
+          "viewer"
+        ],
+        "employee-onboarding": [
+          "employee"
+        ],
+        "suite-portal": [
+          "user"
+        ]
+      },
+      "subGroups": []
+    }
+  ],
+  "defaultGroups": [],
+  "clients": [
+    {
+      "clientId": "suite-portal",
+      "name": "JSP Business Suite",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${PORTAL_CLIENT_SECRET}",
+      "rootUrl": "${PORTAL_URL}",
+      "baseUrl": "/",
+      "redirectUris": [
+        "${PORTAL_URL}/auth/oidc/callback"
+      ],
+      "webOrigins": [],
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": false,
+      "fullScopeAllowed": true,
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${PORTAL_URL}/"
+      },
+      "protocolMappers": [
+        {
+          "name": "client roles in tokens",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "suite-portal",
+            "claim.name": "resource_access.suite-portal.roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "false",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ],
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "basic",
+        "profile",
+        "roles",
+        "email"
+      ],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "quotation-calculator",
+      "name": "Quotation Calculator",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${QUOTES_CLIENT_SECRET}",
+      "rootUrl": "${QUOTES_URL}",
+      "baseUrl": "/",
+      "redirectUris": [
+        "${QUOTES_URL}/auth/oidc/callback"
+      ],
+      "webOrigins": [],
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": false,
+      "fullScopeAllowed": true,
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${QUOTES_URL}/"
+      },
+      "protocolMappers": [
+        {
+          "name": "client roles in tokens",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "quotation-calculator",
+            "claim.name": "resource_access.quotation-calculator.roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "false",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ],
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "basic",
+        "profile",
+        "roles",
+        "email"
+      ],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "business-checklists",
+      "name": "Business Checklists",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${CHECKLISTS_CLIENT_SECRET}",
+      "rootUrl": "${CHECKLISTS_URL}",
+      "baseUrl": "/",
+      "redirectUris": [
+        "${CHECKLISTS_URL}/auth/oidc/callback"
+      ],
+      "webOrigins": [],
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": false,
+      "fullScopeAllowed": true,
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${CHECKLISTS_URL}/"
+      },
+      "protocolMappers": [
+        {
+          "name": "client roles in tokens",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "business-checklists",
+            "claim.name": "resource_access.business-checklists.roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "false",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ],
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "basic",
+        "profile",
+        "roles",
+        "email"
+      ],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "meeting-minutes",
+      "name": "Meeting Minutes",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${MEETINGS_CLIENT_SECRET}",
+      "rootUrl": "${MEETINGS_URL}",
+      "baseUrl": "/",
+      "redirectUris": [
+        "${MEETINGS_URL}/auth/oidc/callback"
+      ],
+      "webOrigins": [],
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": false,
+      "fullScopeAllowed": true,
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${MEETINGS_URL}/"
+      },
+      "protocolMappers": [
+        {
+          "name": "client roles in tokens",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "meeting-minutes",
+            "claim.name": "resource_access.meeting-minutes.roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "false",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ],
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "basic",
+        "profile",
+        "roles",
+        "email"
+      ],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "office-booking",
+      "name": "Office Booking",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${BOOKING_CLIENT_SECRET}",
+      "rootUrl": "${BOOKING_URL}",
+      "baseUrl": "/",
+      "redirectUris": [
+        "${BOOKING_URL}/auth/oidc/callback"
+      ],
+      "webOrigins": [],
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": false,
+      "fullScopeAllowed": true,
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${BOOKING_URL}/"
+      },
+      "protocolMappers": [
+        {
+          "name": "client roles in tokens",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "office-booking",
+            "claim.name": "resource_access.office-booking.roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "false",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ],
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "basic",
+        "profile",
+        "roles",
+        "email"
+      ],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "contract-reminder",
+      "name": "Contract Reminder",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${CONTRACTS_CLIENT_SECRET}",
+      "rootUrl": "${CONTRACTS_URL}",
+      "baseUrl": "/",
+      "redirectUris": [
+        "${CONTRACTS_URL}/auth/oidc/callback"
+      ],
+      "webOrigins": [],
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": false,
+      "fullScopeAllowed": true,
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${CONTRACTS_URL}/"
+      },
+      "protocolMappers": [
+        {
+          "name": "client roles in tokens",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "contract-reminder",
+            "claim.name": "resource_access.contract-reminder.roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "false",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ],
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "basic",
+        "profile",
+        "roles",
+        "email"
+      ],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "document-expiry-tracker",
+      "name": "Document Expiry Tracker",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${DOCUMENTS_CLIENT_SECRET}",
+      "rootUrl": "${DOCUMENTS_URL}",
+      "baseUrl": "/",
+      "redirectUris": [
+        "${DOCUMENTS_URL}/auth/oidc/callback"
+      ],
+      "webOrigins": [],
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": false,
+      "fullScopeAllowed": true,
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${DOCUMENTS_URL}/"
+      },
+      "protocolMappers": [
+        {
+          "name": "client roles in tokens",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "document-expiry-tracker",
+            "claim.name": "resource_access.document-expiry-tracker.roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "false",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ],
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "basic",
+        "profile",
+        "roles",
+        "email"
+      ],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "employee-onboarding",
+      "name": "Employee Onboarding",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${ONBOARDING_CLIENT_SECRET}",
+      "rootUrl": "${ONBOARDING_URL}",
+      "baseUrl": "/",
+      "redirectUris": [
+        "${ONBOARDING_URL}/auth/oidc/callback"
+      ],
+      "webOrigins": [],
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": false,
+      "fullScopeAllowed": true,
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${ONBOARDING_URL}/"
+      },
+      "protocolMappers": [
+        {
+          "name": "client roles in tokens",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "employee-onboarding",
+            "claim.name": "resource_access.employee-onboarding.roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "false",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ],
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "basic",
+        "profile",
+        "roles",
+        "email"
+      ],
+      "optionalClientScopes": []
+    }
+  ],
+  "users": [
+    {
+      "username": "${SUITE_ADMIN_EMAIL}",
+      "email": "${SUITE_ADMIN_EMAIL}",
+      "emailVerified": true,
+      "firstName": "${SUITE_ADMIN_FIRST_NAME:Suite}",
+      "lastName": "${SUITE_ADMIN_LAST_NAME:Admin}",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SUITE_ADMIN_PASSWORD}",
+          "temporary": true
+        }
+      ],
+      "groups": [
+        "/Administrators"
+      ],
+      "clientRoles": {
+        "realm-management": [
+          "manage-users",
+          "view-users",
+          "query-users",
+          "query-groups",
+          "view-realm"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+# Reverse proxy for JSP Business Suite. Every module has its own host name; the addresses come from .env.
+# With https:// addresses Caddy gets and renews certificates automatically.
+{
+	admin off
+}
+
+(common) {
+	encode zstd gzip
+	header -Server
+	header -X-Powered-By
+}
+
+{$PORTAL_URL} {
+	import common
+	reverse_proxy portal:8080
+}
+
+{$AUTH_URL} {
+	import common
+	reverse_proxy keycloak:8080
+}
+
+{$CHECKLISTS_URL} {
+	import common
+	reverse_proxy checklists:3000
+}
+
+{$MEETINGS_URL} {
+	import common
+	reverse_proxy meetings:3000
+}
+
+{$BOOKING_URL} {
+	import common
+	reverse_proxy booking:8080
+}
+
+{$CONTRACTS_URL} {
+	import common
+	reverse_proxy contracts:8080
+}
+
+{$DOCUMENTS_URL} {
+	import common
+	reverse_proxy documents:8080
+}
+
+{$ONBOARDING_URL} {
+	import common
+	reverse_proxy onboarding:8080
+}
+
+{$QUOTES_URL} {
+	import common
+	reverse_proxy quotes:8080
+}
+
+{$CALENDAR_URL} {
+	import common
+	reverse_proxy calendar:8080
+}
+
+{$PRICELISTS_URL} {
+	import common
+	reverse_proxy pricelists:8080
+}
