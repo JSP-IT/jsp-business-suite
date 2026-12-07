@@ -6,12 +6,17 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-07
+
 ### Changed
 
+- The server apps go straight to single sign-on when they are opened directly, for example from a bookmark: a person signed in to the suite gets to the page they wanted without a click. After signing out the app's sign-in page stays, with a notice. This comes with the app versions that the suite's images `:0.2` now point to (document-expiry-tracker 0.2.2, the other server apps 0.2.1); `docker compose pull` and `docker compose up -d` take them into use.
+- The integration contract describes going straight to single sign-on, the sign-out notice and the loop guard, and the suite's sign-in check opens a deep page of every app directly.
 - The dashboard opens a server app, and the page behind each number, through the app's single sign-on, so a person signed in to the suite gets straight in without the app's own sign-in page.
 
 ### Fixed
 
+- `init` no longer writes a secret that starts with `-`, which command-line tools could take for an option. About one secret in 64 did.
 - A sign-in page left open too long, or opened before the dashboard restarted, no longer ends on "Sign-in did not succeed": the dashboard starts the sign-in again, and with the Keycloak session still valid the person is signed in without a question.
 
 ## [0.1.0] - 2026-12-06
@@ -33,5 +38,6 @@ First release.
 - Container image for `linux/amd64` and `linux/arm64` on GitHub Container Registry
   (`ghcr.io/jsp-it/jsp-business-suite`) and an installation bundle in every release.
 
-[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/JSP-IT/jsp-business-suite/releases/tag/v0.1.0

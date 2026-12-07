@@ -35,7 +35,7 @@ gofmt -l .                          # prints nothing
 go vet ./...
 go test -race ./...
 go run ./scripts/checklicenses      # after dependency changes: go run ./scripts/checklicenses -write
-python3 scripts/e2e_signin.py http://localhost:8480 admin@example.com '<password>' '<new password>' --app documents
+python3 scripts/e2e_signin.py --app documents -- http://localhost:8480 admin@example.com '<password>' '<new password>'
 ```
 
 ## Guidelines

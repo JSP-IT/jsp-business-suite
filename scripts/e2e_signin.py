@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """End-to-end check of a running suite: sign in to the dashboard through Keycloak like a browser does.
 
-Usage: e2e_signin.py PORTAL_URL EMAIL PASSWORD [NEW_PASSWORD] [--app ID ...]
+Usage: e2e_signin.py [--app ID ...] [--language LANG] -- PORTAL_URL EMAIL PASSWORD [NEW_PASSWORD]
 
 Signs in with EMAIL and PASSWORD (Keycloak asks a new password at the first sign-in; NEW_PASSWORD is then set),
-checks the dashboard and each tile's numbers, and with --app signs in to that app with the same Keycloak session.
+checks the dashboard and each tile's numbers, and with --app signs in to that app with the same Keycloak session,
+from the dashboard's link and by opening a deep page of the app directly.
 Host names under localhost resolve to this computer, as in browsers. Standard library only.
 """
 import argparse
 import html
 import http.cookiejar
+import json
 import re
 import socket
 import sys
@@ -60,6 +62,49 @@ class Browser:
             url = urllib.parse.urljoin(url, headers["Location"])
             status, headers, body = self.request(url)
         return url, status, body
+
+
+# A deep page in each server app, opened directly as from a bookmark. The web clients of checklists and meetings
+# ask /api/auth/status and go to single sign-on themselves; the other apps redirect on the server.
+DEEP_PAGES = {
+    "documents": ("/documents?status=expired", False),
+    "checklists": ("/checklists?status=overdue", True),
+    "meetings": ("/actions?mine=1", True),
+    "booking": ("/bookings", False),
+    "contracts": ("/deadlines?range=30", False),
+    "onboarding": ("/my-tasks", False),
+    "quotes": ("/quotes?status=Draft", False),
+}
+
+
+def follow_meta_refresh(b, url, status, body):
+    # Some apps finish sign-in on a page of their own that moves on with a meta refresh (a same-site navigation).
+    m = re.search(r'<meta http-equiv="refresh" content="\d+;\s*url=([^"]+)"', body, re.I)
+    if status == 200 and m:
+        return b.follow(urllib.parse.urljoin(url, html.unescape(m.group(1))))
+    return url, status, body
+
+
+def direct_visit(signed_in, app, base):
+    """Open a deep page of the app in a browser that has the Keycloak session but no app session yet."""
+    path, web_client = DEEP_PAGES[app]
+    b = Browser(signed_in.language)
+    for c in signed_in.jar:
+        if c.domain.lstrip(".").startswith("auth."):
+            b.jar.set_cookie(c)
+    url, status, body = b.follow(base + path)
+    if web_client:
+        _, _, raw = b.request(base + "/api/auth/status")
+        s = json.loads(raw)
+        if s.get("user") or not s.get("ssoAuto"):
+            fail(f"{app} does not send a direct visit to single sign-on: {raw[:200]}")
+        url, status, body = b.follow(base + "/auth/oidc/login?next=" + urllib.parse.quote(path, safe=""))
+    url, status, body = follow_meta_refresh(b, url, status, body)
+    if status != 200 or url != base + path:
+        fail(f"a direct visit to {app}{path} ended at {url} (status {status})", body)
+    if web_client and not json.loads(b.request(base + "/api/auth/status")[2]).get("user"):
+        fail(f"a direct visit to {app}{path} did not sign in")
+    print(f"  a direct visit signs in to {app}: {path}")
 
 
 def text(body):
@@ -123,10 +168,7 @@ def main():
         if not link:
             fail(f"the dashboard has no single sign-on link to {app}", dashboard)
         url, status, body = b.follow(html.unescape(link.group(1)))
-        # Some apps finish on a page of their own that moves on with a meta refresh (a same-site navigation).
-        m = re.search(r'<meta http-equiv="refresh" content="\d+;\s*url=([^"]+)"', body, re.I)
-        if status == 200 and m:
-            url, status, body = b.follow(urllib.parse.urljoin(url, html.unescape(m.group(1))))
+        url, status, body = follow_meta_refresh(b, url, status, body)
         if status != 200 or not url.startswith(base + "/"):
             fail(f"single sign-on to {app} ended at {url} (status {status})", body)
         # Signed in: the app's start page opens without sending the browser to a sign-in page.
@@ -134,6 +176,8 @@ def main():
         if status != 200 or "/login" in url or "/auth/" in url:
             fail(f"{app} did not keep the session: {url} (status {status})", body)
         print(f"  signed in to {app}: {url}")
+        if app in DEEP_PAGES:
+            direct_visit(b, app, base)
     print("OK")
 
 

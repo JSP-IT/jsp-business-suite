@@ -30,6 +30,19 @@ func parse(t *testing.T, s string) map[string]string {
 	return m
 }
 
+func TestSecretNeverStartsWithDash(t *testing.T) {
+	// About one random secret in 64 would start with "-" without the guard.
+	for range 2000 {
+		s, err := Secret()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(s) != 43 || strings.HasPrefix(s, "-") {
+			t.Fatalf("bad secret %q", s)
+		}
+	}
+}
+
 func TestLocalDefaults(t *testing.T) {
 	var b strings.Builder
 	if err := Write(&b, Options{}, time.Date(2026, 12, 6, 0, 0, 0, 0, time.UTC)); err != nil {
