@@ -106,6 +106,10 @@ services:
       ONBOARDING_CLIENT_SECRET: ${ONBOARDING_CLIENT_SECRET}
       QUOTES_URL: ${QUOTES_URL}
       QUOTES_CLIENT_SECRET: ${QUOTES_CLIENT_SECRET}
+      CALENDAR_URL: ${CALENDAR_URL}
+      CALENDAR_CLIENT_SECRET: ${CALENDAR_CLIENT_SECRET}
+      PRICELISTS_URL: ${PRICELISTS_URL}
+      PRICELISTS_CLIENT_SECRET: ${PRICELISTS_CLIENT_SECRET}
     volumes:
       - ./keycloak:/opt/keycloak/data/import:ro
     networks: [suite]
@@ -147,7 +151,9 @@ services:
       QUOTES_URL: ${QUOTES_URL}
       QUOTES_INTERNAL_URL: http://quotes:8080
       CALENDAR_URL: ${CALENDAR_URL}
+      CALENDAR_INTERNAL_URL: http://calendar:8080
       PRICELISTS_URL: ${PRICELISTS_URL}
+      PRICELISTS_INTERNAL_URL: http://pricelists:8080
     volumes:
       - portal-data:/data
 
@@ -174,7 +180,7 @@ services:
       PUBLIC_URL: ${CHECKLISTS_URL}
       COOKIE_SECURE: ${SUITE_HTTPS:-false}
       TRUST_PROXY: "true"
-      TZ: Europe/Helsinki
+      TZ: ${SUITE_TIME_ZONE:-Europe/Helsinki}
     volumes:
       - checklists-data:/data
 
@@ -188,7 +194,7 @@ services:
       PUBLIC_URL: ${MEETINGS_URL}
       COOKIE_SECURE: ${SUITE_HTTPS:-false}
       TRUST_PROXY: "true"
-      TZ: Europe/Helsinki
+      TZ: ${SUITE_TIME_ZONE:-Europe/Helsinki}
     volumes:
       - meetings-data:/data
 
@@ -284,14 +290,31 @@ services:
       - quotes-data:/data
 
   calendar:
-    image: ghcr.io/jsp-it/business-calendar:0.1
-    restart: unless-stopped
-    networks: [suite]
+    <<: *app
+    image: ghcr.io/jsp-it/business-calendar:0.2
+    environment:
+      <<: *oidc
+      OIDC_CLIENT_ID: business-calendar
+      OIDC_CLIENT_SECRET: ${CALENDAR_CLIENT_SECRET}
+      PUBLIC_URL: ${CALENDAR_URL}
+      COOKIE_SECURE: ${SUITE_HTTPS:-false}
+      TRUST_PROXY: "true"
+      TZ: ${SUITE_TIME_ZONE:-Europe/Helsinki}
+    volumes:
+      - calendar-data:/data
 
   pricelists:
-    image: ghcr.io/jsp-it/price-list-builder:0.1
-    restart: unless-stopped
-    networks: [suite]
+    <<: *app
+    image: ghcr.io/jsp-it/price-list-builder:0.2
+    environment:
+      <<: *oidc
+      OIDC_CLIENT_ID: price-list-builder
+      OIDC_CLIENT_SECRET: ${PRICELISTS_CLIENT_SECRET}
+      PUBLIC_URL: ${PRICELISTS_URL}
+      COOKIE_SECURE: ${SUITE_HTTPS:-false}
+      TZ: ${SUITE_TIME_ZONE:-Europe/Helsinki}
+    volumes:
+      - pricelists-data:/data
 
 networks:
   suite:
@@ -308,3 +331,5 @@ volumes:
   contracts-data:
   onboarding-data:
   quotes-data:
+  calendar-data:
+  pricelists-data:

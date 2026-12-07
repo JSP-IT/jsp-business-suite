@@ -7,8 +7,6 @@ type Kind int
 const (
 	// Server modules run in the suite, sign people in through Keycloak and report a summary.
 	Server Kind = iota
-	// Browser modules are served by the suite but keep their data in the browser.
-	Browser
 	// Download modules are desktop or mobile apps that people install themselves.
 	Download
 )
@@ -49,8 +47,8 @@ var All = []Module{
 	{ID: "documents", Repo: "document-expiry-tracker", Name: "Document Expiry Tracker", Monogram: "DE", Kind: Server},
 	{ID: "onboarding", Repo: "employee-onboarding", Name: "Employee Onboarding", Monogram: "EO", Kind: Server},
 	{ID: "quotes", Repo: "quotation-calculator", Name: "Quotation Calculator", Monogram: "QC", Kind: Server},
-	{ID: "calendar", Repo: "business-calendar", Name: "Business Calendar", Monogram: "CA", Kind: Browser},
-	{ID: "pricelists", Repo: "price-list-builder", Name: "Price List Builder", Monogram: "PL", Kind: Browser},
+	{ID: "calendar", Repo: "business-calendar", Name: "Business Calendar", Monogram: "CA", Kind: Server},
+	{ID: "pricelists", Repo: "price-list-builder", Name: "Price List Builder", Monogram: "PL", Kind: Server},
 	{ID: "expenses", Repo: "expense-calculator", Name: "Expense Calculator", Monogram: "EC", Kind: Download, Platforms: "Windows, macOS, Linux"},
 	{ID: "csvtoolbox", Repo: "csv-excel-toolbox", Name: "CSV Excel Toolbox", Monogram: "CX", Kind: Download, Platforms: "Windows, macOS, Linux"},
 	{ID: "stock", Repo: "stock-counter", Name: "Stock Counter", Monogram: "SC", Kind: Download, Platforms: "Android"},

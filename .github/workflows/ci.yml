@@ -79,7 +79,7 @@ jobs:
           set -a; . ./.env; set +a
           # Options first and "--" before the positional arguments, so a password is never read as an option.
           python3 scripts/e2e_signin.py \
-            --app documents --app checklists --app meetings --app booking --app contracts --app onboarding --app quotes \
+            --app documents --app checklists --app meetings --app booking --app contracts --app onboarding --app quotes --app calendar --app pricelists \
             -- http://localhost:8480 "$SUITE_ADMIN_EMAIL" "$SUITE_ADMIN_PASSWORD" "ci-$(openssl rand -hex 12)"
       - name: Logs
         if: failure()

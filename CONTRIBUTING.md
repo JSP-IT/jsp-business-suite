@@ -43,7 +43,8 @@ python3 scripts/e2e_signin.py --app documents -- http://localhost:8480 admin@exa
 - **The integration contract** ([docs/integration.md](docs/integration.md)) is shared with every app. Changes to it
   need a new contract version and must stay compatible with the released apps.
 - **The realm** in `keycloak/jsp-suite-realm.json` is imported only on the first start. Changes to it reach new
-  installations only; describe in the changelog what existing installations must change by hand.
+  installations only. A new app's client goes into `keycloak/upgrade.sh` too, which adds it to existing
+  installations; describe in the changelog anything else they must change by hand.
 - **Texts:** add every new text to both languages in `internal/i18n`. Tests check that the keys match.
 - **No inline styles or scripts:** the Content Security Policy blocks them. Use classes in
   `internal/web/static/app.css` and `app.js`. The dashboard must keep working without JavaScript.

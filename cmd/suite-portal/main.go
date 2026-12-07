@@ -47,10 +47,12 @@ func main() {
 		err = healthcheck()
 	case "init":
 		err = initEnv(args, os.Stdout, os.Stderr)
+	case "env-update":
+		err = updateEnv(args, os.Stdin, os.Stdout, os.Stderr)
 	case "version", "--version", "-v":
 		fmt.Println(version)
 	default:
-		err = fmt.Errorf("unknown command %q (use serve, healthcheck, init or version)", cmd)
+		err = fmt.Errorf("unknown command %q (use serve, healthcheck, init, env-update or version)", cmd)
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "suite-portal:", err)
@@ -160,4 +162,21 @@ func initEnv(args []string, stdout, stderr io.Writer) error {
 		return fmt.Errorf("unexpected arguments: %v", fs.Args())
 	}
 	return envinit.Write(stdout, o, time.Now())
+}
+
+// updateEnv reads an existing .env on stdin and writes the settings it lacks, to be appended to it.
+func updateEnv(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
+	if len(args) > 0 {
+		return fmt.Errorf("unexpected arguments: %v (env-update reads .env on stdin)", args)
+	}
+	n, err := envinit.Update(stdin, stdout, time.Now())
+	if err != nil {
+		return err
+	}
+	if n == 0 {
+		fmt.Fprintln(stderr, "suite-portal: .env has every setting; nothing to add")
+	} else {
+		fmt.Fprintf(stderr, "suite-portal: %d settings to add\n", n)
+	}
+	return nil
 }

@@ -37,7 +37,7 @@ jobs:
           name="jsp-business-suite-${GITHUB_REF_NAME}"
           mkdir -p "stage/$name/keycloak" "stage/$name/docs" dist
           cp compose.yaml Caddyfile README.md LICENSE CHANGELOG.md THIRD_PARTY_LICENSES.txt "stage/$name/"
-          cp keycloak/jsp-suite-realm.json "stage/$name/keycloak/"
+          cp keycloak/jsp-suite-realm.json keycloak/upgrade.sh "stage/$name/keycloak/"
           cp docs/*.md "stage/$name/docs/"
           tar -C stage -czf "dist/$name.tar.gz" "$name"
           (cd stage && zip -qr "../dist/$name.zip" "$name")

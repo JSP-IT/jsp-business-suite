@@ -63,7 +63,8 @@ func TestLocalDefaults(t *testing.T) {
 	}
 	secrets := []string{"SUITE_ADMIN_PASSWORD", "KEYCLOAK_ADMIN_PASSWORD", "KEYCLOAK_DB_PASSWORD", "PORTAL_CLIENT_SECRET",
 		"CHECKLISTS_CLIENT_SECRET", "MEETINGS_CLIENT_SECRET", "BOOKING_CLIENT_SECRET", "CONTRACTS_CLIENT_SECRET",
-		"DOCUMENTS_CLIENT_SECRET", "ONBOARDING_CLIENT_SECRET", "QUOTES_CLIENT_SECRET"}
+		"DOCUMENTS_CLIENT_SECRET", "ONBOARDING_CLIENT_SECRET", "QUOTES_CLIENT_SECRET", "CALENDAR_CLIENT_SECRET",
+		"PRICELISTS_CLIENT_SECRET"}
 	seen := map[string]bool{}
 	for _, k := range secrets {
 		if len(m[k]) < 40 || seen[m[k]] {
@@ -120,6 +121,48 @@ func TestInvalidOptions(t *testing.T) {
 		}
 		if b.Len() != 0 {
 			t.Errorf("wrote output for %+v", o)
+		}
+	}
+}
+
+func TestUpdate(t *testing.T) {
+	day := time.Date(2026, 12, 7, 0, 0, 0, 0, time.UTC)
+	var full strings.Builder
+	if err := Write(&full, Options{Domain: "apps.example.com", HTTPS: true, AdminEmail: "it@example.com", Organization: "Example Oy"}, day); err != nil {
+		t.Fatal(err)
+	}
+	// A file from an earlier release: no time zone and no secrets for the apps that joined later.
+	var old []string
+	for line := range strings.SplitSeq(full.String(), "\n") {
+		if !strings.HasPrefix(line, "SUITE_TIME_ZONE=") && !strings.HasPrefix(line, "CALENDAR_CLIENT_SECRET=") &&
+			!strings.HasPrefix(line, "PRICELISTS_CLIENT_SECRET=") {
+			old = append(old, line)
+		}
+	}
+	oldFile := strings.Join(old, "\n")
+	var add strings.Builder
+	// Edited on Windows: a byte order mark and CRLF line ends.
+	n, err := Update(strings.NewReader("\ufeff"+strings.ReplaceAll(oldFile, "\n", "\r\n")), &add, day)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := parse(t, add.String())
+	if n != 3 || len(m) != 3 || m["SUITE_TIME_ZONE"] != "Europe/Helsinki" || len(m["CALENDAR_CLIENT_SECRET"]) != 43 ||
+		len(m["PRICELISTS_CLIENT_SECRET"]) != 43 || m["CALENDAR_CLIENT_SECRET"] == m["PRICELISTS_CLIENT_SECRET"] {
+		t.Fatalf("added %d: %q", n, add.String())
+	}
+	// Appending the output completes the file; the secrets already there are kept.
+	merged := parse(t, oldFile+add.String())
+	if want := parse(t, full.String()); merged["QUOTES_CLIENT_SECRET"] != want["QUOTES_CLIENT_SECRET"] || len(merged) != len(want) {
+		t.Errorf("merged file has %d settings, want %d", len(merged), len(want))
+	}
+	add.Reset()
+	if n, err := Update(strings.NewReader(full.String()), &add, day); err != nil || n != 0 || add.Len() != 0 {
+		t.Errorf("complete file: %d %v %q", n, err, add.String())
+	}
+	for _, bad := range []string{"", "FOO=bar\n", "SUITE_DOMAIN=x\nSUITE_PORT=abc\n", "S\x00U\x00"} {
+		if _, err := Update(strings.NewReader(bad), &add, day); err == nil {
+			t.Errorf("accepted %q", bad)
 		}
 	}
 }

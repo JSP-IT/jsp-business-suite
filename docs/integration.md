@@ -22,11 +22,10 @@ The suite serves every module on its own host name under one base domain (`SUITE
 | `contracts.SUITE_DOMAIN` | contract-reminder |
 | `documents.SUITE_DOMAIN` | document-expiry-tracker |
 | `onboarding.SUITE_DOMAIN` | employee-onboarding |
-| `calendar.SUITE_DOMAIN` | business-calendar (browser only) |
-| `pricelists.SUITE_DOMAIN` | price-list-builder (browser only) |
+| `calendar.SUITE_DOMAIN` | business-calendar |
+| `pricelists.SUITE_DOMAIN` | price-list-builder |
 
-Apps always run at the root of their host, so no app needs sub-path support. Each app keeps its own cookies and,
-for the browser-only apps, its own browser storage.
+Apps always run at the root of their host, so no app needs sub-path support. Each app keeps its own cookies.
 
 Inside the Compose network every host name above is a network alias of the reverse proxy. An app therefore
 reaches Keycloak at the same issuer URL as the browser, and the issuer in tokens always matches.
@@ -41,7 +40,7 @@ The names are the same in every app, whatever its framework.
 | `OIDC_CLIENT_ID` | The app's client id. In the suite this is the repository name, e.g. `contract-reminder`. |
 | `OIDC_CLIENT_SECRET`, `OIDC_CLIENT_SECRET_FILE` | Client secret (confidential client), or a file that holds it. |
 | `OIDC_PROVIDER_NAME` | Optional name on the sign-in button, e.g. `JSP Business Suite`. Default: a translated "single sign-on". |
-| `AUTH_LOCAL_LOGIN` | `true` (default) or `false`. With `false`, and single sign-on on, the app has no password sign-in, no first-run setup page and no password management: people are managed in Keycloak. |
+| `AUTH_LOCAL_LOGIN` | `true` (default) or `false`. With `false`, and single sign-on on, the app has no password sign-in, no first-run setup page and no password management: people are managed in Keycloak. An app that has no password sign-in at all ignores it. |
 | `SUITE_URL` | Optional URL of the suite dashboard. When set, the app shows a link back to it. |
 
 Each app also has a setting for its own public base URL (its existing one, such as `APP_URL` or `BASE_URL`). The

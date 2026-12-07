@@ -119,6 +119,28 @@
         {
           "name": "admin"
         }
+      ],
+      "business-calendar": [
+        {
+          "name": "viewer"
+        },
+        {
+          "name": "editor"
+        },
+        {
+          "name": "admin"
+        }
+      ],
+      "price-list-builder": [
+        {
+          "name": "viewer"
+        },
+        {
+          "name": "editor"
+        },
+        {
+          "name": "admin"
+        }
       ]
     }
   },
@@ -149,6 +171,12 @@
           "admin"
         ],
         "suite-portal": [
+          "admin"
+        ],
+        "business-calendar": [
+          "admin"
+        ],
+        "price-list-builder": [
           "admin"
         ]
       },
@@ -181,6 +209,12 @@
         ],
         "suite-portal": [
           "user"
+        ],
+        "business-calendar": [
+          "editor"
+        ],
+        "price-list-builder": [
+          "editor"
         ]
       },
       "subGroups": []
@@ -212,6 +246,12 @@
         ],
         "suite-portal": [
           "user"
+        ],
+        "business-calendar": [
+          "viewer"
+        ],
+        "price-list-builder": [
+          "viewer"
         ]
       },
       "subGroups": []
@@ -616,6 +656,110 @@
           "config": {
             "usermodel.clientRoleMapping.clientId": "employee-onboarding",
             "claim.name": "resource_access.employee-onboarding.roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "false",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ],
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "basic",
+        "profile",
+        "roles",
+        "email"
+      ],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "business-calendar",
+      "name": "Business Calendar",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${CALENDAR_CLIENT_SECRET}",
+      "rootUrl": "${CALENDAR_URL}",
+      "baseUrl": "/",
+      "redirectUris": [
+        "${CALENDAR_URL}/auth/oidc/callback"
+      ],
+      "webOrigins": [],
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": false,
+      "fullScopeAllowed": true,
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${CALENDAR_URL}/"
+      },
+      "protocolMappers": [
+        {
+          "name": "client roles in tokens",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "business-calendar",
+            "claim.name": "resource_access.business-calendar.roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "false",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ],
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "basic",
+        "profile",
+        "roles",
+        "email"
+      ],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "price-list-builder",
+      "name": "Price List Builder",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${PRICELISTS_CLIENT_SECRET}",
+      "rootUrl": "${PRICELISTS_URL}",
+      "baseUrl": "/",
+      "redirectUris": [
+        "${PRICELISTS_URL}/auth/oidc/callback"
+      ],
+      "webOrigins": [],
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": false,
+      "fullScopeAllowed": true,
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${PRICELISTS_URL}/"
+      },
+      "protocolMappers": [
+        {
+          "name": "client roles in tokens",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "price-list-builder",
+            "claim.name": "resource_access.price-list-builder.roles",
             "multivalued": "true",
             "jsonType.label": "String",
             "id.token.claim": "true",

@@ -130,7 +130,7 @@ func newTestEnv(t *testing.T) *testEnv {
 	o := &fakeOIDC{exchangeOK: true, tokens: &auth.Tokens{
 		AccessToken: "at", RefreshToken: "rt", IDToken: "idt", Expiry: time.Now().Add(5 * time.Minute),
 		Subject: "sub-1", Name: "Maija Meikäläinen", Email: "maija@example.com",
-		Roles: map[string][]string{"suite-portal": {"user"}, "contract-reminder": {"editor"}, "document-expiry-tracker": {"viewer"}},
+		Roles: map[string][]string{"suite-portal": {"user"}, "contract-reminder": {"editor"}, "document-expiry-tracker": {"viewer"}, "business-calendar": {"viewer"}},
 	}}
 	s := &fakeSummaries{byURL: map[string]*summary.Summary{
 		"http://contracts:8080": {Contract: 1, Items: []summary.Item{
@@ -283,8 +283,8 @@ func TestSignInAndDashboard(t *testing.T) {
 	if resp, _ := b.get("/summary/quotes"); resp.StatusCode != http.StatusNotFound {
 		t.Errorf("summary of an app without a role: %d", resp.StatusCode)
 	}
-	if resp, _ := b.get("/summary/calendar"); resp.StatusCode != http.StatusNotFound {
-		t.Errorf("summary of a browser module: %d", resp.StatusCode)
+	if resp, _ := b.get("/summary/expenses"); resp.StatusCode != http.StatusNotFound {
+		t.Errorf("summary of a download: %d", resp.StatusCode)
 	}
 	e.sums.errs["https://documents.example.test"] = summary.ErrForbidden
 	e.sums.byURL["https://documents.example.test"] = nil

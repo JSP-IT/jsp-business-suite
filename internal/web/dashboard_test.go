@@ -122,12 +122,13 @@ func TestCustomize(t *testing.T) {
 		t.Errorf("feed asked %v", e.feeds.calls)
 	}
 	post("feed-off", "contracts")
+	post("feed-off", "calendar")
 	if _, body := b.get("/"); strings.Contains(body, `data-feed=`) {
 		t.Error("the feed is shown with every app left out")
 	}
-	// A browser tool has no feed.
-	if resp := post("feed-on", "calendar"); resp.StatusCode != http.StatusBadRequest {
-		t.Errorf("feed for a browser tool: %d", resp.StatusCode)
+	// A download has no feed.
+	if resp := post("feed-on", "expenses"); resp.StatusCode != http.StatusBadRequest {
+		t.Errorf("feed for a download: %d", resp.StatusCode)
 	}
 	// Apps the person cannot use, unknown actions and a wrong CSRF token are refused.
 	if resp := post("hide", "quotes"); resp.StatusCode != http.StatusBadRequest {

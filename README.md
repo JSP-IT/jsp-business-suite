@@ -40,8 +40,8 @@ automatic HTTPS. Finnish and English.
 | [Document Expiry Tracker](https://github.com/JSP-IT/document-expiry-tracker) | `documents.<domain>` | Certificates, permits, inspections and insurance that expire. |
 | [Employee Onboarding](https://github.com/JSP-IT/employee-onboarding) | `onboarding.<domain>` | Onboarding plans, tasks and confirmations for new employees. |
 | [Quotation Calculator](https://github.com/JSP-IT/quotation-calculator) | `quotes.<domain>` | Quotations with margins, discounts and VAT. |
-| [Business Calendar](https://github.com/JSP-IT/business-calendar) | `calendar.<domain>` | The business year on a planning wheel. Keeps its data in the browser. |
-| [Price List Builder](https://github.com/JSP-IT/price-list-builder) | `pricelists.<domain>` | Branded price lists. Keeps its data in the browser. |
+| [Business Calendar](https://github.com/JSP-IT/business-calendar) | `calendar.<domain>` | The business year on a planning wheel, with deadlines and who is responsible. |
+| [Price List Builder](https://github.com/JSP-IT/price-list-builder) | `pricelists.<domain>` | Branded product and service price lists as PDF. |
 | Sign-in (Keycloak) | `auth.<domain>` | Single sign-on, users, groups and passwords. |
 
 The dashboard also links to the desktop and mobile apps
@@ -79,8 +79,7 @@ Every app is also a standalone open-source product. The suite runs their publish
   choose which apps appear under Today. The choices are saved in the dashboard's own small database and follow
   the person to every device. An administrator can make their layout the default for everyone.
 - **Separate data.** Every app keeps its own database in its own Docker volume. Apps never read each other's data.
-- **One host name per app.** Each app runs at the root of its own host, keeps its own cookies and, for the
-  browser-only apps, its own browser storage.
+- **One host name per app.** Each app runs at the root of its own host and keeps its own cookies.
 
 The [integration contract](docs/integration.md) describes exactly what an app implements to join the suite.
 
@@ -125,11 +124,11 @@ To add a person:
    sign-in.
 3. **Groups → Join group.** Choose one of the groups below.
 
-| Group | Dashboard | Checklists | Meetings | Booking | Contracts | Documents | Onboarding | Quotes |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Staff** | user | employee | editor | employee | viewer | viewer | employee | user |
-| **Managers** | user | manager | editor | employee | editor | editor | supervisor | user |
-| **Administrators** | admin | admin | admin | admin | admin | admin | admin | admin |
+| Group | Dashboard | Checklists | Meetings | Booking | Contracts | Documents | Onboarding | Quotes | Calendar | Price lists |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Staff** | user | employee | editor | employee | viewer | viewer | employee | user | viewer | viewer |
+| **Managers** | user | manager | editor | employee | editor | editor | supervisor | user | editor | editor |
+| **Administrators** | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin |
 
 For anything else, give a person client roles directly: **Users → (person) → Role mapping → Assign role → Filter
 by clients**. Each app's roles are listed under its client, for example `contract-reminder` has `viewer`, `editor`
@@ -208,6 +207,22 @@ layouts (`portal-data`) and the proxy's certificates. Back up `.env` too: it hol
 
 To upgrade, download the new release's bundle, keep your `.env`, read the [changelog](CHANGELOG.md) and run
 `docker compose pull && docker compose up -d`. Each app migrates its own database on start.
+
+When a release adds apps to the suite, the changelog says so. They also need settings in `.env` and a client in
+Keycloak, whose realm was imported only on the first start. Add them in the suite's folder:
+
+```bash
+# Appends the missing settings, with fresh client secrets, to .env
+docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.3 env-update < .env >> .env
+docker compose pull && docker compose up -d
+# Adds the missing clients and their roles to Keycloak; clients that exist are left as they are
+docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh
+```
+
+On Windows PowerShell, run the first command through `cmd`:
+`cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.3 env-update < .env >> .env"`. The script signs in
+as Keycloak's own administrator (`KEYCLOAK_ADMIN_USER` and `KEYCLOAK_ADMIN_PASSWORD` in `.env`); if you have
+changed that password in Keycloak, pass the new one with `docker compose exec -e KC_ADMIN_PASSWORD=... keycloak ...`.
 
 ## Dashboard configuration
 
