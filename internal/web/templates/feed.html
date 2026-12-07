@@ -18,8 +18,8 @@
 {{with .Missing}}<p class="muted small">{{t $.Lang "feed.missing" (join . ", ")}}</p>{{end}}
 {{end}}{{with .Message}}<p class="muted">{{t $.Lang .}}</p>{{end}}{{end}}
 
-{{define "feeditem"}}{{with .Row}}<li class="feed-item m-{{.Module}} tone-{{.Tone}}">
-  <span class="when">{{if .Clock}}<time datetime="{{.Time.Format "2006-01-02T15:04:05Z07:00"}}">{{.Clock}}</time>{{if .EndClock}}–{{.EndClock}}{{end}}{{end}}</span>
+{{define "feeditem"}}{{with .Row}}<li class="feed-item m-{{.Module}} tone-{{.Tone}}{{if not .Clock}} no-time{{end}}">
+  {{if .Clock}}<span class="when"><time datetime="{{.Time.Format "2006-01-02T15:04:05Z07:00"}}">{{.Clock}}</time>{{if .EndClock}}–{{.EndClock}}{{end}}</span>{{end}}
   <span class="chip" title="{{.Name}}" aria-hidden="true">{{.Monogram}}</span>
   <span class="what">
     {{if .Link}}<a href="{{.Link}}">{{.Title}}</a>{{else}}{{.Title}}{{end}}<span class="visually-hidden"> · {{.Name}}</span>{{if or (eq .Tone "warning") (eq .Tone "danger") (eq .Tone "good")}}<span class="visually-hidden"> ({{t $.Lang (print "tone." .Tone)}})</span>{{end}}

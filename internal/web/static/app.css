@@ -162,11 +162,12 @@ h3 a:hover { text-decoration: underline; }
 .feed-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
 .feed-item {
   --tile: hsl(var(--hue, 220) var(--tile-s) var(--tile-l));
-  display: grid; grid-template-columns: 4.6rem 1.9rem 1fr; gap: .5rem; align-items: start;
+  display: grid; grid-template-columns: 6.3rem 1.9rem minmax(0, 1fr); gap: .5rem; align-items: start;
   padding: .35rem .5rem; border-radius: 8px;
 }
+.feed-item.no-time { grid-template-columns: 1.9rem minmax(0, 1fr); }
 .feed-item.tone-neutral { background: transparent; }
-.feed-item .when { font-variant-numeric: tabular-nums; color: inherit; opacity: .85; font-size: .92rem; padding-top: .1rem; }
+.feed-item .when { font-variant-numeric: tabular-nums; white-space: nowrap; color: inherit; opacity: .85; font-size: .92rem; padding-top: .1rem; }
 .feed-item .chip {
   width: 1.9rem; height: 1.5rem; border-radius: 6px; display: grid; place-items: center; font-size: .7rem;
   font-weight: 700; background: var(--tile); color: #fff;
