@@ -1,0 +1,55 @@
+{{define "title"}}{{t .Lang "customize.title"}} · {{t .Lang "suite.name"}}{{end}}
+{{define "content"}}
+<div class="intro">
+  <div>
+    <h1>{{t .Lang "customize.title"}}</h1>
+    <p class="lead">{{t .Lang "customize.lead"}}</p>
+  </div>
+  <a class="button" href="/">{{t .Lang "customize.done"}}</a>
+</div>
+
+{{with .Done}}<p class="notice" role="status">{{t $.Lang .}}</p>{{end}}
+
+{{range .Groups}}
+<section class="customize" aria-labelledby="g-{{.Title}}">
+  <h2 id="g-{{.Title}}">{{t $.Lang .Title}}</h2>
+  <ol class="rows">
+    {{range .Rows}}
+    <li class="row m-{{.ID}}{{if .Hidden}} is-hidden{{end}}" id="row-{{.ID}}">
+      <span class="mono" aria-hidden="true">{{.Monogram}}</span>
+      <span class="row-name">{{.Name}}{{if .Hidden}} <span class="badge">{{t $.Lang "customize.hidden"}}</span>{{end}}{{if and .CanFeed .InFeed (not .Hidden)}} <span class="badge soft">{{t $.Lang "customize.in_feed"}}</span>{{end}}</span>
+      <form method="post" action="/customize" class="row-actions">
+        <input type="hidden" name="csrf" value="{{$.Session.CSRF}}">
+        <input type="hidden" name="module" value="{{.ID}}">
+        <button type="submit" name="action" value="up" class="button small secondary" aria-label="{{t $.Lang "customize.up_app" .Name}}"{{if .First}} disabled{{end}}>{{t $.Lang "customize.up"}}</button>
+        <button type="submit" name="action" value="down" class="button small secondary" aria-label="{{t $.Lang "customize.down_app" .Name}}"{{if .Last}} disabled{{end}}>{{t $.Lang "customize.down"}}</button>
+        {{if .Hidden}}<button type="submit" name="action" value="show" class="button small secondary" aria-label="{{t $.Lang "customize.show_app" .Name}}">{{t $.Lang "customize.show"}}</button>
+        {{else}}<button type="submit" name="action" value="hide" class="button small secondary" aria-label="{{t $.Lang "customize.hide_app" .Name}}">{{t $.Lang "customize.hide"}}</button>{{end}}
+        {{if .CanFeed}}{{if .InFeed}}<button type="submit" name="action" value="feed-off" class="button small secondary">{{t $.Lang "customize.feed_off"}}</button>
+        {{else}}<button type="submit" name="action" value="feed-on" class="button small secondary">{{t $.Lang "customize.feed_on"}}</button>{{end}}{{end}}
+      </form>
+    </li>
+    {{end}}
+  </ol>
+</section>
+{{end}}
+
+{{if .Custom}}
+<form method="post" action="/customize" class="actions">
+  <input type="hidden" name="csrf" value="{{.Session.CSRF}}">
+  <button type="submit" name="action" value="reset" class="button secondary">{{t .Lang "customize.reset"}}</button>
+</form>
+{{end}}
+
+{{if .IsAdmin}}
+<section aria-labelledby="admin-title">
+  <h2 id="admin-title">{{t .Lang "customize.admin"}}</h2>
+  <p class="muted">{{t .Lang "customize.admin.lead"}}</p>
+  <form method="post" action="/customize" class="actions">
+    <input type="hidden" name="csrf" value="{{.Session.CSRF}}">
+    <button type="submit" name="action" value="save-default" class="button secondary">{{t .Lang "customize.save_default"}}</button>
+    {{if .HasDefault}}<button type="submit" name="action" value="clear-default" class="button secondary">{{t .Lang "customize.clear_default"}}</button>{{end}}
+  </form>
+</section>
+{{end}}
+{{end}}

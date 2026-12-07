@@ -20,10 +20,13 @@ import (
 	"strconv"
 	"syscall"
 	"time"
+	_ "time/tzdata" // time zones without relying on the image
 
 	"github.com/JSP-IT/jsp-business-suite/internal/auth"
 	"github.com/JSP-IT/jsp-business-suite/internal/config"
 	"github.com/JSP-IT/jsp-business-suite/internal/envinit"
+	"github.com/JSP-IT/jsp-business-suite/internal/feed"
+	"github.com/JSP-IT/jsp-business-suite/internal/store"
 	"github.com/JSP-IT/jsp-business-suite/internal/summary"
 	"github.com/JSP-IT/jsp-business-suite/internal/web"
 )
@@ -73,7 +76,13 @@ func serve() error {
 	provider := &auth.Provider{Issuer: cfg.Issuer, ClientID: cfg.ClientID, ClientSecret: cfg.ClientSecret,
 		RedirectURL: cfg.PublicURL + "/auth/oidc/callback", HTTPClient: httpClient}
 	sessions := auth.NewStore(cfg.SessionIdle, cfg.SessionMax)
-	srv, err := web.New(cfg, provider, sessions, &summary.Client{HTTP: httpClient, Timeout: 4 * time.Second}, log, version)
+	st, err := store.Open(cfg.DatabasePath)
+	if err != nil {
+		return fmt.Errorf("database %s: %w", cfg.DatabasePath, err)
+	}
+	defer st.Close()
+	srv, err := web.New(cfg, provider, sessions, &summary.Client{HTTP: httpClient, Timeout: 4 * time.Second},
+		&feed.Client{HTTP: httpClient, Timeout: 4 * time.Second}, st, log, version)
 	if err != nil {
 		return err
 	}
@@ -143,6 +152,7 @@ func initEnv(args []string, stdout, stderr io.Writer) error {
 	fs.StringVar(&o.AdminEmail, "admin-email", "", "email of the first suite administrator (default admin@example.com for localhost)")
 	fs.StringVar(&o.Language, "language", "fi", "default language: fi or en")
 	fs.StringVar(&o.Organization, "organization", "", "organization name shown in the dashboard header")
+	fs.StringVar(&o.TimeZone, "time-zone", "Europe/Helsinki", "time zone that defines \"today\" on the dashboard")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}

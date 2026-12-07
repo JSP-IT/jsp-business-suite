@@ -4,14 +4,29 @@
     <h1>{{t .Lang "home.greeting" .Name}}</h1>
     <p class="lead">{{t .Lang "home.lead"}}</p>
   </div>
-  {{if and .IsAdmin .UsersURL}}<a class="button secondary" href="{{.UsersURL}}">{{t .Lang "nav.manage_users"}}</a>{{end}}
+  <div class="intro-actions">
+    <a class="button secondary" href="/customize">{{t .Lang "home.customize"}}</a>
+    {{if and .IsAdmin .UsersURL}}<a class="button secondary" href="{{.UsersURL}}">{{t .Lang "nav.manage_users"}}</a>{{end}}
+  </div>
 </div>
 
+{{if .ShowFeed}}
+<section class="today" aria-labelledby="today-title">
+  <h2 id="today-title">{{t .Lang "home.feed"}} <span class="date">{{.Today}}</span></h2>
+  <div class="feed" data-feed="/feed" aria-live="polite">
+    <p class="muted js-only">{{t .Lang "summary.loading"}}</p>
+    <p class="no-js"><a href="/today">{{t .Lang "home.feed.open"}}</a></p>
+  </div>
+</section>
+{{end}}
+
+{{range .Groups}}
+{{if eq .Title "home.apps"}}
 <section aria-labelledby="apps-title">
-  <h2 id="apps-title">{{t .Lang "home.apps"}}</h2>
-  {{if .Apps}}
+  <h2 id="apps-title">{{t $.Lang "home.apps"}}</h2>
+  {{if .Tiles}}
   <ul class="tiles" role="list">
-    {{range .Apps}}
+    {{range .Tiles}}
     <li class="tile m-{{.ID}}">
       <div class="tile-head">
         <span class="mono" aria-hidden="true">{{.Monogram}}</span>
@@ -27,17 +42,18 @@
     </li>
     {{end}}
   </ul>
+  {{else if $.HasApps}}
+  <p class="notice">{{t $.Lang "home.apps.all_hidden"}} <a href="/customize">{{t $.Lang "home.customize"}}</a></p>
   {{else}}
-  <p class="notice">{{t .Lang "home.apps.none"}}</p>
+  <p class="notice">{{t $.Lang "home.apps.none"}}</p>
   {{end}}
 </section>
-
-{{if .Browser}}
+{{else if and (eq .Title "home.browser") .Tiles}}
 <section aria-labelledby="browser-title">
-  <h2 id="browser-title">{{t .Lang "home.browser"}}</h2>
-  <p class="muted">{{t .Lang "home.browser.lead"}}</p>
+  <h2 id="browser-title">{{t $.Lang "home.browser"}}</h2>
+  <p class="muted">{{t $.Lang "home.browser.lead"}}</p>
   <ul class="tiles compact" role="list">
-    {{range .Browser}}
+    {{range .Tiles}}
     <li class="tile m-{{.ID}}">
       <div class="tile-head">
         <span class="mono" aria-hidden="true">{{.Monogram}}</span>
@@ -51,14 +67,12 @@
     {{end}}
   </ul>
 </section>
-{{end}}
-
-{{if .Downloads}}
+{{else if and (eq .Title "home.downloads") .Tiles}}
 <section aria-labelledby="downloads-title">
-  <h2 id="downloads-title">{{t .Lang "home.downloads"}}</h2>
-  <p class="muted">{{t .Lang "home.downloads.lead"}}</p>
+  <h2 id="downloads-title">{{t $.Lang "home.downloads"}}</h2>
+  <p class="muted">{{t $.Lang "home.downloads.lead"}}</p>
   <ul class="tiles compact" role="list">
-    {{range .Downloads}}
+    {{range .Tiles}}
     <li class="tile m-{{.ID}}">
       <div class="tile-head">
         <span class="mono" aria-hidden="true">{{.Monogram}}</span>
@@ -74,4 +88,7 @@
   </ul>
 </section>
 {{end}}
+{{end}}
+
+{{if .Hidden}}<p class="muted hidden-note">{{t .Lang "home.hidden" .Hidden}} <a href="/customize">{{t .Lang "home.customize"}}</a></p>{{end}}
 {{end}}

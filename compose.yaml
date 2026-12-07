@@ -131,6 +131,7 @@ services:
       OIDC_CLIENT_SECRET: ${PORTAL_CLIENT_SECRET}
       SUITE_LANGUAGE: ${SUITE_LANGUAGE}
       SUITE_ORGANIZATION: ${SUITE_ORGANIZATION:-}
+      SUITE_TIME_ZONE: ${SUITE_TIME_ZONE:-Europe/Helsinki}
       CHECKLISTS_URL: ${CHECKLISTS_URL}
       CHECKLISTS_INTERNAL_URL: http://checklists:3000
       MEETINGS_URL: ${MEETINGS_URL}
@@ -147,6 +148,8 @@ services:
       QUOTES_INTERNAL_URL: http://quotes:8080
       CALENDAR_URL: ${CALENDAR_URL}
       PRICELISTS_URL: ${PRICELISTS_URL}
+    volumes:
+      - portal-data:/data
 
   documents:
     <<: *app
@@ -297,6 +300,7 @@ volumes:
   proxy-data:
   proxy-config:
   keycloak-db:
+  portal-data:
   documents-data:
   checklists-data:
   meetings-data:

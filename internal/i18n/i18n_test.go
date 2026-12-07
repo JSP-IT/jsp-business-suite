@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestBothLanguagesHaveTheSameKeys(t *testing.T) {
@@ -26,7 +27,7 @@ func TestBothLanguagesHaveTheSameKeys(t *testing.T) {
 
 // Every key used in a template or in Go code exists.
 func TestUsedKeysExist(t *testing.T) {
-	used := regexp.MustCompile(`"((?:suite|nav|welcome|home|summary|tone|error|desc)\.[a-z_.]+)"`)
+	used := regexp.MustCompile(`"((?:suite|nav|welcome|home|summary|tone|error|desc|feed|customize)\.[a-z_.-]+)"`)
 	root := filepath.Join("..", "..")
 	err := filepath.WalkDir(filepath.Join(root, "internal"), func(path string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() || !(strings.HasSuffix(path, ".go") || strings.HasSuffix(path, ".html")) ||
@@ -61,5 +62,18 @@ func TestFromAcceptLanguage(t *testing.T) {
 	}
 	if T("fi", "home.greeting", "Anna") != "Hei, Anna" || T("xx", "nav.signout") != "Sign out" || T("en", "no.such") != "no.such" {
 		t.Error("T")
+	}
+}
+
+func TestDateAndClock(t *testing.T) {
+	d := time.Date(2026, 12, 7, 9, 5, 0, 0, time.UTC)
+	if got := Date("fi", d); got != "maanantai 7.12." {
+		t.Errorf("fi date %q", got)
+	}
+	if got := Date("en", d); got != "Monday 7 December" {
+		t.Errorf("en date %q", got)
+	}
+	if Clock("fi", d) != "9.05" || Clock("en", d) != "09:05" {
+		t.Errorf("clock %q %q", Clock("fi", d), Clock("en", d))
 	}
 }

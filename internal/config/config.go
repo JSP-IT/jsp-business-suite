@@ -44,6 +44,8 @@ type Config struct {
 	SessionIdle  time.Duration
 	SessionMax   time.Duration
 	SummaryTTL   time.Duration
+	DatabasePath string         // the dashboard's own SQLite database (layouts)
+	TimeZone     *time.Location // defines "today" for the feed
 	Downloads    bool
 	LogLevel     string
 	Modules      []Enabled
@@ -62,6 +64,7 @@ func Load(getenv Getenv) (Config, error) {
 		Issuer:       strings.TrimRight(strings.TrimSpace(getenv("OIDC_ISSUER")), "/"),
 		ClientID:     or(getenv("OIDC_CLIENT_ID"), "suite-portal"),
 		LogLevel:     strings.ToLower(or(getenv("LOG_LEVEL"), "info")),
+		DatabasePath: or(getenv("PORTAL_DATABASE_PATH"), "/data/portal.db"),
 	}
 	var err error
 	if c.Port, err = intSetting(getenv, "PORT", 8080, 1, 65535); err != nil {
@@ -79,6 +82,11 @@ func Load(getenv Getenv) (Config, error) {
 		errs = append(errs, err)
 	} else if c.ClientSecret == "" {
 		errs = append(errs, errors.New("OIDC_CLIENT_SECRET or OIDC_CLIENT_SECRET_FILE is required"))
+	}
+	zone := or(getenv("SUITE_TIME_ZONE"), "Europe/Helsinki")
+	if c.TimeZone, err = time.LoadLocation(zone); err != nil || zone == "Local" {
+		c.TimeZone = time.UTC
+		errs = append(errs, fmt.Errorf("SUITE_TIME_ZONE: %q is not a time zone name such as Europe/Helsinki", zone))
 	}
 	if c.Language != "fi" && c.Language != "en" {
 		errs = append(errs, fmt.Errorf("SUITE_LANGUAGE must be fi or en, not %q", c.Language))

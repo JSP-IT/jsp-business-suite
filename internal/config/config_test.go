@@ -45,6 +45,14 @@ func TestLoad(t *testing.T) {
 	if _, ok := c.Module("quotes"); ok {
 		t.Error("a module without a URL is enabled")
 	}
+	if c.DatabasePath != "/data/portal.db" || c.TimeZone.String() != "Europe/Helsinki" {
+		t.Errorf("database %q, zone %v", c.DatabasePath, c.TimeZone)
+	}
+	m := base()
+	m["SUITE_TIME_ZONE"] = "America/New_York"
+	if c, err := Load(env(m)); err != nil || c.TimeZone.String() != "America/New_York" {
+		t.Errorf("zone %v, %v", c.TimeZone, err)
+	}
 }
 
 func TestLoadErrors(t *testing.T) {
@@ -58,6 +66,7 @@ func TestLoadErrors(t *testing.T) {
 		"CONTRACTS_URL":           func(m map[string]string) { m["CONTRACTS_URL"] = "https://x.example.com/?q=1" },
 		"DOCUMENTS_INTERNAL_URL":  func(m map[string]string) { m["DOCUMENTS_INTERNAL_URL"] = "ftp://documents" },
 		"SESSION_IDLE_HOURS":      func(m map[string]string) { m["SESSION_IDLE_HOURS"] = "0" },
+		"SUITE_TIME_ZONE":         func(m map[string]string) { m["SUITE_TIME_ZONE"] = "Mars/Olympus" },
 		"OIDC_CLIENT_SECRET_FILE": func(m map[string]string) { m["OIDC_CLIENT_SECRET_FILE"] = filepath.Join(t.TempDir(), "missing") },
 	}
 	for want, mod := range cases {

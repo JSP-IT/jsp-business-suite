@@ -6,6 +6,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+
+- **Today** on the dashboard: the person's day from every app above the tiles: deadlines, meetings, bookings and tasks due today, and what has happened today. The dashboard asks each app's new feed endpoint (`GET /api/suite/feed`, described in the integration contract) with the person's own access token; an app without it is left out.
+- **Your own dashboard**: a Customize page to put the tiles in any order, hide tiles and choose which apps appear under Today. The layout is saved per person and follows them to every device; an administrator can make their layout the default for everyone.
+- The dashboard's own SQLite database (`portal-data` volume, `PORTAL_DATABASE_PATH`) for the layouts.
+- `SUITE_TIME_ZONE` (default `Europe/Helsinki`), also written by `init` (`--time-zone`), defines "today".
+
 ## [0.1.1] - 2026-12-07
 
 ### Changed

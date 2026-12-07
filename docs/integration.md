@@ -175,6 +175,63 @@ Response:
 - `tone`: `neutral`, `good`, `warning` or `danger`. Use `warning` and `danger` only when the value is not zero.
 - `url`: absolute URL of the app page that lists the counted things, built from the app's public base URL.
 
+## Feed endpoint
+
+The dashboard's "Today" feed shows what is on each person's day in every app, and what has happened there today.
+The dashboard asks the apps when the page is opened (a pull model): the app decides what the person may see, so
+nothing is stored or filtered in the dashboard. An app without this endpoint (404) is left out of the feed.
+
+```
+GET /api/suite/feed?date=2026-12-07&tz=Europe/Helsinki
+Authorization: Bearer <access token>
+Accept-Language: fi
+```
+
+- Authentication, the person, roles, errors (401, 403, 404 when single sign-on is off), `Cache-Control: no-store`
+  and `Accept-Language` work as for the [summary endpoint](#summary-endpoint).
+- `date` is the day (`YYYY-MM-DD`) and `tz` an IANA time zone that defines it. Without them the app uses today in
+  its own time zone. An invalid `date` or `tz` gives 400.
+- The items respect the person's permissions in the app, like its own pages. Show what concerns the person:
+  their own tasks, meetings and bookings, deadlines they are responsible for or can see, and what others did today
+  in things the person follows. Leave out what only fills the list.
+- The app uses the data it already has: an activity item needs a stored time and, where it names someone, a
+  stored person. No new tables are needed for the feed.
+
+Response:
+
+```json
+{
+  "contract": 1,
+  "app": "meeting-minutes",
+  "date": "2026-12-07",
+  "items": [
+    {
+      "id": "meeting:12",
+      "kind": "agenda",
+      "time": "2026-12-07T10:00:00+02:00",
+      "end": "2026-12-07T11:00:00+02:00",
+      "allDay": false,
+      "title": "Weekly team meeting",
+      "detail": "Meeting room 2",
+      "tone": "neutral",
+      "url": "https://meetings.example.com/meetings/12"
+    }
+  ]
+}
+```
+
+- At most 50 items, sorted by `time`.
+- `id`: stable and unique in the app's answer, `^[a-z0-9_.:-]{1,80}$`, e.g. `meeting:12` or `deadline:42:notice`.
+- `kind`: `agenda` for something on the day (a meeting, a booking, a deadline, a task that is due) or
+  `activity` for something that happened during the day (a checklist completed, a quotation accepted).
+- `time`: RFC 3339 with an offset. For `agenda` the start; for `activity` when it happened, at most now.
+- `allDay`: `true` for an `agenda` item that has a date but no time (a deadline, a due date); `time` is then the
+  start of the day in `tz`. `end` (optional) is the end of a timed `agenda` item.
+- `title`: translated plain text, at most 160 characters; it says what the item is, e.g.
+  "Notice period ends: Cleaning contract". `detail` (optional): translated plain text, at most 200 characters.
+- `tone`: as in the summary. Use `warning` or `danger` for a deadline that is today, `good` for something done.
+- `url`: absolute URL of the item's page in the app, built from the app's public base URL.
+
 ## Container image
 
 Each release publishes a multi-arch (`linux/amd64`, `linux/arm64`) image to GitHub Container Registry:
@@ -194,10 +251,13 @@ Each app tests at least:
   no network access,
 - the summary endpoint (401, 403, 404 when single sign-on is off, a valid response with labels in both
   languages),
+- the feed endpoint (as the summary endpoint, plus 400 for a bad `date` or `tz`, items only of the day,
+  all-day items at the start of the day in `tz`, activity never in the future, and nothing the person cannot
+  open in the app),
 - that `AUTH_LOCAL_LOGIN=false` turns off password sign-in and the setup page,
 - going straight to single sign-on: the redirect keeps the wanted page in `next`, and the sign-in page is shown
   with a message, after sign-out (with the notice) and with the loop-guard cookie,
 - that the app behaves as before when `OIDC_ISSUER` is empty.
 
 The suite's own check, `scripts/e2e_signin.py`, signs in to every app from the dashboard's link and by opening a
-deep page of the app directly.
+deep page of the app directly, and checks that every app answers the Today feed.

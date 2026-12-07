@@ -72,6 +72,12 @@ Every app is also a standalone open-source product. The suite runs their publish
   [People, groups and roles](#people-groups-and-roles)). Each app creates its user at the first sign-in.
 - **Dashboard.** The dashboard shows a tile for each app the person can use. Each tile asks the app for a few
   numbers with the person's own access token, so people only see numbers they are allowed to see.
+- **Today.** Above the tiles, the dashboard gathers the person's day from every app: deadlines, meetings,
+  bookings and tasks due today, and what has happened today, such as completed checklists. Each app answers with
+  the person's own access token, so the feed shows only what the person may see in the app.
+- **Your own dashboard.** Everyone can put the tiles in the order they like, hide the ones they do not use and
+  choose which apps appear under Today. The choices are saved in the dashboard's own small database and follow
+  the person to every device. An administrator can make their layout the default for everyone.
 - **Separate data.** Every app keeps its own database in its own Docker volume. Apps never read each other's data.
 - **One host name per app.** Each app runs at the root of its own host, keeps its own cookies and, for the
   browser-only apps, its own browser storage.
@@ -192,8 +198,8 @@ Its Keycloak client can stay.
 
 ## Backup, restore and upgrades
 
-All data is in Docker volumes: Keycloak's database (`keycloak-db`), each app's data volume and the proxy's
-certificates. Back up `.env` too: it holds the secrets.
+All data is in Docker volumes: Keycloak's database (`keycloak-db`), each app's data volume, the dashboard's
+layouts (`portal-data`) and the proxy's certificates. Back up `.env` too: it holds the secrets.
 
 - **Keycloak:** `docker compose exec keycloak-db pg_dump -U keycloak keycloak > keycloak.sql`
 - **The apps:** each app's README describes its backup. The SQLite apps can be copied while stopped:
@@ -213,12 +219,14 @@ The dashboard (`ghcr.io/jsp-it/jsp-business-suite`) reads environment variables;
 | `PORTAL_URL` | – | The dashboard's public address. |
 | `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` (or `_FILE`) | –, `suite-portal`, – | Keycloak realm and the dashboard's client. |
 | `<APP>_URL` | – | Public address of an app; the app is shown only when this is set. `<APP>` is `CHECKLISTS`, `MEETINGS`, `BOOKING`, `CONTRACTS`, `DOCUMENTS`, `ONBOARDING`, `QUOTES`, `CALENDAR` or `PRICELISTS`. |
-| `<APP>_INTERNAL_URL` | `<APP>_URL` | Where the dashboard asks the app for its numbers (inside the Compose network). |
+| `<APP>_INTERNAL_URL` | `<APP>_URL` | Where the dashboard asks the app for its numbers and its Today items (inside the Compose network). |
 | `SUITE_LANGUAGE` | `fi` | Default language when the browser does not ask for Finnish or English. |
 | `SUITE_ORGANIZATION` | – | Organization name in the header. |
+| `SUITE_TIME_ZONE` | `Europe/Helsinki` | Time zone that defines "today" for the Today feed. |
+| `PORTAL_DATABASE_PATH` | `/data/portal.db` | The dashboard's SQLite database: each person's layout and the default layout. |
 | `SUITE_DOWNLOADS` | `true` | `false` hides the desktop and mobile apps. |
 | `SESSION_IDLE_HOURS`, `SESSION_MAX_HOURS` | `8`, `12` | Dashboard session limits. |
-| `SUMMARY_CACHE_SECONDS` | `30` | How long a person's numbers are reused. |
+| `SUMMARY_CACHE_SECONDS` | `30` | How long a person's numbers and Today items are reused. |
 | `COOKIE_SECURE` | from `PORTAL_URL` | Secure cookies (`__Host-` prefix) and HSTS. |
 | `HOST`, `PORT`, `LOG_LEVEL` | `0.0.0.0`, `8080`, `info` | Listening address and logging. |
 
@@ -237,7 +245,9 @@ The image also has `suite-portal init` (writes `.env`; `--help` lists its option
   console is reachable at `auth.<domain>/admin/`; its administrator password is in `.env`. Restrict
   `auth.<domain>/admin/master` at the proxy if you do not need it.
 - **The dashboard** keeps sessions in memory (a restart signs people in again with one redirect), sends a strict
-  Content Security Policy and never stores tokens in the browser.
+  Content Security Policy and never stores tokens in the browser. Its database holds only dashboard layouts,
+  by Keycloak user id and email; the Today items are fetched when the page opens and kept in memory for at most
+  `SUMMARY_CACHE_SECONDS`.
 
 See [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
 

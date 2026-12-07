@@ -107,6 +107,40 @@ def direct_visit(signed_in, app, base):
     print(f"  a direct visit signs in to {app}: {path}")
 
 
+def tiles(body):
+    return re.findall(r'<li class="tile m-([a-z]+)">', body)
+
+
+def check_feed_and_layout(b, portal, apps):
+    """The Today feed answers, and hiding a tile and restoring the default layout work."""
+    status, _, body = b.request(portal + "/feed")
+    if status != 200 or "class=\"muted\"" not in body and "feed-groups" not in body:
+        fail(f"the feed did not answer (status {status})", body)
+    missing = re.search(r"(Not available right now|Ei juuri nyt saatavilla): ([^<]+)", body)
+    if missing and apps:
+        fail("the feed of some apps is not available: " + missing.group(2))
+    print(f"  feed: {text(body)[:160]}")
+    status, _, page = b.request(portal + "/customize")
+    m = re.search(r'name="csrf" value="([^"]+)"', page)
+    if status != 200 or not m:
+        fail(f"the customize page did not open (status {status})", page)
+    csrf = html.unescape(m.group(1))
+    _, _, home = b.request(portal + "/")
+    before = tiles(home)
+    if not before:
+        fail("the dashboard has no tiles", home)
+    first = before[0]
+    b.follow(portal + "/customize", {"csrf": csrf, "action": "hide", "module": first})
+    _, _, home = b.request(portal + "/")
+    if first in tiles(home):
+        fail(f"hiding {first} did not take effect")
+    b.follow(portal + "/customize", {"csrf": csrf, "action": "reset"})
+    _, _, home = b.request(portal + "/")
+    if tiles(home) != before:
+        fail(f"restoring the default layout gave {tiles(home)}, not {before}")
+    print(f"  hiding a tile ({first}) and restoring the default layout work")
+
+
 def text(body):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", body)).strip()
 
@@ -161,6 +195,7 @@ def main():
     if status != 200 or not url.startswith(portal + "/") or "/auth/logout" not in body:
         fail(f"a stale sign-in did not start again (status {status}, {url})", body)
     print("  a stale sign-in starts again")
+    check_feed_and_layout(b, portal, a.app)
     for app in a.app:
         base = portal.replace("://", f"://{app}.", 1)
         # Open the app the way a person does: the tile's link on the dashboard.
