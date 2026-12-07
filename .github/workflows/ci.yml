@@ -77,7 +77,10 @@ jobs:
       - name: Sign in through Keycloak
         run: |
           set -a; . ./.env; set +a
-          python3 scripts/e2e_signin.py http://localhost:8480 "$SUITE_ADMIN_EMAIL" "$SUITE_ADMIN_PASSWORD" "ci-$(openssl rand -hex 12)"             --app documents --app checklists --app meetings --app booking --app contracts --app onboarding --app quotes
+          # Options first and "--" before the positional arguments, so a password is never read as an option.
+          python3 scripts/e2e_signin.py \
+            --app documents --app checklists --app meetings --app booking --app contracts --app onboarding --app quotes \
+            -- http://localhost:8480 "$SUITE_ADMIN_EMAIL" "$SUITE_ADMIN_PASSWORD" "ci-$(openssl rand -hex 12)"
       - name: Logs
         if: failure()
         run: docker compose logs --no-color | tail -400

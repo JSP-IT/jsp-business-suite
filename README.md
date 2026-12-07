@@ -256,7 +256,7 @@ go run ./scripts/checklicenses     # dependency licences
 go run ./cmd/suite-portal init --port 8480 > .env
 docker build -t ghcr.io/jsp-it/jsp-business-suite:0.1 .
 docker compose up -d proxy keycloak portal
-python3 scripts/e2e_signin.py http://localhost:8480 admin@example.com '<SUITE_ADMIN_PASSWORD>' '<new password>'
+python3 scripts/e2e_signin.py -- http://localhost:8480 admin@example.com '<SUITE_ADMIN_PASSWORD>' '<new password>'
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).

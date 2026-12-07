@@ -87,12 +87,17 @@ func (o Options) URL(sub string) string {
 }
 
 // Secret returns a random secret with 32 bytes of entropy, safe in .env files and URLs.
+// It never starts with "-", so command-line tools do not read it as an option.
 func Secret() (string, error) {
 	b := make([]byte, 32)
-	if _, err := rand.Read(b); err != nil {
-		return "", err
+	for {
+		if _, err := rand.Read(b); err != nil {
+			return "", err
+		}
+		if s := base64.RawURLEncoding.EncodeToString(b); s[0] != '-' {
+			return s, nil
+		}
 	}
-	return base64.RawURLEncoding.EncodeToString(b), nil
 }
 
 // Write writes the .env file.
