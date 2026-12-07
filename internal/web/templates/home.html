@@ -6,6 +6,7 @@
   </div>
   <div class="intro-actions">
     <a class="button secondary" href="/customize">{{t .Lang "home.customize"}}</a>
+    {{if .IsAdmin}}<a class="button secondary" href="/demo">{{t .Lang "home.demo"}}</a>{{end}}
     {{if and .IsAdmin .UsersURL}}<a class="button secondary" href="{{.UsersURL}}">{{t .Lang "nav.manage_users"}}</a>{{end}}
   </div>
 </div>

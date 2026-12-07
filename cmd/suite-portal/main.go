@@ -24,6 +24,7 @@ import (
 
 	"github.com/JSP-IT/jsp-business-suite/internal/auth"
 	"github.com/JSP-IT/jsp-business-suite/internal/config"
+	"github.com/JSP-IT/jsp-business-suite/internal/demo"
 	"github.com/JSP-IT/jsp-business-suite/internal/envinit"
 	"github.com/JSP-IT/jsp-business-suite/internal/feed"
 	"github.com/JSP-IT/jsp-business-suite/internal/store"
@@ -84,7 +85,7 @@ func serve() error {
 	}
 	defer st.Close()
 	srv, err := web.New(cfg, provider, sessions, &summary.Client{HTTP: httpClient, Timeout: 4 * time.Second},
-		&feed.Client{HTTP: httpClient, Timeout: 4 * time.Second}, st, log, version)
+		&feed.Client{HTTP: httpClient, Timeout: 4 * time.Second}, &demo.Client{HTTP: httpClient}, st, log, version)
 	if err != nil {
 		return err
 	}

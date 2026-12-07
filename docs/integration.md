@@ -231,6 +231,61 @@ Response:
 - `tone`: as in the summary. Use `warning` or `danger` for a deadline that is today, `good` for something done.
 - `url`: absolute URL of the item's page in the app, built from the app's public base URL.
 
+## Agenda endpoint
+
+The agenda is the feed's `agenda` items over a range of days. It is the base for showing every app's deadlines in
+other places, such as Business Calendar and a personal calendar subscription.
+
+```
+GET /api/suite/agenda?from=2026-12-01&to=2027-02-28&tz=Europe/Helsinki
+Authorization: Bearer <access token>
+Accept-Language: fi
+```
+
+- Authentication, the person, roles, errors and headers work as for the [feed endpoint](#feed-endpoint).
+- `from` and `to` are days (`YYYY-MM-DD`), both included, at most 92 days apart; `tz` defines them. A missing or
+  invalid value, `to` before `from` or a longer range gives 400.
+- The response is the feed's, with `from` and `to` in place of `date`, and only `agenda` items: the ones the
+  feed would show on each day of the range, with the same `id`s. An item that repeats has one item per day, so
+  its `id` includes the day (e.g. `schedule:7:2026-12-08`).
+- At most 500 items, sorted by `time`; the nearest ones are kept.
+
+## Example data endpoint
+
+The suite's administrator can fill every app with example data, and remove it again, from one page of the
+dashboard.
+
+```
+GET    /api/suite/demo
+POST   /api/suite/demo?tz=Europe/Helsinki
+DELETE /api/suite/demo
+Authorization: Bearer <access token>
+Accept-Language: fi
+```
+
+- Authentication and errors as for the [summary endpoint](#summary-endpoint). `GET` is for any role; `POST` and
+  `DELETE` need the app's `admin` role (403 otherwise). The requests have no body. As they carry only a bearer
+  token, the app's CSRF check does not apply to them.
+- `POST` adds a fresh set of realistic example data, in the language of `Accept-Language`, with dates counted from
+  today in `tz`, so the dashboard and Today show something at once. A second `POST` replaces the set.
+- `DELETE` removes the set. `GET` tells whether there is one.
+- Every row of example data is marked in the app's database, and `DELETE` removes only marked rows: the
+  organization's own data is never touched. Real records that refer to example data are kept.
+- Example data never sends anything: no email, reminders or invitations.
+- Example people have addresses under `demo.invalid`; they can never sign in or be linked by single sign-on.
+
+Response, for every method:
+
+```json
+{
+  "contract": 1,
+  "app": "business-checklists",
+  "demo": { "present": true, "items": 42 }
+}
+```
+
+- `items`: the number of rows of example data, 0 when there are none.
+
 ## Container image
 
 Each release publishes a multi-arch (`linux/amd64`, `linux/arm64`) image to GitHub Container Registry:
@@ -253,6 +308,9 @@ Each app tests at least:
 - the feed endpoint (as the summary endpoint, plus 400 for a bad `date` or `tz`, items only of the day,
   all-day items at the start of the day in `tz`, activity never in the future, and nothing the person cannot
   open in the app),
+- the agenda endpoint (as the feed endpoint, plus 400 for a missing, reversed or too long range),
+- the example data endpoint (403 for `POST` and `DELETE` without `admin`, adding twice replaces the set,
+  removing keeps the organization's own data, and nothing is sent about example data),
 - that `AUTH_LOCAL_LOGIN=false` turns off password sign-in and the setup page,
 - going straight to single sign-on: the redirect keeps the wanted page in `next`, and the sign-in page is shown
   with a message, after sign-out (with the notice) and with the loop-guard cookie,

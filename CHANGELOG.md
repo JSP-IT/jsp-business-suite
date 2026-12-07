@@ -6,6 +6,15 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+
+- **Example data**: a page for the suite's administrators (Example data on the dashboard) that adds realistic example data to every app with one button, and removes it with another. Example data is marked in every app, so removing it never touches the organization's own data, and no app sends email about it. The page asks each app's new example data endpoint (`/api/suite/demo`); the integration contract also describes the new agenda endpoint (`/api/suite/agenda`).
+- `suite-portal env-update` reads an existing `.env` and prints only the settings a newer suite needs, with fresh client secrets, and `keycloak/upgrade.sh` adds the missing clients and roles to an existing Keycloak. The README's upgrade section shows the steps.
+
+### Changed
+
+- Business Calendar and Price List Builder become server apps with single sign-on, their data on the server and the roles viewer, editor and admin (groups: Administrators, Managers, Staff). They appear on the dashboard with numbers and in Today like the other server apps.
+
 ## [0.2.0] - 2026-12-07
 
 ### Added
