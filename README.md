@@ -11,7 +11,7 @@ The JSP-IT business apps as **one self-hosted suite**: one sign-in for every app
 needs attention in each of them, and one Docker Compose setup that runs them all behind a reverse proxy with
 automatic HTTPS. Finnish and English.
 
-> **Status: v0.1.1.** See the [changelog](CHANGELOG.md).
+> **Status: v0.2.0.** See the [changelog](CHANGELOG.md).
 
 ## Contents
 
@@ -91,8 +91,8 @@ You need Docker with Compose. Nothing else: no DNS changes and no certificates, 
 
 ```bash
 # Download the installation bundle (jsp-business-suite-vX.Y.Z.tar.gz) of the latest release, then:
-tar xzf jsp-business-suite-v0.1.1.tar.gz && cd jsp-business-suite-v0.1.1
-docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.1 init > .env
+tar xzf jsp-business-suite-v0.2.0.tar.gz && cd jsp-business-suite-v0.2.0
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.2 init > .env
 docker compose up -d
 ```
 
@@ -105,7 +105,7 @@ Keycloak asks you to choose a new password. The dashboard then shows every app.
 On Windows PowerShell 5, `>` writes UTF-16, which Docker Compose cannot read. Let `cmd` write the file instead:
 
 ```powershell
-cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.1 init > .env"
+cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.2 init > .env"
 ```
 
 To stop: `docker compose down`. Your data stays in the Docker volumes. To start over from nothing:
@@ -155,7 +155,7 @@ apps.example.com.     A     203.0.113.10
 Then:
 
 ```bash
-docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.1 init \
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.2 init \
   --domain apps.example.com --https --admin-email it@example.com --organization "Example Oy" > .env
 docker compose up -d
 ```
@@ -264,7 +264,7 @@ entry in [`internal/modules`](internal/modules/modules.go).
 go test ./...                      # unit tests
 go run ./scripts/checklicenses     # dependency licences
 go run ./cmd/suite-portal init --port 8480 > .env
-docker build -t ghcr.io/jsp-it/jsp-business-suite:0.1 .
+docker build -t ghcr.io/jsp-it/jsp-business-suite:0.2 .
 docker compose up -d proxy keycloak portal
 python3 scripts/e2e_signin.py -- http://localhost:8480 admin@example.com '<SUITE_ADMIN_PASSWORD>' '<new password>'
 ```

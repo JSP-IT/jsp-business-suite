@@ -21,7 +21,7 @@ Requirements: [Go 1.27](https://go.dev/dl/), Docker with Compose and Python 3 (f
 
 ```bash
 go run ./cmd/suite-portal init --port 8480 > .env
-docker build -t ghcr.io/jsp-it/jsp-business-suite:0.1 .
+docker build -t ghcr.io/jsp-it/jsp-business-suite:0.2 .
 docker compose up -d --wait proxy keycloak portal
 ```
 

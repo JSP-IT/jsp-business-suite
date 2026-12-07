@@ -1,5 +1,5 @@
 # JSP Business Suite: every module behind one reverse proxy, with single sign-on through Keycloak.
-# Create .env first:  docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.1 init > .env
+# Create .env first:  docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.2 init > .env
 # Then:               docker compose up -d
 name: jsp-business-suite
 
@@ -123,7 +123,7 @@ services:
 
   portal:
     <<: *app
-    image: ghcr.io/jsp-it/jsp-business-suite:${SUITE_VERSION:-0.1}
+    image: ghcr.io/jsp-it/jsp-business-suite:${SUITE_VERSION:-0.2}
     environment:
       PORTAL_URL: ${PORTAL_URL}
       OIDC_ISSUER: ${OIDC_ISSUER}
@@ -153,7 +153,7 @@ services:
 
   documents:
     <<: *app
-    image: ghcr.io/jsp-it/document-expiry-tracker:0.2
+    image: ghcr.io/jsp-it/document-expiry-tracker:0.3
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: document-expiry-tracker
@@ -166,7 +166,7 @@ services:
 
   checklists:
     <<: *app
-    image: ghcr.io/jsp-it/business-checklists:0.2
+    image: ghcr.io/jsp-it/business-checklists:0.3
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: business-checklists
@@ -180,7 +180,7 @@ services:
 
   meetings:
     <<: *app
-    image: ghcr.io/jsp-it/meeting-minutes:0.2
+    image: ghcr.io/jsp-it/meeting-minutes:0.3
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: meeting-minutes
@@ -194,7 +194,7 @@ services:
 
   booking:
     <<: *app
-    image: ghcr.io/jsp-it/office-booking:0.2
+    image: ghcr.io/jsp-it/office-booking:0.3
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: office-booking
@@ -209,7 +209,7 @@ services:
 
   contracts:
     <<: *app
-    image: ghcr.io/jsp-it/contract-reminder:0.2
+    image: ghcr.io/jsp-it/contract-reminder:0.3
     environment: &contracts-env
       <<: *oidc
       OIDC_CLIENT_ID: contract-reminder
@@ -227,7 +227,7 @@ services:
 
   contracts-scheduler:
     <<: *app
-    image: ghcr.io/jsp-it/contract-reminder:0.2
+    image: ghcr.io/jsp-it/contract-reminder:0.3
     command: ["php", "artisan", "schedule:work"]
     environment:
       <<: *contracts-env
@@ -242,7 +242,7 @@ services:
 
   onboarding:
     <<: *app
-    image: ghcr.io/jsp-it/employee-onboarding:0.2
+    image: ghcr.io/jsp-it/employee-onboarding:0.3
     environment: &onboarding-env
       <<: *oidc
       OIDC_CLIENT_ID: employee-onboarding
@@ -257,7 +257,7 @@ services:
 
   onboarding-scheduler:
     <<: *app
-    image: ghcr.io/jsp-it/employee-onboarding:0.2
+    image: ghcr.io/jsp-it/employee-onboarding:0.3
     command: ["php", "artisan", "schedule:work"]
     environment:
       <<: *onboarding-env
@@ -272,7 +272,7 @@ services:
 
   quotes:
     <<: *app
-    image: ghcr.io/jsp-it/quotation-calculator:0.2
+    image: ghcr.io/jsp-it/quotation-calculator:0.3
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: quotation-calculator
