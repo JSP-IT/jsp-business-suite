@@ -2,3 +2,4 @@
 /suite-portal
 /suite-portal.exe
 /dist/
+__pycache__/

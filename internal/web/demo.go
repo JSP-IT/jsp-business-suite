@@ -39,9 +39,8 @@ func (s *Server) demoModules(t *auth.Tokens) []config.Enabled {
 	return out
 }
 
-// demoAll sends one request to every app at the same time.
-func (s *Server) demoAll(ctx context.Context, method string, t *auth.Tokens, lang string) []demoRow {
-	mods := s.demoModules(t)
+// demoAll sends one request to each of the apps at the same time.
+func (s *Server) demoAll(ctx context.Context, method string, mods []config.Enabled, t *auth.Tokens, lang string) []demoRow {
 	rows := make([]demoRow, len(mods))
 	var wg sync.WaitGroup
 	for i, m := range mods {
@@ -88,7 +87,7 @@ func (s *Server) demoPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	lang := s.lang(r)
-	rows := s.demoAll(r.Context(), demo.Get, t, lang)
+	rows := s.demoAll(r.Context(), demo.Get, s.demoModules(t), t, lang)
 	q := r.URL.Query()
 	var failed []string
 	for _, id := range strings.Split(q.Get("failed"), ",") {
@@ -125,13 +124,25 @@ func (s *Server) demoPost(w http.ResponseWriter, r *http.Request) {
 		s.errorPage(w, r, http.StatusBadRequest, "error.bad_request")
 		return
 	}
+	// Ask first which apps have the example data endpoint: an older app version would refuse the request in
+	// another way, which is not a failure; the page says that the version has no example data.
+	lang := s.lang(r)
+	var mods []config.Enabled
 	var failed []string
-	for _, row := range s.demoAll(r.Context(), method, t, s.lang(r)) {
-		// An app without example data support is not a failure; the page says so.
-		if row.State == "forbidden" || row.State == "unavailable" {
+	for _, row := range s.demoAll(r.Context(), demo.Get, s.demoModules(t), t, lang) {
+		switch row.State {
+		case "present", "absent":
+			mods = append(mods, row.Enabled)
+		case "forbidden", "unavailable":
 			failed = append(failed, row.ID)
 		}
 	}
+	for _, row := range s.demoAll(r.Context(), method, mods, t, lang) {
+		if row.State != "present" && row.State != "absent" {
+			failed = append(failed, row.ID)
+		}
+	}
+	slices.SortFunc(failed, func(a, b string) int { return s.moduleIndex(a) - s.moduleIndex(b) })
 	// Every person's numbers and day may have changed.
 	s.cache.Forget("")
 	s.feedCache.forget("")
@@ -140,4 +151,9 @@ func (s *Server) demoPost(w http.ResponseWriter, r *http.Request) {
 		q.Set("failed", strings.Join(failed, ","))
 	}
 	http.Redirect(w, r, "/demo?"+q.Encode(), http.StatusSeeOther)
+}
+
+// moduleIndex is the place of an app in the suite's order.
+func (s *Server) moduleIndex(id string) int {
+	return slices.IndexFunc(s.cfg.Modules, func(m config.Enabled) bool { return m.ID == id })
 }

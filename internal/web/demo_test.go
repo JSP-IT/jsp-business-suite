@@ -63,13 +63,14 @@ func TestDemoPage(t *testing.T) {
 		t.Errorf("unknown action: %d", resp.StatusCode)
 	}
 
-	// Adding reaches every app; the unreachable one is reported, the unsupported one is not.
+	// Adding asks first and reaches only the apps that have example data; the unreachable one is reported, the
+	// unsupported one is not.
 	e.demos.calls = nil
 	resp, _ = b.post("/demo", url.Values{"csrf": {csrf}, "action": {"add"}})
 	if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != "/demo?done=added&failed=calendar" {
 		t.Fatalf("add: %d %q", resp.StatusCode, resp.Header.Get("Location"))
 	}
-	if !slices.Contains(e.demos.calls, "POST http://contracts:8080") {
+	if want := []string{"GET http://contracts:8080", "GET https://documents.example.test", "GET https://calendar.example.test", "POST http://contracts:8080"}; !sameSet(e.demos.calls, want) {
 		t.Errorf("add calls %v", e.demos.calls)
 	}
 	_, page = b.get(resp.Header.Get("Location"))
