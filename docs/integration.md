@@ -65,6 +65,28 @@ redirect URIs are built from it:
   "You do not have access to this app. Ask your administrator." page and status 403, and creates no session.
 - On success the app starts its normal session for the linked local user.
 
+### Going straight to single sign-on
+
+With single sign-on on and `AUTH_LOCAL_LOGIN=false`, the app's sign-in page has nothing to ask but the click on
+its one button. So a request that would show the sign-in page, directly or because a protected page sent the
+person there, redirects to `/auth/oidc/login?next=<the page the person wanted>` instead. A person who is signed in
+to the suite opens any page of the app, for example from a bookmark, without seeing a sign-in page.
+
+The sign-in page is shown as before, with its button, when:
+
+- it shows a message: a sign-in error, access refused, an account that is deactivated, and the like;
+- the person has just signed out. The page then says "You have signed out." (translated). Sign-out goes through
+  Keycloak and comes back to `<public base URL>/`, so the app sets a short-lived cookie (a few minutes) before it
+  redirects to Keycloak, and the sign-in page reads it. An automatic redirect would only show Keycloak's password
+  form here, because the Keycloak session has ended too;
+- the app sent this browser to single sign-on automatically less than a minute ago. The app sets a cookie for
+  60 seconds when it redirects, and while it is there the page is shown instead. This stops a redirect loop if
+  the app's session cookie is lost for some reason.
+
+Both cookies are `HttpOnly`, `SameSite=Lax`, `Path=/` and `Secure` like the app's other cookies. An app whose
+pages are drawn in the browser does the same through its session status endpoint, which tells the web client to go
+to `/auth/oidc/login`. With password sign-in on, or single sign-on off, nothing changes.
+
 ### Linking people to local users
 
 Each user table gets an `oidc_subject` column (unique, nullable): the token's `sub`.
@@ -173,4 +195,9 @@ Each app tests at least:
 - the summary endpoint (401, 403, 404 when single sign-on is off, a valid response with labels in both
   languages),
 - that `AUTH_LOCAL_LOGIN=false` turns off password sign-in and the setup page,
+- going straight to single sign-on: the redirect keeps the wanted page in `next`, and the sign-in page is shown
+  with a message, after sign-out (with the notice) and with the loop-guard cookie,
 - that the app behaves as before when `OIDC_ISSUER` is empty.
+
+The suite's own check, `scripts/e2e_signin.py`, signs in to every app from the dashboard's link and by opening a
+deep page of the app directly.

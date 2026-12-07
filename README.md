@@ -11,7 +11,7 @@ The JSP-IT business apps as **one self-hosted suite**: one sign-in for every app
 needs attention in each of them, and one Docker Compose setup that runs them all behind a reverse proxy with
 automatic HTTPS. Finnish and English.
 
-> **Status: v0.1.0.** First release. See the [changelog](CHANGELOG.md).
+> **Status: v0.1.1.** See the [changelog](CHANGELOG.md).
 
 ## Contents
 
@@ -85,7 +85,7 @@ You need Docker with Compose. Nothing else: no DNS changes and no certificates, 
 
 ```bash
 # Download the installation bundle (jsp-business-suite-vX.Y.Z.tar.gz) of the latest release, then:
-tar xzf jsp-business-suite-v0.1.0.tar.gz && cd jsp-business-suite-v0.1.0
+tar xzf jsp-business-suite-v0.1.1.tar.gz && cd jsp-business-suite-v0.1.1
 docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.1 init > .env
 docker compose up -d
 ```
