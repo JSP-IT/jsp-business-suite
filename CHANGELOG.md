@@ -18,6 +18,7 @@ All notable changes to this project are documented in this file. The format is b
 ### Changed
 
 - The server apps' images move to `:0.3` (their 0.3.0 releases), which answer the feed endpoint.
+- Clearer Finnish texts on the dashboard, for example "ruutu" instead of "tiili" for a tile.
 
 ## [0.1.1] - 2026-12-07
 

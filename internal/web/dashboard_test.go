@@ -55,7 +55,7 @@ func TestFeed(t *testing.T) {
 	}
 	for _, want := range []string{"Koko päivä", "Aikataulu", "Tänään tapahtunut", "Irtisanomisaika päättyy: Siivous", "10.00", "11.00",
 		"&lt;b&gt;Palaveri&lt;/b&gt;", "Neuvotteluhuone", `href="https://contracts.example.test/auth/oidc/login?next=%2Fcontracts%2F1"`,
-		"Ei juuri nyt saatavilla: Document Expiry Tracker", "(vaatii huomiota)"} {
+		"Näistä ei saatu tietoja juuri nyt: Document Expiry Tracker", "(vaatii huomiota)"} {
 		if !strings.Contains(frag, want) {
 			t.Errorf("feed lacks %q:\n%s", want, frag)
 		}
@@ -76,7 +76,7 @@ func TestFeed(t *testing.T) {
 	delete(e.feeds.errs, "https://documents.example.test")
 	b2 := e.browser()
 	b2.signIn("/")
-	if _, frag := b2.get("/feed"); !strings.Contains(frag, "Sovelluksissa ei ole sinulle tälle päivälle mitään") || strings.Contains(frag, "saatavilla") {
+	if _, frag := b2.get("/feed"); !strings.Contains(frag, "Sovelluksissasi ei ole tälle päivälle mitään") || strings.Contains(frag, "ei saatu tietoja") {
 		t.Errorf("empty feed: %s", frag)
 	}
 	if _, frag := e.browser().get("/feed"); !strings.Contains(frag, "Kirjaudu uudelleen") {
@@ -110,7 +110,7 @@ func TestCustomize(t *testing.T) {
 	if !slices.Equal(order[:2], []string{"documents", "contracts"}) || slices.Contains(order, "calendar") {
 		t.Fatalf("after moving and hiding: %v", order)
 	}
-	if !strings.Contains(body, "Piilotettuja tiiliä: 1.") {
+	if !strings.Contains(body, "Piilotettuja ruutuja: 1.") {
 		t.Error("no note about hidden tiles")
 	}
 
