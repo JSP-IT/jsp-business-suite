@@ -99,7 +99,12 @@ Every app is also a standalone open-source product. The suite runs their publish
 - **Your own dashboard.** Everyone can put the tiles in the order they like, hide the ones they do not use and
   choose which apps appear under Today. The choices are saved in the dashboard's own small database and follow
   the person to every device. An administrator can make their layout the default for everyone.
-- **Separate data.** Every app keeps its own database in its own Docker volume. Apps never read each other's data.
+- **Apps that work together.** Business Calendar shows the deadlines of the other apps as a layer on the business
+  year, Quotation Calculator adds products and prices from Price List Builder to quotations, and Meeting Minutes
+  sends action items as tasks to Business Checklists or to an onboarding in Employee Onboarding. The apps ask each
+  other on the server with the person's own access token, so each app still decides what the person may see and do.
+- **Separate data.** Every app keeps its own database in its own Docker volume. Apps never read each other's
+  databases; they only use each other's suite endpoints.
 - **One host name per app.** Each app runs at the root of its own host and keeps its own cookies.
 
 The [integration contract](docs/integration.md) describes exactly what an app implements to join the suite.
@@ -223,7 +228,9 @@ in the Keycloak console. If you change a client secret in `.env` later, change i
 
 To leave an app out, remove its service (and its volume) from `compose.yaml` and its block from `Caddyfile`. The
 dashboard shows only the apps whose `<APP>_URL` it gets, so remove that line from the `portal` service as well.
-Its Keycloak client can stay.
+Remove the app's address also from the other apps' integration settings (`SUITE_AGENDA_URLS` of the calendar,
+`SUITE_TASK_URLS` of Meeting Minutes, `SUITE_CATALOG_URL` of Quotation Calculator), or they report it as not
+reachable. Its Keycloak client can stay.
 
 ## Backup, restore and upgrades
 

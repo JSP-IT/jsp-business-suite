@@ -192,6 +192,8 @@ services:
       OIDC_CLIENT_ID: meeting-minutes
       OIDC_CLIENT_SECRET: ${MEETINGS_CLIENT_SECRET}
       PUBLIC_URL: ${MEETINGS_URL}
+      # Apps that take action items as tasks ("Send as a task").
+      SUITE_TASK_URLS: http://checklists:3000,http://onboarding:8080
       COOKIE_SECURE: ${SUITE_HTTPS:-false}
       TRUST_PROXY: "true"
       TZ: ${SUITE_TIME_ZONE:-Europe/Helsinki}
@@ -284,6 +286,8 @@ services:
       OIDC_CLIENT_ID: quotation-calculator
       OIDC_CLIENT_SECRET: ${QUOTES_CLIENT_SECRET}
       PUBLIC_URL: ${QUOTES_URL}
+      # Products and prices for quotations ("Add from price list").
+      SUITE_CATALOG_URL: http://pricelists:8080
       QuotationCalculator__ForwardedHeaders: "true"
       QuotationCalculator__SecureCookies: ${SUITE_HTTPS:-false}
     volumes:
@@ -297,6 +301,8 @@ services:
       OIDC_CLIENT_ID: business-calendar
       OIDC_CLIENT_SECRET: ${CALENDAR_CLIENT_SECRET}
       PUBLIC_URL: ${CALENDAR_URL}
+      # Apps whose deadlines the calendar shows as a layer.
+      SUITE_AGENDA_URLS: http://checklists:3000,http://meetings:3000,http://booking:8080,http://contracts:8080,http://documents:8080,http://onboarding:8080,http://quotes:8080,http://pricelists:8080
       COOKIE_SECURE: ${SUITE_HTTPS:-false}
       TRUST_PROXY: "true"
       TZ: ${SUITE_TIME_ZONE:-Europe/Helsinki}
