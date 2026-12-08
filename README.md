@@ -38,7 +38,7 @@ and [recurring routines](https://github.com/JSP-IT/business-checklists),
   one encrypted file and imports it into another installation, for example on a new server. The file is open: age,
   gzip and JSON, readable also without the suite.
 
-> **Status: v0.4.0.** See the [changelog](CHANGELOG.md).
+> **Status: v0.5.0.** See the [changelog](CHANGELOG.md).
 
 ![The dashboard: Today gathers deadlines, meetings, bookings and tasks from every app](docs/screenshots/dashboard.png)
 
@@ -158,8 +158,8 @@ You need Docker with Compose. Nothing else: no DNS changes and no certificates, 
 
 ```bash
 # Download the installation bundle (jsp-business-suite-vX.Y.Z.tar.gz) of the latest release, then:
-tar xzf jsp-business-suite-v0.4.0.tar.gz && cd jsp-business-suite-v0.4.0
-docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.4 init > .env
+tar xzf jsp-business-suite-v0.5.0.tar.gz && cd jsp-business-suite-v0.5.0
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.5 init > .env
 docker compose up -d
 ```
 
@@ -172,7 +172,7 @@ Keycloak asks you to choose a new password. The dashboard then shows every app.
 On Windows PowerShell 5, `>` writes UTF-16, which Docker Compose cannot read. Let `cmd` write the file instead:
 
 ```powershell
-cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.4 init > .env"
+cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.5 init > .env"
 ```
 
 To stop: `docker compose down`. Your data stays in the Docker volumes. To start over from nothing:
@@ -254,7 +254,7 @@ apps.example.com.     A     203.0.113.10
 Then:
 
 ```bash
-docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.4 init \
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.5 init \
   --domain apps.example.com --https --admin-email it@example.com --organization "Example Oy" > .env
 docker compose up -d
 ```
@@ -321,7 +321,7 @@ suite's folder:
 
 ```bash
 # Appends the missing settings, with fresh client secrets, to .env
-docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.4 env-update < .env >> .env
+docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.5 env-update < .env >> .env
 docker compose pull && docker compose up -d
 # Adds the missing clients and their roles to Keycloak; clients that exist are left as they are
 docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh
@@ -335,7 +335,7 @@ address says that the sign-in service did not allow it. For the [import](#no-loc
 gives the first administrator Keycloak's `view-clients` role, with which the dashboard finds the apps' roles.
 
 On Windows PowerShell, run the first command through `cmd`:
-`cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.4 env-update < .env >> .env"`. The script signs in
+`cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.5 env-update < .env >> .env"`. The script signs in
 as Keycloak's own administrator (`KEYCLOAK_ADMIN_USER` and `KEYCLOAK_ADMIN_PASSWORD` in `.env`); if you have
 changed that password in Keycloak, pass the new one with `docker compose exec -e KC_ADMIN_PASSWORD=... keycloak ...`.
 
@@ -456,7 +456,7 @@ entry in [`internal/modules`](internal/modules/modules.go).
 go test ./...                      # unit tests
 go run ./scripts/checklicenses     # dependency licences
 go run ./cmd/suite-portal init --port 8480 > .env
-docker build -t ghcr.io/jsp-it/jsp-business-suite:0.4 .
+docker build -t ghcr.io/jsp-it/jsp-business-suite:0.5 .
 docker compose up -d proxy keycloak portal
 python3 scripts/e2e_signin.py -- http://localhost:8480 admin@example.com '<SUITE_ADMIN_PASSWORD>' '<new password>'
 ```
