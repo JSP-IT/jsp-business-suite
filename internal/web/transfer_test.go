@@ -18,6 +18,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/JSP-IT/jsp-business-suite/internal/i18n"
 	"github.com/JSP-IT/jsp-business-suite/internal/modules"
 	"github.com/JSP-IT/jsp-business-suite/internal/transfer"
 	"github.com/JSP-IT/jsp-business-suite/internal/transfer/kctest"
@@ -367,7 +368,7 @@ func TestTransferImport(t *testing.T) {
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("check: %d", resp.StatusCode)
 	}
-	for _, want := range []string{"Sisältää omia tietoja (quotations 2): tuonti ei ole mahdollinen.", "Sisältää esimerkkiaineistoa, jonka tuonti korvaa.",
+	for _, want := range []string{"Sisältää omia tietoja (tarjoukset 2): tuonti ei ole mahdollinen.", "Sisältää esimerkkiaineistoa, jonka tuonti korvaa.",
 		"Tyhjä: valmis tuontiin.", "Tiedostossa: records 3", "Luodaan 1 käyttäjää, ja 1 on jo täällä", "Tämä asennus ei voi ottaa tiedostoa vastaan",
 		"https://old.example", "8.12.2026 klo 8.15"} {
 		if !strings.Contains(body, want) {
@@ -696,5 +697,52 @@ func TestTransferAdminAPIRefused(t *testing.T) {
 	e.oidc.tokens.Subject = "sub-1"
 	if resp.Header.Get("Location") != "/transfer?error=person" {
 		t.Errorf("another person: %q", resp.Header.Get("Location"))
+	}
+}
+
+// The apps' count keys are shown in the page's language, without zeros, with app-specific names where needed.
+func TestCountsText(t *testing.T) {
+	m := map[string]int{"checklists": 1, "categories": 6, "comments": 0, "templates": 2, "somethingNew": 3}
+	for _, c := range []struct{ lang, app, want string }{
+		{"fi", "business-checklists", "kategoriat 6, somethingNew 3, tarkistuslistapohjat 2, tarkistuslistat 1"},
+		{"en", "business-checklists", "categories 6, checklist templates 2, checklists 1, somethingNew 3"},
+		{"fi", "contract-reminder", "kategoriat 6, pohjat 2, somethingNew 3, tarkistuslistat 1"},
+	} {
+		if got := countsText(c.lang, c.app, m); got != c.want {
+			t.Errorf("%s %s: %q, want %q", c.lang, c.app, got, c.want)
+		}
+	}
+	if got := countsText("fi", "office-booking", map[string]int{"bookings": 0}); got != "ei tietueita" {
+		t.Errorf("all zero: %q", got)
+	}
+	if got := countsText("en", "office-booking", nil); got != "no records" {
+		t.Errorf("none: %q", got)
+	}
+	if _, d := appReason("fi", "office-booking", &transfer.NotEmptyError{Blocking: map[string]int{"bookings": 2, "series": 0}}); d != "varaukset 2" {
+		t.Errorf("blocking: %q", d)
+	}
+
+	// Every key of the nine apps has a name in both languages.
+	keys := map[string][]string{
+		"business-checklists":     {"categories", "checklists", "comments", "schedules", "templates"},
+		"meeting-minutes":         {"actionItems", "decisions", "meetings", "templates"},
+		"office-booking":          {"bookings", "equipment", "resources", "series", "unavailablePeriods"},
+		"contract-reminder":       {"categories", "contractDocuments", "contracts", "partners", "reminderDeliveries"},
+		"document-expiry-tracker": {"categories", "documents", "reminderDeliveries", "renewals"},
+		"employee-onboarding":     {"planStages", "planTasks", "plans", "templateStages", "templateTasks", "templates"},
+		"quotation-calculator":    {"customers", "quotations"},
+		"business-calendar":       {"activities", "categories", "persons", "templates"},
+		"price-list-builder":      {"priceLists", "templates"},
+	}
+	for app, ks := range keys {
+		for _, k := range ks {
+			own, shared := "count."+app+"."+k, "count."+k
+			if i18n.T("en", own) == own && i18n.T("en", shared) == shared {
+				t.Errorf("%s %s: no name", app, k)
+			}
+			if countLabel("fi", app, k) == countLabel("en", app, k) {
+				t.Errorf("%s %s: no Finnish name", app, k)
+			}
+		}
 	}
 }

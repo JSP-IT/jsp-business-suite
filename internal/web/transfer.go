@@ -2,13 +2,13 @@ package web
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/subtle"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
-	"maps"
 	"net/http"
 	"net/url"
 	"slices"
@@ -259,36 +259,49 @@ func extendDeadlines(w http.ResponseWriter) {
 	_ = rc.SetWriteDeadline(time.Now().Add(transferDeadline))
 }
 
-// count is one number of an app's records, by the app's own name for the kind.
-type count struct {
-	Kind string
-	N    int
+// countsText writes an app's numbers of records in the page's language, such as "contracts 18, partners 9", in the
+// order of the kinds' names and without the kinds it has none of. The apps name the kinds by their own keys
+// (counts in the export, imported and blocking in the import), and the texts are count.<app>.<key> where one app
+// means something of its own by a key, else count.<key>; a key without a text is shown as it is.
+func countsText(lang, app string, m map[string]int) string {
+	type part struct {
+		label string
+		n     int
+	}
+	var parts []part
+	for k, n := range m {
+		if n > 0 {
+			parts = append(parts, part{countLabel(lang, app, k), n})
+		}
+	}
+	if len(parts) == 0 {
+		return i18n.T(lang, "transfer.no_records")
+	}
+	slices.SortFunc(parts, func(a, b part) int { return cmp.Or(strings.Compare(a.label, b.label), a.n-b.n) })
+	texts := make([]string, len(parts))
+	for i, p := range parts {
+		texts[i] = fmt.Sprintf("%s %d", p.label, p.n)
+	}
+	return strings.Join(texts, ", ")
 }
 
-func counts(m map[string]int) []count {
-	out := make([]count, 0, len(m))
-	for _, k := range slices.Sorted(maps.Keys(m)) {
-		out = append(out, count{Kind: k, N: m[k]})
+// countLabel is the name of a kind of an app's records in lang.
+func countLabel(lang, app, kind string) string {
+	for _, key := range []string{"count." + app + "." + kind, "count." + kind} {
+		if s := i18n.T(lang, key); s != key {
+			return s
+		}
 	}
-	return out
-}
-
-// countsText writes counts as "contracts 18, partners 9".
-func countsText(cs []count) string {
-	parts := make([]string, len(cs))
-	for i, c := range cs {
-		parts[i] = fmt.Sprintf("%s %d", c.Kind, c.N)
-	}
-	return strings.Join(parts, ", ")
+	return kind
 }
 
 // appReason is the page's short reason for an app's error.
-func appReason(err error) (key, detail string) {
+func appReason(lang, app string, err error) (key, detail string) {
 	var ne *transfer.NotEmptyError
 	var re *transfer.RejectedError
 	switch {
 	case errors.As(err, &ne):
-		return "transfer.reason_not_empty", countsText(counts(ne.Blocking))
+		return "transfer.reason_not_empty", countsText(lang, app, ne.Blocking)
 	case errors.As(err, &re) && re.Code == "unsupported_format":
 		return "transfer.reason_format", ""
 	case errors.As(err, &re):
@@ -399,9 +412,9 @@ func (s *Server) transferExport(w http.ResponseWriter, r *http.Request) {
 			row := exportRow{ID: m.ID, Name: m.Name, Monogram: m.Monogram, OK: err == nil}
 			if err != nil {
 				s.log.Warn("export failed", "module", m.ID, "err", err)
-				row.Reason, row.Detail = appReason(err)
+				row.Reason, row.Detail = appReason(lang, m.Repo, err)
 			} else {
-				row.Counts = countsText(counts(ex.Counts))
+				row.Counts = countsText(lang, m.Repo, ex.Counts)
 				exports[i] = ex
 			}
 			rows[i+1] = row
@@ -541,7 +554,7 @@ func (s *Server) importCheck(ctx context.Context, sess *auth.Session, p *transfe
 		m, enabled := s.moduleOf(id)
 		_, inFile := p.Apps[id]
 		v.Rows = append(v.Rows, checkRow{ID: m.ID, AppID: id, Name: m.Name, Monogram: m.Monogram, Module: m, InFile: inFile,
-			Enabled: enabled, Counts: countsText(counts(p.Counts[id]))})
+			Enabled: enabled, Counts: countsText(lang, id, p.Counts[id])})
 	}
 	order := func(r checkRow) int {
 		if i := slices.IndexFunc(modules.All, func(m modules.Module) bool { return m.Repo == r.AppID }); i >= 0 {
@@ -580,7 +593,7 @@ func (s *Server) importCheck(ctx context.Context, sess *auth.Session, p *transfe
 			case !st.Accept(docFormat(p.Apps[row.AppID])):
 				row.State = "format"
 			case !st.Empty:
-				row.State, row.Blocking = "not_empty", countsText(counts(st.Blocking))
+				row.State, row.Blocking = "not_empty", countsText(lang, row.AppID, st.Blocking)
 			case st.Demo:
 				row.State, row.OK = "demo", true
 			default:
@@ -793,11 +806,11 @@ func (s *Server) transferImport(w http.ResponseWriter, r *http.Request) {
 			if err != nil {
 				s.log.Warn("import failed", "module", c.ID, "err", err)
 				row.State, stopped = "failed", true
-				row.Reason, row.Detail = appReason(err)
+				row.Reason, row.Detail = appReason(lang, c.AppID, err)
 				data["FailedApp"] = c.Name
 				break
 			}
-			row.State, row.Counts, row.Matched, row.Created = "imported", countsText(counts(res.Imported)), res.Users.Matched, res.Users.Created
+			row.State, row.Counts, row.Matched, row.Created = "imported", countsText(lang, c.AppID, res.Imported), res.Users.Matched, res.Users.Created
 			s.log.Info("app imported", "module", c.ID, "exportId", p.ExportID)
 		}
 		rows = append(rows, row)

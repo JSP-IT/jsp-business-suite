@@ -16,7 +16,7 @@
     {{range .View.Rows}}
     <li class="row m-{{.ID}}">
       <span class="mono" aria-hidden="true">{{.Monogram}}</span>
-      <span class="row-name">{{.Name}}{{if .InFile}}<span class="row-detail">{{if .Counts}}{{t $.Lang "transfer.in_file" .Counts}}{{else}}{{t $.Lang "transfer.in_file_empty"}}{{end}}</span>{{end}}</span>
+      <span class="row-name">{{.Name}}{{if .InFile}}<span class="row-detail">{{t $.Lang "transfer.in_file" .Counts}}</span>{{end}}</span>
       <span class="row-state{{if .OK}}{{if ne .State "missing"}} is-on{{end}}{{else}} is-problem{{end}}">
         {{if eq .State "empty"}}{{t $.Lang "transfer.state_empty"}}
         {{else if eq .State "demo"}}{{t $.Lang "transfer.state_demo"}}
