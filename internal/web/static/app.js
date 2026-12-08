@@ -1,5 +1,6 @@
 // Loads each app's numbers and the Today feed after the page has appeared, so a slow app does not hold up the
-// dashboard. Without JavaScript the numbers are links and the feed has a page of its own.
+// dashboard. Without JavaScript the numbers are links and the feed has a page of its own. On the calendar page it
+// selects and copies the subscription address.
 "use strict";
 document.documentElement.classList.add("js");
 document.addEventListener("DOMContentLoaded", () => {
@@ -13,5 +14,17 @@ document.addEventListener("DOMContentLoaded", () => {
       .catch(() => {
         box.querySelector(".js-only")?.remove();
       });
+  }
+  for (const field of document.querySelectorAll("[data-select]")) {
+    field.addEventListener("focus", () => field.select());
+  }
+  for (const button of document.querySelectorAll("[data-copy]")) {
+    button.addEventListener("click", () => {
+      const field = document.getElementById(button.dataset.copy);
+      field.select();
+      navigator.clipboard?.writeText(field.value).then(() => {
+        button.textContent = button.dataset.copied;
+      }, () => {});
+    });
   }
 });

@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"slices"
+	"strings"
 	"sync"
 	"time"
 
@@ -22,11 +24,16 @@ type Tokens struct {
 	IDToken      string
 	Expiry       time.Time
 	Subject      string
-	Name         string
-	Email        string
+	// Scope is the scope the provider granted, as the token response gives it.
+	Scope string
+	Name  string
+	Email string
 	// Roles holds the person's client roles from the access token, by client id.
 	Roles map[string][]string
 }
+
+// HasScope tells whether the provider granted the scope.
+func (t *Tokens) HasScope(scope string) bool { return slices.Contains(strings.Fields(t.Scope), scope) }
 
 // HasRole tells whether the person has any role in the client.
 func (t *Tokens) HasRole(clientID string) bool { return len(t.Roles[clientID]) > 0 }
@@ -53,10 +60,15 @@ type Provider struct {
 	mu         sync.Mutex
 	provider   *oidc.Provider
 	endSession string
+	revocation string
 }
 
-// ErrNoProvider means discovery failed; the provider is probably still starting.
+// ErrNoProvider means discovery failed or the provider did not answer; it is probably still starting.
 var ErrNoProvider = errors.New("sign-in service is not reachable")
+
+// ErrRefused means the provider refused a refresh token: the person was disabled or signed out everywhere, or
+// the token was revoked or has expired.
+var ErrRefused = errors.New("sign-in service refused the token")
 
 func (p *Provider) ctx(ctx context.Context) context.Context {
 	if p.HTTPClient != nil {
@@ -79,11 +91,12 @@ func (p *Provider) discover(ctx context.Context) (*oidc.Provider, error) {
 	}
 	var extra struct {
 		EndSession string `json:"end_session_endpoint"`
+		Revocation string `json:"revocation_endpoint"`
 	}
 	if err := prov.Claims(&extra); err != nil {
 		return nil, fmt.Errorf("%w: %v", ErrNoProvider, err)
 	}
-	p.provider, p.endSession = prov, extra.EndSession
+	p.provider, p.endSession, p.revocation = prov, extra.EndSession, extra.Revocation
 	return prov, nil
 }
 
@@ -97,13 +110,16 @@ func (p *Provider) oauth(prov *oidc.Provider) *oauth2.Config {
 	}
 }
 
-// AuthCodeURL is where the browser goes to sign in.
-func (p *Provider) AuthCodeURL(ctx context.Context, state, nonce, verifier string) (string, error) {
+// AuthCodeURL is where the browser goes to sign in. extraScopes are asked for besides openid, profile and email,
+// such as offline_access.
+func (p *Provider) AuthCodeURL(ctx context.Context, state, nonce, verifier string, extraScopes ...string) (string, error) {
 	prov, err := p.discover(ctx)
 	if err != nil {
 		return "", err
 	}
-	return p.oauth(prov).AuthCodeURL(state, oidc.Nonce(nonce), oauth2.S256ChallengeOption(verifier)), nil
+	o := p.oauth(prov)
+	o.Scopes = append(o.Scopes, extraScopes...)
+	return o.AuthCodeURL(state, oidc.Nonce(nonce), oauth2.S256ChallengeOption(verifier)), nil
 }
 
 // Exchange turns the callback's code into checked tokens.
@@ -128,9 +144,49 @@ func (p *Provider) Refresh(ctx context.Context, refreshToken string) (*Tokens, e
 	src := p.oauth(prov).TokenSource(p.ctx(ctx), &oauth2.Token{RefreshToken: refreshToken, Expiry: time.Unix(1, 0)})
 	tok, err := src.Token()
 	if err != nil {
-		return nil, fmt.Errorf("refresh: %w", err)
+		// A 4xx answer (invalid_grant, invalid_client …) refuses this token for good; anything else, such as a
+		// timeout or a 5xx while the provider restarts, may pass.
+		var re *oauth2.RetrieveError
+		if errors.As(err, &re) && re.Response != nil && re.Response.StatusCode >= 400 && re.Response.StatusCode < 500 {
+			return nil, fmt.Errorf("%w: refresh: %s", ErrRefused, re.ErrorCode)
+		}
+		return nil, fmt.Errorf("%w: refresh: %v", ErrNoProvider, err)
 	}
 	return p.check(ctx, prov, tok, "")
+}
+
+// Revoke revokes a refresh token at the provider's revocation endpoint (RFC 7009), authenticating as the client.
+// For an offline token this ends the offline session.
+func (p *Provider) Revoke(ctx context.Context, refreshToken string) error {
+	if _, err := p.discover(ctx); err != nil {
+		return err
+	}
+	if p.revocation == "" {
+		return errors.New("the sign-in service has no revocation endpoint")
+	}
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	form := url.Values{"token": {refreshToken}, "token_type_hint": {"refresh_token"}}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, p.revocation, strings.NewReader(form.Encode()))
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	// client_secret_basic: RFC 6749 section 2.3.1 form-encodes the id and the secret first.
+	req.SetBasicAuth(url.QueryEscape(p.ClientID), url.QueryEscape(p.ClientSecret))
+	hc := p.HTTPClient
+	if hc == nil {
+		hc = http.DefaultClient
+	}
+	resp, err := hc.Do(req)
+	if err != nil {
+		return fmt.Errorf("%w: revocation: %v", ErrNoProvider, err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("revocation: status %d", resp.StatusCode)
+	}
+	return nil
 }
 
 type claims struct {
@@ -147,6 +203,7 @@ type claims struct {
 func (p *Provider) check(ctx context.Context, prov *oidc.Provider, tok *oauth2.Token, nonce string) (*Tokens, error) {
 	ctx = p.ctx(ctx)
 	out := &Tokens{AccessToken: tok.AccessToken, RefreshToken: tok.RefreshToken, Expiry: tok.Expiry, Roles: map[string][]string{}}
+	out.Scope, _ = tok.Extra("scope").(string)
 	rawID, _ := tok.Extra("id_token").(string)
 	if rawID == "" && nonce != "" {
 		return nil, errors.New("no ID token in the token response")

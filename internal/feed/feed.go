@@ -1,4 +1,5 @@
-// Package feed fetches each app's items for the dashboard's "Today" feed (integration contract 1, feed endpoint).
+// Package feed fetches each app's items for the dashboard's "Today" feed (integration contract 1, feed endpoint) and
+// each app's agenda over a range of days for the calendar subscriptions (agenda endpoint).
 package feed
 
 import (

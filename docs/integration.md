@@ -250,6 +250,22 @@ Accept-Language: fi
   its `id` includes the day (e.g. `schedule:7:2026-12-08`).
 - At most 500 items, sorted by `time`; the nearest ones are kept.
 
+The suite dashboard uses the agenda endpoint for each person's **calendar subscription**, an iCalendar address that
+the person adds to Outlook, Google Calendar or Apple Calendar:
+
+- The dashboard calls it from its server with the person's own access token, which it gets from the person's
+  offline token at Keycloak, so the app applies the person's current roles and permissions as usual. The app needs
+  nothing besides this endpoint; the token is an ordinary access token of the person.
+- The range is 92 days, from two weeks back, in the suite's time zone (`SUITE_TIME_ZONE`), and `Accept-Language` is
+  the language the person used when creating the address. The dashboard asks at most every 15 minutes per person and
+  waits 5 seconds; an app that does not answer is left out of the calendar until the next time.
+- Every item becomes one event. Its `UID` is `<app>.<id>@<dashboard host>`, so keep `id`s stable: a changed `id`
+  is a new event in the person's calendar. An all-day item is an all-day event on its date; a timed item lasts
+  from `time` to `end` (or is a moment without `end`). `title` is the event's title, `detail` and the app's name
+  its description, and `url` (only under the app's public base URL) its link, which opens through single sign-on.
+- The dashboard treats the answer as untrusted and leaves out an item with a bad `id`, a `kind` other than
+  `agenda`, a missing `time`, an empty or too long `title` or `detail`, or an `end` before `time`.
+
 ## Example data endpoint
 
 The suite's administrator can fill every app with example data, and remove it again, from one page of the
@@ -286,6 +302,145 @@ Response, for every method:
 
 - `items`: the number of rows of example data, 0 when there are none.
 
+## Calls between apps
+
+Some apps use another app's suite endpoint: Business Calendar shows the other apps' deadlines (the agenda
+endpoint), Quotation Calculator takes products from Price List Builder (the catalog endpoint) and Meeting Minutes
+sends action items as tasks to Business Checklists and Employee Onboarding (the task endpoints).
+
+- The calling app calls **from its server**, with the signed-in person's **own** access token. Keycloak's built-in
+  `roles` client scope puts every client the person has a role in into the token's `aud`, so the other app accepts
+  the token and applies the person's own role and permissions there. There are no service accounts or shared
+  secrets between apps.
+- The calling app keeps the person's access token, refresh token and expiry on its server (in the server-side
+  session, encrypted, or in memory), never in the browser and never in logs, and discards them at sign-out. It
+  refreshes a token that expires within 30 seconds with `grant_type=refresh_token`, one refresh per session at a
+  time. Without a token (a session from before the feature, or password sign-in) or when the refresh fails, the
+  page asks the person to sign in again.
+- Timeout 5 seconds per call; calls to several apps run in parallel, and one app failing never hides the others.
+  200 is used; 401 means sign in again; 403 means no role in that app; 404 or 405 means that app version does not
+  offer the endpoint; anything else is "not reachable right now".
+- The other apps' **internal** addresses come from a setting of the calling app (`SUITE_AGENDA_URLS`,
+  `SUITE_CATALOG_URL`, `SUITE_TASK_URLS`); `compose.yaml` sets them. Without the setting, or without single
+  sign-on, the feature is hidden and the app works alone.
+- Answers are untrusted input: the calling app checks `contract`, field types and lengths, shows text escaped and
+  links only `http` and `https` addresses.
+
+## Catalog endpoint
+
+Price List Builder gives the items of its price lists for other apps, such as Quotation Calculator.
+
+```
+GET /api/suite/catalog?q=cleaning&limit=20
+Authorization: Bearer <access token>
+Accept-Language: fi
+```
+
+- Authentication, errors and headers as for the [summary endpoint](#summary-endpoint); any role.
+- `q` optional, at most 100 characters, matched without regard to case on the item's name and description.
+  `limit` optional, 1 to 50, default 20. An invalid value gives 400.
+- Only real priced rows, sorted by price list name and then the rows' order in the list.
+
+```json
+{
+  "contract": 1,
+  "app": "price-list-builder",
+  "items": [
+    {
+      "id": "list-7:row-42",
+      "list": { "id": "list-7", "name": "Cleaning services 2027" },
+      "name": "Office cleaning",
+      "description": "Weekly, up to 200 m²",
+      "unit": "h",
+      "price": "42.50",
+      "currency": "EUR",
+      "vatRate": "25.5",
+      "vatIncluded": false,
+      "url": "https://pricelists.example.com/#/lists/list-7"
+    }
+  ]
+}
+```
+
+- `id` stable, `^[A-Za-z0-9_.:-]{1,80}$`. `price` is a decimal string with a dot (no floating-point numbers in
+  transit); `vatRate` is a decimal string in percent, or `null` without VAT information; `vatIncluded` tells whether
+  `price` includes VAT. `name` at most 200 characters, `description` at most 2000, `unit` at most 30; `description`
+  and `unit` may be empty. `currency` is ISO 4217. `url` opens the price list.
+
+## Task endpoints
+
+Business Checklists and Employee Onboarding take tasks from other apps, such as action items from Meeting Minutes.
+
+```
+GET  /api/suite/tasks/targets
+POST /api/suite/tasks
+Authorization: Bearer <access token>
+Accept-Language: fi
+```
+
+- Authentication, errors and headers as for the [summary endpoint](#summary-endpoint). The roles that may create
+  such things in the app's own pages may post; others get 403 on `POST` and an empty `targets` list on `GET`.
+
+`GET` tells where a task can go:
+
+```json
+{
+  "contract": 1,
+  "app": "business-checklists",
+  "name": "Business Checklists",
+  "targets": [
+    { "id": "new", "title": "New one-off checklist", "detail": "A checklist with the task as its only item" }
+  ]
+}
+```
+
+- `name` is the app's display name. At most 100 targets; `id` `^[A-Za-z0-9_.:-]{1,80}$`; `title` and `detail` are
+  translated plain text. Business Checklists offers a new one-off checklist; Employee Onboarding offers the
+  onboardings in progress that the person may add tasks to (`plan:<id>`).
+
+`POST` (`Content-Type: application/json`) creates the task:
+
+```json
+{
+  "target": "new",
+  "title": "Order the year-end inventory list",
+  "detail": "Agreed in the weekly meeting.",
+  "due": "2026-12-15",
+  "assignee": "maija.virtanen@example.com",
+  "source": { "app": "meeting-minutes", "title": "Weekly meeting 7.12.2026", "url": "https://meetings.example.com/meetings/12" }
+}
+```
+
+- `target` and `title` (1 to 160 characters) are required; `detail` at most 2000 characters; `due` `YYYY-MM-DD` or
+  `null`; `assignee` an email address or `null`; `source` with `app` (`^[a-z0-9-]{1,40}$`), `title` (at most 200)
+  and an `http` or `https` `url` (at most 500). Unknown fields are ignored. Invalid input gives 400, an unknown
+  target 404.
+- `assignee` is matched without regard to case to an active user of the app. When there is no such user, the
+  task goes to the caller (or stays unassigned where the app has that); the response tells who got it.
+- The task shows its source in the app ("From Meeting Minutes: Weekly meeting 7.12.2026", with the link) and
+  appears in the app's lists, numbers, feed and agenda like any other task.
+- `Idempotency-Key` (optional, `^[A-Za-z0-9_.:-]{1,80}$`): the same key from the same person returns the task
+  created earlier with 200 instead of creating another one. Meeting Minutes sends
+  `meeting-minutes:action:<action id>:<app>`.
+
+Response 201 (200 for a repeated key):
+
+```json
+{
+  "contract": 1,
+  "app": "business-checklists",
+  "task": {
+    "id": "checklist-981",
+    "title": "Order the year-end inventory list",
+    "url": "https://checklists.example.com/checklists/981",
+    "assignee": "maija.virtanen@example.com"
+  }
+}
+```
+
+- `assignee` is the email address the task actually went to, or `null` when unassigned. An app may add fields;
+  callers ignore the ones they do not know.
+
 ## Container image
 
 Each release publishes a multi-arch (`linux/amd64`, `linux/arm64`) image to GitHub Container Registry:
@@ -311,6 +466,11 @@ Each app tests at least:
 - the agenda endpoint (as the feed endpoint, plus 400 for a missing, reversed or too long range),
 - the example data endpoint (403 for `POST` and `DELETE` without `admin`, adding twice replaces the set,
   removing keeps the organization's own data, and nothing is sent about example data),
+- the catalog and task endpoints, if the app has them (shapes, roles, validation, idempotency and the source shown
+  with the task),
+- calls to other apps, if the app makes them: tokens kept on the server and refreshed, sign in again when the
+  refresh fails, each app's failure on its own, and untrusted answers checked; with fakes for the provider and the
+  other apps, no network,
 - that `AUTH_LOCAL_LOGIN=false` turns off password sign-in and the setup page,
 - going straight to single sign-on: the redirect keeps the wanted page in `next`, and the sign-in page is shown
   with a message, after sign-out (with the notice) and with the loop-guard cookie,

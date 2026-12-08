@@ -3,6 +3,7 @@ package web
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -10,6 +11,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -25,35 +27,94 @@ import (
 
 // fakeOIDC stands in for Keycloak.
 type fakeOIDC struct {
+	mu         sync.Mutex
 	tokens     *auth.Tokens
 	exchangeOK bool
 	down       bool
 	refreshed  int
 	lastNonce  string
+	lastScopes []string
+	// The offline tokens of calendar subscriptions: an exchange that asked for offline_access gives the next
+	// one, and a refresh of one rotates it. offline maps each live offline token to its subject.
+	offline    map[string]string
+	issued     int
+	offlineFor string // when set, the subject of the next offline token (another person at the sign-in service)
+	noOffline  bool   // the client lacks the optional client scope offline_access
+	refreshErr error  // the answer to refreshing an offline token
+	refreshes  []string
+	revoked    []string
 }
 
-func (f *fakeOIDC) AuthCodeURL(_ context.Context, state, nonce, verifier string) (string, error) {
+func (f *fakeOIDC) AuthCodeURL(_ context.Context, state, nonce, verifier string, extraScopes ...string) (string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
 	if f.down {
 		return "", auth.ErrNoProvider
 	}
-	f.lastNonce = nonce
+	f.lastNonce, f.lastScopes = nonce, extraScopes
 	return "https://auth.example.test/auth?state=" + url.QueryEscape(state), nil
 }
 
 func (f *fakeOIDC) Exchange(_ context.Context, code, verifier, nonce string) (*auth.Tokens, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
 	if !f.exchangeOK || code != "good" || nonce != f.lastNonce || verifier == "" {
 		return nil, errors.New("exchange refused")
 	}
 	t := *f.tokens
+	t.Scope = "openid profile email"
+	if slices.Contains(f.lastScopes, "offline_access") {
+		if f.offlineFor != "" {
+			t.Subject = f.offlineFor
+		}
+		t.RefreshToken = f.newOffline(t.Subject)
+		if !f.noOffline {
+			t.Scope += " offline_access"
+		}
+	}
 	return &t, nil
 }
 
-func (f *fakeOIDC) Refresh(context.Context, string) (*auth.Tokens, error) {
-	f.refreshed++
+func (f *fakeOIDC) newOffline(subject string) string {
+	f.issued++
+	rt := fmt.Sprintf("offline-%d", f.issued)
+	if f.offline == nil {
+		f.offline = map[string]string{}
+	}
+	f.offline[rt] = subject
+	return rt
+}
+
+func (f *fakeOIDC) Refresh(_ context.Context, rt string) (*auth.Tokens, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
 	t := *f.tokens
 	t.Expiry = time.Now().Add(5 * time.Minute)
 	t.IDToken = ""
+	if !strings.HasPrefix(rt, "offline-") {
+		f.refreshed++
+		return &t, nil
+	}
+	f.refreshes = append(f.refreshes, rt)
+	if f.refreshErr != nil {
+		return nil, f.refreshErr
+	}
+	subject, ok := f.offline[rt]
+	if !ok {
+		return nil, fmt.Errorf("%w: invalid_grant", auth.ErrRefused)
+	}
+	// Keycloak gives a new refresh token at every refresh and refuses the old one.
+	delete(f.offline, rt)
+	t.Subject, t.RefreshToken, t.Scope = subject, f.newOffline(subject), "openid profile email offline_access"
 	return &t, nil
+}
+
+func (f *fakeOIDC) Revoke(_ context.Context, rt string) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.revoked = append(f.revoked, rt)
+	delete(f.offline, rt)
+	return nil
 }
 
 func (f *fakeOIDC) LogoutURL(_ context.Context, idToken, post string) string {
@@ -79,13 +140,15 @@ func (f *fakeSummaries) Fetch(_ context.Context, baseURL, publicURL, token, lang
 }
 
 type testEnv struct {
-	t     *testing.T
-	ts    *httptest.Server
-	oidc  *fakeOIDC
-	sums  *fakeSummaries
-	feeds *fakeFeeds
-	demos *fakeDemos
-	store *store.Store
+	t       *testing.T
+	srv     *Server
+	ts      *httptest.Server
+	oidc    *fakeOIDC
+	sums    *fakeSummaries
+	feeds   *fakeFeeds
+	demos   *fakeDemos
+	agendas *fakeAgendas
+	store   *store.Store
 }
 
 // fakeFeeds answers per base URL; an app without an answer has no feed.
@@ -145,7 +208,8 @@ func newTestEnv(t *testing.T) *testEnv {
 	t.Helper()
 	cfg := config.Config{
 		PublicURL: "http://suite.example.test", Issuer: "https://auth.example.test/realms/jsp-suite", ClientID: "suite-portal",
-		Language: "fi", SessionIdle: time.Hour, SessionMax: 2 * time.Hour, SummaryTTL: time.Minute, Downloads: true,
+		ClientSecret: "portal-secret-for-tests",
+		Language:     "fi", SessionIdle: time.Hour, SessionMax: 2 * time.Hour, SummaryTTL: time.Minute, Downloads: true,
 		Organization: "Example Oy",
 	}
 	raw := map[string]string{
@@ -178,13 +242,14 @@ func newTestEnv(t *testing.T) *testEnv {
 	t.Cleanup(func() { st.Close() })
 	f := &fakeFeeds{byURL: map[string]*feed.Feed{}, errs: map[string]error{}}
 	d := &fakeDemos{byURL: map[string]*demo.Status{}, errs: map[string]error{}}
-	srv, err := New(cfg, o, auth.NewStore(cfg.SessionIdle, cfg.SessionMax), s, f, d, st, slog.New(slog.NewTextHandler(io.Discard, nil)), "test")
+	a := &fakeAgendas{byURL: map[string]*feed.AgendaAnswer{}, errs: map[string]error{}}
+	srv, err := New(cfg, o, auth.NewStore(cfg.SessionIdle, cfg.SessionMax), s, f, d, a, st, slog.New(slog.NewTextHandler(io.Discard, nil)), "test")
 	if err != nil {
 		t.Fatal(err)
 	}
 	ts := httptest.NewServer(srv.Handler())
 	t.Cleanup(ts.Close)
-	return &testEnv{t: t, ts: ts, oidc: o, sums: s, feeds: f, demos: d, store: st}
+	return &testEnv{t: t, srv: srv, ts: ts, oidc: o, sums: s, feeds: f, demos: d, agendas: a, store: st}
 }
 
 type browser struct {

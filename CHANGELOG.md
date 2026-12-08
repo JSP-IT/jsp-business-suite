@@ -6,6 +6,22 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-08
+
+### Added
+
+- **Apps that work together**, through new suite endpoints of the apps (described in the integration contract), always with the person's own access token, so each app still decides what the person may see and do:
+  - Business Calendar shows the deadlines, meetings, bookings and tasks of the other apps as a layer on the business year (`SUITE_AGENDA_URLS`).
+  - Quotation Calculator adds products and prices from Price List Builder to a quotation (`SUITE_CATALOG_URL`, catalog endpoint `GET /api/suite/catalog`).
+  - Meeting Minutes sends an action item as a task to Business Checklists or to an onboarding in Employee Onboarding (`SUITE_TASK_URLS`, task endpoints `GET /api/suite/tasks/targets` and `POST /api/suite/tasks`). Sending the same item again does not create a second task.
+  - `compose.yaml` sets these addresses inside the Compose network, so an existing `.env` needs no new settings.
+- **Calendar subscription**: everyone can see their deadlines, meetings, bookings and tasks from every app in Outlook, Google Calendar or Apple Calendar. The new Calendar subscription page on the dashboard creates a private, read-only iCalendar address (`/calendar/<secret>.ics`) with instructions for each calendar app, shows it again later, replaces it with a new one and stops the subscription. The dashboard keeps a Keycloak offline token for the person, sealed with AES-256-GCM in its database, and builds the calendar from each app's agenda endpoint with the person's own access token, at most every 15 minutes. The address's secret is stored only as a hash and a sealed copy; a new address or stopping the subscription revokes the offline token at Keycloak, and a subscription that Keycloak no longer accepts stops working until the person creates a new address.
+- The dashboard's Keycloak client gets the optional client scope `offline_access`, and the first administrator the realm's default roles (which include the `offline_access` role). New installations get them from the realm; in an existing installation, run `keycloak/upgrade.sh` (see the README's upgrade section). It changes nothing that is already in place.
+
+### Changed
+
+- The images of Business Checklists, Meeting Minutes, Employee Onboarding and Quotation Calculator move to `:0.5`, and Business Calendar and Price List Builder to `:0.4`, whose releases add the endpoints and the features above. Document Expiry Tracker, Contract Reminder and Office Booking stay at `:0.4`.
+
 ## [0.3.0] - 2026-12-08
 
 ### Added
@@ -66,7 +82,8 @@ First release.
 - Container image for `linux/amd64` and `linux/arm64` on GitHub Container Registry
   (`ghcr.io/jsp-it/jsp-business-suite`) and an installation bundle in every release.
 
-[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.1.0...v0.1.1

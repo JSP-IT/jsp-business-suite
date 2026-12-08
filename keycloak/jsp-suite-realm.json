@@ -309,7 +309,9 @@
         "roles",
         "email"
       ],
-      "optionalClientScopes": []
+      "optionalClientScopes": [
+        "offline_access"
+      ]
     },
     {
       "clientId": "quotation-calculator",
@@ -794,6 +796,9 @@
           "value": "${SUITE_ADMIN_PASSWORD}",
           "temporary": true
         }
+      ],
+      "realmRoles": [
+        "default-roles-jsp-suite"
       ],
       "groups": [
         "/Administrators"

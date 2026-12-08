@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -79,6 +80,9 @@ type provider struct {
 	key *rsa.PrivateKey
 	id  map[string]any
 	at  map[string]any
+
+	mu      sync.Mutex
+	revoked []string // token and client of each revocation
 }
 
 func newProvider(t *testing.T) *provider {
@@ -91,6 +95,7 @@ func newProvider(t *testing.T) *provider {
 	mux.HandleFunc("GET /.well-known/openid-configuration", func(w http.ResponseWriter, _ *http.Request) {
 		_ = json.NewEncoder(w).Encode(map[string]any{"issuer": p.URL, "authorization_endpoint": p.URL + "/auth",
 			"token_endpoint": p.URL + "/token", "jwks_uri": p.URL + "/jwks", "end_session_endpoint": p.URL + "/logout",
+			"revocation_endpoint":                   p.URL + "/revoke",
 			"id_token_signing_alg_values_supported": []string{"RS256"}})
 	})
 	mux.HandleFunc("GET /jwks", func(w http.ResponseWriter, _ *http.Request) {
@@ -102,12 +107,33 @@ func newProvider(t *testing.T) *provider {
 			_, _ = w.Write([]byte(`{"error":"invalid_grant"}`))
 			return
 		}
+		switch r.PostFormValue("refresh_token") {
+		case "revoked":
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusBadRequest)
+			_, _ = w.Write([]byte(`{"error":"invalid_grant","error_description":"Offline user session not found"}`))
+			return
+		case "starting":
+			w.WriteHeader(http.StatusServiceUnavailable)
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
-		resp := map[string]any{"access_token": p.sign(t, p.at), "token_type": "Bearer", "expires_in": 300, "refresh_token": "rt"}
+		resp := map[string]any{"access_token": p.sign(t, p.at), "token_type": "Bearer", "expires_in": 300, "refresh_token": "rt",
+			"scope": "openid profile email offline_access"}
 		if p.id != nil {
 			resp["id_token"] = p.sign(t, p.id)
 		}
 		_ = json.NewEncoder(w).Encode(resp)
+	})
+	mux.HandleFunc("POST /revoke", func(w http.ResponseWriter, r *http.Request) {
+		id, secret, _ := r.BasicAuth()
+		if r.PostFormValue("token_type_hint") != "refresh_token" {
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		p.mu.Lock()
+		p.revoked = append(p.revoked, r.PostFormValue("token")+" "+id+":"+secret)
+		p.mu.Unlock()
 	})
 	p.Server = httptest.NewServer(mux)
 	t.Cleanup(p.Close)
@@ -166,8 +192,33 @@ func TestProvider(t *testing.T) {
 
 	// A refresh may come without an ID token.
 	p.id = nil
-	if tok, err := prov.Refresh(ctx, "rt"); err != nil || tok.Subject != "s1" || tok.IDToken != "" {
+	if tok, err := prov.Refresh(ctx, "rt"); err != nil || tok.Subject != "s1" || tok.IDToken != "" || !tok.HasScope("offline_access") || tok.HasScope("offline") {
 		t.Errorf("refresh: %+v %v", tok, err)
+	}
+	// A refused token is told apart from a provider that does not answer.
+	if _, err := prov.Refresh(ctx, "revoked"); !errors.Is(err, ErrRefused) || errors.Is(err, ErrNoProvider) {
+		t.Errorf("refused refresh: %v", err)
+	}
+	if _, err := prov.Refresh(ctx, "starting"); !errors.Is(err, ErrNoProvider) || errors.Is(err, ErrRefused) {
+		t.Errorf("refresh while the provider is starting: %v", err)
+	}
+
+	// The calendar subscription asks for an offline token.
+	u, err = prov.AuthCodeURL(ctx, "state2", "nonce2", "verifier-verifier-verifier-verifier-verifier", "offline_access")
+	if err != nil || !strings.Contains(u, "scope=openid+profile+email+offline_access") {
+		t.Errorf("auth URL with offline_access: %q %v", u, err)
+	}
+	if u, _ := prov.AuthCodeURL(ctx, "state3", "nonce3", "verifier-verifier-verifier-verifier-verifier"); strings.Contains(u, "offline_access") {
+		t.Error("a sign-in asks for an offline token")
+	}
+
+	// Revocation authenticates as the client (RFC 7009).
+	prov.ClientSecret = "s&cret"
+	if err := prov.Revoke(ctx, "offline-rt"); err != nil {
+		t.Fatal(err)
+	}
+	if len(p.revoked) != 1 || p.revoked[0] != "offline-rt suite-portal:s%26cret" {
+		t.Errorf("revoked %v", p.revoked)
 	}
 
 	if got := prov.LogoutURL(ctx, "idt", "http://suite.test/"); !strings.HasPrefix(got, p.URL+"/logout?") || !strings.Contains(got, "id_token_hint=idt") {

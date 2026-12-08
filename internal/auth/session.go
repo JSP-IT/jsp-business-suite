@@ -44,9 +44,17 @@ type Pending struct {
 	Verifier string
 	Next     string
 	// Retry marks a sign-in that the portal started again by itself, so it is not started a third time.
-	Retry   bool
+	Retry bool
+	// Purpose is empty for a sign-in. PurposeCalendar asks for an offline token for the calendar subscription of
+	// the person signed in as Subject; it keeps the session as it is.
+	Purpose string
+	Subject string
+	Lang    string
 	Created time.Time
 }
+
+// PurposeCalendar marks the flow that creates a calendar subscription.
+const PurposeCalendar = "calendar"
 
 // Store keeps sessions and pending sign-ins.
 type Store struct {

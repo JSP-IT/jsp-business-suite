@@ -197,6 +197,15 @@ button.button { font: inherit; cursor: pointer; }
 .badge.soft { background: var(--good-bg); color: var(--good-text); }
 .actions { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 1.5rem; }
 
+/* Calendar subscription */
+.address-row { display: flex; gap: .5rem; flex-wrap: wrap; align-items: stretch; margin-top: 1rem; }
+.address {
+  flex: 1 1 24rem; min-width: 0; font: .95rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  padding: .6rem .75rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text);
+}
+.subscription .notice { margin-top: 1rem; }
+.howto { margin: .75rem 0 0; padding-left: 1.25rem; display: grid; gap: .5rem; max-width: 48rem; }
+
 .foot { display: flex; gap: 1.5rem; padding-block: 1.5rem; color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); }
 .foot a { color: var(--muted); }
 

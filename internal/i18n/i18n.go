@@ -66,6 +66,14 @@ func Clock(lang string, t time.Time) string {
 	return t.Format("15:04")
 }
 
+// DateTime writes a moment with its year: "7.12.2026 klo 9.30" or "7 December 2026 at 09:30".
+func DateTime(lang string, t time.Time) string {
+	if lang == "fi" {
+		return fmt.Sprintf("%d.%d.%d klo %s", t.Day(), int(t.Month()), t.Year(), Clock(lang, t))
+	}
+	return fmt.Sprintf("%d %s %d at %s", t.Day(), months[t.Month()-1], t.Year(), Clock(lang, t))
+}
+
 // Keys lists every key of a language; for tests.
 func Keys(lang string) []string {
 	out := make([]string, 0, len(messages[lang]))
@@ -175,6 +183,37 @@ var messages = map[string]map[string]string{
 		"demo.done_removed":              "Example data was removed.",
 		"demo.failed":                    "Not done in these apps: %s",
 		"demo.admins_only":               "Only suite administrators can manage example data.",
+		"home.calendar":                  "Calendar subscription",
+		"calendar.title":                 "Calendar subscription",
+		"calendar.lead":                  "Subscribe once in Outlook, Google Calendar or Apple Calendar and see your deadlines, meetings, bookings and tasks from every app in your own calendar. The calendar is read-only and is updated a few times an hour.",
+		"calendar.private":               "The address is private: anyone who has it sees your events. Do not share it. If it gets into the wrong hands, create a new address.",
+		"calendar.none":                  "You do not have a calendar subscription yet.",
+		"calendar.create":                "Create my subscription address",
+		"calendar.create_note":           "Creating the address takes you to the sign-in service once. This lets the dashboard fetch your events for your calendar also when you are not signed in. The events are always fetched with your own permissions.",
+		"calendar.address":               "Your subscription address",
+		"calendar.copy":                  "Copy",
+		"calendar.copied":                "Copied",
+		"calendar.add":                   "Add to calendar",
+		"calendar.add_note":              "The Add to calendar button opens your calendar app directly on devices that support it, for example on a Mac or an iPhone. Elsewhere, copy the address and add it as described below.",
+		"calendar.howto":                 "How to subscribe",
+		"calendar.howto_outlook":         "Outlook: in the calendar, choose Add calendar → Subscribe from web, paste the address and choose Import.",
+		"calendar.howto_google":          "Google Calendar on a computer: next to Other calendars, choose + → From URL, paste the address and choose Add calendar. Google updates subscribed calendars less often, sometimes only a few times a day.",
+		"calendar.howto_apple":           "Apple Calendar: on a Mac, choose File → New Calendar Subscription; on an iPhone or iPad, open Settings → Apps → Calendar → Calendar Accounts → Add Account → Other → Add Subscribed Calendar. Paste the address.",
+		"calendar.created":               "Created %s.",
+		"calendar.last_used":             "Your calendar last fetched the events %s.",
+		"calendar.never_used":            "Your calendar has not fetched the events yet.",
+		"calendar.manage":                "Manage the subscription",
+		"calendar.renew":                 "Create a new address",
+		"calendar.renew_note":            "A new address replaces this one, which stops working at once: subscribe again with the new address.",
+		"calendar.stop":                  "Stop the subscription",
+		"calendar.stop_note":             "Stopping the subscription removes the address. Remove the calendar from your calendar app too.",
+		"calendar.broken":                "Your calendar subscription has stopped working because the sign-in service no longer accepts it. This happens, for example, when your account is disabled, the subscription is revoked in the sign-in service or your calendar has not fetched it for a long time. Create a new address and subscribe again with it.",
+		"calendar.done_created":          "Your subscription address is ready. Add it to your calendar.",
+		"calendar.done_stopped":          "The subscription was stopped and its address no longer works.",
+		"calendar.failed":                "Creating the address did not succeed. Please try again.",
+		"calendar.no_offline":            "The sign-in service did not allow a calendar subscription. Ask your administrator to update the suite's Keycloak settings (keycloak/upgrade.sh).",
+		"calendar.wrong_person":          "Another person was signed in at the sign-in service. Sign out, sign in as yourself and try again.",
+		"calendar.read_failed":           "The calendar subscription could not be read right now. Please try again.",
 	},
 	"fi": {
 		"suite.name":                     "JSP-IT Business Suite",
@@ -275,5 +314,36 @@ var messages = map[string]map[string]string{
 		"demo.done_removed":              "Esimerkkiaineisto poistettiin.",
 		"demo.failed":                    "Näissä sovelluksissa toiminto ei onnistunut: %s",
 		"demo.admins_only":               "Vain suiten ylläpitäjät voivat hallita esimerkkiaineistoa.",
+		"home.calendar":                  "Kalenteritilaus",
+		"calendar.title":                 "Kalenteritilaus",
+		"calendar.lead":                  "Tilaa kalenteri kerran Outlookiin, Google-kalenteriin tai Applen Kalenteriin, niin näet kaikkien sovellusten määräajat, kokoukset, varaukset ja tehtävät omassa kalenterissasi. Kalenteria voi vain lukea, ja se päivittyy muutaman kerran tunnissa.",
+		"calendar.private":               "Osoite on henkilökohtainen: kuka tahansa, jolla se on, näkee tapahtumasi. Älä jaa sitä muille. Jos osoite päätyy vääriin käsiin, luo uusi osoite.",
+		"calendar.none":                  "Sinulla ei ole vielä kalenteritilausta.",
+		"calendar.create":                "Luo tilausosoitteeni",
+		"calendar.create_note":           "Osoitetta luotaessa käyt kerran kirjautumispalvelussa. Näin etusivu voi hakea tapahtumasi kalenteriisi silloinkin, kun et ole kirjautuneena. Tapahtumat haetaan aina omilla käyttöoikeuksillasi.",
+		"calendar.address":               "Tilausosoitteesi",
+		"calendar.copy":                  "Kopioi",
+		"calendar.copied":                "Kopioitu",
+		"calendar.add":                   "Lisää kalenteriin",
+		"calendar.add_note":              "Lisää kalenteriin -painike avaa kalenterisovelluksen suoraan laitteissa, jotka tukevat sitä, esimerkiksi Macissa tai iPhonessa. Muualla kopioi osoite ja lisää se alla olevien ohjeiden mukaan.",
+		"calendar.howto":                 "Näin tilaat kalenterin",
+		"calendar.howto_outlook":         "Outlook: valitse kalenterissa Lisää kalenteri → Tilaa verkosta, liitä osoite ja valitse Tuo.",
+		"calendar.howto_google":          "Google-kalenteri tietokoneella: valitse Muut kalenterit -kohdan vierestä + → URL-osoitteesta, liitä osoite ja valitse Lisää kalenteri. Google päivittää tilatut kalenterit harvemmin, joskus vain muutaman kerran päivässä.",
+		"calendar.howto_apple":           "Applen Kalenteri: valitse Macissa Arkisto → Uusi kalenteritilaus. Avaa iPhonessa tai iPadissa Asetukset → Apit → Kalenteri → Kalenteritilit → Lisää tili → Muu → Lisää tilattu kalenteri. Liitä osoite.",
+		"calendar.created":               "Luotu %s.",
+		"calendar.last_used":             "Kalenterisi haki tapahtumat viimeksi %s.",
+		"calendar.never_used":            "Kalenterisi ei ole vielä hakenut tapahtumia.",
+		"calendar.manage":                "Tilauksen hallinta",
+		"calendar.renew":                 "Luo uusi osoite",
+		"calendar.renew_note":            "Uusi osoite korvaa nykyisen, joka lakkaa toimimasta heti. Tilaa kalenteri sen jälkeen uudella osoitteella.",
+		"calendar.stop":                  "Lopeta tilaus",
+		"calendar.stop_note":             "Kun lopetat tilauksen, osoite poistetaan käytöstä. Poista kalenteri myös kalenterisovelluksestasi.",
+		"calendar.broken":                "Kalenteritilauksesi on lakannut toimimasta, koska kirjautumispalvelu ei enää hyväksy sitä. Näin käy esimerkiksi, jos käyttäjätilisi poistetaan käytöstä, tilaus perutaan kirjautumispalvelussa tai kalenterisi ei ole hakenut sitä pitkään aikaan. Luo uusi osoite ja tilaa kalenteri sillä uudelleen.",
+		"calendar.done_created":          "Tilausosoitteesi on valmis. Lisää se kalenteriisi.",
+		"calendar.done_stopped":          "Tilaus lopetettiin, eikä sen osoite enää toimi.",
+		"calendar.failed":                "Osoitteen luominen ei onnistunut. Yritä uudelleen.",
+		"calendar.no_offline":            "Kirjautumispalvelu ei sallinut kalenteritilausta. Pyydä ylläpitäjää päivittämään suiten Keycloak-asetukset (keycloak/upgrade.sh).",
+		"calendar.wrong_person":          "Kirjautumispalvelussa oli kirjautuneena toinen henkilö. Kirjaudu ulos, kirjaudu omilla tunnuksillasi ja yritä uudelleen.",
+		"calendar.read_failed":           "Kalenteritilausta ei saatu luettua juuri nyt. Yritä uudelleen.",
 	},
 }
