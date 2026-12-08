@@ -10,6 +10,7 @@ import (
 	"io"
 	"maps"
 	"net/http"
+	"net/url"
 	"slices"
 	"strings"
 	"sync"
@@ -126,8 +127,118 @@ func (s *Server) tokenSource(sess *auth.Session) func(context.Context) (string, 
 	}
 }
 
+// adminAPIScope is Keycloak's client scope that puts the admin API's address in the access token's audience. The
+// admin API refuses tokens without it, so the export and import get such tokens through a second sign-in, and keep
+// them apart from the session's own tokens, which go to the apps.
+const adminAPIScope = "kc-admin-api"
+
+// errNoAdminToken means the session has no usable tokens for the Keycloak admin API.
+var errNoAdminToken = errors.New("no tokens for the Keycloak admin API")
+
+// adminTokens returns the session's tokens for the Keycloak admin API, refreshing them with their own refresh token
+// when the access token is about to expire. It returns nil (and forgets them) when they cannot be used.
+func (s *Server) adminTokens(ctx context.Context, sess *auth.Session) *auth.Tokens {
+	t := sess.AdminTokens()
+	if t == nil {
+		return nil
+	}
+	if time.Until(t.Expiry) > 30*time.Second {
+		return t
+	}
+	if t.RefreshToken == "" {
+		sess.SetAdminTokens(nil)
+		return nil
+	}
+	nt, err := s.oidc.Refresh(ctx, t.RefreshToken)
+	if err != nil || !nt.HasScope(adminAPIScope) || nt.Subject != t.Subject {
+		s.log.Info("admin API token refresh failed", "err", err)
+		sess.SetAdminTokens(nil)
+		return nil
+	}
+	sess.SetAdminTokens(nt)
+	return nt
+}
+
+// adminTokenSource gives the admin API's access token; calls are serialized like tokenSource's.
+func (s *Server) adminTokenSource(sess *auth.Session) func(context.Context) (string, error) {
+	var mu sync.Mutex
+	return func(ctx context.Context) (string, error) {
+		mu.Lock()
+		defer mu.Unlock()
+		t := s.adminTokens(ctx, sess)
+		if t == nil {
+			return "", errNoAdminToken
+		}
+		return t.AccessToken, nil
+	}
+}
+
+// keycloakAdmin talks to the Keycloak admin API with the session's admin API tokens only.
 func (s *Server) keycloakAdmin(sess *auth.Session) *transfer.KeycloakAdmin {
-	return &transfer.KeycloakAdmin{Base: s.kcBase, Realm: s.kcRealm, HTTP: s.kcHTTP, Token: s.tokenSource(sess)}
+	return &transfer.KeycloakAdmin{Base: s.kcBase, Realm: s.kcRealm, HTTP: s.kcHTTP, Token: s.adminTokenSource(sess)}
+}
+
+// adminAPIStart sends the browser through the sign-in service for tokens with the scope kc-admin-api. With the
+// person's single sign-on session at Keycloak this asks nothing; the browser comes back to next.
+func (s *Server) adminAPIStart(w http.ResponseWriter, r *http.Request, t *auth.Tokens, next string) {
+	p := auth.Pending{State: auth.Token(), Nonce: auth.Token(), Verifier: auth.Token() + auth.Token(), Next: localPath(next),
+		Purpose: auth.PurposeAdminAPI, Subject: t.Subject}
+	target, err := s.oidc.AuthCodeURL(r.Context(), p.State, p.Nonce, p.Verifier, adminAPIScope)
+	if err != nil {
+		s.log.Warn("sign-in provider not reachable", "err", err)
+		s.errorPage(w, r, http.StatusServiceUnavailable, "error.provider_down")
+		return
+	}
+	if !s.sessions.Begin(p) {
+		s.errorPage(w, r, http.StatusServiceUnavailable, "error.provider_down")
+		return
+	}
+	s.setCookie(w, s.stateCookieName(), p.State, 600, http.SameSiteLaxMode)
+	http.Redirect(w, r, target, http.StatusSeeOther)
+}
+
+// adminAPIFinish keeps the admin API tokens in the session, if they are the signed-in administrator's and carry the
+// scope.
+func (s *Server) adminAPIFinish(w http.ResponseWriter, r *http.Request, p auth.Pending, t *auth.Tokens) {
+	sess, ok := s.session(r)
+	var current *auth.Tokens
+	if ok {
+		current = sess.Tokens()
+	}
+	switch {
+	case current == nil:
+		// The session ended while the person was at the sign-in service.
+		http.Redirect(w, r, "/auth/login?next="+url.QueryEscape("/transfer"), http.StatusSeeOther)
+	case t.Subject != current.Subject || t.Subject != p.Subject:
+		s.log.Warn("admin API tokens refused: another person is signed in at the sign-in service", "subject", current.Subject)
+		http.Redirect(w, r, "/transfer?error=person", http.StatusSeeOther)
+	case !t.HasRoleNamed(s.cfg.ClientID, "admin"):
+		s.errorPage(w, r, http.StatusForbidden, "transfer.admins_only")
+	case !t.HasScope(adminAPIScope):
+		s.log.Warn("the sign-in service did not give the scope kc-admin-api; " +
+			"the dashboard's client needs the optional client scope kc-admin-api (keycloak/upgrade.sh)")
+		http.Redirect(w, r, "/transfer?error=adminapi", http.StatusSeeOther)
+	default:
+		sess.SetAdminTokens(t)
+		http.Redirect(w, r, p.Next, http.StatusSeeOther)
+	}
+}
+
+// needAdminAPI tells whether the session lacks admin API tokens; it then sends a POST back to the page, which gets
+// them, with a note to choose the action again.
+func (s *Server) needAdminAPI(w http.ResponseWriter, r *http.Request, sess *auth.Session) bool {
+	if s.adminTokens(r.Context(), sess) != nil {
+		return false
+	}
+	http.Redirect(w, r, "/transfer?again=1", http.StatusSeeOther)
+	return true
+}
+
+// transferProblems are the notices of the page by its error parameter.
+var transferProblems = map[string]string{
+	"adminapi": "transfer.no_admin_api",
+	"signin":   "transfer.admin_signin_failed",
+	"person":   "transfer.wrong_person",
 }
 
 // serverModules are the enabled server apps, in the suite's order.
@@ -196,19 +307,32 @@ func appReason(err error) (key, detail string) {
 
 // keycloakReason is the page's short reason for an error of the sign-in service.
 func keycloakReason(err error) string {
+	if errors.Is(err, errNoAdminToken) {
+		return "transfer.reason_keycloak_signin"
+	}
 	if errors.Is(err, transfer.ErrKeycloakForbidden) {
 		return "transfer.reason_keycloak_forbidden"
 	}
 	return "transfer.reason_keycloak_unavailable"
 }
 
-// transferPage shows the export and import forms.
+// transferPage shows the export and import forms. It first gets the tokens for the Keycloak admin API, unless the
+// sign-in service has just refused them.
 func (s *Server) transferPage(w http.ResponseWriter, r *http.Request) {
-	sess, _, ok := s.transferAdmin(w, r)
+	sess, t, ok := s.transferAdmin(w, r)
 	if !ok {
 		return
 	}
-	s.renderTransfer(w, r, http.StatusOK, sess, "", nil)
+	q := r.URL.Query()
+	problem := transferProblems[q.Get("error")]
+	if problem == "" && s.adminTokens(r.Context(), sess) == nil {
+		s.adminAPIStart(w, r, t, r.URL.RequestURI())
+		return
+	}
+	if problem == "" && q.Get("again") == "1" {
+		problem = "transfer.again"
+	}
+	s.renderTransfer(w, r, http.StatusOK, sess, problem, nil)
 }
 
 func (s *Server) renderTransfer(w http.ResponseWriter, r *http.Request, status int, sess *auth.Session, problem string, rows []exportRow) {
@@ -235,6 +359,9 @@ func (s *Server) transferExport(w http.ResponseWriter, r *http.Request) {
 	}
 	if subtle.ConstantTimeCompare([]byte(r.PostFormValue("csrf")), []byte(sess.CSRF)) != 1 {
 		s.errorPage(w, r, http.StatusBadRequest, "error.bad_request")
+		return
+	}
+	if s.needAdminAPI(w, r, sess) {
 		return
 	}
 	pass := r.PostFormValue("passphrase")
@@ -558,6 +685,8 @@ func (s *Server) transferCheck(w http.ResponseWriter, r *http.Request) {
 	case err != nil || subtle.ConstantTimeCompare([]byte(csrf), []byte(sess.CSRF)) != 1:
 		s.errorPage(w, r, http.StatusBadRequest, "error.bad_request")
 		return
+	case s.needAdminAPI(w, r, sess):
+		return
 	case len(file) == 0:
 		s.renderTransfer(w, r, http.StatusBadRequest, sess, "transfer.no_file", nil)
 		return
@@ -611,6 +740,10 @@ func (s *Server) transferImport(w http.ResponseWriter, r *http.Request) {
 	p, ok := s.pendingImports.get(sess.ID, r.PostFormValue("token"), s.now())
 	if !ok {
 		s.renderTransfer(w, r, http.StatusConflict, sess, "transfer.expired", nil)
+		return
+	}
+	if s.needAdminAPI(w, r, sess) {
+		// After the sign-in the administrator checks the file again, which replaces this package.
 		return
 	}
 	extendDeadlines(w)

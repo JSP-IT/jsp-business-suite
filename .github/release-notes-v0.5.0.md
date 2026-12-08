@@ -22,7 +22,7 @@ docker compose up -d
 docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh
 ```
 
-The script gives the first administrator Keycloak's `view-clients` role, which the import needs to give people their roles in the apps. It changes nothing that is already in place. The README's upgrade section has the details.
+The script gives the first administrator Keycloak's `view-clients` role, which the import needs to give people their roles in the apps, and gives the dashboard's client the optional client scope `kc-admin-api`, which the export and import need for Keycloak's admin API. It changes nothing that is already in place. The README's upgrade section has the details.
 
 ## Install
 

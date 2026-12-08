@@ -17,6 +17,9 @@ type Session struct {
 
 	mu     sync.Mutex
 	tokens *Tokens
+	// adminTokens are the tokens with the Keycloak admin API's audience (scope kc-admin-api) that the export and
+	// import get through a second sign-in. They are used only for the admin API and never sent to the apps.
+	adminTokens *Tokens
 }
 
 // Tokens returns the session's current tokens.
@@ -37,6 +40,21 @@ func (s *Session) SetTokens(t *Tokens) {
 	s.tokens = t
 }
 
+// AdminTokens returns the session's tokens for the Keycloak admin API, or nil.
+func (s *Session) AdminTokens() *Tokens {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.adminTokens
+}
+
+// SetAdminTokens keeps (or, with nil, drops) the tokens for the Keycloak admin API. The session's own tokens stay
+// as they are.
+func (s *Session) SetAdminTokens(t *Tokens) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.adminTokens = t
+}
+
 // Pending is a sign-in that has started and waits for the callback.
 type Pending struct {
 	State    string
@@ -46,15 +64,22 @@ type Pending struct {
 	// Retry marks a sign-in that the portal started again by itself, so it is not started a third time.
 	Retry bool
 	// Purpose is empty for a sign-in. PurposeCalendar asks for an offline token for the calendar subscription of
-	// the person signed in as Subject; it keeps the session as it is.
+	// the person signed in as Subject, PurposeAdminAPI for tokens for the Keycloak admin API; both keep the
+	// session's own tokens as they are.
 	Purpose string
 	Subject string
 	Lang    string
 	Created time.Time
 }
 
-// PurposeCalendar marks the flow that creates a calendar subscription.
-const PurposeCalendar = "calendar"
+// Purposes of a sign-in other than signing in.
+const (
+	// PurposeCalendar marks the flow that creates a calendar subscription.
+	PurposeCalendar = "calendar"
+	// PurposeAdminAPI marks the flow that gets a suite administrator tokens for the Keycloak admin API (the export
+	// and import); it keeps the session's own tokens as they are.
+	PurposeAdminAPI = "admin-api"
+)
 
 // Store keeps sessions and pending sign-ins.
 type Store struct {

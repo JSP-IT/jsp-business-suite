@@ -332,7 +332,9 @@ docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh
 scope `offline_access`, and gives the first administrator the realm's default roles, which include the
 `offline_access` role (people added in the console have them already). Without these, creating a subscription
 address says that the sign-in service did not allow it. For the [import](#no-lock-in-moving-to-another-server) it
-gives the first administrator Keycloak's `view-clients` role, with which the dashboard finds the apps' roles.
+gives the first administrator Keycloak's `view-clients` role, with which the dashboard finds the apps' roles, and
+gives `suite-portal` the optional client scope `kc-admin-api`, without which the export and import cannot use
+Keycloak's admin API: the page then tells you to run this script.
 
 On Windows PowerShell, run the first command through `cmd`:
 `cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.5 env-update < .env >> .env"`. The script signs in
@@ -429,8 +431,11 @@ The image also has `suite-portal init` (writes `.env`; `--help` lists its option
   and is streamed to the browser: the dashboard never writes it or the passphrase to disk or to the logs. A checked
   import file is kept decrypted in memory only, bound to the administrator's session, for at most 15 minutes, and
   is dropped after the import or at sign-out. The dashboard reads and creates people through Keycloak's admin API
-  with the administrator's own access token, so it can do only what the administrator may do; it has no service
-  account. Temporary passwords come from a cryptographic random generator, are shown once and are never logged.
+  with the administrator's own token, so it can do only what the administrator may do; it has no service account.
+  The ordinary sign-in does not ask for access to the admin API: when the administrator opens Export and import,
+  the dashboard goes once more through Keycloak for a separate token with the scope `kc-admin-api`. That token is
+  kept only in the server-side session, is used only for Keycloak's admin API, never for the apps, and is dropped
+  at sign-out. Temporary passwords come from a cryptographic random generator, are shown once and are never logged.
 - **Calendar subscriptions.** The subscription address carries a random 256-bit secret and is the only credential
   of the calendar feed, which uses no cookies: treat it like a password, and create a new address if it leaks. The
   database keeps only the secret's SHA-256 hash for finding the subscription, plus a sealed copy so that the page

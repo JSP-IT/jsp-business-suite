@@ -310,7 +310,8 @@
         "email"
       ],
       "optionalClientScopes": [
-        "offline_access"
+        "offline_access",
+        "kc-admin-api"
       ]
     },
     {

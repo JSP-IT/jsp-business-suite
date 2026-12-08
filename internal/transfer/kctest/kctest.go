@@ -28,7 +28,8 @@ type User struct {
 // Fake is the realm.
 type Fake struct {
 	Realm string
-	// Token is the bearer token the fake accepts; empty accepts any.
+	// Token is the one bearer token the fake accepts. It stands for an access token whose audience includes the
+	// admin API (Keycloak's client scope kc-admin-api); any other token gets 401, as from Keycloak.
 	Token string
 
 	mu     sync.Mutex
@@ -51,6 +52,7 @@ type Fake struct {
 func New(realm string) *Fake {
 	return &Fake{
 		Realm:      realm,
+		Token:      "admin-api-token",
 		Groups:     []string{"/Administrators", "/Managers", "/Staff"},
 		RealmRoles: []string{"default-roles-" + realm, "offline_access", "uma_authorization"},
 		ClientRoles: map[string][]string{
@@ -154,7 +156,7 @@ func (f *Fake) Handler() http.Handler {
 		f.Requests = append(f.Requests, r.Method+" "+r.URL.Path)
 		forbidden := f.Forbidden
 		f.mu.Unlock()
-		if f.Token != "" && r.Header.Get("Authorization") != "Bearer "+f.Token {
+		if r.Header.Get("Authorization") != "Bearer "+f.Token {
 			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "HTTP 401 Unauthorized"})
 			return
 		}

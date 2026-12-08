@@ -49,6 +49,8 @@ type fakeApps struct {
 	apps  map[string]*fakeApp
 	calls []string
 	token string
+	// tokens are every Authorization header the apps got.
+	tokens map[string]bool
 }
 
 func (f *fakeApps) app(id string) *fakeApp {
@@ -64,6 +66,10 @@ func (f *fakeApps) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	f.calls = append(f.calls, r.Method+" "+id+" "+rest)
 	a := f.apps[id]
 	f.token = r.Header.Get("Authorization")
+	if f.tokens == nil {
+		f.tokens = map[string]bool{}
+	}
+	f.tokens[f.token] = true
 	if a == nil {
 		http.NotFound(w, r)
 		return
@@ -126,7 +132,8 @@ func newTransferEnv(t *testing.T) *transferEnv {
 		fa.apps[m.ID] = &fakeApp{repo: m.Repo, counts: map[string]int{"records": len(m.ID)}, empty: true, blocking: map[string]int{}}
 	}
 	kc := kctest.New("jsp-suite")
-	kc.Token = "at"
+	// Only the admin API's own token passes; the session's ordinary token "at" gets 401, as from Keycloak.
+	kc.Token = "admin-at"
 	kc.Add(kctest.User{ID: "sub-1", Username: "maija@example.com", Email: "maija@example.com", FirstName: "Maija", LastName: "Meikäläinen",
 		Enabled: true, EmailVerified: true, Groups: []string{"/Administrators"}, RealmRoles: []string{"default-roles-jsp-suite"},
 		ClientRoles: map[string][]string{"realm-management": {"manage-users", "view-users"}}})
@@ -134,6 +141,20 @@ func newTransferEnv(t *testing.T) *transferEnv {
 	t.Cleanup(kts.Close)
 	e.srv.kcBase = kts.URL + "/admin/realms/jsp-suite"
 	return &transferEnv{testEnv: e, apps: fa, kc: kc}
+}
+
+// adminAPI opens the transfer page, which goes through the sign-in service for the admin API's tokens.
+func (b *browser) adminAPI() {
+	b.e.t.Helper()
+	resp, _ := b.get("/transfer")
+	if resp.StatusCode != http.StatusSeeOther || !strings.HasPrefix(resp.Header.Get("Location"), "https://auth.example.test/auth?") {
+		b.e.t.Fatalf("transfer page without admin API tokens: %d %q", resp.StatusCode, resp.Header.Get("Location"))
+	}
+	loc, _ := url.Parse(resp.Header.Get("Location"))
+	resp, _ = b.get("/auth/oidc/callback?code=good&state=" + url.QueryEscape(loc.Query().Get("state")))
+	if resp.StatusCode != http.StatusSeeOther || !strings.HasPrefix(resp.Header.Get("Location"), "/transfer") {
+		b.e.t.Fatalf("admin API callback: %d %q", resp.StatusCode, resp.Header.Get("Location"))
+	}
 }
 
 // upload posts the import form.
@@ -186,6 +207,7 @@ func TestTransferAdminsOnly(t *testing.T) {
 	if _, home := b.get("/"); !strings.Contains(home, `href="/transfer"`) {
 		t.Error("admin has no link")
 	}
+	b.adminAPI()
 	resp, page := b.get("/transfer")
 	if resp.StatusCode != http.StatusOK || !strings.Contains(page, "Vienti ja tuonti") || !strings.Contains(page, `action="/transfer/export"`) ||
 		!strings.Contains(page, `enctype="multipart/form-data"`) || !strings.Contains(page, "Vähintään 12 merkkiä") {
@@ -209,6 +231,7 @@ func TestTransferExport(t *testing.T) {
 
 	b := e.browser()
 	b.signIn("/")
+	b.adminAPI()
 	_, page := b.get("/transfer")
 	csrf := csrfOf(t, page)
 	if resp, _ := b.post("/transfer/export", url.Values{"csrf": {"wrong"}, "passphrase": {"long enough pass"}, "passphrase2": {"long enough pass"}}); resp.StatusCode != http.StatusBadRequest {
@@ -322,6 +345,7 @@ func TestTransferImport(t *testing.T) {
 
 	b := e.browser()
 	b.signIn("/")
+	b.adminAPI()
 	_, page := b.get("/transfer")
 	csrf := csrfOf(t, page)
 
@@ -445,6 +469,7 @@ func TestTransferImportStopsAtAnError(t *testing.T) {
 	docs.importStatus, docs.importAnswer = http.StatusBadRequest, `{"error":"invalid_document","detail":"contract 3 refers to <b>partner</b> 9"}`
 	b := e.browser()
 	b.signIn("/")
+	b.adminAPI()
 	_, page := b.get("/transfer")
 	csrf := csrfOf(t, page)
 	_, body := b.upload(csrf, "correct horse battery", file)
@@ -496,6 +521,7 @@ func TestTransferImportAppsMissing(t *testing.T) {
 	transfer.Seal(&buf, "correct horse battery", p)
 	b := e.browser()
 	b.signIn("/")
+	b.adminAPI()
 	_, page := b.get("/transfer")
 	csrf := csrfOf(t, page)
 	_, body := b.upload(csrf, "correct horse battery", buf.Bytes())
@@ -526,6 +552,7 @@ func TestPendingImportExpires(t *testing.T) {
 	e.srv.now = func() time.Time { return now }
 	b := e.browser()
 	b.signIn("/")
+	b.adminAPI()
 	_, page := b.get("/transfer")
 	csrf := csrfOf(t, page)
 	_, body := b.upload(csrf, "correct horse battery", file)
@@ -545,6 +572,7 @@ func TestPendingImportExpires(t *testing.T) {
 	// Another person's session cannot use the token.
 	other := e.browser()
 	other.signIn("/")
+	other.adminAPI()
 	_, opage := other.get("/transfer")
 	if resp, _ := other.post("/transfer/import", url.Values{"csrf": {csrfOf(t, opage)}, "token": {m2[1]}}); resp.StatusCode != http.StatusConflict {
 		t.Errorf("token of another session: %d", resp.StatusCode)
@@ -567,5 +595,106 @@ func TestPendingImportExpires(t *testing.T) {
 	b.post("/auth/logout", url.Values{"csrf": {csrf}})
 	if e.srv.pendingImports.len() != 0 {
 		t.Error("package kept after sign-out")
+	}
+}
+
+func TestTransferAdminAPISignIn(t *testing.T) {
+	e := newTransferEnv(t)
+	b := e.browser()
+	b.signIn("/")
+	_, home := b.get("/")
+	csrf := csrfOf(t, home)
+
+	// Without the admin API's tokens, an action goes back to the page, which gets them; nothing is asked.
+	resp, _ := b.post("/transfer/export", url.Values{"csrf": {csrf}, "passphrase": {"long enough pass"}, "passphrase2": {"long enough pass"}})
+	if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != "/transfer?again=1" {
+		t.Fatalf("export without admin API tokens: %d %q", resp.StatusCode, resp.Header.Get("Location"))
+	}
+	if len(e.apps.calls) != 0 || len(e.kc.Requests) != 0 {
+		t.Errorf("asked before the admin API sign-in: %v %v", e.apps.calls, e.kc.Requests)
+	}
+	resp, _ = b.get("/transfer?again=1")
+	if resp.StatusCode != http.StatusSeeOther || !slices.Equal(e.oidc.lastScopes, []string{"kc-admin-api"}) {
+		t.Fatalf("step-up: %d, scopes %v", resp.StatusCode, e.oidc.lastScopes)
+	}
+	loc, _ := url.Parse(resp.Header.Get("Location"))
+	resp, _ = b.get("/auth/oidc/callback?code=good&state=" + url.QueryEscape(loc.Query().Get("state")))
+	if resp.Header.Get("Location") != "/transfer?again=1" {
+		t.Fatalf("callback: %d %q", resp.StatusCode, resp.Header.Get("Location"))
+	}
+	if resp, page := b.get("/transfer?again=1"); resp.StatusCode != http.StatusOK || !strings.Contains(page, "Valitse toiminto uudelleen") {
+		t.Errorf("page after the step-up: %d", resp.StatusCode)
+	}
+
+	// The session's own tokens stay as they were and go to the apps; the admin API's token goes only to Keycloak.
+	b.get("/summary/contracts")
+	if e.sums.token != "at" {
+		t.Errorf("the session's token was replaced: %q", e.sums.token)
+	}
+	resp, body := b.post("/transfer/export", url.Values{"csrf": {csrf}, "passphrase": {"long enough pass"}, "passphrase2": {"long enough pass"}})
+	if resp.StatusCode != http.StatusOK || resp.Header.Get("Content-Disposition") == "" {
+		t.Fatalf("export: %d %s", resp.StatusCode, body)
+	}
+	if !e.apps.tokens["Bearer at"] || e.apps.tokens["Bearer admin-at"] || len(e.apps.tokens) != 1 {
+		t.Errorf("tokens the apps got: %v", e.apps.tokens)
+	}
+
+	// The admin API's tokens are refreshed with their own refresh token.
+	e.oidc.tokens.Expiry = time.Now().Add(10 * time.Second)
+	b2 := e.browser()
+	b2.signIn("/")
+	b2.adminAPI()
+	e.oidc.tokens.Expiry = time.Now().Add(5 * time.Minute)
+	if resp, _ := b2.get("/transfer"); resp.StatusCode != http.StatusOK || e.oidc.adminRefreshes != 1 {
+		t.Errorf("refresh: %d, %d admin refreshes", resp.StatusCode, e.oidc.adminRefreshes)
+	}
+}
+
+func TestTransferAdminAPIRefused(t *testing.T) {
+	e := newTransferEnv(t)
+	// An installation whose dashboard client lacks the optional client scope kc-admin-api (no upgrade.sh yet).
+	e.oidc.noAdminAPI = true
+	b := e.browser()
+	b.signIn("/")
+	resp, _ := b.get("/transfer")
+	loc, _ := url.Parse(resp.Header.Get("Location"))
+	resp, _ = b.get("/auth/oidc/callback?code=good&state=" + url.QueryEscape(loc.Query().Get("state")))
+	if resp.Header.Get("Location") != "/transfer?error=adminapi" {
+		t.Fatalf("callback without the scope: %d %q", resp.StatusCode, resp.Header.Get("Location"))
+	}
+	resp, page := b.get("/transfer?error=adminapi")
+	if resp.StatusCode != http.StatusOK || !strings.Contains(page, "keycloak/upgrade.sh") || !strings.Contains(page, "ei sallinut käyttäjien hallintaa") {
+		t.Errorf("refused page: %d", resp.StatusCode)
+	}
+	resp, page = b.get("/transfer?error=adminapi", "Accept-Language", "en")
+	if !strings.Contains(page, "The sign-in service did not allow user management") {
+		t.Error("English message")
+	}
+
+	// Keycloak may also refuse the scope at once (invalid_scope).
+	e.oidc.noAdminAPI = false
+	resp, _ = b.get("/transfer")
+	loc, _ = url.Parse(resp.Header.Get("Location"))
+	resp, _ = b.get("/auth/oidc/callback?error=invalid_scope&state=" + url.QueryEscape(loc.Query().Get("state")))
+	if resp.Header.Get("Location") != "/transfer?error=adminapi" {
+		t.Errorf("invalid_scope: %q", resp.Header.Get("Location"))
+	}
+	resp, _ = b.get("/transfer")
+	loc, _ = url.Parse(resp.Header.Get("Location"))
+	resp, _ = b.get("/auth/oidc/callback?error=access_denied&state=" + url.QueryEscape(loc.Query().Get("state")))
+	if resp.Header.Get("Location") != "/transfer?error=signin" {
+		t.Errorf("other error: %q", resp.Header.Get("Location"))
+	}
+	if len(e.kc.Requests) != 0 {
+		t.Errorf("Keycloak asked without the admin API's token: %v", e.kc.Requests)
+	}
+	// Another person at the sign-in service.
+	resp, _ = b.get("/transfer")
+	loc, _ = url.Parse(resp.Header.Get("Location"))
+	e.oidc.tokens.Subject = "sub-other"
+	resp, _ = b.get("/auth/oidc/callback?code=good&state=" + url.QueryEscape(loc.Query().Get("state")))
+	e.oidc.tokens.Subject = "sub-1"
+	if resp.Header.Get("Location") != "/transfer?error=person" {
+		t.Errorf("another person: %q", resp.Header.Get("Location"))
 	}
 }

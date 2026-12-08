@@ -20,7 +20,7 @@ func newAdmin(t *testing.T, f *kctest.Fake) *transfer.KeycloakAdmin {
 	if !ok || base != ts.URL+"/admin/realms/jsp-suite" || realm != "jsp-suite" {
 		t.Fatalf("admin base %q %q", base, realm)
 	}
-	return &transfer.KeycloakAdmin{Base: base, Realm: realm, Token: func(context.Context) (string, error) { return "admin-token", nil }}
+	return &transfer.KeycloakAdmin{Base: base, Realm: realm, Token: func(context.Context) (string, error) { return "admin-api-token", nil }}
 }
 
 func TestAdminBase(t *testing.T) {
@@ -34,7 +34,6 @@ func TestAdminBase(t *testing.T) {
 
 func TestExportUsers(t *testing.T) {
 	f := kctest.New("jsp-suite")
-	f.Token = "admin-token"
 	admin := f.Add(kctest.User{Username: "admin@example.com", Email: "Admin@Example.com", FirstName: "Suite", LastName: "Admin",
 		Enabled: true, EmailVerified: true, Attributes: map[string][]string{"locale": {"fi"}, "secret": {"x"}},
 		Groups: []string{"/Administrators"}, RealmRoles: []string{"default-roles-jsp-suite", "offline_access"},
@@ -65,6 +64,17 @@ func TestExportUsers(t *testing.T) {
 		t.Errorf("emails %v", emails)
 	}
 
+	// A token without the admin API's audience (the person's ordinary token) is refused.
+	plain := newAdmin(t, f)
+	plain.Token = func(context.Context) (string, error) { return "ordinary-token", nil }
+	if _, _, err := plain.ExportUsers(context.Background()); !errors.Is(err, transfer.ErrKeycloakForbidden) {
+		t.Errorf("ordinary token: %v", err)
+	}
+	noToken := errors.New("no token")
+	plain.Token = func(context.Context) (string, error) { return "", noToken }
+	if _, _, err := plain.ExportUsers(context.Background()); !errors.Is(err, transfer.ErrKeycloakForbidden) || !errors.Is(err, noToken) {
+		t.Errorf("no token: %v", err)
+	}
 	f.Forbidden = true
 	if _, _, err := newAdmin(t, f).ExportUsers(context.Background()); !errors.Is(err, transfer.ErrKeycloakForbidden) {
 		t.Errorf("forbidden: %v", err)

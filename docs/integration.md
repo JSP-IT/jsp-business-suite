@@ -440,7 +440,10 @@ mode only (404 in local mode, like their other suite endpoints). Their `data` is
 ### What the dashboard does
 
 - **Export:** it asks every app in use for its export at the same time, with the administrator's own access token,
-  and reads the people from Keycloak's admin REST API with the same token. If any app or Keycloak fails, there is
+  and reads the people from Keycloak's admin REST API. Keycloak accepts only tokens meant for its admin API, so
+  for that the dashboard asks the administrator's sign-in once more for a separate token with the optional client
+  scope `kc-admin-api` (audience `<issuer>/admin/realms/<realm>`), which it uses only for the admin API and never
+  sends to the apps. The apps get the ordinary token. If any app or Keycloak fails, there is
   no file: the page shows each part with its reason.
 - **Check:** after opening the file, it asks every app in use for its import status. The import is offered only
   when every app in the file is in use here and is empty, has only example data, or was already imported from this

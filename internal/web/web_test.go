@@ -43,6 +43,10 @@ type fakeOIDC struct {
 	refreshErr error  // the answer to refreshing an offline token
 	refreshes  []string
 	revoked    []string
+	// The admin API's tokens: a sign-in that asked for kc-admin-api gets admin-at and admin-rt, unless the client
+	// lacks the optional client scope (noAdminAPI).
+	noAdminAPI     bool
+	adminRefreshes int
 }
 
 func (f *fakeOIDC) AuthCodeURL(_ context.Context, state, nonce, verifier string, extraScopes ...string) (string, error) {
@@ -72,6 +76,9 @@ func (f *fakeOIDC) Exchange(_ context.Context, code, verifier, nonce string) (*a
 			t.Scope += " offline_access"
 		}
 	}
+	if slices.Contains(f.lastScopes, "kc-admin-api") && !f.noAdminAPI {
+		t.AccessToken, t.RefreshToken, t.Scope = "admin-at", "admin-rt", t.Scope+" kc-admin-api"
+	}
 	return &t, nil
 }
 
@@ -91,6 +98,11 @@ func (f *fakeOIDC) Refresh(_ context.Context, rt string) (*auth.Tokens, error) {
 	t := *f.tokens
 	t.Expiry = time.Now().Add(5 * time.Minute)
 	t.IDToken = ""
+	if rt == "admin-rt" {
+		f.adminRefreshes++
+		t.AccessToken, t.RefreshToken, t.Scope = "admin-at", "admin-rt", "openid profile email kc-admin-api"
+		return &t, nil
+	}
 	if !strings.HasPrefix(rt, "offline-") {
 		f.refreshed++
 		return &t, nil

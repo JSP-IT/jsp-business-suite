@@ -269,12 +269,18 @@ func (s *Server) callback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	calendar := p.Purpose == auth.PurposeCalendar
+	adminAPI := p.Purpose == auth.PurposeAdminAPI
 	if err != nil || subtle.ConstantTimeCompare([]byte(c.Value), []byte(state)) != 1 {
 		// Another sign-in in the same browser replaced the cookie, or the browser did not keep it. Start again
 		// once; a second miss means the browser does not keep cookies.
 		if calendar {
 			s.log.Info("calendar subscription: sign-in state cookie does not match")
 			http.Redirect(w, r, "/calendar?error=failed", http.StatusSeeOther)
+			return
+		}
+		if adminAPI {
+			s.log.Info("admin API sign-in: state cookie does not match")
+			http.Redirect(w, r, "/transfer?error=signin", http.StatusSeeOther)
 			return
 		}
 		if p.Retry {
@@ -292,6 +298,15 @@ func (s *Server) callback(w http.ResponseWriter, r *http.Request) {
 			http.Redirect(w, r, "/calendar?error=failed", http.StatusSeeOther)
 			return
 		}
+		if adminAPI {
+			// invalid_scope: the dashboard's client does not have the optional client scope kc-admin-api.
+			problem := "signin"
+			if e == "invalid_scope" {
+				problem = "adminapi"
+			}
+			http.Redirect(w, r, "/transfer?error="+problem, http.StatusSeeOther)
+			return
+		}
 		s.errorPage(w, r, http.StatusBadRequest, "error.signin_failed")
 		return
 	}
@@ -306,7 +321,16 @@ func (s *Server) callback(w http.ResponseWriter, r *http.Request) {
 			http.Redirect(w, r, "/calendar?error=failed", http.StatusSeeOther)
 			return
 		}
+		if adminAPI {
+			http.Redirect(w, r, "/transfer?error=signin", http.StatusSeeOther)
+			return
+		}
 		s.errorPage(w, r, http.StatusBadRequest, "error.signin_failed")
+		return
+	}
+	if adminAPI {
+		// This flow only gets the tokens for the Keycloak admin API: the session's own tokens stay as they are.
+		s.adminAPIFinish(w, r, p, t)
 		return
 	}
 	if calendar {

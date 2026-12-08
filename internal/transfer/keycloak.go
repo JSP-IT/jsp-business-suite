@@ -51,12 +51,14 @@ func AdminBase(issuer string) (base, realm string, ok bool) {
 }
 
 // KeycloakAdmin reads and creates the realm's people through the Keycloak admin REST API, with the administrator's
-// own access token: the dashboard has no service account.
+// own access token: the dashboard has no service account. The admin API accepts only tokens whose audience includes
+// its address, which the client scope kc-admin-api adds.
 type KeycloakAdmin struct {
 	Base  string // e.g. https://auth.example.com/admin/realms/jsp-suite
 	Realm string
 	HTTP  *http.Client
-	// Token gives a current access token of the administrator.
+	// Token gives a current access token of the administrator whose audience includes the admin API (Keycloak's
+	// client scope kc-admin-api). Keep such tokens away from the apps.
 	Token func(ctx context.Context) (string, error)
 
 	mu      sync.Mutex
@@ -74,7 +76,7 @@ const (
 func (k *KeycloakAdmin) call(ctx context.Context, method, path string, body, out any) (http.Header, error) {
 	token, err := k.Token(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("%w: %v", ErrKeycloakForbidden, err)
+		return nil, fmt.Errorf("%w: %w", ErrKeycloakForbidden, err)
 	}
 	ctx, cancel := context.WithTimeout(ctx, kcTimeout)
 	defer cancel()
