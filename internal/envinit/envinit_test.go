@@ -54,7 +54,7 @@ func TestLocalDefaults(t *testing.T) {
 		"PORTAL_URL": "http://localhost:8480", "AUTH_URL": "http://auth.localhost:8480",
 		"OIDC_ISSUER":   "http://auth.localhost:8480/realms/jsp-suite",
 		"CONTRACTS_URL": "http://contracts.localhost:8480", "PRICELISTS_URL": "http://pricelists.localhost:8480",
-		"SUITE_ADMIN_EMAIL": "admin@example.com",
+		"SUITE_ADMIN_EMAIL": "admin@example.com", "SUITE_TIME_ZONE": "Europe/Helsinki",
 	}
 	for k, v := range want {
 		if m[k] != v {
@@ -111,6 +111,7 @@ func TestInvalidOptions(t *testing.T) {
 		{Domain: "example.com", AdminEmail: "a@example.com", Port: 70000},
 		{Domain: "example.com", AdminEmail: "a@example.com", Language: "sv"},
 		{Domain: "example.com", AdminEmail: "a@example.com", Organization: "Bad\"Name"},
+		{Domain: "example.com", AdminEmail: "a@example.com", TimeZone: "Mars/Olympus"},
 	}
 	for _, o := range bad {
 		var b strings.Builder

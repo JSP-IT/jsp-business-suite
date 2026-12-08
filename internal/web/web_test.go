@@ -11,11 +11,14 @@ import (
 	"net/url"
 	"regexp"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/JSP-IT/jsp-business-suite/internal/auth"
 	"github.com/JSP-IT/jsp-business-suite/internal/config"
+	"github.com/JSP-IT/jsp-business-suite/internal/feed"
+	"github.com/JSP-IT/jsp-business-suite/internal/store"
 	"github.com/JSP-IT/jsp-business-suite/internal/summary"
 )
 
@@ -75,10 +78,35 @@ func (f *fakeSummaries) Fetch(_ context.Context, baseURL, publicURL, token, lang
 }
 
 type testEnv struct {
-	t    *testing.T
-	ts   *httptest.Server
-	oidc *fakeOIDC
-	sums *fakeSummaries
+	t     *testing.T
+	ts    *httptest.Server
+	oidc  *fakeOIDC
+	sums  *fakeSummaries
+	feeds *fakeFeeds
+	store *store.Store
+}
+
+// fakeFeeds answers per base URL; an app without an answer has no feed.
+type fakeFeeds struct {
+	mu    sync.Mutex
+	calls []string
+	day   time.Time
+	byURL map[string]*feed.Feed
+	errs  map[string]error
+}
+
+func (f *fakeFeeds) Fetch(_ context.Context, baseURL, publicURL, token, lang string, day time.Time) (*feed.Feed, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.calls = append(f.calls, baseURL)
+	f.day = day
+	if err := f.errs[baseURL]; err != nil {
+		return nil, err
+	}
+	if v, ok := f.byURL[baseURL]; ok {
+		return v, nil
+	}
+	return nil, feed.ErrNotSupported
 }
 
 func newTestEnv(t *testing.T) *testEnv {
@@ -111,13 +139,19 @@ func newTestEnv(t *testing.T) *testEnv {
 		}},
 		"https://documents.example.test": {Contract: 1},
 	}, errs: map[string]error{}}
-	srv, err := New(cfg, o, auth.NewStore(cfg.SessionIdle, cfg.SessionMax), s, slog.New(slog.NewTextHandler(io.Discard, nil)), "test")
+	st, err := store.Open(":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { st.Close() })
+	f := &fakeFeeds{byURL: map[string]*feed.Feed{}, errs: map[string]error{}}
+	srv, err := New(cfg, o, auth.NewStore(cfg.SessionIdle, cfg.SessionMax), s, f, st, slog.New(slog.NewTextHandler(io.Discard, nil)), "test")
 	if err != nil {
 		t.Fatal(err)
 	}
 	ts := httptest.NewServer(srv.Handler())
 	t.Cleanup(ts.Close)
-	return &testEnv{t: t, ts: ts, oidc: o, sums: s}
+	return &testEnv{t: t, ts: ts, oidc: o, sums: s, feeds: f, store: st}
 }
 
 type browser struct {

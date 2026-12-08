@@ -10,11 +10,14 @@ ARG VERSION=dev
 ARG TARGETOS
 ARG TARGETARCH
 RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" \
-      -o /out/suite-portal ./cmd/suite-portal
+      -o /out/suite-portal ./cmd/suite-portal \
+ && mkdir -p /out/data
 
 # A minimal image: the static binary, CA certificates and time zone data; no shell.
 FROM gcr.io/distroless/static-debian13:nonroot
 COPY --from=build /out/suite-portal /usr/local/bin/suite-portal
+# The dashboard's own database (people's layouts) lives in /data, a volume owned by the nonroot user.
+COPY --from=build --chown=65532:65532 /out/data /data
 COPY LICENSE THIRD_PARTY_LICENSES.txt /usr/share/doc/suite-portal/
 ENV HOST=0.0.0.0 \
     PORT=8080

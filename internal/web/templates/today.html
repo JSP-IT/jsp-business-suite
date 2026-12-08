@@ -1,0 +1,8 @@
+{{define "title"}}{{t .Lang "home.feed"}} · {{t .Lang "suite.name"}}{{end}}
+{{define "content"}}
+<section class="today">
+  <h1>{{t .Lang "home.feed"}} <span class="date">{{.Today}}</span></h1>
+  <div class="feed">{{template "feedbody" .}}</div>
+  <p><a href="/">{{t .Lang "error.back"}}</a></p>
+</section>
+{{end}}

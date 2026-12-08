@@ -1,0 +1,28 @@
+{{template "feedbody" .}}{{define "feedbody"}}{{with .Feed}}
+{{if .Count}}
+<div class="feed-groups">
+{{if .AllDay}}<div class="feed-group">
+  <h3>{{t $.Lang "feed.allday"}}</h3>
+  <ul class="feed-list" role="list">{{range .AllDay}}{{template "feeditem" (dict "Lang" $.Lang "Row" .)}}{{end}}</ul>
+</div>{{end}}
+{{if .Timed}}<div class="feed-group">
+  <h3>{{t $.Lang "feed.timed"}}</h3>
+  <ul class="feed-list" role="list">{{range .Timed}}{{template "feeditem" (dict "Lang" $.Lang "Row" .)}}{{end}}</ul>
+</div>{{end}}
+{{if .Activity}}<div class="feed-group">
+  <h3>{{t $.Lang "feed.activity"}}</h3>
+  <ul class="feed-list" role="list">{{range .Activity}}{{template "feeditem" (dict "Lang" $.Lang "Row" .)}}{{end}}</ul>
+</div>{{end}}
+</div>
+{{else}}<p class="muted">{{t $.Lang "feed.empty"}}</p>{{end}}
+{{with .Missing}}<p class="muted small">{{t $.Lang "feed.missing" (join . ", ")}}</p>{{end}}
+{{end}}{{with .Message}}<p class="muted">{{t $.Lang .}}</p>{{end}}{{end}}
+
+{{define "feeditem"}}{{with .Row}}<li class="feed-item m-{{.Module}} tone-{{.Tone}}{{if not .Clock}} no-time{{end}}">
+  {{if .Clock}}<span class="when"><time datetime="{{.Time.Format "2006-01-02T15:04:05Z07:00"}}">{{.Clock}}</time>{{if .EndClock}}–{{.EndClock}}{{end}}</span>{{end}}
+  <span class="chip" title="{{.Name}}" aria-hidden="true">{{.Monogram}}</span>
+  <span class="what">
+    {{if .Link}}<a href="{{.Link}}">{{.Title}}</a>{{else}}{{.Title}}{{end}}<span class="visually-hidden"> · {{.Name}}</span>{{if or (eq .Tone "warning") (eq .Tone "danger") (eq .Tone "good")}}<span class="visually-hidden"> ({{t $.Lang (print "tone." .Tone)}})</span>{{end}}
+    {{with .Detail}}<span class="detail">{{.}}</span>{{end}}
+  </span>
+</li>{{end}}{{end}}

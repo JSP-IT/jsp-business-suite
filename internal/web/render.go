@@ -2,14 +2,16 @@ package web
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"html/template"
 	"net/http"
+	"strings"
 
 	"github.com/JSP-IT/jsp-business-suite/internal/i18n"
 )
 
-var pageNames = []string{"welcome", "home", "error"}
+var pageNames = []string{"welcome", "home", "error", "customize", "today"}
 
 func (s *Server) parseTemplates() error {
 	funcs := template.FuncMap{
@@ -20,10 +22,28 @@ func (s *Server) parseTemplates() error {
 		"organization": func() string {
 			return s.cfg.Organization
 		},
+		"join": strings.Join,
+		// dict passes several values to a sub-template: dict "Lang" $.Lang "Row" .
+		"dict": func(kv ...any) (map[string]any, error) {
+			if len(kv)%2 != 0 {
+				return nil, errors.New("dict needs pairs")
+			}
+			m := make(map[string]any, len(kv)/2)
+			for i := 0; i < len(kv); i += 2 {
+				k, ok := kv[i].(string)
+				if !ok {
+					return nil, errors.New("dict keys are strings")
+				}
+				m[k] = kv[i+1]
+			}
+			return m, nil
+		},
 	}
 	s.pages = map[string]*template.Template{}
 	for _, name := range pageNames {
-		t, err := template.New("layout.html").Funcs(funcs).ParseFS(templateFS, "templates/layout.html", "templates/"+name+".html")
+		// Every page can show the feed (the "today" page does).
+		t, err := template.New("layout.html").Funcs(funcs).ParseFS(templateFS, "templates/layout.html", "templates/"+name+".html",
+			"templates/feed.html")
 		if err != nil {
 			return fmt.Errorf("template %s: %w", name, err)
 		}
@@ -34,6 +54,10 @@ func (s *Server) parseTemplates() error {
 		return fmt.Errorf("template summary: %w", err)
 	}
 	s.pages["summary"] = t
+	if t, err = template.New("feed.html").Funcs(funcs).ParseFS(templateFS, "templates/feed.html"); err != nil {
+		return fmt.Errorf("template feed: %w", err)
+	}
+	s.pages["feed"] = t
 	return nil
 }
 

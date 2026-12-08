@@ -19,6 +19,7 @@ import (
 	"github.com/JSP-IT/jsp-business-suite/internal/config"
 	"github.com/JSP-IT/jsp-business-suite/internal/i18n"
 	"github.com/JSP-IT/jsp-business-suite/internal/modules"
+	"github.com/JSP-IT/jsp-business-suite/internal/store"
 	"github.com/JSP-IT/jsp-business-suite/internal/summary"
 )
 
@@ -48,6 +49,9 @@ type Server struct {
 	sessions  *auth.Store
 	summaries Summaries
 	cache     *summary.Cache
+	feeds     Feeds
+	feedCache *feedCache
+	store     *store.Store
 	pages     map[string]*template.Template
 	log       *slog.Logger
 	version   string
@@ -55,9 +59,12 @@ type Server struct {
 }
 
 // New builds a server.
-func New(cfg config.Config, o OIDC, sessions *auth.Store, s Summaries, log *slog.Logger, version string) (*Server, error) {
+func New(cfg config.Config, o OIDC, sessions *auth.Store, s Summaries, f Feeds, st *store.Store, log *slog.Logger, version string) (*Server, error) {
+	if cfg.TimeZone == nil {
+		cfg.TimeZone = time.UTC
+	}
 	srv := &Server{cfg: cfg, oidc: o, sessions: sessions, summaries: s, log: log, version: version,
-		cache: &summary.Cache{TTL: cfg.SummaryTTL}}
+		cache: &summary.Cache{TTL: cfg.SummaryTTL}, feeds: f, feedCache: &feedCache{ttl: cfg.SummaryTTL}, store: st}
 	if err := srv.parseTemplates(); err != nil {
 		return nil, err
 	}
@@ -101,6 +108,10 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /auth/logout", s.logout)
 	mux.HandleFunc("GET /language", s.language)
 	mux.HandleFunc("GET /summary/{module}", s.summary)
+	mux.HandleFunc("GET /feed", s.feedFragment)
+	mux.HandleFunc("GET /today", s.todayPage)
+	mux.HandleFunc("GET /customize", s.customize)
+	mux.HandleFunc("POST /customize", s.customizePost)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		s.errorPage(w, r, http.StatusNotFound, "error.not_found")
 	})
@@ -275,6 +286,7 @@ func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
 	}
 	s.sessions.Delete(sess.ID)
 	s.cache.Forget(sess.ID + "|")
+	s.feedCache.forget(sess.ID + "|")
 	s.setCookie(w, s.cookieName(), "", -1, http.SameSiteLaxMode)
 	target := s.oidc.LogoutURL(r.Context(), idToken, s.cfg.PublicURL+"/")
 	if target == "" {
@@ -310,31 +322,17 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/auth/login", http.StatusSeeOther)
 		return
 	}
-	var apps, browser []tile
-	for _, m := range s.cfg.Modules {
-		tl := tile{Enabled: m, Description: i18n.T(lang, "desc."+m.ID)}
-		switch {
-		case m.Kind == modules.Server && t.HasRole(m.Repo):
-			apps = append(apps, tl)
-		case m.Kind == modules.Browser:
-			browser = append(browser, tl)
-		}
-	}
-	var downloads []tile
-	if s.cfg.Downloads {
-		for _, m := range modules.All {
-			if m.Kind == modules.Download {
-				downloads = append(downloads, tile{Enabled: config.Enabled{Module: m, URL: m.ReleasesURL()},
-					Description: i18n.T(lang, "desc."+m.ID)})
-			}
-		}
-	}
+	l, _ := s.layoutOf(r.Context(), t)
+	all := s.groups(lang, t)
+	visible, hidden := arrange(all, l)
+	hasApps := len(all[0].Tiles) > 0
 	name := t.Name
 	if name == "" {
 		name = t.Email
 	}
 	s.render(w, r, http.StatusOK, "home", map[string]any{
-		"Lang": lang, "Session": sess, "Name": name, "Apps": apps, "Browser": browser, "Downloads": downloads,
+		"Lang": lang, "Session": sess, "Name": name, "Groups": visible, "HasApps": hasApps, "Hidden": hidden,
+		"ShowFeed": len(s.feedModules(t, l)) > 0, "Today": i18n.Date(lang, time.Now().In(s.cfg.TimeZone)),
 		"IsAdmin": t.HasRoleNamed(s.cfg.ClientID, "admin"), "UsersURL": usersURL(s.cfg.Issuer),
 	})
 }

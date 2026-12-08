@@ -23,6 +23,7 @@ type Options struct {
 	AdminEmail   string
 	Language     string
 	Organization string
+	TimeZone     string // IANA time zone that defines "today" on the dashboard
 	Version      string // image tag of the suite's own images
 }
 
@@ -44,6 +45,9 @@ func (o *Options) Defaults() {
 	if o.Language == "" {
 		o.Language = "fi"
 	}
+	if o.TimeZone == "" {
+		o.TimeZone = "Europe/Helsinki"
+	}
 	if o.AdminEmail == "" && o.Domain == "localhost" {
 		o.AdminEmail = "admin@example.com"
 	}
@@ -63,6 +67,9 @@ func (o Options) Check() error {
 	}
 	if o.Language != "fi" && o.Language != "en" {
 		errs = append(errs, fmt.Errorf("language must be fi or en, not %q", o.Language))
+	}
+	if _, err := time.LoadLocation(o.TimeZone); err != nil || o.TimeZone == "Local" || o.TimeZone == "" {
+		errs = append(errs, fmt.Errorf("time zone %q is not a time zone name such as Europe/Helsinki", o.TimeZone))
 	}
 	if strings.ContainsAny(o.Organization, "\r\n\"$`\\") {
 		errs = append(errs, errors.New("organization name must not contain line breaks, quotes, $, ` or \\"))
@@ -132,6 +139,8 @@ func Write(w io.Writer, o Options, now time.Time) error {
 	line("SUITE_HTTPS=%t", o.HTTPS)
 	line("SUITE_LANGUAGE=%s", o.Language)
 	line("SUITE_ORGANIZATION=\"%s\"", o.Organization)
+	line("# Defines \"today\" on the dashboard")
+	line("SUITE_TIME_ZONE=%s", o.TimeZone)
 	if o.Version != "" {
 		line("SUITE_VERSION=%s", o.Version)
 	}
