@@ -798,6 +798,9 @@
           "temporary": true
         }
       ],
+      "requiredActions": [
+        "UPDATE_PASSWORD"
+      ],
       "realmRoles": [
         "default-roles-jsp-suite"
       ],

@@ -20,6 +20,10 @@ All notable changes to this project are documented in this file. The format is b
 
 - The images of Business Checklists, Meeting Minutes, Employee Onboarding and Quotation Calculator move to `:0.6`, and Document Expiry Tracker, Office Booking, Contract Reminder, Business Calendar and Price List Builder to `:0.5`, whose releases add the export and import endpoints.
 
+### Fixed
+
+- In a new installation, the first administrator is now asked to change the password from `.env` at the first sign-in, as the README says: Keycloak's realm import ignored the password's `temporary` flag, so the realm now gives the user the required action `UPDATE_PASSWORD`. Existing installations are not changed.
+
 ## [0.4.0] - 2026-12-08
 
 ### Added

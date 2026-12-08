@@ -12,6 +12,10 @@ Passwords, sessions, example data and calendar subscription addresses are not ex
 
 - The images of Business Checklists, Meeting Minutes, Employee Onboarding and Quotation Calculator move to `:0.6`, and Document Expiry Tracker, Office Booking, Contract Reminder, Business Calendar and Price List Builder to `:0.5`.
 
+## Fixed
+
+- In a new installation, the first administrator is now asked to change the password from `.env` at the first sign-in, as the README says. Existing installations are not changed.
+
 ## Update
 
 No new settings are needed in `.env`. Download the new bundle below, copy your `.env` into its folder and run there:
