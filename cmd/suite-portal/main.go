@@ -1,4 +1,4 @@
-// Command suite-portal is the JSP Business Suite dashboard.
+// Command suite-portal is the JSP-IT Business Suite dashboard.
 //
 //	suite-portal serve         run the dashboard (the default)
 //	suite-portal healthcheck   exit 0 when the local server answers, for container health checks

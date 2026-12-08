@@ -79,7 +79,7 @@ jobs:
             --label org.opencontainers.image.version="$version" \
             --label org.opencontainers.image.revision="${GITHUB_SHA}" \
             --label org.opencontainers.image.licenses=MIT \
-            --label org.opencontainers.image.title="JSP Business Suite" \
+            --label org.opencontainers.image.title="JSP-IT Business Suite" \
             --label org.opencontainers.image.description="Dashboard and single sign-on setup for the JSP-IT business apps" \
             --tag "$image:$version" --tag "$image:${version%.*}" \
             --push .

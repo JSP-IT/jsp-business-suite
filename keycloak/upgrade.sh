@@ -1,5 +1,5 @@
 #!/bin/bash
-# Adds to an existing installation the Keycloak clients of the apps that joined JSP Business Suite after its realm
+# Adds to an existing installation the Keycloak clients of the apps that joined JSP-IT Business Suite after its realm
 # was first imported, with their roles and the roles of the default groups. Clients that exist are left as they are.
 #
 #   docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh
@@ -92,6 +92,17 @@ JSON
     fi
   done
 }
+
+# The suite's name since 0.3.0, on the sign-in pages and the dashboard's client. A name you have changed is kept.
+old_name="JSP Business Suite" new_name="JSP-IT Business Suite"
+if [ "$("$kc" get "realms/$realm" --config "$KC_CLI_CONFIG" --fields displayName --format csv --noquotes)" = "$old_name" ]; then
+  "$kc" update "realms/$realm" --config "$KC_CLI_CONFIG" -s displayName="$new_name" -s displayNameHtml="$new_name"
+  echo "The sign-in pages now say $new_name."
+fi
+id=$(client_id suite-portal)
+if [ -n "$id" ] && [ "$("$kc" get "clients/$id" --config "$KC_CLI_CONFIG" -r "$realm" --fields name --format csv --noquotes)" = "$old_name" ]; then
+  "$kc" update "clients/$id" --config "$KC_CLI_CONFIG" -r "$realm" -s name="$new_name"
+fi
 
 # Apps that joined in 0.3.0.
 add_client business-calendar "Business Calendar" "${CALENDAR_URL:-}" "${CALENDAR_CLIENT_SECRET:-}"

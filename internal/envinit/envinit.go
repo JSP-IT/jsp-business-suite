@@ -123,7 +123,7 @@ func Write(w io.Writer, o Options, now time.Time) error {
 		line("%s=%s", name, s)
 		return nil
 	}
-	line("# JSP Business Suite settings, written by `suite-portal init` on %s.", now.UTC().Format("2006-01-02"))
+	line("# JSP-IT Business Suite settings, written by `suite-portal init` on %s.", now.UTC().Format("2006-01-02"))
 	line("# This file holds secrets: keep it private and out of version control.")
 	line("")
 	line("# Where the suite is served")

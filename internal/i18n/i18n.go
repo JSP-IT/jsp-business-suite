@@ -77,7 +77,7 @@ func Keys(lang string) []string {
 
 var messages = map[string]map[string]string{
 	"en": {
-		"suite.name":                     "JSP Business Suite",
+		"suite.name":                     "JSP-IT Business Suite",
 		"nav.skip":                       "Skip to content",
 		"nav.signout":                    "Sign out",
 		"nav.language":                   "Language",
@@ -177,7 +177,7 @@ var messages = map[string]map[string]string{
 		"demo.admins_only":               "Only suite administrators can manage example data.",
 	},
 	"fi": {
-		"suite.name":                     "JSP Business Suite",
+		"suite.name":                     "JSP-IT Business Suite",
 		"nav.skip":                       "Siirry sisältöön",
 		"nav.signout":                    "Kirjaudu ulos",
 		"nav.language":                   "Kieli",

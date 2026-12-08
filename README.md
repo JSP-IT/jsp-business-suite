@@ -1,4 +1,4 @@
-# JSP Business Suite
+# JSP-IT Business Suite
 
 [![CI](https://github.com/JSP-IT/jsp-business-suite/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JSP-IT/jsp-business-suite/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/JSP-IT/jsp-business-suite)](https://github.com/JSP-IT/jsp-business-suite/releases)

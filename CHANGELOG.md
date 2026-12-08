@@ -15,6 +15,7 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Changed
 
+- The suite is now called **JSP-IT Business Suite**: on the dashboard, the sign-in pages and in the documentation. The names of the repository, the container image and the Keycloak realm (`jsp-suite`) stay as they were. `keycloak/upgrade.sh` renames the sign-in pages of an existing installation.
 - Business Calendar and Price List Builder become server apps with single sign-on, their data on the server and the roles viewer, editor and admin (groups: Administrators, Managers, Staff). They appear on the dashboard with numbers and in Today like the other server apps. Before upgrading, export a backup in each of them (Settings → Export backup): their earlier data is in the browsers, and an administrator imports the backup after the upgrade.
 - The app images move to `:0.4` (Business Calendar and Price List Builder to `:0.3`), whose releases add the example data and agenda endpoints.
 - Every app gets the suite's time zone (`SUITE_TIME_ZONE`).

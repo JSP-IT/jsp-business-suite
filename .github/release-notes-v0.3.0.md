@@ -8,6 +8,7 @@ Every app on the server, and a suite you can try at once: Business Calendar and 
 
 ## Changed
 
+- **The suite is now called JSP-IT Business Suite**, on the dashboard, the sign-in pages and in the documentation. The repository, the container image and the Keycloak realm keep their names, so nothing changes in your installation besides the name.
 - **Business Calendar and Price List Builder are server apps:** single sign-on, data on the server and shared by the organization, and the roles viewer, editor and admin (Administrators, Managers and Staff groups). They show numbers on the dashboard and appear in Today like the other apps.
 - The app images move to `:0.4`, and Business Calendar and Price List Builder to `:0.3`.
 - Every app runs in the suite's time zone (`SUITE_TIME_ZONE`).
@@ -24,6 +25,8 @@ docker compose pull
 docker compose up -d
 docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh
 ```
+
+The script also gives the sign-in pages the new name.
 
 On Windows PowerShell, run the first command as `cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.3 env-update < .env >> .env"`. The README's upgrade section has the details.
 

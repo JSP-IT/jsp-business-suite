@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping to improve JSP Business Suite. Bug reports, translations, documentation and code are all
+Thank you for helping to improve JSP-IT Business Suite. Bug reports, translations, documentation and code are all
 welcome.
 
 This repository holds the suite: the Docker Compose setup, the Keycloak realm, the proxy configuration and the

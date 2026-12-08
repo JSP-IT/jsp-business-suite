@@ -1,8 +1,8 @@
 {
   "realm": "jsp-suite",
   "enabled": true,
-  "displayName": "JSP Business Suite",
-  "displayNameHtml": "JSP Business Suite",
+  "displayName": "JSP-IT Business Suite",
+  "displayNameHtml": "JSP-IT Business Suite",
   "sslRequired": "external",
   "registrationAllowed": false,
   "loginWithEmailAllowed": true,
@@ -261,7 +261,7 @@
   "clients": [
     {
       "clientId": "suite-portal",
-      "name": "JSP Business Suite",
+      "name": "JSP-IT Business Suite",
       "enabled": true,
       "protocol": "openid-connect",
       "publicClient": false,

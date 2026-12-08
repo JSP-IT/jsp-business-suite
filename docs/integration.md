@@ -1,6 +1,6 @@
 # Integration contract
 
-This document describes what a JSP-IT app implements to join JSP Business Suite: single sign-on through
+This document describes what a JSP-IT app implements to join JSP-IT Business Suite: single sign-on through
 Keycloak, a summary endpoint for the suite dashboard, a link back to the suite and a published container image.
 Every part is optional for the app: with the settings below left empty, the app works exactly as it does on its
 own.
@@ -39,7 +39,7 @@ The names are the same in every app, whatever its framework.
 | `OIDC_ISSUER` | Issuer URL, e.g. `https://auth.example.com/realms/jsp-suite`. Single sign-on is on when this is set. Discovery uses `OIDC_ISSUER/.well-known/openid-configuration`. |
 | `OIDC_CLIENT_ID` | The app's client id. In the suite this is the repository name, e.g. `contract-reminder`. |
 | `OIDC_CLIENT_SECRET`, `OIDC_CLIENT_SECRET_FILE` | Client secret (confidential client), or a file that holds it. |
-| `OIDC_PROVIDER_NAME` | Optional name on the sign-in button, e.g. `JSP Business Suite`. Default: a translated "single sign-on". |
+| `OIDC_PROVIDER_NAME` | Optional name on the sign-in button, e.g. `JSP-IT Business Suite`. Default: a translated "single sign-on". |
 | `AUTH_LOCAL_LOGIN` | `true` (default) or `false`. With `false`, and single sign-on on, the app has no password sign-in, no first-run setup page and no password management: people are managed in Keycloak. An app that has no password sign-in at all ignores it. |
 | `SUITE_URL` | Optional URL of the suite dashboard. When set, the app shows a link back to it. |
 
