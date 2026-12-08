@@ -11,7 +11,7 @@ import (
 	"github.com/JSP-IT/jsp-business-suite/internal/i18n"
 )
 
-var pageNames = []string{"welcome", "home", "error", "customize", "today", "demo", "calendar"}
+var pageNames = []string{"welcome", "home", "error", "customize", "today", "demo", "calendar", "transfer", "transfer_check", "transfer_result"}
 
 func (s *Server) parseTemplates() error {
 	funcs := template.FuncMap{

@@ -302,6 +302,209 @@ Response, for every method:
 
 - `items`: the number of rows of example data, 0 when there are none.
 
+## Export and import endpoints
+
+The suite's administrator moves everything from one suite installation to another, for example from a hosted suite
+to the organization's own server, with one export and one import on the dashboard. The dashboard gathers every
+app's export document into one encrypted [package](#export-package) and later feeds each document to the same app
+of an empty installation.
+
+```
+GET  /api/suite/export
+GET  /api/suite/import
+POST /api/suite/import
+Authorization: Bearer <access token>
+Accept-Language: fi
+```
+
+- Authentication, errors (401, 403, 404 when single sign-on is off), `Cache-Control: no-store` and the person's
+  linking work as for the [example data endpoint](#example-data-endpoint). All three need the app's most privileged
+  role (`admin`); otherwise 403. As the requests carry only a bearer token, the app's CSRF check does not apply.
+
+### Export
+
+`GET /api/suite/export` answers 200 with the app's whole export document (`Content-Type: application/json`):
+
+```json
+{
+  "contract": 1,
+  "app": "contract-reminder",
+  "format": "contract-reminder-suite-export",
+  "formatVersion": 1,
+  "appVersion": "0.5.0",
+  "exportedAt": "2026-12-08T10:15:00Z",
+  "users": [
+    { "ref": "u1", "email": "maija@example.com", "name": "Maija Virtanen", "active": true, "prefs": {} }
+  ],
+  "data": { },
+  "counts": { "contracts": 18, "partners": 9 }
+}
+```
+
+- `app` is the app's client id; `format` is `<app>-suite-export` and `formatVersion` starts at 1.
+- `data` holds every piece of the organization's own content and shared settings, in a shape the app chooses and
+  documents: all content and its history (renewals, completions, comments, decisions...), shared settings
+  (organization name, VAT rates, company details, opening hours, reminder settings...), logos (base64 with their
+  content type) and the logs that keep the app from doing something twice (such as sent reminders and the time of
+  the last reminder run), so an imported installation does not send old reminders again.
+- Never in it: example data (rows marked as such), sessions, password hashes, single sign-on subjects, calendar feed
+  tokens, security stamps and API keys. A reference from the organization's own data to example data is left out
+  (`null`), as removing the example data does. The columns that link a record to its source in another app, such as
+  `source_app`, `source_url`, `suite_key` and `idempotency_key`, stay.
+- Records keep their ids, so links within the suite (addresses with ids) keep working.
+- `users` lists every local user that `data` refers to and every other local user who is not example data, so
+  nobody is lost. `data` refers to them by `ref`, any string that is unique in the document. `email` (in lower
+  case) is a person's identity across installations, `name` the display name, `active` is `false` for a deactivated
+  user and `prefs` holds the person's own settings in the app (language, email reminders...) or `{}`. Never
+  passwords or subjects. Copies of names kept with records (such as `author_name`) stay in `data`.
+- `counts`: the number of exported records of each main kind, for the dashboard; users are not counted.
+- The same database gives the same document apart from `exportedAt`: arrays are sorted by id.
+- The document can be large: typically a few megabytes, and it must work up to at least 50 MB. The dashboard
+  accepts at most 100 MB from one app and waits at most 5 minutes.
+
+### Import status
+
+`GET /api/suite/import` tells whether the app can take an import:
+
+```json
+{
+  "contract": 1,
+  "app": "contract-reminder",
+  "empty": true,
+  "blocking": {},
+  "demo": false,
+  "accepts": [ { "format": "contract-reminder-suite-export", "formatVersions": [1] } ],
+  "importedFrom": null
+}
+```
+
+- `empty`: the app has none of the organization's own content in the tables that `data` covers. Shared settings,
+  users (people who have signed in) and example data do not count.
+- `blocking`: the number of own records of each kind that make the app not empty (`{}` when it is empty).
+- `demo`: example data is present.
+- `accepts`: the formats and versions the app can import. Later releases keep reading older versions.
+- `importedFrom`: the `exportId` of the last successful import, or `null`.
+
+### Import
+
+`POST /api/suite/import` (`Content-Type: application/json`) imports a document:
+
+```json
+{
+  "contract": 1,
+  "exportId": "3f0c6b9e-6c1e-4d47-9a8e-2d5a8f0e7b21",
+  "document": { "...": "the app's export document" },
+  "urlRewrites": [ { "from": "https://contracts.old.example", "to": "https://contracts.example.com" } ]
+}
+```
+
+- The app takes a body of at least 60 MB on this route.
+- 409 `{"error": "not_empty", "blocking": {...}}` when the app is not empty (as in the status). Example data does not
+  block: the import removes it first, as `DELETE /api/suite/demo` does, in the same transaction.
+- 400 `{"error": "unsupported_format"}` when `format` is not the app's or `formatVersion` is newer than the app
+  knows; 400 `{"error": "invalid_document", "detail": "..."}` when the document is not valid (wrong types, broken
+  references, duplicate ids, values the app's own pages would refuse). The app checks everything before it writes
+  anything.
+- All or nothing: one transaction; after an error nothing has changed.
+- Users: each entry of `users` becomes the local user with the same email address (case-insensitive) if there is
+  one, such as the administrator who runs the import; otherwise a new user with that email and name, no password,
+  no single sign-on subject, the app's lowest role, `active` and `prefs` as exported. Such a user is linked at their
+  first single sign-on, by verified email as usual, and gets their role from the sign-in. Every `ref` in `data` is
+  mapped to the local user.
+- Records keep their ids, and the database's id sequences are moved past them, so new records do not collide.
+- Shared settings are replaced by the imported ones, and an example data mark on them is cleared.
+- `urlRewrites`: in stored absolute addresses that point to suite apps (such as `source_url` and `task_url`), a
+  leading `from` is replaced with `to` (exact prefix, longest `from` first). Other text is left alone. The
+  dashboard sends a rewrite for every app address and for the dashboard's own address that differs between the two
+  installations.
+- The app stores `exportId` as its last import, for `importedFrom`.
+- Importing never sends email, reminders or invitations by itself, and the imported reminder logs keep reminders
+  that were already sent from going out again.
+
+Response 200:
+
+```json
+{
+  "contract": 1,
+  "app": "contract-reminder",
+  "imported": { "contracts": 18, "partners": 9 },
+  "users": { "matched": 1, "created": 4 }
+}
+```
+
+The apps whose pages are drawn in the browser (Business Calendar, Price List Builder) offer the endpoints in server
+mode only (404 in local mode, like their other suite endpoints). Their `data` is the app's own backup format
+(`business-calendar-backup`, `price-list-builder-backup`, version 1) without personal settings, with
+`createdBy` and `updatedBy` refs where the records have them; the import checks it as a restored backup is checked.
+
+### What the dashboard does
+
+- **Export:** it asks every app in use for its export at the same time, with the administrator's own access token,
+  and reads the people from Keycloak's admin REST API with the same token. If any app or Keycloak fails, there is
+  no file: the page shows each part with its reason.
+- **Check:** after opening the file, it asks every app in use for its import status. The import is offered only
+  when every app in the file is in use here and is empty, has only example data, or was already imported from this
+  file (`importedFrom` equals the package's `exportId`). Apps in use here but missing from the file are only noted.
+- **Import:** first the people into Keycloak (see the [package](#export-package)), then each app that was not yet
+  imported from this file, one at a time, with `exportId`, the app's document and `urlRewrites`. At the first error
+  it stops and reports which apps were imported, which failed and why, and which were not tried. Importing the same
+  file again continues: imported apps are skipped and existing people are reused. Last, the dashboard's own layouts.
+
+### Export package
+
+The dashboard writes one JSON document, compresses it with gzip and encrypts it with [age](https://age-encryption.org)
+to the administrator's passphrase (an scrypt recipient, work factor 2^18), as
+`jsp-it-business-suite-YYYY-MM-DD.json.gz.age`. It can be opened without the suite:
+
+```bash
+age -d jsp-it-business-suite-2026-12-08.json.gz.age | gunzip > export.json
+```
+
+```json
+{
+  "format": "jsp-it-business-suite-export",
+  "formatVersion": 1,
+  "exportId": "3f0c6b9e-6c1e-4d47-9a8e-2d5a8f0e7b21",
+  "exportedAt": "2026-12-08T10:15:00Z",
+  "suiteVersion": "0.5.0",
+  "source": {
+    "portalUrl": "https://apps.example.com",
+    "apps": { "contract-reminder": "https://contracts.apps.example.com" }
+  },
+  "keycloak": {
+    "realm": "jsp-suite",
+    "users": [
+      {
+        "username": "maija@example.com", "email": "maija@example.com", "firstName": "Maija", "lastName": "Virtanen",
+        "enabled": true, "emailVerified": true, "attributes": { "locale": ["fi"] },
+        "groups": ["/Staff"], "realmRoles": [], "clientRoles": { "contract-reminder": ["editor"] }
+      }
+    ]
+  },
+  "portal": {
+    "layouts": [ { "email": "maija@example.com", "layout": { "hidden": ["quotes"] } } ],
+    "defaultLayout": { "feedOff": ["booking"] }
+  },
+  "apps": { "contract-reminder": { "...": "the app's export document" } },
+  "counts": { "contract-reminder": { "contracts": 18, "partners": 9 } }
+}
+```
+
+- `exportId` is a random UUID (version 4); `source` has the public addresses of the exporting installation, by app
+  client id, for `urlRewrites`.
+- `keycloak.users`: every person of the realm except service accounts, with groups by path, realm roles and client
+  roles by client id, leaving out the realm's default roles (`default-roles-<realm>` and what it contains). Of the
+  attributes only `locale`. No credentials, ids or links to other identity providers.
+- `portal`: each person's dashboard layout by their email address, and the default layout. Calendar subscription
+  addresses are secrets and are not exported: people create new ones.
+- On import, a person whose email address is already in the realm is left as they are (their password is not
+  touched; missing groups are added). Others are created with the same username (the email address if the username
+  is taken), names, `enabled` as exported, a verified email, the `locale`, their groups and roles, and a random
+  temporary password that Keycloak makes them change at the first sign-in. Groups that do not exist, and roles that
+  do not exist or that the administrator may not grant, are reported and not created. The temporary passwords are
+  shown once, on the result page, and never logged.
+- A reader of a newer `formatVersion` than it knows refuses the file.
+
 ## Calls between apps
 
 Some apps use another app's suite endpoint: Business Calendar shows the other apps' deadlines (the agenda
@@ -466,6 +669,11 @@ Each app tests at least:
 - the agenda endpoint (as the feed endpoint, plus 400 for a missing, reversed or too long range),
 - the example data endpoint (403 for `POST` and `DELETE` without `admin`, adding twice replaces the set,
   removing keeps the organization's own data, and nothing is sent about example data),
+- the export and import endpoints: a round trip (fill the app with varied own data, export, import into an empty
+  app, export again: the documents are equal apart from `exportedAt`), 403 without `admin`, example data left out
+  of the export and removed by the import, 409 `not_empty`, 400 for a newer `formatVersion` and for a broken
+  reference with nothing written, users matched by email without regard to case, `urlRewrites` applied,
+  `importedFrom` set and new records working after the import,
 - the catalog and task endpoints, if the app has them (shapes, roles, validation, idempotency and the source shown
   with the task),
 - calls to other apps, if the app makes them: tokens kept on the server and refreshed, sign in again when the

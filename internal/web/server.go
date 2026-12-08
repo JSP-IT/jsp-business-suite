@@ -22,6 +22,7 @@ import (
 	"github.com/JSP-IT/jsp-business-suite/internal/seal"
 	"github.com/JSP-IT/jsp-business-suite/internal/store"
 	"github.com/JSP-IT/jsp-business-suite/internal/summary"
+	"github.com/JSP-IT/jsp-business-suite/internal/transfer"
 )
 
 //go:embed templates/*.html
@@ -63,6 +64,13 @@ type Server struct {
 	version   string
 	csp       string
 	now       func() time.Time
+
+	// Export and import: the apps' endpoints, the Keycloak admin API (with the administrator's own token) and the
+	// checked packages that wait for confirmation.
+	transferApps    TransferApps
+	kcBase, kcRealm string
+	kcHTTP          *http.Client
+	pendingImports  *pendingImports
 }
 
 // New builds a server.
@@ -79,7 +87,10 @@ func New(cfg config.Config, o OIDC, sessions *auth.Store, s Summaries, f Feeds, 
 	}
 	srv := &Server{cfg: cfg, oidc: o, sessions: sessions, summaries: s, log: log, version: version,
 		cache: &summary.Cache{TTL: cfg.SummaryTTL}, feeds: f, demos: d, agendas: a, feedCache: &feedCache{ttl: cfg.SummaryTTL},
-		calendars: newCalendars(), sealer: sealer, store: st, now: time.Now}
+		calendars: newCalendars(), sealer: sealer, store: st, now: time.Now,
+		// No client-wide timeout: an export may take minutes; each request has its own.
+		transferApps: &transfer.Apps{HTTP: &http.Client{}}, kcHTTP: &http.Client{}, pendingImports: &pendingImports{}}
+	srv.kcBase, srv.kcRealm, _ = transfer.AdminBase(cfg.Issuer)
 	if err := srv.parseTemplates(); err != nil {
 		return nil, err
 	}
@@ -129,6 +140,10 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /customize", s.customizePost)
 	mux.HandleFunc("GET /demo", s.demoPage)
 	mux.HandleFunc("POST /demo", s.demoPost)
+	mux.HandleFunc("GET /transfer", s.transferPage)
+	mux.HandleFunc("POST /transfer/export", s.transferExport)
+	mux.HandleFunc("POST /transfer/check", s.transferCheck)
+	mux.HandleFunc("POST /transfer/import", s.transferImport)
 	mux.HandleFunc("GET /calendar", s.calendarPage)
 	mux.HandleFunc("POST /calendar", s.calendarPost)
 	mux.HandleFunc("GET /calendar/{file}", s.calendarFeed)
@@ -324,6 +339,7 @@ func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
 		idToken = t.IDToken
 	}
 	s.sessions.Delete(sess.ID)
+	s.pendingImports.drop(sess.ID)
 	s.cache.Forget(sess.ID + "|")
 	s.feedCache.forget(sess.ID + "|")
 	s.setCookie(w, s.cookieName(), "", -1, http.SameSiteLaxMode)

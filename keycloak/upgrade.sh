@@ -128,6 +128,10 @@ if [ -n "${SUITE_ADMIN_EMAIL:-}" ] && [ -n "$("$kc" get users --config "$KC_CLI_
   -q username="$SUITE_ADMIN_EMAIL" -q exact=true --fields id --format csv --noquotes)" ]; then
   "$kc" add-roles --config "$KC_CLI_CONFIG" -r "$realm" --uusername "$SUITE_ADMIN_EMAIL" --rolename "default-roles-$realm" >/dev/null
   echo "$SUITE_ADMIN_EMAIL: has the realm's default roles (offline_access)."
+  # Since 0.5.0 the dashboard's import gives people their app roles by client id, which needs the client list.
+  "$kc" add-roles --config "$KC_CLI_CONFIG" -r "$realm" --uusername "$SUITE_ADMIN_EMAIL" --cclientid realm-management \
+    --rolename view-clients >/dev/null
+  echo "$SUITE_ADMIN_EMAIL: may read the client list (view-clients), for the dashboard's import."
 fi
 
 # Apps that joined in 0.3.0.

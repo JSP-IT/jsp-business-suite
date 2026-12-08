@@ -27,6 +27,13 @@ func TestLayouts(t *testing.T) {
 	if err != nil || string(v) != `{"hidden":["booking"]}` {
 		t.Fatalf("got %q, %v", v, err)
 	}
+	if err := s.SaveLayout(ctx, "sub-0", "b@example.com", []byte(`{}`)); err != nil {
+		t.Fatal(err)
+	}
+	all, err := s.Layouts(ctx)
+	if err != nil || len(all) != 2 || all[0].Subject != "sub-0" || all[1].Email != "a@example.com" || string(all[1].Layout) != `{"hidden":["booking"]}` {
+		t.Fatalf("all layouts: %+v, %v", all, err)
+	}
 	if err := s.DeleteLayout(ctx, "sub-1"); err != nil {
 		t.Fatal(err)
 	}

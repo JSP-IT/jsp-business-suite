@@ -809,7 +809,8 @@
           "view-users",
           "query-users",
           "query-groups",
-          "view-realm"
+          "view-realm",
+          "view-clients"
         ]
       }
     }

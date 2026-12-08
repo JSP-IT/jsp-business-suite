@@ -1,0 +1,56 @@
+{{define "title"}}{{t .Lang "transfer.check_title"}} · {{t .Lang "suite.name"}}{{end}}
+{{define "content"}}
+<div class="intro">
+  <div>
+    <h1>{{t .Lang "transfer.check_title"}}</h1>
+    <p class="lead">{{t .Lang "transfer.check_lead" .ExportedAt .SourceURL}}</p>
+  </div>
+  <a class="button secondary" href="/transfer">{{t .Lang "transfer.cancel"}}</a>
+</div>
+
+{{with .Problem}}<p class="notice warning" role="alert">{{t $.Lang .}}</p>{{end}}
+
+<section class="customize" aria-labelledby="check-apps">
+  <h2 id="check-apps">{{t .Lang "transfer.apps"}}</h2>
+  <ol class="rows">
+    {{range .View.Rows}}
+    <li class="row m-{{.ID}}">
+      <span class="mono" aria-hidden="true">{{.Monogram}}</span>
+      <span class="row-name">{{.Name}}{{if .InFile}}<span class="row-detail">{{if .Counts}}{{t $.Lang "transfer.in_file" .Counts}}{{else}}{{t $.Lang "transfer.in_file_empty"}}{{end}}</span>{{end}}</span>
+      <span class="row-state{{if .OK}}{{if ne .State "missing"}} is-on{{end}}{{else}} is-problem{{end}}">
+        {{if eq .State "empty"}}{{t $.Lang "transfer.state_empty"}}
+        {{else if eq .State "demo"}}{{t $.Lang "transfer.state_demo"}}
+        {{else if eq .State "imported"}}{{t $.Lang "transfer.state_imported"}}
+        {{else if eq .State "not_empty"}}{{t $.Lang "transfer.state_not_empty" .Blocking}}
+        {{else if eq .State "not_enabled"}}{{t $.Lang "transfer.state_not_enabled"}}
+        {{else if eq .State "missing"}}{{t $.Lang "transfer.state_missing"}}
+        {{else if eq .State "unsupported"}}{{t $.Lang "transfer.reason_unsupported"}}
+        {{else if eq .State "forbidden"}}{{t $.Lang "transfer.reason_forbidden"}}
+        {{else if eq .State "format"}}{{t $.Lang "transfer.reason_format"}}
+        {{else}}{{t $.Lang "transfer.reason_unavailable"}}{{end}}
+      </span>
+    </li>
+    {{end}}
+  </ol>
+</section>
+
+<section aria-labelledby="check-users">
+  <h2 id="check-users">{{t .Lang "transfer.users"}}</h2>
+  {{with .View.UsersProblem}}<p class="notice warning">{{t $.Lang .}}</p>
+  {{else}}<p>{{t .Lang "transfer.users_plan" .View.UsersCreate .View.UsersHere}}</p>{{end}}
+  <p class="muted">{{t .Lang "transfer.layouts_plan" .View.Layouts}}</p>
+</section>
+
+{{if .Token}}
+<form method="post" action="/transfer/import" class="actions">
+  <input type="hidden" name="csrf" value="{{.Session.CSRF}}">
+  <input type="hidden" name="token" value="{{.Token}}">
+  <button type="submit" class="button">{{t .Lang "transfer.import_button"}}</button>
+  <a class="button secondary" href="/transfer">{{t .Lang "transfer.cancel"}}</a>
+</form>
+<p class="muted">{{t .Lang "transfer.import_note" .Minutes}}</p>
+{{else}}
+<p class="notice warning" role="alert">{{t .Lang "transfer.cannot_import"}}</p>
+<p><a class="button secondary" href="/transfer">{{t .Lang "transfer.back"}}</a></p>
+{{end}}
+{{end}}

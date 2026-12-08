@@ -1,0 +1,151 @@
+package transfer
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"slices"
+	"testing"
+)
+
+func TestAppsExportAndStatus(t *testing.T) {
+	var auth, lang string
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		auth, lang = r.Header.Get("Authorization"), r.Header.Get("Accept-Language")
+		switch r.URL.Path {
+		case "/ok/api/suite/export":
+			io.WriteString(w, `{"contract":1,"app":"contract-reminder","format":"contract-reminder-suite-export","formatVersion":1,"counts":{"contracts":2},"data":{"contracts":[{"id":1},{"id":2}]}}`)
+		case "/other/api/suite/export":
+			io.WriteString(w, `{"contract":1,"app":"meeting-minutes","format":"x","formatVersion":1}`)
+		case "/broken/api/suite/export":
+			io.WriteString(w, `{"contract":1,"app":"contract-reminder",`)
+		case "/forbidden/api/suite/export", "/forbidden/api/suite/import":
+			w.WriteHeader(http.StatusForbidden)
+		case "/ok/api/suite/import":
+			io.WriteString(w, `{"contract":1,"app":"contract-reminder","empty":false,"blocking":{"contracts":3},"demo":true,"accepts":[{"format":"contract-reminder-suite-export","formatVersions":[1]}],"importedFrom":"abc"}`)
+		case "/down/api/suite/export":
+			w.WriteHeader(http.StatusBadGateway)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer ts.Close()
+	c := &Apps{}
+	ctx := context.Background()
+	ex, err := c.Export(ctx, ts.URL+"/ok", "contract-reminder", "tok", "fi")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ex.Format != "contract-reminder-suite-export" || ex.FormatVersion != 1 || ex.Counts["contracts"] != 2 || !json.Valid(ex.Document) {
+		t.Errorf("export %+v", ex)
+	}
+	if auth != "Bearer tok" || lang != "fi" {
+		t.Errorf("headers %q %q", auth, lang)
+	}
+	for base, want := range map[string]error{"/other": ErrInvalid, "/broken": ErrInvalid, "/forbidden": ErrForbidden,
+		"/old": ErrNotSupported, "/down": ErrUnavailable} {
+		if _, err := c.Export(ctx, ts.URL+base, "contract-reminder", "tok", "fi"); !errors.Is(err, want) {
+			t.Errorf("%s: %v, want %v", base, err, want)
+		}
+	}
+
+	st, err := c.Status(ctx, ts.URL+"/ok", "contract-reminder", "tok", "en")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if st.Empty || st.Blocking["contracts"] != 3 || !st.Demo || st.ImportedFrom == nil || *st.ImportedFrom != "abc" {
+		t.Errorf("status %+v", st)
+	}
+	if !st.Accept("contract-reminder-suite-export", 1) || st.Accept("contract-reminder-suite-export", 2) || st.Accept("x", 1) {
+		t.Error("accepts")
+	}
+	if _, err := c.Status(ctx, ts.URL+"/ok", "meeting-minutes", "tok", "en"); !errors.Is(err, ErrInvalid) {
+		t.Errorf("status of another app: %v", err)
+	}
+	if _, err := c.Status(ctx, ts.URL+"/forbidden", "contract-reminder", "tok", "en"); !errors.Is(err, ErrForbidden) {
+		t.Errorf("forbidden status: %v", err)
+	}
+}
+
+func TestAppsImport(t *testing.T) {
+	var got map[string]json.RawMessage
+	answer, status := "", http.StatusOK
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost || r.Header.Get("Content-Type") != "application/json" {
+			t.Errorf("request %s %q", r.Method, r.Header.Get("Content-Type"))
+		}
+		if err := json.NewDecoder(r.Body).Decode(&got); err != nil {
+			t.Errorf("body: %v", err)
+		}
+		w.WriteHeader(status)
+		io.WriteString(w, answer)
+	}))
+	defer ts.Close()
+	c := &Apps{}
+	ctx := context.Background()
+	doc := json.RawMessage(`{"contract":1,"app":"contract-reminder","data":{"n":"ä"}}`)
+	rewrites := []Rewrite{{From: "https://a.old", To: "https://a.new"}}
+
+	answer = `{"contract":1,"app":"contract-reminder","imported":{"contracts":2},"users":{"matched":1,"created":3}}`
+	res, err := c.Import(ctx, ts.URL, "contract-reminder", "tok", "fi", "id-1", doc, rewrites)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Imported["contracts"] != 2 || res.Users.Matched != 1 || res.Users.Created != 3 {
+		t.Errorf("result %+v", res)
+	}
+	if string(got["contract"]) != "1" || string(got["exportId"]) != `"id-1"` || string(got["document"]) != string(doc) ||
+		string(got["urlRewrites"]) != `[{"from":"https://a.old","to":"https://a.new"}]` {
+		t.Errorf("body %v", got)
+	}
+	if _, err := c.Import(ctx, ts.URL, "contract-reminder", "tok", "fi", "id-1", doc, nil); err != nil || string(got["urlRewrites"]) != "[]" {
+		t.Errorf("no rewrites: %v %s", err, got["urlRewrites"])
+	}
+
+	status, answer = http.StatusConflict, `{"error":"not_empty","blocking":{"contracts":4}}`
+	_, err = c.Import(ctx, ts.URL, "contract-reminder", "tok", "fi", "id-1", doc, nil)
+	var ne *NotEmptyError
+	if !errors.As(err, &ne) || ne.Blocking["contracts"] != 4 {
+		t.Errorf("not empty: %v", err)
+	}
+	status, answer = http.StatusBadRequest, `{"error":"invalid_document","detail":"contract 3 refers to partner 9, which is not in the document"}`
+	_, err = c.Import(ctx, ts.URL, "contract-reminder", "tok", "fi", "id-1", doc, nil)
+	var re *RejectedError
+	if !errors.As(err, &re) || re.Code != "invalid_document" || re.Detail == "" {
+		t.Errorf("rejected: %v", err)
+	}
+	status, answer = http.StatusRequestEntityTooLarge, ""
+	if _, err := c.Import(ctx, ts.URL, "contract-reminder", "tok", "fi", "id-1", doc, nil); !errors.Is(err, ErrAppTooLarge) {
+		t.Errorf("too large: %v", err)
+	}
+}
+
+func TestRewrites(t *testing.T) {
+	src := Source{PortalURL: "https://old.example", Apps: map[string]string{
+		"contract-reminder":  "https://contracts.old.example/",
+		"meeting-minutes":    "https://meetings.same.example",
+		"business-calendar":  "https://calendar.old.example",
+		"price-list-builder": "https://pricelists.old.example",
+	}}
+	here := map[string]string{
+		"contract-reminder": "https://contracts.new.example",
+		"meeting-minutes":   "https://meetings.same.example",
+		"business-calendar": "https://calendar.new.example",
+		// price-list-builder is not in use here: nothing to rewrite to.
+	}
+	got := Rewrites(src, "https://new.example", here)
+	want := []Rewrite{
+		{From: "https://contracts.old.example", To: "https://contracts.new.example"},
+		{From: "https://calendar.old.example", To: "https://calendar.new.example"},
+		{From: "https://old.example", To: "https://new.example"},
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("rewrites\n%v\nwant\n%v", got, want)
+	}
+	if got := Rewrites(Source{PortalURL: "https://x.example"}, "https://x.example", nil); len(got) != 0 {
+		t.Errorf("same installation: %v", got)
+	}
+}
