@@ -1,6 +1,8 @@
 #!/bin/bash
 # Adds to an existing installation the Keycloak clients of the apps that joined JSP-IT Business Suite after its realm
-# was first imported, with their roles and the roles of the default groups. Clients that exist are left as they are.
+# was first imported, with their roles and the roles of the default groups, and the settings that later releases need
+# (such as the optional client scope offline_access of the dashboard). Clients that exist are left as they are, and
+# running it again changes nothing.
 #
 #   docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh
 #
@@ -102,6 +104,30 @@ fi
 id=$(client_id suite-portal)
 if [ -n "$id" ] && [ "$("$kc" get "clients/$id" --config "$KC_CLI_CONFIG" -r "$realm" --fields name --format csv --noquotes)" = "$old_name" ]; then
   "$kc" update "clients/$id" --config "$KC_CLI_CONFIG" -r "$realm" -s name="$new_name"
+fi
+
+# The dashboard's calendar subscription keeps an offline token for each subscriber, so the dashboard's client gets
+# the optional client scope offline_access. People also need the realm role offline_access, which the realm's default
+# roles give to everyone added in the console; the first administrator was imported without them.
+if [ -n "$id" ]; then
+  scope_id=
+  while IFS=, read -r sid sname; do
+    if [ "$sname" = offline_access ]; then scope_id=$sid; fi
+  done < <("$kc" get client-scopes --config "$KC_CLI_CONFIG" -r "$realm" --fields id,name --format csv --noquotes)
+  if [ -z "$scope_id" ]; then
+    echo "suite-portal: the realm has no client scope offline_access, so calendar subscriptions will not work." >&2
+  elif "$kc" get "clients/$id/optional-client-scopes" --config "$KC_CLI_CONFIG" -r "$realm" --fields name --format csv --noquotes |
+    grep -qx offline_access; then
+    echo "suite-portal: the optional client scope offline_access is there; left as it is."
+  else
+    "$kc" update "clients/$id/optional-client-scopes/$scope_id" --config "$KC_CLI_CONFIG" -r "$realm" -n -b '{}' >/dev/null
+    echo "suite-portal: the optional client scope offline_access was added for calendar subscriptions."
+  fi
+fi
+if [ -n "${SUITE_ADMIN_EMAIL:-}" ] && [ -n "$("$kc" get users --config "$KC_CLI_CONFIG" -r "$realm" \
+  -q username="$SUITE_ADMIN_EMAIL" -q exact=true --fields id --format csv --noquotes)" ]; then
+  "$kc" add-roles --config "$KC_CLI_CONFIG" -r "$realm" --uusername "$SUITE_ADMIN_EMAIL" --rolename "default-roles-$realm" >/dev/null
+  echo "$SUITE_ADMIN_EMAIL: has the realm's default roles (offline_access)."
 fi
 
 # Apps that joined in 0.3.0.

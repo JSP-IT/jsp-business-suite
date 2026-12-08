@@ -19,6 +19,7 @@ import (
 	"github.com/JSP-IT/jsp-business-suite/internal/config"
 	"github.com/JSP-IT/jsp-business-suite/internal/i18n"
 	"github.com/JSP-IT/jsp-business-suite/internal/modules"
+	"github.com/JSP-IT/jsp-business-suite/internal/seal"
 	"github.com/JSP-IT/jsp-business-suite/internal/store"
 	"github.com/JSP-IT/jsp-business-suite/internal/summary"
 )
@@ -31,9 +32,10 @@ var staticFS embed.FS
 
 // OIDC is what the server needs from the sign-in provider; tests replace it.
 type OIDC interface {
-	AuthCodeURL(ctx context.Context, state, nonce, verifier string) (string, error)
+	AuthCodeURL(ctx context.Context, state, nonce, verifier string, extraScopes ...string) (string, error)
 	Exchange(ctx context.Context, code, verifier, nonce string) (*auth.Tokens, error)
 	Refresh(ctx context.Context, refreshToken string) (*auth.Tokens, error)
+	Revoke(ctx context.Context, refreshToken string) error
 	LogoutURL(ctx context.Context, idToken, postLogout string) string
 }
 
@@ -51,21 +53,33 @@ type Server struct {
 	cache     *summary.Cache
 	feeds     Feeds
 	demos     Demos
+	agendas   Agendas
 	feedCache *feedCache
+	calendars *calendars
+	sealer    *seal.Sealer
 	store     *store.Store
 	pages     map[string]*template.Template
 	log       *slog.Logger
 	version   string
 	csp       string
+	now       func() time.Time
 }
 
 // New builds a server.
-func New(cfg config.Config, o OIDC, sessions *auth.Store, s Summaries, f Feeds, d Demos, st *store.Store, log *slog.Logger, version string) (*Server, error) {
+func New(cfg config.Config, o OIDC, sessions *auth.Store, s Summaries, f Feeds, d Demos, a Agendas, st *store.Store, log *slog.Logger,
+	version string) (*Server, error) {
 	if cfg.TimeZone == nil {
 		cfg.TimeZone = time.UTC
 	}
+	// The calendar subscriptions' secrets are sealed with a key from the client secret, which only the portal and
+	// Keycloak know.
+	sealer, err := seal.New(cfg.ClientSecret)
+	if err != nil {
+		return nil, err
+	}
 	srv := &Server{cfg: cfg, oidc: o, sessions: sessions, summaries: s, log: log, version: version,
-		cache: &summary.Cache{TTL: cfg.SummaryTTL}, feeds: f, demos: d, feedCache: &feedCache{ttl: cfg.SummaryTTL}, store: st}
+		cache: &summary.Cache{TTL: cfg.SummaryTTL}, feeds: f, demos: d, agendas: a, feedCache: &feedCache{ttl: cfg.SummaryTTL},
+		calendars: newCalendars(), sealer: sealer, store: st, now: time.Now}
 	if err := srv.parseTemplates(); err != nil {
 		return nil, err
 	}
@@ -115,6 +129,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /customize", s.customizePost)
 	mux.HandleFunc("GET /demo", s.demoPage)
 	mux.HandleFunc("POST /demo", s.demoPost)
+	mux.HandleFunc("GET /calendar", s.calendarPage)
+	mux.HandleFunc("POST /calendar", s.calendarPost)
+	mux.HandleFunc("GET /calendar/{file}", s.calendarFeed)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		s.errorPage(w, r, http.StatusNotFound, "error.not_found")
 	})
@@ -236,9 +253,15 @@ func (s *Server) callback(w http.ResponseWriter, r *http.Request) {
 		s.restartSignIn(w, r, "/")
 		return
 	}
+	calendar := p.Purpose == auth.PurposeCalendar
 	if err != nil || subtle.ConstantTimeCompare([]byte(c.Value), []byte(state)) != 1 {
 		// Another sign-in in the same browser replaced the cookie, or the browser did not keep it. Start again
 		// once; a second miss means the browser does not keep cookies.
+		if calendar {
+			s.log.Info("calendar subscription: sign-in state cookie does not match")
+			http.Redirect(w, r, "/calendar?error=failed", http.StatusSeeOther)
+			return
+		}
 		if p.Retry {
 			s.log.Info("sign-in state cookie missing again")
 			s.errorPage(w, r, http.StatusBadRequest, "error.signin_failed")
@@ -250,6 +273,10 @@ func (s *Server) callback(w http.ResponseWriter, r *http.Request) {
 	}
 	if e := q.Get("error"); e != "" {
 		s.log.Info("sign-in refused by provider", "error", e)
+		if calendar {
+			http.Redirect(w, r, "/calendar?error=failed", http.StatusSeeOther)
+			return
+		}
 		s.errorPage(w, r, http.StatusBadRequest, "error.signin_failed")
 		return
 	}
@@ -260,7 +287,16 @@ func (s *Server) callback(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		s.log.Warn("sign-in failed", "err", err)
+		if calendar {
+			http.Redirect(w, r, "/calendar?error=failed", http.StatusSeeOther)
+			return
+		}
 		s.errorPage(w, r, http.StatusBadRequest, "error.signin_failed")
+		return
+	}
+	if calendar {
+		// This flow only gets the offline token: the person's session stays as it is.
+		s.calendarFinish(w, r, p, t)
 		return
 	}
 	if !t.HasRole(s.cfg.ClientID) {

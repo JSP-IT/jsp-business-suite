@@ -1,5 +1,5 @@
-// Package store keeps the dashboard's own data in SQLite: each person's dashboard layout and the suite-wide
-// default layout. The apps keep their own data; the dashboard stores nothing else.
+// Package store keeps the dashboard's own data in SQLite: each person's dashboard layout, the suite-wide default
+// layout and each person's calendar subscription. The apps keep their own data; the dashboard stores nothing else.
 package store
 
 import (

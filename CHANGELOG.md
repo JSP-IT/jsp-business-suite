@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+
+- **Calendar subscription**: everyone can see their deadlines, meetings, bookings and tasks from every app in Outlook, Google Calendar or Apple Calendar. The new Calendar subscription page on the dashboard creates a private, read-only iCalendar address (`/calendar/<secret>.ics`) with instructions for each calendar app, shows it again later, replaces it with a new one and stops the subscription. The dashboard keeps a Keycloak offline token for the person, sealed with AES-256-GCM in its database, and builds the calendar from each app's agenda endpoint with the person's own access token, at most every 15 minutes. The address's secret is stored only as a hash and a sealed copy; a new address or stopping the subscription revokes the offline token at Keycloak, and a subscription that Keycloak no longer accepts stops working until the person creates a new address.
+- The dashboard's Keycloak client gets the optional client scope `offline_access`, and the first administrator the realm's default roles (which include the `offline_access` role). New installations get them from the realm; in an existing installation, run `keycloak/upgrade.sh` (see the README's upgrade section). It changes nothing that is already in place.
+
 ## [0.3.0] - 2026-12-08
 
 ### Added

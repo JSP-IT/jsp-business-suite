@@ -28,8 +28,8 @@ type demoRow struct {
 	Items int
 }
 
-// demoModules are the server apps the person has a role in, in the suite's order.
-func (s *Server) demoModules(t *auth.Tokens) []config.Enabled {
+// roleModules are the server apps the person has a role in, in the suite's order.
+func (s *Server) roleModules(t *auth.Tokens) []config.Enabled {
 	var out []config.Enabled
 	for _, m := range s.cfg.Modules {
 		if m.Kind == modules.Server && t.HasRole(m.Repo) {
@@ -87,7 +87,7 @@ func (s *Server) demoPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	lang := s.lang(r)
-	rows := s.demoAll(r.Context(), demo.Get, s.demoModules(t), t, lang)
+	rows := s.demoAll(r.Context(), demo.Get, s.roleModules(t), t, lang)
 	q := r.URL.Query()
 	var failed []string
 	for _, id := range strings.Split(q.Get("failed"), ",") {
@@ -129,7 +129,7 @@ func (s *Server) demoPost(w http.ResponseWriter, r *http.Request) {
 	lang := s.lang(r)
 	var mods []config.Enabled
 	var failed []string
-	for _, row := range s.demoAll(r.Context(), demo.Get, s.demoModules(t), t, lang) {
+	for _, row := range s.demoAll(r.Context(), demo.Get, s.roleModules(t), t, lang) {
 		switch row.State {
 		case "present", "absent":
 			mods = append(mods, row.Enabled)

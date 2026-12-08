@@ -1,0 +1,57 @@
+{{define "title"}}{{t .Lang "calendar.title"}} · {{t .Lang "suite.name"}}{{end}}
+{{define "content"}}
+<div class="intro">
+  <div>
+    <h1>{{t .Lang "calendar.title"}}</h1>
+    <p class="lead">{{t .Lang "calendar.lead"}}</p>
+  </div>
+  <a class="button" href="/">{{t .Lang "customize.done"}}</a>
+</div>
+
+{{with .Done}}<p class="notice" role="status">{{t $.Lang .}}</p>{{end}}
+{{with .Problem}}<p class="notice warning" role="alert">{{t $.Lang .}}</p>{{end}}
+
+{{if eq .State "active"}}
+<section class="subscription" aria-labelledby="calendar-address">
+  <h2 id="calendar-address">{{t .Lang "calendar.address"}}</h2>
+  <div class="address-row">
+    <input id="calendar-url" class="address" type="text" value="{{.URL}}" readonly spellcheck="false" autocomplete="off"
+      aria-labelledby="calendar-address" data-select>
+    <button type="button" class="button secondary js-only" data-copy="calendar-url" data-copied="{{t .Lang "calendar.copied"}}">{{t .Lang "calendar.copy"}}</button>
+  </div>
+  <p class="notice warning">{{t .Lang "calendar.private"}}</p>
+  <p><a class="button" href="{{.Webcal}}">{{t .Lang "calendar.add"}}</a></p>
+  <p class="muted">{{t .Lang "calendar.add_note"}}</p>
+  <p class="muted">{{t .Lang "calendar.created" .Created}} {{with .LastUsed}}{{t $.Lang "calendar.last_used" .}}{{else}}{{t .Lang "calendar.never_used"}}{{end}}</p>
+</section>
+
+<section aria-labelledby="calendar-howto">
+  <h2 id="calendar-howto">{{t .Lang "calendar.howto"}}</h2>
+  <ul class="howto">
+    <li>{{t .Lang "calendar.howto_outlook"}}</li>
+    <li>{{t .Lang "calendar.howto_google"}}</li>
+    <li>{{t .Lang "calendar.howto_apple"}}</li>
+  </ul>
+</section>
+
+<section aria-labelledby="calendar-manage">
+  <h2 id="calendar-manage">{{t .Lang "calendar.manage"}}</h2>
+  <p class="muted">{{t .Lang "calendar.renew_note"}} {{t .Lang "calendar.stop_note"}}</p>
+  <form method="post" action="/calendar" class="actions">
+    <input type="hidden" name="csrf" value="{{.Session.CSRF}}">
+    <button type="submit" name="action" value="create" class="button secondary">{{t .Lang "calendar.renew"}}</button>
+    <button type="submit" name="action" value="stop" class="button secondary">{{t .Lang "calendar.stop"}}</button>
+  </form>
+</section>
+{{else}}
+{{if eq .State "broken"}}<p class="notice warning" role="alert">{{t .Lang "calendar.broken"}}</p>
+{{else}}<p class="notice">{{t .Lang "calendar.none"}}</p>{{end}}
+<p class="muted">{{t .Lang "calendar.private"}}</p>
+<form method="post" action="/calendar" class="actions">
+  <input type="hidden" name="csrf" value="{{.Session.CSRF}}">
+  <button type="submit" name="action" value="create" class="button">{{t .Lang "calendar.create"}}</button>
+  {{if eq .State "broken"}}<button type="submit" name="action" value="stop" class="button secondary">{{t .Lang "calendar.stop"}}</button>{{end}}
+</form>
+<p class="muted">{{t .Lang "calendar.create_note"}}</p>
+{{end}}
+{{end}}

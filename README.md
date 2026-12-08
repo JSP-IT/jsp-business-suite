@@ -25,7 +25,8 @@ and [recurring routines](https://github.com/JSP-IT/business-checklists),
 - **Sign in once.** Keycloak signs people in to every app; groups such as Administrators, Managers and Staff give
   each person the right role in each app, and nobody needs a password per app.
 - **See your day.** The dashboard shows each app's key numbers and a **Today** list of the person's deadlines,
-  meetings, bookings and tasks from every app, always with the person's own permissions.
+  meetings, bookings and tasks from every app, always with the person's own permissions. The same items come to
+  Outlook, Google Calendar or Apple Calendar with a personal calendar subscription.
 - **Try it at once.** An administrator fills every app with realistic example data with one button and removes it
   again just as easily, without touching the organization's own data.
 - **Your server, your data.** Each app keeps its own database on your own server. The suite and its apps are open
@@ -40,6 +41,7 @@ and [recurring routines](https://github.com/JSP-IT/business-checklists),
 - [How it works](#how-it-works)
 - [Quick start on your own computer](#quick-start-on-your-own-computer)
 - [People, groups and roles](#people-groups-and-roles)
+- [Calendar subscription](#calendar-subscription)
 - [Running it for your organization](#running-it-for-your-organization)
 - [Choosing the apps](#choosing-the-apps)
 - [Backup, restore and upgrades](#backup-restore-and-upgrades)
@@ -96,6 +98,9 @@ Every app is also a standalone open-source product. The suite runs their publish
 - **Today.** Above the tiles, the dashboard gathers the person's day from every app: deadlines, meetings,
   bookings and tasks due today, and what has happened today, such as completed checklists. Each app answers with
   the person's own access token, so the feed shows only what the person may see in the app.
+- **Calendar subscription.** Everyone can subscribe to their own read-only calendar of deadlines, meetings,
+  bookings and tasks from every app. The dashboard keeps an offline token for the person, and when the calendar
+  app fetches the address, it asks each app's agenda with the person's own access token.
 - **Your own dashboard.** Everyone can put the tiles in the order they like, hide the ones they do not use and
   choose which apps appear under Today. The choices are saved in the dashboard's own small database and follow
   the person to every device. An administrator can make their layout the default for everyone.
@@ -176,6 +181,29 @@ Keycloak (**Enabled** off); their sessions in the apps end when they expire (at 
 The first administrator comes from `.env` (`SUITE_ADMIN_EMAIL`, `SUITE_ADMIN_PASSWORD`) and is in the
 Administrators group. Their account can also manage users in Keycloak.
 
+## Calendar subscription
+
+Everyone can see their deadlines, meetings, bookings and tasks from every app in their own calendar: choose
+**Calendar subscription** on the dashboard and **Create my subscription address**. The page gives a private address
+and short instructions for Outlook, Google Calendar and Apple Calendar; **Add to calendar** opens the calendar app
+directly where the device supports it. Subscribe once and the calendar follows: it is read-only and the calendar app
+fetches it again every 30 minutes or so (Google Calendar less often).
+
+- **What is in it:** every app's agenda items (the same items as under Today) from two weeks back to eleven weeks
+  ahead, in the language the person used when creating the address. Each event links to its page in the app.
+- **Whose permissions:** creating the address takes the person once through the sign-in service, which gives the
+  dashboard an offline token for them. When the calendar app fetches the address, the dashboard gets a fresh access
+  token with it and asks each app the person has a role in, so the calendar never shows more than the person may
+  see in the apps. The dashboard builds a person's calendar at most every 15 minutes; an app that does not answer in
+  5 seconds is left out until the next time.
+- **The address is a secret:** anyone who has it sees the events. **Create a new address** replaces it and the old
+  one stops working at once; **Stop the subscription** removes it.
+- **It stops by itself** when Keycloak no longer accepts the offline token: when the person's account is disabled
+  or deleted, when an administrator revokes the offline session in the Keycloak console (**Users → (person) →
+  Sessions**, or **Clients → suite-portal → Sessions**), or when the calendar has not fetched the address for 30
+  days (Keycloak's offline session idle time). The page then says so and the person can create a new address.
+  Removing someone's roles takes effect at the calendar's next update.
+
 ## Running it for your organization
 
 You need a server with Docker, a domain for the suite and DNS records that point the domain and all its
@@ -235,7 +263,8 @@ reachable. Its Keycloak client can stay.
 ## Backup, restore and upgrades
 
 All data is in Docker volumes: Keycloak's database (`keycloak-db`), each app's data volume, the dashboard's
-layouts (`portal-data`) and the proxy's certificates. Back up `.env` too: it holds the secrets.
+layouts and calendar subscriptions (`portal-data`) and the proxy's certificates. Back up `.env` too: it holds the
+secrets.
 
 - **Keycloak:** `docker compose exec keycloak-db pg_dump -U keycloak keycloak > keycloak.sql`
 - **The apps:** each app's README describes its backup. The SQLite apps can be copied while stopped:
@@ -245,8 +274,9 @@ layouts (`portal-data`) and the proxy's certificates. Back up `.env` too: it hol
 To upgrade, download the new release's bundle, keep your `.env`, read the [changelog](CHANGELOG.md) and run
 `docker compose pull && docker compose up -d`. Each app migrates its own database on start.
 
-When a release adds apps to the suite, the changelog says so. They also need settings in `.env` and a client in
-Keycloak, whose realm was imported only on the first start. Add them in the suite's folder:
+When a release adds apps to the suite or needs new Keycloak settings, the changelog says so. New apps also need
+settings in `.env` and a client in Keycloak, whose realm was imported only on the first start. Add them in the
+suite's folder:
 
 ```bash
 # Appends the missing settings, with fresh client secrets, to .env
@@ -255,6 +285,12 @@ docker compose pull && docker compose up -d
 # Adds the missing clients and their roles to Keycloak; clients that exist are left as they are
 docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh
 ```
+
+`upgrade.sh` also brings the realm's other settings up to date and can be run again at any time. For the
+[calendar subscription](#calendar-subscription) it gives the dashboard's client (`suite-portal`) the optional client
+scope `offline_access`, and gives the first administrator the realm's default roles, which include the
+`offline_access` role (people added in the console have them already). Without these, creating a subscription
+address says that the sign-in service did not allow it.
 
 On Windows PowerShell, run the first command through `cmd`:
 `cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.3 env-update < .env >> .env"`. The script signs in
@@ -269,13 +305,13 @@ The dashboard (`ghcr.io/jsp-it/jsp-business-suite`) reads environment variables;
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `PORTAL_URL` | – | The dashboard's public address. |
-| `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` (or `_FILE`) | –, `suite-portal`, – | Keycloak realm and the dashboard's client. |
+| `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` (or `_FILE`) | –, `suite-portal`, – | Keycloak realm and the dashboard's client. The secret also seals the calendar subscriptions in the database: after changing it, people create their subscription addresses again. |
 | `<APP>_URL` | – | Public address of an app; the app is shown only when this is set. `<APP>` is `CHECKLISTS`, `MEETINGS`, `BOOKING`, `CONTRACTS`, `DOCUMENTS`, `ONBOARDING`, `QUOTES`, `CALENDAR` or `PRICELISTS`. |
-| `<APP>_INTERNAL_URL` | `<APP>_URL` | Where the dashboard asks the app for its numbers and its Today items (inside the Compose network). |
+| `<APP>_INTERNAL_URL` | `<APP>_URL` | Where the dashboard asks the app for its numbers, its Today items and the calendar subscriptions' agenda (inside the Compose network). |
 | `SUITE_LANGUAGE` | `fi` | Default language when the browser does not ask for Finnish or English. |
 | `SUITE_ORGANIZATION` | – | Organization name in the header. |
-| `SUITE_TIME_ZONE` | `Europe/Helsinki` | Time zone that defines "today" for the Today feed. |
-| `PORTAL_DATABASE_PATH` | `/data/portal.db` | The dashboard's SQLite database: each person's layout and the default layout. |
+| `SUITE_TIME_ZONE` | `Europe/Helsinki` | Time zone that defines "today" for the Today feed and the calendar subscriptions. |
+| `PORTAL_DATABASE_PATH` | `/data/portal.db` | The dashboard's SQLite database: each person's layout, the default layout and the calendar subscriptions. |
 | `SUITE_DOWNLOADS` | `true` | `false` hides the desktop and mobile apps. |
 | `SESSION_IDLE_HOURS`, `SESSION_MAX_HOURS` | `8`, `12` | Dashboard session limits. |
 | `SUMMARY_CACHE_SECONDS` | `30` | How long a person's numbers and Today items are reused. |
@@ -297,9 +333,18 @@ The image also has `suite-portal init` (writes `.env`; `--help` lists its option
   console is reachable at `auth.<domain>/admin/`; its administrator password is in `.env`. Restrict
   `auth.<domain>/admin/master` at the proxy if you do not need it.
 - **The dashboard** keeps sessions in memory (a restart signs people in again with one redirect), sends a strict
-  Content Security Policy and never stores tokens in the browser. Its database holds only dashboard layouts,
-  by Keycloak user id and email; the Today items are fetched when the page opens and kept in memory for at most
-  `SUMMARY_CACHE_SECONDS`.
+  Content Security Policy and never stores tokens in the browser. Its database holds dashboard layouts, by
+  Keycloak user id and email, and calendar subscriptions; the Today items are fetched when the page opens and kept
+  in memory for at most `SUMMARY_CACHE_SECONDS`.
+- **Calendar subscriptions.** The subscription address carries a random 256-bit secret and is the only credential
+  of the calendar feed, which uses no cookies: treat it like a password, and create a new address if it leaks. The
+  database keeps only the secret's SHA-256 hash for finding the subscription, plus a sealed copy so that the page
+  can show the address again. The person's Keycloak offline token is sealed too, with AES-256-GCM under a key
+  derived from the dashboard's client secret (HKDF-SHA256) and bound to the person. Tokens never appear in the
+  logs. A new address or stopping the subscription revokes the offline token at Keycloak; when Keycloak refuses
+  the token (a disabled person, a revoked offline session), the dashboard marks the subscription broken. The feed
+  answers 404 to an unknown, stopped or broken address without saying which, and its events come from the apps with
+  the person's current permissions. Built calendars are kept in memory for at most 15 minutes.
 
 See [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
 

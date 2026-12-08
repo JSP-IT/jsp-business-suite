@@ -250,6 +250,22 @@ Accept-Language: fi
   its `id` includes the day (e.g. `schedule:7:2026-12-08`).
 - At most 500 items, sorted by `time`; the nearest ones are kept.
 
+The suite dashboard uses the agenda endpoint for each person's **calendar subscription**, an iCalendar address that
+the person adds to Outlook, Google Calendar or Apple Calendar:
+
+- The dashboard calls it from its server with the person's own access token, which it gets from the person's
+  offline token at Keycloak, so the app applies the person's current roles and permissions as usual. The app needs
+  nothing besides this endpoint; the token is an ordinary access token of the person.
+- The range is 92 days, from two weeks back, in the suite's time zone (`SUITE_TIME_ZONE`), and `Accept-Language` is
+  the language the person used when creating the address. The dashboard asks at most every 15 minutes per person and
+  waits 5 seconds; an app that does not answer is left out of the calendar until the next time.
+- Every item becomes one event. Its `UID` is `<app>.<id>@<dashboard host>`, so keep `id`s stable: a changed `id`
+  is a new event in the person's calendar. An all-day item is an all-day event on its date; a timed item lasts
+  from `time` to `end` (or is a moment without `end`). `title` is the event's title, `detail` and the app's name
+  its description, and `url` (only under the app's public base URL) its link, which opens through single sign-on.
+- The dashboard treats the answer as untrusted and leaves out an item with a bad `id`, a `kind` other than
+  `agenda`, a missing `time`, an empty or too long `title` or `detail`, or an `end` before `time`.
+
 ## Example data endpoint
 
 The suite's administrator can fill every app with example data, and remove it again, from one page of the

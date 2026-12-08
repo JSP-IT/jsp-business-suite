@@ -85,7 +85,8 @@ func serve() error {
 	}
 	defer st.Close()
 	srv, err := web.New(cfg, provider, sessions, &summary.Client{HTTP: httpClient, Timeout: 4 * time.Second},
-		&feed.Client{HTTP: httpClient, Timeout: 4 * time.Second}, &demo.Client{HTTP: httpClient}, st, log, version)
+		&feed.Client{HTTP: httpClient, Timeout: 4 * time.Second}, &demo.Client{HTTP: httpClient},
+		&feed.Client{HTTP: httpClient, Timeout: 5 * time.Second}, st, log, version)
 	if err != nil {
 		return err
 	}
