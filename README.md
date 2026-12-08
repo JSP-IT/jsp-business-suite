@@ -60,6 +60,7 @@ and [recurring routines](https://github.com/JSP-IT/business-checklists),
 
 The screenshots show the suite with its example data, which an administrator adds to every app with one button
 (see [Trying it with example data](#trying-it-with-example-data)). Try it yourself to see what the suite is about.
+Some screenshots show the dark theme: the dashboard follows the light or dark setting of your device.
 
 **Each app's key numbers** on the dashboard, below Today:
 
