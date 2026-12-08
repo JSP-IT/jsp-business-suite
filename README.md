@@ -37,8 +37,11 @@ and [recurring routines](https://github.com/JSP-IT/business-checklists),
 
 > **Status: v0.4.0.** See the [changelog](CHANGELOG.md).
 
+![The dashboard: Today gathers deadlines, meetings, bookings and tasks from every app](docs/screenshots/dashboard.png)
+
 ## Contents
 
+- [Screenshots](#screenshots)
 - [What is in the suite](#what-is-in-the-suite)
 - [How it works](#how-it-works)
 - [Quick start on your own computer](#quick-start-on-your-own-computer)
@@ -53,21 +56,48 @@ and [recurring routines](https://github.com/JSP-IT/business-checklists),
 - [Development](#development)
 - [License](#license)
 
+## Screenshots
+
+The screenshots show the suite with its example data, which an administrator adds to every app with one button
+(see [Trying it with example data](#trying-it-with-example-data)). Try it yourself to see what the suite is about.
+
+**Each app's key numbers** on the dashboard, below Today:
+
+![Tiles for the nine apps, each with its key numbers](docs/screenshots/dashboard-apps.png)
+
+**Apps that work together.** In Meeting Minutes, an action item goes as a task to Business Checklists or to an
+onboarding in Employee Onboarding:
+
+![Meeting Minutes: Send as a task, with Business Checklists and the onboardings in progress as targets](docs/screenshots/meetings-send-as-task.png)
+
+Quotation Calculator adds products and prices from the price lists of Price List Builder:
+
+![Quotation Calculator: Add from price list, with cleaning services found in the price lists](docs/screenshots/quotes-from-price-list.png)
+
+**Calendar subscription.** Everyone gets their own private address for Outlook, Google Calendar or Apple
+Calendar:
+
+![The Calendar subscription page with the address and instructions for each calendar app](docs/screenshots/calendar-subscription.png)
+
+**Example data.** One button fills every app with realistic example data, and another removes it:
+
+![The Example data page with the number of example records in each app](docs/screenshots/example-data.png)
+
 ## What is in the suite
 
 | App | Address | What it does |
 | --- | --- | --- |
 | **Dashboard** | `https://<domain>` | The apps you have access to, with their numbers: overdue tasks, contract deadlines, expiring documents and more. |
-| [Business Checklists](https://github.com/JSP-IT/business-checklists) | `checklists.<domain>` | Recurring routines with schedules, assignments and completion history. |
-| [Meeting Minutes](https://github.com/JSP-IT/meeting-minutes) | `meetings.<domain>` | Meeting minutes, decisions and action items. |
-| [Office Booking](https://github.com/JSP-IT/office-booking) | `booking.<domain>` | Meeting rooms, desks and shared resources. |
-| [Contract Reminder](https://github.com/JSP-IT/contract-reminder) | `contracts.<domain>` | Contract deadlines, notice periods and renewals. |
-| [Document Expiry Tracker](https://github.com/JSP-IT/document-expiry-tracker) | `documents.<domain>` | Certificates, permits, inspections and insurance that expire. |
-| [Employee Onboarding](https://github.com/JSP-IT/employee-onboarding) | `onboarding.<domain>` | Onboarding plans, tasks and confirmations for new employees. |
-| [Quotation Calculator](https://github.com/JSP-IT/quotation-calculator) | `quotes.<domain>` | Quotations with margins, discounts and VAT. |
-| [Business Calendar](https://github.com/JSP-IT/business-calendar) | `calendar.<domain>` | The business year on a planning wheel, with deadlines and who is responsible. |
-| [Price List Builder](https://github.com/JSP-IT/price-list-builder) | `pricelists.<domain>` | Branded product and service price lists as PDF. |
-| Sign-in (Keycloak) | `auth.<domain>` | Single sign-on, users, groups and passwords. |
+| [Business&nbsp;Checklists](https://github.com/JSP-IT/business-checklists) | `checklists.<domain>` | Recurring routines with schedules, assignments and completion history. |
+| [Meeting&nbsp;Minutes](https://github.com/JSP-IT/meeting-minutes) | `meetings.<domain>` | Meeting minutes, decisions and action items. |
+| [Office&nbsp;Booking](https://github.com/JSP-IT/office-booking) | `booking.<domain>` | Meeting rooms, desks and shared resources. |
+| [Contract&nbsp;Reminder](https://github.com/JSP-IT/contract-reminder) | `contracts.<domain>` | Contract deadlines, notice periods and renewals. |
+| [Document&nbsp;Expiry&nbsp;Tracker](https://github.com/JSP-IT/document-expiry-tracker) | `documents.<domain>` | Certificates, permits, inspections and insurance that expire. |
+| [Employee&nbsp;Onboarding](https://github.com/JSP-IT/employee-onboarding) | `onboarding.<domain>` | Onboarding plans, tasks and confirmations for new employees. |
+| [Quotation&nbsp;Calculator](https://github.com/JSP-IT/quotation-calculator) | `quotes.<domain>` | Quotations with margins, discounts and VAT. |
+| [Business&nbsp;Calendar](https://github.com/JSP-IT/business-calendar) | `calendar.<domain>` | The business year on a planning wheel, with deadlines and who is responsible. |
+| [Price&nbsp;List&nbsp;Builder](https://github.com/JSP-IT/price-list-builder) | `pricelists.<domain>` | Branded product and service price lists as PDF. |
+| Sign&#8209;in&nbsp;(Keycloak) | `auth.<domain>` | Single sign-on, users, groups and passwords. |
 
 The dashboard also links to the desktop and mobile apps
 [Expense Calculator](https://github.com/JSP-IT/expense-calculator),
