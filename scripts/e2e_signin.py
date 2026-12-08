@@ -74,6 +74,9 @@ DEEP_PAGES = {
     "contracts": ("/deadlines?range=30", False),
     "onboarding": ("/my-tasks", False),
     "quotes": ("/quotes?status=Draft", False),
+    # Single-page apps with hash addresses (#/...): the server only ever sees their start page.
+    "calendar": ("/", True),
+    "pricelists": ("/", True),
 }
 
 
@@ -210,6 +213,10 @@ def main():
         url, status, body = b.follow(base + "/")
         if status != 200 or "/login" in url or "/auth/" in url:
             fail(f"{app} did not keep the session: {url} (status {status})", body)
+        if DEEP_PAGES.get(app, ("", False))[1]:
+            _, _, raw = b.request(base + "/api/auth/status")
+            if not json.loads(raw).get("user"):
+                fail(f"{app} has no signed-in user after single sign-on: {raw[:200]}")
         print(f"  signed in to {app}: {url}")
         if app in DEEP_PAGES:
             direct_visit(b, app, base)

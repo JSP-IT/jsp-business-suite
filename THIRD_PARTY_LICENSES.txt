@@ -1,4 +1,4 @@
-The JSP Business Suite portal includes the following third-party software. Their licences follow.
+The JSP-IT Business Suite portal includes the following third-party software. Their licences follow.
 
 ==============================================================================
 github.com/coreos/go-oidc/v3 v3.22.0 (Apache-2.0)

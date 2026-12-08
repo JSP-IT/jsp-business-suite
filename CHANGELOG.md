@@ -6,6 +6,20 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-08
+
+### Added
+
+- **Example data**: a page for the suite's administrators (Example data on the dashboard) that adds realistic example data to every app with one button, and removes it with another. Example data is marked in every app, so removing it never touches the organization's own data, and no app sends email about it. The page asks each app's new example data endpoint (`/api/suite/demo`); the integration contract also describes the new agenda endpoint (`/api/suite/agenda`).
+- `suite-portal env-update` reads an existing `.env` and prints only the settings a newer suite needs, with fresh client secrets, and `keycloak/upgrade.sh` adds the missing clients and roles to an existing Keycloak. The README's upgrade section shows the steps.
+
+### Changed
+
+- The suite is now called **JSP-IT Business Suite**: on the dashboard, the sign-in pages and in the documentation. The names of the repository, the container image and the Keycloak realm (`jsp-suite`) stay as they were. `keycloak/upgrade.sh` renames the sign-in pages of an existing installation.
+- Business Calendar and Price List Builder become server apps with single sign-on, their data on the server and the roles viewer, editor and admin (groups: Administrators, Managers, Staff). They appear on the dashboard with numbers and in Today like the other server apps. Before upgrading, export a backup in each of them (Settings → Export backup): their earlier data is in the browsers, and an administrator imports the backup after the upgrade.
+- The app images move to `:0.4` (Business Calendar and Price List Builder to `:0.3`), whose releases add the example data and agenda endpoints.
+- Every app gets the suite's time zone (`SUITE_TIME_ZONE`).
+
 ## [0.2.0] - 2026-12-07
 
 ### Added
@@ -52,7 +66,8 @@ First release.
 - Container image for `linux/amd64` and `linux/arm64` on GitHub Container Registry
   (`ghcr.io/jsp-it/jsp-business-suite`) and an installation bundle in every release.
 
-[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/JSP-IT/jsp-business-suite/releases/tag/v0.1.0

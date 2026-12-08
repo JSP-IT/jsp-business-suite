@@ -50,6 +50,7 @@ type Server struct {
 	summaries Summaries
 	cache     *summary.Cache
 	feeds     Feeds
+	demos     Demos
 	feedCache *feedCache
 	store     *store.Store
 	pages     map[string]*template.Template
@@ -59,12 +60,12 @@ type Server struct {
 }
 
 // New builds a server.
-func New(cfg config.Config, o OIDC, sessions *auth.Store, s Summaries, f Feeds, st *store.Store, log *slog.Logger, version string) (*Server, error) {
+func New(cfg config.Config, o OIDC, sessions *auth.Store, s Summaries, f Feeds, d Demos, st *store.Store, log *slog.Logger, version string) (*Server, error) {
 	if cfg.TimeZone == nil {
 		cfg.TimeZone = time.UTC
 	}
 	srv := &Server{cfg: cfg, oidc: o, sessions: sessions, summaries: s, log: log, version: version,
-		cache: &summary.Cache{TTL: cfg.SummaryTTL}, feeds: f, feedCache: &feedCache{ttl: cfg.SummaryTTL}, store: st}
+		cache: &summary.Cache{TTL: cfg.SummaryTTL}, feeds: f, demos: d, feedCache: &feedCache{ttl: cfg.SummaryTTL}, store: st}
 	if err := srv.parseTemplates(); err != nil {
 		return nil, err
 	}
@@ -112,6 +113,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /today", s.todayPage)
 	mux.HandleFunc("GET /customize", s.customize)
 	mux.HandleFunc("POST /customize", s.customizePost)
+	mux.HandleFunc("GET /demo", s.demoPage)
+	mux.HandleFunc("POST /demo", s.demoPost)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		s.errorPage(w, r, http.StatusNotFound, "error.not_found")
 	})

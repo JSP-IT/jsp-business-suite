@@ -37,7 +37,7 @@ jobs:
           name="jsp-business-suite-${GITHUB_REF_NAME}"
           mkdir -p "stage/$name/keycloak" "stage/$name/docs" dist
           cp compose.yaml Caddyfile README.md LICENSE CHANGELOG.md THIRD_PARTY_LICENSES.txt "stage/$name/"
-          cp keycloak/jsp-suite-realm.json "stage/$name/keycloak/"
+          cp keycloak/jsp-suite-realm.json keycloak/upgrade.sh "stage/$name/keycloak/"
           cp docs/*.md "stage/$name/docs/"
           tar -C stage -czf "dist/$name.tar.gz" "$name"
           (cd stage && zip -qr "../dist/$name.zip" "$name")
@@ -79,7 +79,7 @@ jobs:
             --label org.opencontainers.image.version="$version" \
             --label org.opencontainers.image.revision="${GITHUB_SHA}" \
             --label org.opencontainers.image.licenses=MIT \
-            --label org.opencontainers.image.title="JSP Business Suite" \
+            --label org.opencontainers.image.title="JSP-IT Business Suite" \
             --label org.opencontainers.image.description="Dashboard and single sign-on setup for the JSP-IT business apps" \
             --tag "$image:$version" --tag "$image:${version%.*}" \
             --push .

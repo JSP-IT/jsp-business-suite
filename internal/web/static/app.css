@@ -1,4 +1,4 @@
-/* JSP Business Suite dashboard. Light and dark follow the system setting. */
+/* JSP-IT Business Suite dashboard. Light and dark follow the system setting. */
 :root {
   color-scheme: light dark;
   --bg: #f5f6f8;
@@ -98,6 +98,7 @@ h3 a:hover { text-decoration: underline; }
 .lead { font-size: 1.1rem; color: var(--muted); margin: 0; }
 .muted { color: var(--muted); margin: .25rem 0 0; }
 .notice { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.25rem; }
+.notice.warning { background: var(--warning-bg); color: var(--warning-text); border-color: transparent; }
 
 .hero { max-width: 40rem; padding-block: 3rem; }
 .hero .lead { margin-bottom: 1.5rem; }
@@ -188,6 +189,9 @@ h3 a:hover { text-decoration: underline; }
 .row-name { flex: 1 1 12rem; font-weight: 600; }
 .row-actions { display: flex; gap: .4rem; flex-wrap: wrap; margin: 0; }
 .row-actions button[disabled] { opacity: .4; cursor: default; }
+.row-state { color: var(--muted); }
+.row-state.is-on { color: var(--text); font-weight: 600; }
+.row-state.is-problem { color: var(--warning-text); }
 button.button { font: inherit; cursor: pointer; }
 .badge { font-size: .78rem; font-weight: 600; padding: .1rem .45rem; border-radius: 999px; background: var(--line); color: var(--text); }
 .badge.soft { background: var(--good-bg); color: var(--good-text); }

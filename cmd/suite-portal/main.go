@@ -1,4 +1,4 @@
-// Command suite-portal is the JSP Business Suite dashboard.
+// Command suite-portal is the JSP-IT Business Suite dashboard.
 //
 //	suite-portal serve         run the dashboard (the default)
 //	suite-portal healthcheck   exit 0 when the local server answers, for container health checks
@@ -24,6 +24,7 @@ import (
 
 	"github.com/JSP-IT/jsp-business-suite/internal/auth"
 	"github.com/JSP-IT/jsp-business-suite/internal/config"
+	"github.com/JSP-IT/jsp-business-suite/internal/demo"
 	"github.com/JSP-IT/jsp-business-suite/internal/envinit"
 	"github.com/JSP-IT/jsp-business-suite/internal/feed"
 	"github.com/JSP-IT/jsp-business-suite/internal/store"
@@ -47,10 +48,12 @@ func main() {
 		err = healthcheck()
 	case "init":
 		err = initEnv(args, os.Stdout, os.Stderr)
+	case "env-update":
+		err = updateEnv(args, os.Stdin, os.Stdout, os.Stderr)
 	case "version", "--version", "-v":
 		fmt.Println(version)
 	default:
-		err = fmt.Errorf("unknown command %q (use serve, healthcheck, init or version)", cmd)
+		err = fmt.Errorf("unknown command %q (use serve, healthcheck, init, env-update or version)", cmd)
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "suite-portal:", err)
@@ -82,7 +85,7 @@ func serve() error {
 	}
 	defer st.Close()
 	srv, err := web.New(cfg, provider, sessions, &summary.Client{HTTP: httpClient, Timeout: 4 * time.Second},
-		&feed.Client{HTTP: httpClient, Timeout: 4 * time.Second}, st, log, version)
+		&feed.Client{HTTP: httpClient, Timeout: 4 * time.Second}, &demo.Client{HTTP: httpClient}, st, log, version)
 	if err != nil {
 		return err
 	}
@@ -160,4 +163,21 @@ func initEnv(args []string, stdout, stderr io.Writer) error {
 		return fmt.Errorf("unexpected arguments: %v", fs.Args())
 	}
 	return envinit.Write(stdout, o, time.Now())
+}
+
+// updateEnv reads an existing .env on stdin and writes the settings it lacks, to be appended to it.
+func updateEnv(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
+	if len(args) > 0 {
+		return fmt.Errorf("unexpected arguments: %v (env-update reads .env on stdin)", args)
+	}
+	n, err := envinit.Update(stdin, stdout, time.Now())
+	if err != nil {
+		return err
+	}
+	if n == 0 {
+		fmt.Fprintln(stderr, "suite-portal: .env has every setting; nothing to add")
+	} else {
+		fmt.Fprintf(stderr, "suite-portal: %d settings to add\n", n)
+	}
+	return nil
 }

@@ -1,11 +1,11 @@
-# JSP Business Suite: every module behind one reverse proxy, with single sign-on through Keycloak.
-# Create .env first:  docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.2 init > .env
+# JSP-IT Business Suite: every module behind one reverse proxy, with single sign-on through Keycloak.
+# Create .env first:  docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.3 init > .env
 # Then:               docker compose up -d
 name: jsp-business-suite
 
 x-oidc: &oidc
   OIDC_ISSUER: ${OIDC_ISSUER}
-  OIDC_PROVIDER_NAME: JSP Business Suite
+  OIDC_PROVIDER_NAME: JSP-IT Business Suite
   AUTH_LOCAL_LOGIN: "false"
   SUITE_URL: ${PORTAL_URL}
 
@@ -106,6 +106,10 @@ services:
       ONBOARDING_CLIENT_SECRET: ${ONBOARDING_CLIENT_SECRET}
       QUOTES_URL: ${QUOTES_URL}
       QUOTES_CLIENT_SECRET: ${QUOTES_CLIENT_SECRET}
+      CALENDAR_URL: ${CALENDAR_URL}
+      CALENDAR_CLIENT_SECRET: ${CALENDAR_CLIENT_SECRET}
+      PRICELISTS_URL: ${PRICELISTS_URL}
+      PRICELISTS_CLIENT_SECRET: ${PRICELISTS_CLIENT_SECRET}
     volumes:
       - ./keycloak:/opt/keycloak/data/import:ro
     networks: [suite]
@@ -123,7 +127,7 @@ services:
 
   portal:
     <<: *app
-    image: ghcr.io/jsp-it/jsp-business-suite:${SUITE_VERSION:-0.2}
+    image: ghcr.io/jsp-it/jsp-business-suite:${SUITE_VERSION:-0.3}
     environment:
       PORTAL_URL: ${PORTAL_URL}
       OIDC_ISSUER: ${OIDC_ISSUER}
@@ -147,13 +151,15 @@ services:
       QUOTES_URL: ${QUOTES_URL}
       QUOTES_INTERNAL_URL: http://quotes:8080
       CALENDAR_URL: ${CALENDAR_URL}
+      CALENDAR_INTERNAL_URL: http://calendar:8080
       PRICELISTS_URL: ${PRICELISTS_URL}
+      PRICELISTS_INTERNAL_URL: http://pricelists:8080
     volumes:
       - portal-data:/data
 
   documents:
     <<: *app
-    image: ghcr.io/jsp-it/document-expiry-tracker:0.3
+    image: ghcr.io/jsp-it/document-expiry-tracker:0.4
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: document-expiry-tracker
@@ -166,7 +172,7 @@ services:
 
   checklists:
     <<: *app
-    image: ghcr.io/jsp-it/business-checklists:0.3
+    image: ghcr.io/jsp-it/business-checklists:0.4
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: business-checklists
@@ -174,13 +180,13 @@ services:
       PUBLIC_URL: ${CHECKLISTS_URL}
       COOKIE_SECURE: ${SUITE_HTTPS:-false}
       TRUST_PROXY: "true"
-      TZ: Europe/Helsinki
+      TZ: ${SUITE_TIME_ZONE:-Europe/Helsinki}
     volumes:
       - checklists-data:/data
 
   meetings:
     <<: *app
-    image: ghcr.io/jsp-it/meeting-minutes:0.3
+    image: ghcr.io/jsp-it/meeting-minutes:0.4
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: meeting-minutes
@@ -188,13 +194,13 @@ services:
       PUBLIC_URL: ${MEETINGS_URL}
       COOKIE_SECURE: ${SUITE_HTTPS:-false}
       TRUST_PROXY: "true"
-      TZ: Europe/Helsinki
+      TZ: ${SUITE_TIME_ZONE:-Europe/Helsinki}
     volumes:
       - meetings-data:/data
 
   booking:
     <<: *app
-    image: ghcr.io/jsp-it/office-booking:0.3
+    image: ghcr.io/jsp-it/office-booking:0.4
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: office-booking
@@ -209,7 +215,7 @@ services:
 
   contracts:
     <<: *app
-    image: ghcr.io/jsp-it/contract-reminder:0.3
+    image: ghcr.io/jsp-it/contract-reminder:0.4
     environment: &contracts-env
       <<: *oidc
       OIDC_CLIENT_ID: contract-reminder
@@ -227,7 +233,7 @@ services:
 
   contracts-scheduler:
     <<: *app
-    image: ghcr.io/jsp-it/contract-reminder:0.3
+    image: ghcr.io/jsp-it/contract-reminder:0.4
     command: ["php", "artisan", "schedule:work"]
     environment:
       <<: *contracts-env
@@ -242,7 +248,7 @@ services:
 
   onboarding:
     <<: *app
-    image: ghcr.io/jsp-it/employee-onboarding:0.3
+    image: ghcr.io/jsp-it/employee-onboarding:0.4
     environment: &onboarding-env
       <<: *oidc
       OIDC_CLIENT_ID: employee-onboarding
@@ -257,7 +263,7 @@ services:
 
   onboarding-scheduler:
     <<: *app
-    image: ghcr.io/jsp-it/employee-onboarding:0.3
+    image: ghcr.io/jsp-it/employee-onboarding:0.4
     command: ["php", "artisan", "schedule:work"]
     environment:
       <<: *onboarding-env
@@ -272,7 +278,7 @@ services:
 
   quotes:
     <<: *app
-    image: ghcr.io/jsp-it/quotation-calculator:0.3
+    image: ghcr.io/jsp-it/quotation-calculator:0.4
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: quotation-calculator
@@ -284,14 +290,31 @@ services:
       - quotes-data:/data
 
   calendar:
-    image: ghcr.io/jsp-it/business-calendar:0.1
-    restart: unless-stopped
-    networks: [suite]
+    <<: *app
+    image: ghcr.io/jsp-it/business-calendar:0.3
+    environment:
+      <<: *oidc
+      OIDC_CLIENT_ID: business-calendar
+      OIDC_CLIENT_SECRET: ${CALENDAR_CLIENT_SECRET}
+      PUBLIC_URL: ${CALENDAR_URL}
+      COOKIE_SECURE: ${SUITE_HTTPS:-false}
+      TRUST_PROXY: "true"
+      TZ: ${SUITE_TIME_ZONE:-Europe/Helsinki}
+    volumes:
+      - calendar-data:/data
 
   pricelists:
-    image: ghcr.io/jsp-it/price-list-builder:0.1
-    restart: unless-stopped
-    networks: [suite]
+    <<: *app
+    image: ghcr.io/jsp-it/price-list-builder:0.3
+    environment:
+      <<: *oidc
+      OIDC_CLIENT_ID: price-list-builder
+      OIDC_CLIENT_SECRET: ${PRICELISTS_CLIENT_SECRET}
+      PUBLIC_URL: ${PRICELISTS_URL}
+      COOKIE_SECURE: ${SUITE_HTTPS:-false}
+      TZ: ${SUITE_TIME_ZONE:-Europe/Helsinki}
+    volumes:
+      - pricelists-data:/data
 
 networks:
   suite:
@@ -308,3 +331,5 @@ volumes:
   contracts-data:
   onboarding-data:
   quotes-data:
+  calendar-data:
+  pricelists-data:

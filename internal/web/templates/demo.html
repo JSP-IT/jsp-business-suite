@@ -1,0 +1,39 @@
+{{define "title"}}{{t .Lang "demo.title"}} · {{t .Lang "suite.name"}}{{end}}
+{{define "content"}}
+<div class="intro">
+  <div>
+    <h1>{{t .Lang "demo.title"}}</h1>
+    <p class="lead">{{t .Lang "demo.lead"}}</p>
+  </div>
+  <a class="button" href="/">{{t .Lang "customize.done"}}</a>
+</div>
+
+{{with .Done}}<p class="notice" role="status">{{t $.Lang .}}</p>{{end}}
+{{with .Failed}}<p class="notice warning" role="alert">{{t $.Lang "demo.failed" .}}</p>{{end}}
+
+<section class="customize" aria-labelledby="demo-apps">
+  <h2 id="demo-apps">{{t .Lang "home.apps"}}</h2>
+  <ol class="rows">
+    {{range .Rows}}
+    <li class="row m-{{.ID}}">
+      <span class="mono" aria-hidden="true">{{.Monogram}}</span>
+      <span class="row-name">{{.Name}}</span>
+      <span class="row-state{{if eq .State "present"}} is-on{{else if or (eq .State "forbidden") (eq .State "unavailable")}} is-problem{{end}}">
+        {{if eq .State "present"}}{{t $.Lang "demo.state_present" .Items}}
+        {{else if eq .State "absent"}}{{t $.Lang "demo.state_absent"}}
+        {{else if eq .State "unsupported"}}{{t $.Lang "demo.state_unsupported"}}
+        {{else if eq .State "forbidden"}}{{t $.Lang "demo.state_forbidden"}}
+        {{else}}{{t $.Lang "demo.state_unavailable"}}{{end}}
+      </span>
+    </li>
+    {{end}}
+  </ol>
+</section>
+
+<form method="post" action="/demo" class="actions">
+  <input type="hidden" name="csrf" value="{{.Session.CSRF}}">
+  <button type="submit" name="action" value="add" class="button">{{t .Lang "demo.add"}}</button>
+  {{if .Any}}<button type="submit" name="action" value="remove" class="button secondary">{{t .Lang "demo.remove"}}</button>{{end}}
+</form>
+<p class="muted">{{t .Lang "demo.note"}}</p>
+{{end}}

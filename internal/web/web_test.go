@@ -17,6 +17,7 @@ import (
 
 	"github.com/JSP-IT/jsp-business-suite/internal/auth"
 	"github.com/JSP-IT/jsp-business-suite/internal/config"
+	"github.com/JSP-IT/jsp-business-suite/internal/demo"
 	"github.com/JSP-IT/jsp-business-suite/internal/feed"
 	"github.com/JSP-IT/jsp-business-suite/internal/store"
 	"github.com/JSP-IT/jsp-business-suite/internal/summary"
@@ -83,6 +84,7 @@ type testEnv struct {
 	oidc  *fakeOIDC
 	sums  *fakeSummaries
 	feeds *fakeFeeds
+	demos *fakeDemos
 	store *store.Store
 }
 
@@ -109,6 +111,36 @@ func (f *fakeFeeds) Fetch(_ context.Context, baseURL, publicURL, token, lang str
 	return nil, feed.ErrNotSupported
 }
 
+// fakeDemos answers per base URL; an app without an answer has no example data support.
+type fakeDemos struct {
+	mu    sync.Mutex
+	calls []string // method and base URL
+	tz    string
+	byURL map[string]*demo.Status
+	errs  map[string]error
+}
+
+func (f *fakeDemos) Do(_ context.Context, method, baseURL, token, lang, tz string) (demo.Status, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.calls = append(f.calls, method+" "+baseURL)
+	f.tz = tz
+	if err := f.errs[baseURL]; err != nil {
+		return demo.Status{}, err
+	}
+	st, ok := f.byURL[baseURL]
+	if !ok {
+		return demo.Status{}, demo.ErrNotSupported
+	}
+	switch method {
+	case demo.Add:
+		*st = demo.Status{Present: true, Items: 12}
+	case demo.Remove:
+		*st = demo.Status{}
+	}
+	return *st, nil
+}
+
 func newTestEnv(t *testing.T) *testEnv {
 	t.Helper()
 	cfg := config.Config{
@@ -130,7 +162,7 @@ func newTestEnv(t *testing.T) *testEnv {
 	o := &fakeOIDC{exchangeOK: true, tokens: &auth.Tokens{
 		AccessToken: "at", RefreshToken: "rt", IDToken: "idt", Expiry: time.Now().Add(5 * time.Minute),
 		Subject: "sub-1", Name: "Maija Meikäläinen", Email: "maija@example.com",
-		Roles: map[string][]string{"suite-portal": {"user"}, "contract-reminder": {"editor"}, "document-expiry-tracker": {"viewer"}},
+		Roles: map[string][]string{"suite-portal": {"user"}, "contract-reminder": {"editor"}, "document-expiry-tracker": {"viewer"}, "business-calendar": {"viewer"}},
 	}}
 	s := &fakeSummaries{byURL: map[string]*summary.Summary{
 		"http://contracts:8080": {Contract: 1, Items: []summary.Item{
@@ -145,13 +177,14 @@ func newTestEnv(t *testing.T) *testEnv {
 	}
 	t.Cleanup(func() { st.Close() })
 	f := &fakeFeeds{byURL: map[string]*feed.Feed{}, errs: map[string]error{}}
-	srv, err := New(cfg, o, auth.NewStore(cfg.SessionIdle, cfg.SessionMax), s, f, st, slog.New(slog.NewTextHandler(io.Discard, nil)), "test")
+	d := &fakeDemos{byURL: map[string]*demo.Status{}, errs: map[string]error{}}
+	srv, err := New(cfg, o, auth.NewStore(cfg.SessionIdle, cfg.SessionMax), s, f, d, st, slog.New(slog.NewTextHandler(io.Discard, nil)), "test")
 	if err != nil {
 		t.Fatal(err)
 	}
 	ts := httptest.NewServer(srv.Handler())
 	t.Cleanup(ts.Close)
-	return &testEnv{t: t, ts: ts, oidc: o, sums: s, feeds: f, store: st}
+	return &testEnv{t: t, ts: ts, oidc: o, sums: s, feeds: f, demos: d, store: st}
 }
 
 type browser struct {
@@ -283,8 +316,8 @@ func TestSignInAndDashboard(t *testing.T) {
 	if resp, _ := b.get("/summary/quotes"); resp.StatusCode != http.StatusNotFound {
 		t.Errorf("summary of an app without a role: %d", resp.StatusCode)
 	}
-	if resp, _ := b.get("/summary/calendar"); resp.StatusCode != http.StatusNotFound {
-		t.Errorf("summary of a browser module: %d", resp.StatusCode)
+	if resp, _ := b.get("/summary/expenses"); resp.StatusCode != http.StatusNotFound {
+		t.Errorf("summary of a download: %d", resp.StatusCode)
 	}
 	e.sums.errs["https://documents.example.test"] = summary.ErrForbidden
 	e.sums.byURL["https://documents.example.test"] = nil

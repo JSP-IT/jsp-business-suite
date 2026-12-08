@@ -6,6 +6,7 @@
   </div>
   <div class="intro-actions">
     <a class="button secondary" href="/customize">{{t .Lang "home.customize"}}</a>
+    {{if .IsAdmin}}<a class="button secondary" href="/demo">{{t .Lang "home.demo"}}</a>{{end}}
     {{if and .IsAdmin .UsersURL}}<a class="button secondary" href="{{.UsersURL}}">{{t .Lang "nav.manage_users"}}</a>{{end}}
   </div>
 </div>
@@ -47,25 +48,6 @@
   {{else}}
   <p class="notice">{{t $.Lang "home.apps.none"}}</p>
   {{end}}
-</section>
-{{else if and (eq .Title "home.browser") .Tiles}}
-<section aria-labelledby="browser-title">
-  <h2 id="browser-title">{{t $.Lang "home.browser"}}</h2>
-  <p class="muted">{{t $.Lang "home.browser.lead"}}</p>
-  <ul class="tiles compact" role="list">
-    {{range .Tiles}}
-    <li class="tile m-{{.ID}}">
-      <div class="tile-head">
-        <span class="mono" aria-hidden="true">{{.Monogram}}</span>
-        <div>
-          <h3><a href="{{.URL}}/">{{.Name}}</a></h3>
-          <p class="desc">{{.Description}}</p>
-        </div>
-      </div>
-      <a class="button small" href="{{.URL}}/" aria-label="{{t $.Lang "home.open_app" .Name}}">{{t $.Lang "home.open"}}</a>
-    </li>
-    {{end}}
-  </ul>
 </section>
 {{else if and (eq .Title "home.downloads") .Tiles}}
 <section aria-labelledby="downloads-title">

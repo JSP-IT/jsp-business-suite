@@ -69,7 +69,7 @@ func main() {
 	sort.Strings(paths)
 
 	var notice strings.Builder
-	notice.WriteString("The JSP Business Suite portal includes the following third-party software. Their licences follow.\n")
+	notice.WriteString("The JSP-IT Business Suite portal includes the following third-party software. Their licences follow.\n")
 	bad := false
 	for _, p := range paths {
 		m := mods[p]

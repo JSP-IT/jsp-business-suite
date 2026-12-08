@@ -1,4 +1,4 @@
-# Reverse proxy for JSP Business Suite. Every module has its own host name; the addresses come from .env.
+# Reverse proxy for JSP-IT Business Suite. Every module has its own host name; the addresses come from .env.
 # With https:// addresses Caddy gets and renews certificates automatically.
 {
 	admin off

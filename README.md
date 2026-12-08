@@ -1,4 +1,4 @@
-# JSP Business Suite
+# JSP-IT Business Suite
 
 [![CI](https://github.com/JSP-IT/jsp-business-suite/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JSP-IT/jsp-business-suite/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/JSP-IT/jsp-business-suite)](https://github.com/JSP-IT/jsp-business-suite/releases)
@@ -7,11 +7,32 @@
 ![Keycloak](https://img.shields.io/badge/Keycloak-26-4d4d4d)
 ![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ed)
 
-The JSP-IT business apps as **one self-hosted suite**: one sign-in for every app, one dashboard that shows what
-needs attention in each of them, and one Docker Compose setup that runs them all behind a reverse proxy with
-automatic HTTPS. Finnish and English.
+**JSP-IT Business Suite** brings nine JSP-IT business apps together into **one self-hosted suite** for a small or
+medium-sized organization: one sign-in for every app, one dashboard that shows what needs attention in each of them,
+and one Docker Compose setup that runs them all on your own server, behind a reverse proxy with automatic HTTPS.
+Finnish and English.
 
-> **Status: v0.2.0.** See the [changelog](CHANGELOG.md).
+The suite covers the everyday work of running a business: the [business year](https://github.com/JSP-IT/business-calendar)
+and [recurring routines](https://github.com/JSP-IT/business-checklists),
+[meetings and their action items](https://github.com/JSP-IT/meeting-minutes),
+[room and desk bookings](https://github.com/JSP-IT/office-booking),
+[contracts and their deadlines](https://github.com/JSP-IT/contract-reminder),
+[expiring documents](https://github.com/JSP-IT/document-expiry-tracker),
+[onboarding new employees](https://github.com/JSP-IT/employee-onboarding),
+[quotations](https://github.com/JSP-IT/quotation-calculator) and
+[price lists](https://github.com/JSP-IT/price-list-builder).
+
+- **Sign in once.** Keycloak signs people in to every app; groups such as Administrators, Managers and Staff give
+  each person the right role in each app, and nobody needs a password per app.
+- **See your day.** The dashboard shows each app's key numbers and a **Today** list of the person's deadlines,
+  meetings, bookings and tasks from every app, always with the person's own permissions.
+- **Try it at once.** An administrator fills every app with realistic example data with one button and removes it
+  again just as easily, without touching the organization's own data.
+- **Your server, your data.** Each app keeps its own database on your own server. The suite and its apps are open
+  source under the MIT licence, and every app is also a standalone product: start with one app and add the suite later, or the
+  other way round.
+
+> **Status: v0.3.0.** See the [changelog](CHANGELOG.md).
 
 ## Contents
 
@@ -40,8 +61,8 @@ automatic HTTPS. Finnish and English.
 | [Document Expiry Tracker](https://github.com/JSP-IT/document-expiry-tracker) | `documents.<domain>` | Certificates, permits, inspections and insurance that expire. |
 | [Employee Onboarding](https://github.com/JSP-IT/employee-onboarding) | `onboarding.<domain>` | Onboarding plans, tasks and confirmations for new employees. |
 | [Quotation Calculator](https://github.com/JSP-IT/quotation-calculator) | `quotes.<domain>` | Quotations with margins, discounts and VAT. |
-| [Business Calendar](https://github.com/JSP-IT/business-calendar) | `calendar.<domain>` | The business year on a planning wheel. Keeps its data in the browser. |
-| [Price List Builder](https://github.com/JSP-IT/price-list-builder) | `pricelists.<domain>` | Branded price lists. Keeps its data in the browser. |
+| [Business Calendar](https://github.com/JSP-IT/business-calendar) | `calendar.<domain>` | The business year on a planning wheel, with deadlines and who is responsible. |
+| [Price List Builder](https://github.com/JSP-IT/price-list-builder) | `pricelists.<domain>` | Branded product and service price lists as PDF. |
 | Sign-in (Keycloak) | `auth.<domain>` | Single sign-on, users, groups and passwords. |
 
 The dashboard also links to the desktop and mobile apps
@@ -79,8 +100,7 @@ Every app is also a standalone open-source product. The suite runs their publish
   choose which apps appear under Today. The choices are saved in the dashboard's own small database and follow
   the person to every device. An administrator can make their layout the default for everyone.
 - **Separate data.** Every app keeps its own database in its own Docker volume. Apps never read each other's data.
-- **One host name per app.** Each app runs at the root of its own host, keeps its own cookies and, for the
-  browser-only apps, its own browser storage.
+- **One host name per app.** Each app runs at the root of its own host and keeps its own cookies.
 
 The [integration contract](docs/integration.md) describes exactly what an app implements to join the suite.
 
@@ -91,8 +111,8 @@ You need Docker with Compose. Nothing else: no DNS changes and no certificates, 
 
 ```bash
 # Download the installation bundle (jsp-business-suite-vX.Y.Z.tar.gz) of the latest release, then:
-tar xzf jsp-business-suite-v0.2.0.tar.gz && cd jsp-business-suite-v0.2.0
-docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.2 init > .env
+tar xzf jsp-business-suite-v0.3.0.tar.gz && cd jsp-business-suite-v0.3.0
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.3 init > .env
 docker compose up -d
 ```
 
@@ -105,11 +125,20 @@ Keycloak asks you to choose a new password. The dashboard then shows every app.
 On Windows PowerShell 5, `>` writes UTF-16, which Docker Compose cannot read. Let `cmd` write the file instead:
 
 ```powershell
-cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.2 init > .env"
+cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.3 init > .env"
 ```
 
 To stop: `docker compose down`. Your data stays in the Docker volumes. To start over from nothing:
 `docker compose down -v` (deletes all data).
+
+### Trying it with example data
+
+To see the suite with something in it, choose **Example data** on the dashboard (shown to the suite's
+administrators) and add example data to every app with one button: a small company's contracts, documents,
+checklists, meetings, bookings, onboarding plans, quotations, price lists and business year, with dates around
+today. The same page removes it again. Example data is marked in every app, so removing it never touches your own
+data, and no app sends email about it. You need the administrator role in each app, which the `Administrators`
+group gives.
 
 ## People, groups and roles
 
@@ -125,11 +154,11 @@ To add a person:
    sign-in.
 3. **Groups → Join group.** Choose one of the groups below.
 
-| Group | Dashboard | Checklists | Meetings | Booking | Contracts | Documents | Onboarding | Quotes |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Staff** | user | employee | editor | employee | viewer | viewer | employee | user |
-| **Managers** | user | manager | editor | employee | editor | editor | supervisor | user |
-| **Administrators** | admin | admin | admin | admin | admin | admin | admin | admin |
+| Group | Dashboard | Checklists | Meetings | Booking | Contracts | Documents | Onboarding | Quotes | Calendar | Price lists |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Staff** | user | employee | editor | employee | viewer | viewer | employee | user | viewer | viewer |
+| **Managers** | user | manager | editor | employee | editor | editor | supervisor | user | editor | editor |
+| **Administrators** | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin |
 
 For anything else, give a person client roles directly: **Users → (person) → Role mapping → Assign role → Filter
 by clients**. Each app's roles are listed under its client, for example `contract-reminder` has `viewer`, `editor`
@@ -155,7 +184,7 @@ apps.example.com.     A     203.0.113.10
 Then:
 
 ```bash
-docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.2 init \
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.3 init \
   --domain apps.example.com --https --admin-email it@example.com --organization "Example Oy" > .env
 docker compose up -d
 ```
@@ -208,6 +237,22 @@ layouts (`portal-data`) and the proxy's certificates. Back up `.env` too: it hol
 
 To upgrade, download the new release's bundle, keep your `.env`, read the [changelog](CHANGELOG.md) and run
 `docker compose pull && docker compose up -d`. Each app migrates its own database on start.
+
+When a release adds apps to the suite, the changelog says so. They also need settings in `.env` and a client in
+Keycloak, whose realm was imported only on the first start. Add them in the suite's folder:
+
+```bash
+# Appends the missing settings, with fresh client secrets, to .env
+docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.3 env-update < .env >> .env
+docker compose pull && docker compose up -d
+# Adds the missing clients and their roles to Keycloak; clients that exist are left as they are
+docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh
+```
+
+On Windows PowerShell, run the first command through `cmd`:
+`cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.3 env-update < .env >> .env"`. The script signs in
+as Keycloak's own administrator (`KEYCLOAK_ADMIN_USER` and `KEYCLOAK_ADMIN_PASSWORD` in `.env`); if you have
+changed that password in Keycloak, pass the new one with `docker compose exec -e KC_ADMIN_PASSWORD=... keycloak ...`.
 
 ## Dashboard configuration
 
@@ -264,7 +309,7 @@ entry in [`internal/modules`](internal/modules/modules.go).
 go test ./...                      # unit tests
 go run ./scripts/checklicenses     # dependency licences
 go run ./cmd/suite-portal init --port 8480 > .env
-docker build -t ghcr.io/jsp-it/jsp-business-suite:0.2 .
+docker build -t ghcr.io/jsp-it/jsp-business-suite:0.3 .
 docker compose up -d proxy keycloak portal
 python3 scripts/e2e_signin.py -- http://localhost:8480 admin@example.com '<SUITE_ADMIN_PASSWORD>' '<new password>'
 ```

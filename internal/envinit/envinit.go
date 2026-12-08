@@ -123,7 +123,7 @@ func Write(w io.Writer, o Options, now time.Time) error {
 		line("%s=%s", name, s)
 		return nil
 	}
-	line("# JSP Business Suite settings, written by `suite-portal init` on %s.", now.UTC().Format("2006-01-02"))
+	line("# JSP-IT Business Suite settings, written by `suite-portal init` on %s.", now.UTC().Format("2006-01-02"))
 	line("# This file holds secrets: keep it private and out of version control.")
 	line("")
 	line("# Where the suite is served")
@@ -182,4 +182,76 @@ func Write(w io.Writer, o Options, now time.Time) error {
 	}
 	_, err := io.WriteString(w, b.String())
 	return err
+}
+
+// Update reads an existing .env file and writes only the settings it lacks, such as the client secret of an app
+// that joined the suite in a later release. Addresses are derived from the file's own SUITE_* settings, and secrets
+// are fresh. It returns how many settings it wrote; with none missing it writes nothing.
+func Update(r io.Reader, w io.Writer, now time.Time) (int, error) {
+	have, err := readEnv(r)
+	if err != nil {
+		return 0, err
+	}
+	if have["SUITE_DOMAIN"] == "" || have["SUITE_PORT"] == "" {
+		return 0, errors.New("the input is not a suite .env file: SUITE_DOMAIN and SUITE_PORT are missing")
+	}
+	o := Options{
+		Domain:       have["SUITE_DOMAIN"],
+		HTTPS:        have["SUITE_HTTPS"] == "true",
+		AdminEmail:   have["SUITE_ADMIN_EMAIL"],
+		Language:     have["SUITE_LANGUAGE"],
+		Organization: have["SUITE_ORGANIZATION"],
+		TimeZone:     have["SUITE_TIME_ZONE"],
+		Version:      have["SUITE_VERSION"],
+	}
+	if _, err := fmt.Sscanf(have["SUITE_PORT"], "%d", &o.Port); err != nil {
+		return 0, fmt.Errorf("SUITE_PORT %q is not a number", have["SUITE_PORT"])
+	}
+	var full strings.Builder
+	if err := Write(&full, o, now); err != nil {
+		return 0, err
+	}
+	var missing []string
+	for line := range strings.SplitSeq(full.String(), "\n") {
+		if k, _, ok := strings.Cut(line, "="); ok && !strings.HasPrefix(line, "#") {
+			if _, found := have[k]; !found {
+				missing = append(missing, line)
+			}
+		}
+	}
+	if len(missing) == 0 {
+		return 0, nil
+	}
+	_, err = fmt.Fprintf(w, "\n# Added by `suite-portal env-update` on %s.\n%s\n", now.UTC().Format("2006-01-02"),
+		strings.Join(missing, "\n"))
+	return len(missing), err
+}
+
+// readEnv reads the settings of a .env file. Comments and blank lines are skipped; quotes around values are removed.
+func readEnv(r io.Reader) (map[string]string, error) {
+	b, err := io.ReadAll(io.LimitReader(r, 1<<20))
+	if err != nil {
+		return nil, err
+	}
+	s := strings.TrimPrefix(string(b), "\ufeff")
+	if strings.Contains(s, "\x00") {
+		return nil, errors.New("the input is not text; on Windows PowerShell 5, write .env with cmd /c (see the README)")
+	}
+	m := map[string]string{}
+	for line := range strings.SplitSeq(s, "\n") {
+		line = strings.TrimSpace(strings.TrimSuffix(line, "\r"))
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		k, v, ok := strings.Cut(line, "=")
+		if !ok {
+			continue
+		}
+		v = strings.TrimSpace(v)
+		if len(v) >= 2 && (v[0] == '"' || v[0] == '\'') && v[len(v)-1] == v[0] {
+			v = v[1 : len(v)-1]
+		}
+		m[strings.TrimSpace(k)] = v
+	}
+	return m, nil
 }

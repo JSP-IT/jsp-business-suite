@@ -1,0 +1,110 @@
+#!/bin/bash
+# Adds to an existing installation the Keycloak clients of the apps that joined JSP-IT Business Suite after its realm
+# was first imported, with their roles and the roles of the default groups. Clients that exist are left as they are.
+#
+#   docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh
+#
+# Run it after adding the new settings to .env (suite-portal env-update) and `docker compose up -d`, which gives
+# Keycloak the new client secrets. It signs in as Keycloak's own administrator (KEYCLOAK_ADMIN_USER); if you have
+# changed that password in Keycloak, give the new one: docker compose exec -e KC_ADMIN_PASSWORD=... keycloak bash ...
+set -euo pipefail
+
+kc=/opt/keycloak/bin/kcadm.sh
+realm=jsp-suite
+export KC_CLI_CONFIG=/tmp/suite-upgrade-kcadm.config
+trap 'rm -f "$KC_CLI_CONFIG"' EXIT
+
+"$kc" config credentials --config "$KC_CLI_CONFIG" --server http://localhost:8080 --realm master \
+  --user "$KC_BOOTSTRAP_ADMIN_USERNAME" --password "${KC_ADMIN_PASSWORD:-$KC_BOOTSTRAP_ADMIN_PASSWORD}" >/dev/null
+
+client_id() {
+  "$kc" get clients --config "$KC_CLI_CONFIG" -r "$realm" -q clientId="$1" -q exact=true --fields id --format csv --noquotes
+}
+
+# add_client <client id> <name> <public URL> <client secret>
+add_client() {
+  local cid=$1 name=$2 url=$3 secret=$4 id
+  if [ -z "$url" ] || [ -z "$secret" ]; then
+    echo "$cid: its address or client secret is missing. Run suite-portal env-update and docker compose up -d first." >&2
+    return 1
+  fi
+  id=$(client_id "$cid")
+  if [ -n "$id" ]; then
+    echo "$cid: the client exists; left as it is."
+  else
+    "$kc" create clients --config "$KC_CLI_CONFIG" -r "$realm" -f - >/dev/null <<JSON
+{
+  "clientId": "$cid",
+  "name": "$name",
+  "enabled": true,
+  "protocol": "openid-connect",
+  "publicClient": false,
+  "clientAuthenticatorType": "client-secret",
+  "secret": "$secret",
+  "rootUrl": "$url",
+  "baseUrl": "/",
+  "redirectUris": ["$url/auth/oidc/callback"],
+  "webOrigins": [],
+  "standardFlowEnabled": true,
+  "implicitFlowEnabled": false,
+  "directAccessGrantsEnabled": false,
+  "serviceAccountsEnabled": false,
+  "frontchannelLogout": false,
+  "fullScopeAllowed": true,
+  "attributes": {
+    "pkce.code.challenge.method": "S256",
+    "post.logout.redirect.uris": "$url/"
+  },
+  "protocolMappers": [
+    {
+      "name": "client roles in tokens",
+      "protocol": "openid-connect",
+      "protocolMapper": "oidc-usermodel-client-role-mapper",
+      "consentRequired": false,
+      "config": {
+        "usermodel.clientRoleMapping.clientId": "$cid",
+        "claim.name": "resource_access.$cid.roles",
+        "multivalued": "true",
+        "jsonType.label": "String",
+        "id.token.claim": "true",
+        "access.token.claim": "false",
+        "userinfo.token.claim": "true",
+        "introspection.token.claim": "true"
+      }
+    }
+  ],
+  "defaultClientScopes": ["web-origins", "acr", "basic", "profile", "roles", "email"],
+  "optionalClientScopes": []
+}
+JSON
+    id=$(client_id "$cid")
+    echo "$cid: client added."
+  fi
+  for role in viewer editor admin; do
+    if ! "$kc" get "clients/$id/roles/$role" --config "$KC_CLI_CONFIG" -r "$realm" >/dev/null 2>&1; then
+      "$kc" create "clients/$id/roles" --config "$KC_CLI_CONFIG" -r "$realm" -s name="$role" >/dev/null
+    fi
+  done
+  # The default groups get the same roles as in a new installation. Groups that were renamed or removed are skipped.
+  for pair in Administrators:admin Managers:editor Staff:viewer; do
+    if "$kc" add-roles --config "$KC_CLI_CONFIG" -r "$realm" --gname "${pair%%:*}" --cclientid "$cid" --rolename "${pair##*:}" >/dev/null 2>&1; then
+      echo "$cid: group ${pair%%:*} has the role ${pair##*:}."
+    fi
+  done
+}
+
+# The suite's name since 0.3.0, on the sign-in pages and the dashboard's client. A name you have changed is kept.
+old_name="JSP Business Suite" new_name="JSP-IT Business Suite"
+if [ "$("$kc" get "realms/$realm" --config "$KC_CLI_CONFIG" --fields displayName --format csv --noquotes)" = "$old_name" ]; then
+  "$kc" update "realms/$realm" --config "$KC_CLI_CONFIG" -s displayName="$new_name" -s displayNameHtml="$new_name"
+  echo "The sign-in pages now say $new_name."
+fi
+id=$(client_id suite-portal)
+if [ -n "$id" ] && [ "$("$kc" get "clients/$id" --config "$KC_CLI_CONFIG" -r "$realm" --fields name --format csv --noquotes)" = "$old_name" ]; then
+  "$kc" update "clients/$id" --config "$KC_CLI_CONFIG" -r "$realm" -s name="$new_name"
+fi
+
+# Apps that joined in 0.3.0.
+add_client business-calendar "Business Calendar" "${CALENDAR_URL:-}" "${CALENDAR_CLIENT_SECRET:-}"
+add_client price-list-builder "Price List Builder" "${PRICELISTS_URL:-}" "${PRICELISTS_CLIENT_SECRET:-}"
+echo "Done. People who are signed in may need to sign in again to see the new apps."
