@@ -88,16 +88,16 @@ Calendar:
 | App | Address | What it does |
 | --- | --- | --- |
 | **Dashboard** | `https://<domain>` | The apps you have access to, with their numbers: overdue tasks, contract deadlines, expiring documents and more. |
-| [Business&nbsp;Checklists](https://github.com/JSP-IT/business-checklists) | `checklists.<domain>` | Recurring routines with schedules, assignments and completion history. |
-| [Meeting&nbsp;Minutes](https://github.com/JSP-IT/meeting-minutes) | `meetings.<domain>` | Meeting minutes, decisions and action items. |
-| [Office&nbsp;Booking](https://github.com/JSP-IT/office-booking) | `booking.<domain>` | Meeting rooms, desks and shared resources. |
-| [Contract&nbsp;Reminder](https://github.com/JSP-IT/contract-reminder) | `contracts.<domain>` | Contract deadlines, notice periods and renewals. |
-| [Document&nbsp;Expiry&nbsp;Tracker](https://github.com/JSP-IT/document-expiry-tracker) | `documents.<domain>` | Certificates, permits, inspections and insurance that expire. |
-| [Employee&nbsp;Onboarding](https://github.com/JSP-IT/employee-onboarding) | `onboarding.<domain>` | Onboarding plans, tasks and confirmations for new employees. |
-| [Quotation&nbsp;Calculator](https://github.com/JSP-IT/quotation-calculator) | `quotes.<domain>` | Quotations with margins, discounts and VAT. |
-| [Business&nbsp;Calendar](https://github.com/JSP-IT/business-calendar) | `calendar.<domain>` | The business year on a planning wheel, with deadlines and who is responsible. |
-| [Price&nbsp;List&nbsp;Builder](https://github.com/JSP-IT/price-list-builder) | `pricelists.<domain>` | Branded product and service price lists as PDF. |
-| Sign&#8209;in&nbsp;(Keycloak) | `auth.<domain>` | Single sign-on, users, groups and passwords. |
+| [Business&nbsp;Checklists](https://github.com/JSP-IT/business-checklists) | <code>checklists.&#8288;&lt;domain&gt;</code> | Recurring routines with schedules, assignments and completion history. |
+| [Meeting&nbsp;Minutes](https://github.com/JSP-IT/meeting-minutes) | <code>meetings.&#8288;&lt;domain&gt;</code> | Meeting minutes, decisions and action items. |
+| [Office&nbsp;Booking](https://github.com/JSP-IT/office-booking) | <code>booking.&#8288;&lt;domain&gt;</code> | Meeting rooms, desks and shared resources. |
+| [Contract&nbsp;Reminder](https://github.com/JSP-IT/contract-reminder) | <code>contracts.&#8288;&lt;domain&gt;</code> | Contract deadlines, notice periods and renewals. |
+| [Document&nbsp;Expiry&nbsp;Tracker](https://github.com/JSP-IT/document-expiry-tracker) | <code>documents.&#8288;&lt;domain&gt;</code> | Certificates, permits, inspections and insurance that expire. |
+| [Employee&nbsp;Onboarding](https://github.com/JSP-IT/employee-onboarding) | <code>onboarding.&#8288;&lt;domain&gt;</code> | Onboarding plans, tasks and confirmations for new employees. |
+| [Quotation&nbsp;Calculator](https://github.com/JSP-IT/quotation-calculator) | <code>quotes.&#8288;&lt;domain&gt;</code> | Quotations with margins, discounts and VAT. |
+| [Business&nbsp;Calendar](https://github.com/JSP-IT/business-calendar) | <code>calendar.&#8288;&lt;domain&gt;</code> | The business year on a planning wheel, with deadlines and who is responsible. |
+| [Price&nbsp;List&nbsp;Builder](https://github.com/JSP-IT/price-list-builder) | <code>pricelists.&#8288;&lt;domain&gt;</code> | Branded product and service price lists as PDF. |
+| Sign&#8209;in&nbsp;(Keycloak) | <code>auth.&#8288;&lt;domain&gt;</code> | Single sign-on, users, groups and passwords. |
 
 The dashboard also links to the desktop and mobile apps
 [Expense Calculator](https://github.com/JSP-IT/expense-calculator),
