@@ -7,9 +7,30 @@
 ![Keycloak](https://img.shields.io/badge/Keycloak-26-4d4d4d)
 ![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ed)
 
-The JSP-IT business apps as **one self-hosted suite**: one sign-in for every app, one dashboard that shows what
-needs attention in each of them, and one Docker Compose setup that runs them all behind a reverse proxy with
-automatic HTTPS. Finnish and English.
+**JSP-IT Business Suite** brings nine JSP-IT business apps together into **one self-hosted suite** for a small or
+medium-sized organization: one sign-in for every app, one dashboard that shows what needs attention in each of them,
+and one Docker Compose setup that runs them all on your own server, behind a reverse proxy with automatic HTTPS.
+Finnish and English.
+
+The suite covers the everyday work of running a business: the [business year](https://github.com/JSP-IT/business-calendar)
+and [recurring routines](https://github.com/JSP-IT/business-checklists),
+[meetings and their action items](https://github.com/JSP-IT/meeting-minutes),
+[room and desk bookings](https://github.com/JSP-IT/office-booking),
+[contracts and their deadlines](https://github.com/JSP-IT/contract-reminder),
+[expiring documents](https://github.com/JSP-IT/document-expiry-tracker),
+[onboarding new employees](https://github.com/JSP-IT/employee-onboarding),
+[quotations](https://github.com/JSP-IT/quotation-calculator) and
+[price lists](https://github.com/JSP-IT/price-list-builder).
+
+- **Sign in once.** Keycloak signs people in to every app; groups such as Administrators, Managers and Staff give
+  each person the right role in each app, and nobody needs a password per app.
+- **See your day.** The dashboard shows each app's key numbers and a **Today** list of the person's deadlines,
+  meetings, bookings and tasks from every app, always with the person's own permissions.
+- **Try it at once.** An administrator fills every app with realistic example data with one button and removes it
+  again just as easily, without touching the organization's own data.
+- **Your server, your data.** Each app keeps its own database on your own server. The suite and its apps are open
+  source under the MIT licence, and every app is also a standalone product: start with one app and add the suite later, or the
+  other way round.
 
 > **Status: v0.3.0.** See the [changelog](CHANGELOG.md).
 
