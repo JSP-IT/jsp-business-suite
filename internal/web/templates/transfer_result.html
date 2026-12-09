@@ -1,0 +1,72 @@
+{{define "title"}}{{t .Lang "transfer.result_title"}} · {{t .Lang "suite.name"}}{{end}}
+{{define "content"}}
+<div class="intro">
+  <div>
+    <h1>{{if .Complete}}{{t .Lang "transfer.result_title"}}{{else}}{{t .Lang "transfer.result_stopped_title"}}{{end}}</h1>
+    <p class="lead">{{if .Complete}}{{t .Lang "transfer.result_lead"}}{{else}}{{t .Lang "transfer.result_stopped_lead"}}{{end}}</p>
+  </div>
+  <a class="button" href="/">{{t .Lang "customize.done"}}</a>
+</div>
+
+{{with .UsersProblem}}<p class="notice warning" role="alert">{{t $.Lang .}} {{t $.Lang "transfer.users_stopped"}}</p>{{end}}
+{{with .FailedApp}}<p class="notice warning" role="alert">{{t $.Lang "transfer.app_stopped" .}}</p>{{end}}
+
+{{if .Created}}
+<section aria-labelledby="result-passwords">
+  <h2 id="result-passwords">{{t .Lang "transfer.passwords"}}</h2>
+  <p class="notice warning" role="alert">{{t .Lang "transfer.passwords_once"}}</p>
+  <p class="muted">{{t .Lang "transfer.passwords_hint"}}</p>
+  <div class="table-wrap">
+    <table class="passwords">
+      <thead><tr><th scope="col">{{t .Lang "transfer.col_name"}}</th><th scope="col">{{t .Lang "transfer.col_username"}}</th><th scope="col">{{t .Lang "transfer.col_password"}}</th></tr></thead>
+      <tbody>
+        {{range .Created}}<tr><td>{{.Name}}</td><td>{{.Username}}</td><td class="secret">{{.Password}}</td></tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+</section>
+{{end}}
+
+<section class="customize" aria-labelledby="result-apps">
+  <h2 id="result-apps">{{t .Lang "transfer.apps"}}</h2>
+  <ol class="rows">
+    {{range .Rows}}
+    <li class="row m-{{.ID}}">
+      <span class="mono" aria-hidden="true">{{.Monogram}}</span>
+      <span class="row-name">{{.Name}}{{if eq .State "imported"}}<span class="row-detail">{{with .Counts}}{{.}} · {{end}}{{t $.Lang "transfer.app_users" .Matched .Created}}</span>{{end}}</span>
+      <span class="row-state{{if or (eq .State "imported") (eq .State "skipped")}} is-on{{else if or (eq .State "failed") (eq .State "not_tried")}} is-problem{{end}}">
+        {{if eq .State "imported"}}{{t $.Lang "transfer.result_imported"}}
+        {{else if eq .State "skipped"}}{{t $.Lang "transfer.result_skipped"}}
+        {{else if eq .State "failed"}}{{t $.Lang .Reason}}{{with .Detail}} ({{.}}){{end}}
+        {{else if eq .State "not_tried"}}{{t $.Lang "transfer.result_not_tried"}}
+        {{else}}{{t $.Lang "transfer.state_missing"}}{{end}}
+      </span>
+    </li>
+    {{end}}
+  </ol>
+</section>
+
+<section aria-labelledby="result-users">
+  <h2 id="result-users">{{t .Lang "transfer.users"}}</h2>
+  <p>{{t .Lang "transfer.users_result" (len .Created) (len .Existing)}}</p>
+  {{with .Existing}}
+  <p class="muted">{{t $.Lang "transfer.users_existing"}}</p>
+  <ul class="plain">{{range .}}<li>{{if .Name}}{{.Name}} · {{end}}{{.Email}}</li>{{end}}</ul>
+  {{end}}
+  {{with .Problems}}
+  <h3>{{t $.Lang "transfer.user_problems"}}</h3>
+  <ul class="plain">
+    {{range .}}<li><strong>{{or .Email .Username}}</strong>:
+      {{if eq .Problem "create"}}{{t $.Lang "transfer.user_create_failed"}}{{with .Detail}} ({{.}}){{end}}{{end}}
+      {{if eq .Problem "password"}}{{t $.Lang "transfer.user_password_failed"}}{{with .Detail}} ({{.}}){{end}}{{end}}
+      {{if eq .Problem "no_email"}}{{t $.Lang "transfer.user_no_email"}}{{end}}
+      {{with .MissingGroups}}{{t $.Lang "transfer.user_missing_groups" (join . ", ")}}{{end}}
+      {{with .NotGranted}}{{t $.Lang "transfer.user_not_granted" (join . ", ")}}{{end}}
+    </li>
+    {{end}}
+  </ul>
+  {{end}}
+  <p class="muted">{{t .Lang "transfer.layouts_result" .Layouts}}</p>
+</section>
+{{end}}

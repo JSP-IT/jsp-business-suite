@@ -310,7 +310,8 @@
         "email"
       ],
       "optionalClientScopes": [
-        "offline_access"
+        "offline_access",
+        "kc-admin-api"
       ]
     },
     {
@@ -797,6 +798,9 @@
           "temporary": true
         }
       ],
+      "requiredActions": [
+        "UPDATE_PASSWORD"
+      ],
       "realmRoles": [
         "default-roles-jsp-suite"
       ],
@@ -809,7 +813,8 @@
           "view-users",
           "query-users",
           "query-groups",
-          "view-realm"
+          "view-realm",
+          "view-clients"
         ]
       }
     }

@@ -115,6 +115,31 @@ func (s *Store) SaveLayout(ctx context.Context, subject, email string, layout []
 	return err
 }
 
+// StoredLayout is one person's saved layout.
+type StoredLayout struct {
+	Subject string
+	Email   string
+	Layout  []byte
+}
+
+// Layouts lists every saved layout, by subject.
+func (s *Store) Layouts(ctx context.Context) ([]StoredLayout, error) {
+	rows, err := s.db.QueryContext(ctx, "SELECT subject, email, layout FROM layouts ORDER BY subject")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []StoredLayout
+	for rows.Next() {
+		var l StoredLayout
+		if err := rows.Scan(&l.Subject, &l.Email, &l.Layout); err != nil {
+			return nil, err
+		}
+		out = append(out, l)
+	}
+	return out, rows.Err()
+}
+
 // DeleteLayout forgets a person's layout, so the default applies again.
 func (s *Store) DeleteLayout(ctx context.Context, subject string) error {
 	_, err := s.db.ExecContext(ctx, "DELETE FROM layouts WHERE subject = ?", subject)

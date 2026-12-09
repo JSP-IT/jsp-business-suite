@@ -1,0 +1,67 @@
+{{define "title"}}{{t .Lang "transfer.title"}} · {{t .Lang "suite.name"}}{{end}}
+{{define "content"}}
+<div class="intro">
+  <div>
+    <h1>{{t .Lang "transfer.title"}}</h1>
+    <p class="lead">{{t .Lang "transfer.lead"}}</p>
+  </div>
+  <a class="button" href="/">{{t .Lang "customize.done"}}</a>
+</div>
+
+{{with .Problem}}<p class="notice warning" role="alert">{{t $.Lang .}}</p>{{end}}
+{{with .ExportRows}}
+<section class="customize" aria-labelledby="export-parts">
+  <h2 id="export-parts">{{t $.Lang "transfer.export_parts"}}</h2>
+  <ol class="rows">
+    {{range .}}
+    <li class="row m-{{.ID}}">
+      <span class="mono" aria-hidden="true">{{.Monogram}}</span>
+      <span class="row-name">{{.Name}}</span>
+      <span class="row-state{{if .OK}} is-on{{else}} is-problem{{end}}">
+        {{if .OK}}{{t $.Lang "transfer.part_ok"}}{{with .Counts}}: {{.}}{{end}}
+        {{else}}{{t $.Lang .Reason}}{{with .Detail}} ({{.}}){{end}}{{end}}
+      </span>
+    </li>
+    {{end}}
+  </ol>
+</section>
+{{end}}
+
+<section class="transfer" aria-labelledby="export-title">
+  <h2 id="export-title">{{t .Lang "transfer.export"}}</h2>
+  <p>{{t .Lang "transfer.export_lead"}}</p>
+  <p class="notice warning">{{t .Lang "transfer.export_keep"}}</p>
+  <form method="post" action="/transfer/export" class="form">
+    <input type="hidden" name="csrf" value="{{.Session.CSRF}}">
+    <label for="export-pass">{{t .Lang "transfer.passphrase"}}</label>
+    <input id="export-pass" name="passphrase" type="password" minlength="{{.MinPassphrase}}" maxlength="1024" required
+      autocomplete="new-password" aria-describedby="export-pass-hint">
+    <p class="muted small" id="export-pass-hint">{{t .Lang "transfer.passphrase_hint" .MinPassphrase}}</p>
+    <label for="export-pass2">{{t .Lang "transfer.passphrase_again"}}</label>
+    <input id="export-pass2" name="passphrase2" type="password" minlength="{{.MinPassphrase}}" maxlength="1024" required
+      autocomplete="new-password">
+    <div class="actions">
+      <button type="submit" class="button">{{t .Lang "transfer.export_button"}}</button>
+    </div>
+  </form>
+  <p class="muted">{{t .Lang "transfer.export_note"}}</p>
+</section>
+
+<section class="transfer" aria-labelledby="import-title">
+  <h2 id="import-title">{{t .Lang "transfer.import"}}</h2>
+  <p>{{t .Lang "transfer.import_lead"}}</p>
+  <p>{{t .Lang "transfer.import_users"}}</p>
+  <form method="post" action="/transfer/check" enctype="multipart/form-data" class="form">
+    <input type="hidden" name="csrf" value="{{.Session.CSRF}}">
+    <label for="import-file">{{t .Lang "transfer.file"}}</label>
+    <input id="import-file" name="file" type="file" accept=".age" required aria-describedby="import-file-hint">
+    <p class="muted small" id="import-file-hint">{{t .Lang "transfer.file_hint" .MaxUploadMB}}</p>
+    <label for="import-pass">{{t .Lang "transfer.passphrase"}}</label>
+    <input id="import-pass" name="passphrase" type="password" maxlength="1024" required autocomplete="off">
+    <div class="actions">
+      <button type="submit" class="button">{{t .Lang "transfer.check_button"}}</button>
+    </div>
+  </form>
+  <p class="muted">{{t .Lang "transfer.check_note"}}</p>
+</section>
+{{end}}

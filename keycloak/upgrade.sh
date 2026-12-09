@@ -106,28 +106,40 @@ if [ -n "$id" ] && [ "$("$kc" get "clients/$id" --config "$KC_CLI_CONFIG" -r "$r
   "$kc" update "clients/$id" --config "$KC_CLI_CONFIG" -r "$realm" -s name="$new_name"
 fi
 
+# optional_scope <client scope> <what needs it>: gives the dashboard's client an optional client scope.
+optional_scope() {
+  local scope=$1 purpose=$2 scope_id= sid sname
+  while IFS=, read -r sid sname; do
+    if [ "$sname" = "$scope" ]; then scope_id=$sid; fi
+  done < <("$kc" get client-scopes --config "$KC_CLI_CONFIG" -r "$realm" --fields id,name --format csv --noquotes)
+  if [ -z "$scope_id" ]; then
+    echo "suite-portal: the realm has no client scope $scope, so $purpose will not work." >&2
+  elif "$kc" get "clients/$id/optional-client-scopes" --config "$KC_CLI_CONFIG" -r "$realm" --fields name --format csv --noquotes |
+    grep -qx "$scope"; then
+    echo "suite-portal: the optional client scope $scope is there; left as it is."
+  else
+    "$kc" update "clients/$id/optional-client-scopes/$scope_id" --config "$KC_CLI_CONFIG" -r "$realm" -n -b '{}' >/dev/null
+    echo "suite-portal: the optional client scope $scope was added for $purpose."
+  fi
+}
+
 # The dashboard's calendar subscription keeps an offline token for each subscriber, so the dashboard's client gets
 # the optional client scope offline_access. People also need the realm role offline_access, which the realm's default
 # roles give to everyone added in the console; the first administrator was imported without them.
+# Since 0.5.0 the export and import read and create people through Keycloak's admin API, which accepts only tokens
+# whose audience includes it: the optional client scope kc-admin-api adds it, for those tokens only.
 if [ -n "$id" ]; then
-  scope_id=
-  while IFS=, read -r sid sname; do
-    if [ "$sname" = offline_access ]; then scope_id=$sid; fi
-  done < <("$kc" get client-scopes --config "$KC_CLI_CONFIG" -r "$realm" --fields id,name --format csv --noquotes)
-  if [ -z "$scope_id" ]; then
-    echo "suite-portal: the realm has no client scope offline_access, so calendar subscriptions will not work." >&2
-  elif "$kc" get "clients/$id/optional-client-scopes" --config "$KC_CLI_CONFIG" -r "$realm" --fields name --format csv --noquotes |
-    grep -qx offline_access; then
-    echo "suite-portal: the optional client scope offline_access is there; left as it is."
-  else
-    "$kc" update "clients/$id/optional-client-scopes/$scope_id" --config "$KC_CLI_CONFIG" -r "$realm" -n -b '{}' >/dev/null
-    echo "suite-portal: the optional client scope offline_access was added for calendar subscriptions."
-  fi
+  optional_scope offline_access "calendar subscriptions"
+  optional_scope kc-admin-api "the export and import"
 fi
 if [ -n "${SUITE_ADMIN_EMAIL:-}" ] && [ -n "$("$kc" get users --config "$KC_CLI_CONFIG" -r "$realm" \
   -q username="$SUITE_ADMIN_EMAIL" -q exact=true --fields id --format csv --noquotes)" ]; then
   "$kc" add-roles --config "$KC_CLI_CONFIG" -r "$realm" --uusername "$SUITE_ADMIN_EMAIL" --rolename "default-roles-$realm" >/dev/null
   echo "$SUITE_ADMIN_EMAIL: has the realm's default roles (offline_access)."
+  # Since 0.5.0 the dashboard's import gives people their app roles by client id, which needs the client list.
+  "$kc" add-roles --config "$KC_CLI_CONFIG" -r "$realm" --uusername "$SUITE_ADMIN_EMAIL" --cclientid realm-management \
+    --rolename view-clients >/dev/null
+  echo "$SUITE_ADMIN_EMAIL: may read the client list (view-clients), for the dashboard's import."
 fi
 
 # Apps that joined in 0.3.0.

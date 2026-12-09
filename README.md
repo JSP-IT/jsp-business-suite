@@ -34,8 +34,11 @@ and [recurring routines](https://github.com/JSP-IT/business-checklists),
 - **Your server, your data.** Each app keeps its own database on your own server. The suite and its apps are open
   source under the MIT licence, and every app is also a standalone product: start with one app and add the suite
   later, or the other way round.
+- **No lock-in.** An administrator exports everything, every app's data, the users and the dashboard layouts, into
+  one encrypted file and imports it into another installation, for example on a new server. The file is open: age,
+  gzip and JSON, readable also without the suite.
 
-> **Status: v0.4.0.** See the [changelog](CHANGELOG.md).
+> **Status: v0.5.0.** See the [changelog](CHANGELOG.md).
 
 ![The dashboard: Today gathers deadlines, meetings, bookings and tasks from every app](docs/screenshots/dashboard.png)
 
@@ -50,6 +53,7 @@ and [recurring routines](https://github.com/JSP-IT/business-checklists),
 - [Running it for your organization](#running-it-for-your-organization)
 - [Choosing the apps](#choosing-the-apps)
 - [Backup, restore and upgrades](#backup-restore-and-upgrades)
+- [No lock-in: moving to another server](#no-lock-in-moving-to-another-server)
 - [Dashboard configuration](#dashboard-configuration)
 - [Security](#security)
 - [Adding an app to the suite](#adding-an-app-to-the-suite)
@@ -154,8 +158,8 @@ You need Docker with Compose. Nothing else: no DNS changes and no certificates, 
 
 ```bash
 # Download the installation bundle (jsp-business-suite-vX.Y.Z.tar.gz) of the latest release, then:
-tar xzf jsp-business-suite-v0.4.0.tar.gz && cd jsp-business-suite-v0.4.0
-docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.4 init > .env
+tar xzf jsp-business-suite-v0.5.0.tar.gz && cd jsp-business-suite-v0.5.0
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.5 init > .env
 docker compose up -d
 ```
 
@@ -168,7 +172,7 @@ Keycloak asks you to choose a new password. The dashboard then shows every app.
 On Windows PowerShell 5, `>` writes UTF-16, which Docker Compose cannot read. Let `cmd` write the file instead:
 
 ```powershell
-cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.4 init > .env"
+cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.5 init > .env"
 ```
 
 To stop: `docker compose down`. Your data stays in the Docker volumes. To start over from nothing:
@@ -250,7 +254,7 @@ apps.example.com.     A     203.0.113.10
 Then:
 
 ```bash
-docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.4 init \
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.5 init \
   --domain apps.example.com --https --admin-email it@example.com --organization "Example Oy" > .env
 docker compose up -d
 ```
@@ -304,6 +308,10 @@ secrets.
   `docker compose stop` and copy the volumes, for example with
   `docker run --rm -v jsp-business-suite_documents-data:/data -v "$PWD":/backup alpine tar czf /backup/documents.tgz -C /data .`
 
+An [export](#no-lock-in-moving-to-another-server) is also a copy of all of the organization's data in one file, but
+not a full backup: it leaves out passwords and Keycloak's own settings, and it is imported only into an empty
+installation.
+
 To upgrade, download the new release's bundle, keep your `.env`, read the [changelog](CHANGELOG.md) and run
 `docker compose pull && docker compose up -d`. Each app migrates its own database on start.
 
@@ -313,7 +321,7 @@ suite's folder:
 
 ```bash
 # Appends the missing settings, with fresh client secrets, to .env
-docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.4 env-update < .env >> .env
+docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.5 env-update < .env >> .env
 docker compose pull && docker compose up -d
 # Adds the missing clients and their roles to Keycloak; clients that exist are left as they are
 docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh
@@ -323,12 +331,62 @@ docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh
 [calendar subscription](#calendar-subscription) it gives the dashboard's client (`suite-portal`) the optional client
 scope `offline_access`, and gives the first administrator the realm's default roles, which include the
 `offline_access` role (people added in the console have them already). Without these, creating a subscription
-address says that the sign-in service did not allow it.
+address says that the sign-in service did not allow it. For the [import](#no-lock-in-moving-to-another-server) it
+gives the first administrator Keycloak's `view-clients` role, with which the dashboard finds the apps' roles, and
+gives `suite-portal` the optional client scope `kc-admin-api`, without which the export and import cannot use
+Keycloak's admin API: the page then tells you to run this script.
 
 On Windows PowerShell, run the first command through `cmd`:
-`cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.4 env-update < .env >> .env"`. The script signs in
+`cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.5 env-update < .env >> .env"`. The script signs in
 as Keycloak's own administrator (`KEYCLOAK_ADMIN_USER` and `KEYCLOAK_ADMIN_PASSWORD` in `.env`); if you have
 changed that password in Keycloak, pass the new one with `docker compose exec -e KC_ADMIN_PASSWORD=... keycloak ...`.
+
+## No lock-in: moving to another server
+
+Everything the organization has in the suite moves to another installation with one file: from a hosted suite to
+your own server, to a new server, or from a test installation to the real one. **Export and import** on the
+dashboard (shown to the suite's administrators) does it.
+
+**What the file contains:** all of the organization's own data in every app (content and its history, shared
+settings such as company details, VAT rates and logos, and the logs that keep reminders from being sent twice), the
+people of Keycloak with their names, email addresses, language, groups and roles, and the dashboard layouts.
+
+**What it does not contain:** passwords, sessions, example data, calendar subscription addresses (people create new
+ones) and Keycloak's own settings. Each person gets a new password.
+
+**To export**, open **Export and import**, give a passphrase of at least 12 characters twice and choose **Export**.
+The dashboard asks every app for its data at the same time and gives one file,
+`jsp-it-business-suite-YYYY-MM-DD.json.gz.age`. If any app does not answer, there is no file: the page tells which
+app failed and why. You need the administrator role in each app (the Administrators group gives it). Keep the file
+and the passphrase safe and apart from each other: anyone who has both can read everything, and nobody can open
+the file without the passphrase.
+
+**To import into a new installation:**
+
+1. Install the suite on the new server as in [Running it for your organization](#running-it-for-your-organization),
+   with the same release or a newer one, and sign in as its first administrator. The addresses may differ from the
+   old installation: links between the apps are moved to the new addresses.
+2. Open **Export and import**, choose the file, give the passphrase and choose **Check the file**. Nothing changes
+   yet: the page shows what the file contains and the state of each app. The import is possible when every app in
+   the file is in use in the new installation and empty. Example data is fine: the import replaces it.
+3. Choose **Import**. People who are not in the new Keycloak are created with a temporary password; people whose
+   email address is already there (such as you) are reused and keep their password. Then each app takes its data,
+   and the dashboard layouts follow.
+4. The result page lists the **temporary passwords once**. Print the page or copy the table and give each person
+   their password safely; Keycloak asks for a new one at the first sign-in.
+
+If an app fails, the import stops and tells which apps were imported, which failed and why, and which were not
+tried. Fix the problem and import the same file again: the apps already imported are skipped and the people already
+created are reused. The checked file waits on the server, in memory only, for 15 minutes.
+
+**To open the file without the suite**, use [age](https://age-encryption.org) and the passphrase:
+
+```bash
+age -d jsp-it-business-suite-2026-12-08.json.gz.age | gunzip > export.json
+```
+
+`export.json` is one JSON document: each app's data under `apps`, the people under `keycloak` and the layouts
+under `portal`. The [integration contract](docs/integration.md#export-package) describes the format.
 
 ## Dashboard configuration
 
@@ -369,6 +427,15 @@ The image also has `suite-portal init` (writes `.env`; `--help` lists its option
   Content Security Policy and never stores tokens in the browser. Its database holds dashboard layouts, by
   Keycloak user id and email, and calendar subscriptions; the Today items are fetched when the page opens and kept
   in memory for at most `SUMMARY_CACHE_SECONDS`.
+- **Export and import.** The export file is encrypted with age to a passphrase of at least 12 characters (scrypt)
+  and is streamed to the browser: the dashboard never writes it or the passphrase to disk or to the logs. A checked
+  import file is kept decrypted in memory only, bound to the administrator's session, for at most 15 minutes, and
+  is dropped after the import or at sign-out. The dashboard reads and creates people through Keycloak's admin API
+  with the administrator's own token, so it can do only what the administrator may do; it has no service account.
+  The ordinary sign-in does not ask for access to the admin API: when the administrator opens Export and import,
+  the dashboard goes once more through Keycloak for a separate token with the scope `kc-admin-api`. That token is
+  kept only in the server-side session, is used only for Keycloak's admin API, never for the apps, and is dropped
+  at sign-out. Temporary passwords come from a cryptographic random generator, are shown once and are never logged.
 - **Calendar subscriptions.** The subscription address carries a random 256-bit secret and is the only credential
   of the calendar feed, which uses no cookies: treat it like a password, and create a new address if it leaks. The
   database keeps only the secret's SHA-256 hash for finding the subscription, plus a sealed copy so that the page
@@ -384,8 +451,8 @@ See [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
 ## Adding an app to the suite
 
 An app joins the suite by implementing the [integration contract](docs/integration.md): single sign-on with the
-standard settings, roles from Keycloak client roles, a summary endpoint for the dashboard and a published
-container image. Then it gets a client in the realm, a service in `compose.yaml`, a block in `Caddyfile` and an
+standard settings, roles from Keycloak client roles, a summary endpoint for the dashboard, export and import
+endpoints for moving installations and a published container image. Then it gets a client in the realm, a service in `compose.yaml`, a block in `Caddyfile` and an
 entry in [`internal/modules`](internal/modules/modules.go).
 
 ## Development
@@ -394,7 +461,7 @@ entry in [`internal/modules`](internal/modules/modules.go).
 go test ./...                      # unit tests
 go run ./scripts/checklicenses     # dependency licences
 go run ./cmd/suite-portal init --port 8480 > .env
-docker build -t ghcr.io/jsp-it/jsp-business-suite:0.4 .
+docker build -t ghcr.io/jsp-it/jsp-business-suite:0.5 .
 docker compose up -d proxy keycloak portal
 python3 scripts/e2e_signin.py -- http://localhost:8480 admin@example.com '<SUITE_ADMIN_PASSWORD>' '<new password>'
 ```

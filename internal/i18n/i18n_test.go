@@ -27,7 +27,7 @@ func TestBothLanguagesHaveTheSameKeys(t *testing.T) {
 
 // Every key used in a template or in Go code exists.
 func TestUsedKeysExist(t *testing.T) {
-	used := regexp.MustCompile(`"((?:suite|nav|welcome|home|summary|tone|error|desc|feed|customize|demo|calendar)\.[a-z_.-]+)"`)
+	used := regexp.MustCompile(`"((?:suite|nav|welcome|home|summary|tone|error|desc|feed|customize|demo|calendar|transfer)\.[a-z_.-]+)"`)
 	root := filepath.Join("..", "..")
 	err := filepath.WalkDir(filepath.Join(root, "internal"), func(path string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() || !(strings.HasSuffix(path, ".go") || strings.HasSuffix(path, ".html")) ||

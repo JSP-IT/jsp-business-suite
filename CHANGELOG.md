@@ -6,6 +6,24 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-09
+
+### Added
+
+- **Export and import (no lock-in)**: a page for the suite's administrators (Export and import on the dashboard) that moves everything to another installation with one encrypted file: every app's data, the people of Keycloak with their groups and roles, and the dashboard layouts. Passwords, sessions, example data and calendar subscription addresses are not exported.
+  - Export asks every app's new export endpoint (`GET /api/suite/export`) at the same time and reads the people through Keycloak's admin API, both with the administrator's own tokens: the admin API gets a separate token with the scope `kc-admin-api`, which the dashboard asks for with one more pass through Keycloak when the page opens, keeps only in the server-side session and never sends to the apps. If any app fails, there is no file. The file, `jsp-it-business-suite-YYYY-MM-DD.json.gz.age`, is one JSON document compressed with gzip and encrypted with age to a passphrase of at least 12 characters, so it can also be opened without the suite (`age -d … | gunzip`). The dashboard never writes it or the passphrase to disk.
+  - Import opens the file in memory and first shows what it contains and the state of each app (import status endpoint `GET /api/suite/import`). It is offered only when every app in the file is in use and empty; example data is replaced. People who are not in Keycloak yet are created with a temporary password, shown once, which they change at their first sign-in; people whose email address is there already are reused. Each app then imports its data (`POST /api/suite/import`), with the links between the apps moved to the new addresses, and the layouts follow. At an error the import stops and says where; importing the same file again continues.
+  - The integration contract describes the export and import endpoints and the file format, and the README has a section on moving to another server.
+- The first administrator gets Keycloak's `view-clients` role, which the import needs to give people their app roles, and the dashboard's client `suite-portal` gets the optional client scope `kc-admin-api`, which the export and import need for Keycloak's admin API. New installations get them from the realm; in an existing installation, run `keycloak/upgrade.sh` (see the README's upgrade section). It changes nothing that is already in place.
+
+### Changed
+
+- The images of Business Checklists, Meeting Minutes, Employee Onboarding and Quotation Calculator move to `:0.6`, and Document Expiry Tracker, Office Booking, Contract Reminder, Business Calendar and Price List Builder to `:0.5`, whose releases add the export and import endpoints.
+
+### Fixed
+
+- In a new installation, the first administrator is now asked to change the password from `.env` at the first sign-in, as the README says: Keycloak's realm import ignored the password's `temporary` flag, so the realm now gives the user the required action `UPDATE_PASSWORD`. Existing installations are not changed.
+
 ## [0.4.0] - 2026-12-08
 
 ### Added
@@ -82,7 +100,8 @@ First release.
 - Container image for `linux/amd64` and `linux/arm64` on GitHub Container Registry
   (`ghcr.io/jsp-it/jsp-business-suite`) and an installation bundle in every release.
 
-[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.1.1...v0.2.0
