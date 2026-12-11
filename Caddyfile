@@ -64,3 +64,18 @@
 	import common
 	reverse_proxy pricelists:8080
 }
+
+{$EQUIPMENT_URL} {
+	import common
+	reverse_proxy equipment:8080
+}
+
+{$HANDOVERS_URL} {
+	import common
+	reverse_proxy handovers:8080
+}
+
+{$CASHFLOW_URL} {
+	import common
+	reverse_proxy cashflow:8080
+}

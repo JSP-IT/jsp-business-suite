@@ -6,7 +6,6 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
-	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -43,12 +42,12 @@ func (g group) ids() []string {
 }
 
 // groups lists the tiles a person can have on the dashboard, before their layout: the server apps they have a
-// role in and the downloads.
+// role in, the browser apps (which have no roles: everyone who uses the dashboard may open them) and the downloads.
 func (s *Server) groups(lang string, t *auth.Tokens) []group {
 	gs := []group{{Kind: modules.Server, Title: "home.apps"}}
 	for _, m := range s.cfg.Modules {
 		tl := tile{Enabled: m, Description: i18n.T(lang, "desc."+m.ID)}
-		if m.Kind == modules.Server && t.HasRole(m.Repo) {
+		if (m.Kind == modules.Server && t.HasRole(m.Repo)) || m.Kind == modules.Web {
 			gs[0].Tiles = append(gs[0].Tiles, tl)
 		}
 	}
@@ -188,7 +187,7 @@ func (s *Server) customize(w http.ResponseWriter, r *http.Request) {
 		ids := l.Arrange(g.ids())
 		for i, id := range ids {
 			cg.Rows = append(cg.Rows, customizeRow{tile: byID[id], Hidden: l.IsHidden(id), InFeed: l.InFeed(id),
-				CanFeed: g.Kind == modules.Server, First: i == 0, Last: i == len(ids)-1})
+				CanFeed: byID[id].IsServer(), First: i == 0, Last: i == len(ids)-1})
 		}
 		view = append(view, cg)
 	}
@@ -212,9 +211,12 @@ func (s *Server) customizePost(w http.ResponseWriter, r *http.Request) {
 	gs := s.groups(s.lang(r), t)
 	id := r.PostFormValue("module")
 	var g *group
+	var tl tile
 	for i := range gs {
-		if slices.Contains(gs[i].ids(), id) {
-			g = &gs[i]
+		for _, gt := range gs[i].Tiles {
+			if gt.ID == id {
+				g, tl = &gs[i], gt
+			}
 		}
 	}
 	l, _ := s.layoutOf(ctx, t)
@@ -242,7 +244,7 @@ func (s *Server) customizePost(w http.ResponseWriter, r *http.Request) {
 		case "show":
 			l = l.SetHidden(id, false)
 		case "feed-on", "feed-off":
-			if g.Kind != modules.Server {
+			if !tl.IsServer() {
 				s.errorPage(w, r, http.StatusBadRequest, "error.bad_request")
 				return
 			}

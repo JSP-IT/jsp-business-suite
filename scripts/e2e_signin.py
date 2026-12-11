@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """End-to-end check of a running suite: sign in to the dashboard through Keycloak like a browser does.
 
-Usage: e2e_signin.py [--app ID ...] [--language LANG] -- PORTAL_URL EMAIL PASSWORD [NEW_PASSWORD]
+Usage: e2e_signin.py [--app ID ...] [--web-app ID ...] [--language LANG] -- PORTAL_URL EMAIL PASSWORD [NEW_PASSWORD]
 
 Signs in with EMAIL and PASSWORD (Keycloak asks a new password at the first sign-in; NEW_PASSWORD is then set),
 checks the dashboard and each tile's numbers, and with --app signs in to that app with the same Keycloak session,
-from the dashboard's link and by opening a deep page of the app directly.
+from the dashboard's link and by opening a deep page of the app directly. With --web-app it checks that the
+dashboard links straight to that browser app, which opens without any sign-in.
 Host names under localhost resolve to this computer, as in browsers. Standard library only.
 """
 import argparse
@@ -74,6 +75,8 @@ DEEP_PAGES = {
     "contracts": ("/deadlines?range=30", False),
     "onboarding": ("/my-tasks", False),
     "quotes": ("/quotes?status=Draft", False),
+    "equipment": ("/loans?state=overdue", False),
+    "handovers": ("/follow-ups", False),
     # Single-page apps with hash addresses (#/...): the server only ever sees their start page.
     "calendar": ("/", True),
     "pricelists": ("/", True),
@@ -162,6 +165,7 @@ def main():
     p.add_argument("password")
     p.add_argument("new_password", nargs="?")
     p.add_argument("--app", action="append", default=[])
+    p.add_argument("--web-app", action="append", default=[])
     p.add_argument("--language", default="en")
     a = p.parse_args()
     portal = a.portal.rstrip("/")
@@ -220,6 +224,15 @@ def main():
         print(f"  signed in to {app}: {url}")
         if app in DEEP_PAGES:
             direct_visit(b, app, base)
+    for app in a.web_app:
+        base = portal.replace("://", f"://{app}.", 1)
+        # A browser app has no sign-in: the tile links to its start page, which opens in a browser without cookies.
+        if f'href="{base}/"' not in dashboard or f'{base}/auth/' in dashboard or f'data-summary="/summary/{app}"' in dashboard:
+            fail(f"the dashboard does not link straight to the browser app {app}", dashboard)
+        url, status, body = Browser(a.language).follow(base + "/")
+        if status != 200 or url != base + "/" or "<html" not in body.lower():
+            fail(f"the browser app {app} did not open: {url} (status {status})", body)
+        print(f"  the browser app {app} opens without sign-in: {url}")
     print("OK")
 
 

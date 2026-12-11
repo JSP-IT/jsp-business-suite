@@ -21,7 +21,7 @@ Requirements: [Go 1.27](https://go.dev/dl/), Docker with Compose and Python 3 (f
 
 ```bash
 go run ./cmd/suite-portal init --port 8480 > .env
-docker build -t ghcr.io/jsp-it/jsp-business-suite:0.5 .
+docker build -t ghcr.io/jsp-it/jsp-business-suite:0.6 .
 docker compose up -d --wait proxy keycloak portal
 ```
 
@@ -44,7 +44,9 @@ python3 scripts/e2e_signin.py --app documents -- http://localhost:8480 admin@exa
   need a new contract version and must stay compatible with the released apps.
 - **The realm** in `keycloak/jsp-suite-realm.json` is imported only on the first start. Changes to it reach new
   installations only. A new app's client goes into `keycloak/upgrade.sh` too, which adds it to existing
-  installations; describe in the changelog anything else they must change by hand.
+  installations, with its roles and the roles of the default groups; describe in the changelog anything else they
+  must change by hand. A browser app (module kind `Web` in `internal/modules`, such as Cashflow Planner) keeps its
+  data in the browser and gets no client: only a service, a host name and its address for the dashboard.
 - **Texts:** add every new text to both languages in `internal/i18n`. Tests check that the keys match.
 - **No inline styles or scripts:** the Content Security Policy blocks them. Use classes in
   `internal/web/static/app.css` and `app.js`. The dashboard must keep working without JavaScript.

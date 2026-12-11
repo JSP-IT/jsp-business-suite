@@ -162,6 +162,78 @@ func TestCustomize(t *testing.T) {
 	}
 }
 
+// A browser app (Cashflow Planner) is a tile for everyone who uses the dashboard: it opens the app directly, without
+// single sign-on, and has no numbers, no Today items, no example data and no calendar.
+func TestBrowserApp(t *testing.T) {
+	e := newTestEnv(t)
+	e.oidc.tokens.Roles = map[string][]string{"suite-portal": {"user"}}
+	b := e.browser()
+	b.signIn("/")
+	_, body := b.get("/")
+	if got := tileOrder(body); !slices.Equal(got, []string{"cashflow", "expenses", "csvtoolbox", "stock"}) {
+		t.Fatalf("tiles of a person without app roles: %v", got)
+	}
+	for _, want := range []string{"Cashflow Planner", `href="https://cashflow.example.test/"`, "Suunnitelmasi pysyvät omassa selaimessasi",
+		"Kassavirtasuunnittelu"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("home lacks %q", want)
+		}
+	}
+	if strings.Contains(body, "cashflow.example.test/auth/") || strings.Contains(body, `data-summary="/summary/cashflow"`) ||
+		strings.Contains(body, "Sinulla ei vielä ole pääsyä") {
+		t.Error("the browser app's tile is like a server app's")
+	}
+	if strings.Contains(body, `data-feed=`) {
+		t.Error("Today is shown with only a browser app")
+	}
+	if resp, _ := b.get("/summary/cashflow"); resp.StatusCode != http.StatusNotFound {
+		t.Errorf("summary of the browser app: %d", resp.StatusCode)
+	}
+	b.get("/feed")
+	if slices.Contains(e.feeds.calls, "https://cashflow.example.test") {
+		t.Error("the browser app's feed was asked")
+	}
+
+	// It can be moved and hidden, but not put under Today.
+	_, page := b.get("/customize")
+	if !strings.Contains(page, "Cashflow Planner") || strings.Contains(page, "Näytä Tänään-osiossa") {
+		t.Errorf("customize page: %s", page)
+	}
+	csrf := csrfOf(t, page)
+	post := func(action string) *http.Response {
+		resp, _ := b.post("/customize", url.Values{"csrf": {csrf}, "action": {action}, "module": {"cashflow"}})
+		return resp
+	}
+	if resp := post("feed-on"); resp.StatusCode != http.StatusBadRequest {
+		t.Errorf("feed for the browser app: %d", resp.StatusCode)
+	}
+	if resp := post("hide"); resp.StatusCode != http.StatusSeeOther {
+		t.Errorf("hiding the browser app: %d", resp.StatusCode)
+	}
+	if _, body := b.get("/"); slices.Contains(tileOrder(body), "cashflow") {
+		t.Error("the hidden browser app is shown")
+	}
+
+	// Example data and the calendar ask only the server apps.
+	admin := newTestEnv(t)
+	admin.oidc.tokens.Roles["suite-portal"] = []string{"admin"}
+	ab := admin.browser()
+	ab.signIn("/")
+	if _, page := ab.get("/demo"); strings.Contains(page, "Cashflow Planner") {
+		t.Error("the example data page lists the browser app")
+	}
+	for _, c := range admin.demos.calls {
+		if strings.Contains(c, "cashflow") {
+			t.Errorf("example data asked the browser app: %s", c)
+		}
+	}
+	for _, m := range admin.srv.roleModules(admin.oidc.tokens) {
+		if m.ID == "cashflow" {
+			t.Error("the browser app is among the apps the calendar asks")
+		}
+	}
+}
+
 func TestDefaultLayout(t *testing.T) {
 	e := newTestEnv(t)
 	e.oidc.tokens.Roles["suite-portal"] = []string{"admin"}

@@ -26,6 +26,8 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          # The newest patch release, with the latest security fixes, not one cached on the runner.
+          check-latest: true
       - name: Modules are tidy and verified
         run: |
           go mod verify
@@ -59,6 +61,8 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          # The newest patch release, with the latest security fixes, not one cached on the runner.
+          check-latest: true
       - name: Generate settings
         run: |
           go run ./cmd/suite-portal init --language en > .env
@@ -80,6 +84,7 @@ jobs:
           # Options first and "--" before the positional arguments, so a password is never read as an option.
           python3 scripts/e2e_signin.py \
             --app documents --app checklists --app meetings --app booking --app contracts --app onboarding --app quotes --app calendar --app pricelists \
+            --app equipment --app handovers --web-app cashflow \
             -- http://localhost:8480 "$SUITE_ADMIN_EMAIL" "$SUITE_ADMIN_PASSWORD" "ci-$(openssl rand -hex 12)"
       - name: Logs
         if: failure()

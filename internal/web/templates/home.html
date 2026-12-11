@@ -30,6 +30,19 @@
   {{if .Tiles}}
   <ul class="tiles" role="list">
     {{range .Tiles}}
+    {{if .IsWeb}}
+    <li class="tile m-{{.ID}}">
+      <div class="tile-head">
+        <span class="mono" aria-hidden="true">{{.Monogram}}</span>
+        <div>
+          <h3><a href="{{.URL}}/">{{.Name}}</a></h3>
+          <p class="desc">{{.Description}}</p>
+        </div>
+      </div>
+      <p class="muted browser-note">{{t $.Lang "home.browser_app"}}</p>
+      <a class="button small" href="{{.URL}}/" aria-label="{{t $.Lang "home.open_app" .Name}}">{{t $.Lang "home.open"}}</a>
+    </li>
+    {{else}}
     <li class="tile m-{{.ID}}">
       <div class="tile-head">
         <span class="mono" aria-hidden="true">{{.Monogram}}</span>
@@ -43,6 +56,7 @@
       </div>
       <a class="button small" href="{{.SignInURL .URL}}" aria-label="{{t $.Lang "home.open_app" .Name}}">{{t $.Lang "home.open"}}</a>
     </li>
+    {{end}}
     {{end}}
   </ul>
   {{else if $.HasApps}}

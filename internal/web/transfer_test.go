@@ -288,6 +288,15 @@ func TestTransferExport(t *testing.T) {
 	if len(p.Apps) != 4 || p.Counts["document-expiry-tracker"]["records"] != len("documents") {
 		t.Errorf("apps %v counts %v", slices.Collect(maps.Keys(p.Apps)), p.Counts)
 	}
+	// A browser app keeps its data in the browser: it is not asked and not in the package.
+	for _, c := range e.apps.calls {
+		if strings.Contains(c, " cashflow ") {
+			t.Errorf("the browser app was asked: %s", c)
+		}
+	}
+	if _, ok := p.Source.Apps["cashflow-planner"]; ok {
+		t.Error("the browser app is in the package's source")
+	}
 	var doc map[string]any
 	json.Unmarshal(p.Apps["business-calendar"], &doc)
 	if doc["app"] != "business-calendar" || doc["data"].(map[string]any)["from"] != "business-calendar" {
@@ -722,8 +731,10 @@ func TestCountsText(t *testing.T) {
 		t.Errorf("blocking: %q", d)
 	}
 
-	// Every key of the nine apps has a name in both languages.
+	// Every key of the eleven server apps has a name in both languages.
 	keys := map[string][]string{
+		"equipment-checkout":      {"auditEvents", "borrowers", "categories", "equipment", "loans", "reminderDeliveries"},
+		"handover-log":            {"amendments", "auditEntries", "followUps", "handovers", "teams", "templates", "workAreas"},
 		"business-checklists":     {"categories", "checklists", "comments", "schedules", "templates"},
 		"meeting-minutes":         {"actionItems", "decisions", "meetings", "templates"},
 		"office-booking":          {"bookings", "equipment", "resources", "series", "unavailablePeriods"},
@@ -733,6 +744,11 @@ func TestCountsText(t *testing.T) {
 		"quotation-calculator":    {"customers", "quotations"},
 		"business-calendar":       {"activities", "categories", "persons", "templates"},
 		"price-list-builder":      {"priceLists", "templates"},
+	}
+	for _, m := range modules.All {
+		if _, ok := keys[m.Repo]; m.IsServer() && !ok {
+			t.Errorf("%s: its export's kinds are not checked here", m.Repo)
+		}
 	}
 	for app, ks := range keys {
 		for _, k := range ks {

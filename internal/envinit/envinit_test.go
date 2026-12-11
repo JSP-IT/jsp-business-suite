@@ -54,6 +54,8 @@ func TestLocalDefaults(t *testing.T) {
 		"PORTAL_URL": "http://localhost:8480", "AUTH_URL": "http://auth.localhost:8480",
 		"OIDC_ISSUER":   "http://auth.localhost:8480/realms/jsp-suite",
 		"CONTRACTS_URL": "http://contracts.localhost:8480", "PRICELISTS_URL": "http://pricelists.localhost:8480",
+		"EQUIPMENT_URL": "http://equipment.localhost:8480", "HANDOVERS_URL": "http://handovers.localhost:8480",
+		"CASHFLOW_URL":      "http://cashflow.localhost:8480",
 		"SUITE_ADMIN_EMAIL": "admin@example.com", "SUITE_TIME_ZONE": "Europe/Helsinki",
 	}
 	for k, v := range want {
@@ -64,7 +66,7 @@ func TestLocalDefaults(t *testing.T) {
 	secrets := []string{"SUITE_ADMIN_PASSWORD", "KEYCLOAK_ADMIN_PASSWORD", "KEYCLOAK_DB_PASSWORD", "PORTAL_CLIENT_SECRET",
 		"CHECKLISTS_CLIENT_SECRET", "MEETINGS_CLIENT_SECRET", "BOOKING_CLIENT_SECRET", "CONTRACTS_CLIENT_SECRET",
 		"DOCUMENTS_CLIENT_SECRET", "ONBOARDING_CLIENT_SECRET", "QUOTES_CLIENT_SECRET", "CALENDAR_CLIENT_SECRET",
-		"PRICELISTS_CLIENT_SECRET"}
+		"PRICELISTS_CLIENT_SECRET", "EQUIPMENT_CLIENT_SECRET", "HANDOVERS_CLIENT_SECRET"}
 	seen := map[string]bool{}
 	for _, k := range secrets {
 		if len(m[k]) < 40 || seen[m[k]] {
@@ -75,6 +77,13 @@ func TestLocalDefaults(t *testing.T) {
 	if _, ok := m["EXPENSES_URL"]; ok {
 		t.Error("download modules get no URL")
 	}
+	// A browser app has no Keycloak client.
+	if _, ok := m["CASHFLOW_CLIENT_SECRET"]; ok {
+		t.Error("a browser app gets a client secret")
+	}
+	if n := strings.Count(b.String(), "_CLIENT_SECRET="); n != 12 {
+		t.Errorf("%d client secrets, want the dashboard's and 11 server apps'", n)
+	}
 
 	// The portal's own settings load from the generated file.
 	m["OIDC_CLIENT_SECRET"] = m["PORTAL_CLIENT_SECRET"]
@@ -82,7 +91,7 @@ func TestLocalDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(c.Modules) != 9 {
+	if len(c.Modules) != 12 {
 		t.Errorf("modules from the generated file: %d", len(c.Modules))
 	}
 }
@@ -159,6 +168,25 @@ func TestUpdate(t *testing.T) {
 	add.Reset()
 	if n, err := Update(strings.NewReader(full.String()), &add, day); err != nil || n != 0 || add.Len() != 0 {
 		t.Errorf("complete file: %d %v %q", n, err, add.String())
+	}
+	// A file from 0.5: the apps of 0.6.0 get their addresses, and the server apps their client secrets.
+	old = old[:0]
+	for line := range strings.SplitSeq(full.String(), "\n") {
+		if !strings.HasPrefix(line, "EQUIPMENT_") && !strings.HasPrefix(line, "HANDOVERS_") && !strings.HasPrefix(line, "CASHFLOW_") {
+			old = append(old, line)
+		}
+	}
+	add.Reset()
+	n, err = Update(strings.NewReader(strings.Join(old, "\n")), &add, day)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m = parse(t, add.String())
+	if n != 5 || len(m) != 5 || m["EQUIPMENT_URL"] != "https://equipment.apps.example.com" ||
+		m["HANDOVERS_URL"] != "https://handovers.apps.example.com" || m["CASHFLOW_URL"] != "https://cashflow.apps.example.com" ||
+		len(m["EQUIPMENT_CLIENT_SECRET"]) != 43 || len(m["HANDOVERS_CLIENT_SECRET"]) != 43 ||
+		m["EQUIPMENT_CLIENT_SECRET"] == m["HANDOVERS_CLIENT_SECRET"] {
+		t.Fatalf("added to a 0.5 file %d: %q", n, add.String())
 	}
 	for _, bad := range []string{"", "FOO=bar\n", "SUITE_DOMAIN=x\nSUITE_PORT=abc\n", "S\x00U\x00"} {
 		if _, err := Update(strings.NewReader(bad), &add, day); err == nil {

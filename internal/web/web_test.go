@@ -228,7 +228,7 @@ func newTestEnv(t *testing.T) *testEnv {
 		"PORTAL_URL": "http://x", "OIDC_ISSUER": "http://x", "OIDC_CLIENT_SECRET": "s",
 		"CONTRACTS_URL": "https://contracts.example.test", "CONTRACTS_INTERNAL_URL": "http://contracts:8080",
 		"DOCUMENTS_URL": "https://documents.example.test", "QUOTES_URL": "https://quotes.example.test",
-		"CALENDAR_URL": "https://calendar.example.test",
+		"CALENDAR_URL": "https://calendar.example.test", "CASHFLOW_URL": "https://cashflow.example.test",
 	}
 	loaded, err := config.Load(func(k string) string { return raw[k] })
 	if err != nil {
