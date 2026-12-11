@@ -28,6 +28,10 @@ All notable changes to this project are documented in this file. The format is b
 - People see the new server apps after their next sign-in to the dashboard. People who were added to groups by hand get the new apps' roles through their groups; people with directly assigned client roles need the new apps' roles assigned too.
 - The images of the existing apps stay as they were.
 
+### Known issues
+
+- Business Calendar 0.5 does not know the names of the new apps yet, so its layer of the other apps' deadlines names their items by the apps' ids (`equipment-checkout`, `handover-log`). The dashboard, Today and the calendar subscription are not affected.
+
 ## [0.5.0] - 2026-12-09
 
 ### Added
