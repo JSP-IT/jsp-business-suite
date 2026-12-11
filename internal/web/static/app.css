@@ -116,8 +116,14 @@ h3 a:hover { text-decoration: underline; }
 .tiles { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
 .tiles.compact { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
 
+/* A module's colour. In the light theme a module can darken it with --hue-l, so that the white monogram keeps a
+   contrast of at least 4.5:1 (WCAG AA) also with the lighter hues; the dark theme uses one lightness for all. */
+.tile, .feed-item, .row { --tile: hsl(var(--hue, 220) var(--tile-s) var(--hue-l, var(--tile-l))); }
+@media (prefers-color-scheme: dark) {
+  .tile, .feed-item, .row { --tile: hsl(var(--hue, 220) var(--tile-s) var(--tile-l)); }
+}
+
 .tile {
-  --tile: hsl(var(--hue, 220) var(--tile-s) var(--tile-l));
   background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--tile);
   border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.1rem 1.25rem 1.25rem;
   display: flex; flex-direction: column; gap: .9rem;
@@ -162,7 +168,6 @@ h3 a:hover { text-decoration: underline; }
 .feed-group h3 { font-size: .95rem; color: var(--muted); font-weight: 600; margin-bottom: .4rem; }
 .feed-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
 .feed-item {
-  --tile: hsl(var(--hue, 220) var(--tile-s) var(--tile-l));
   display: grid; grid-template-columns: 6.3rem 1.9rem minmax(0, 1fr); gap: .5rem; align-items: start;
   padding: .35rem .5rem; border-radius: 8px;
 }
@@ -180,7 +185,6 @@ h3 a:hover { text-decoration: underline; }
 /* Customize */
 .customize .rows { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .5rem; }
 .row {
-  --tile: hsl(var(--hue, 220) var(--tile-s) var(--tile-l));
   display: flex; align-items: center; gap: .85rem; flex-wrap: wrap; background: var(--surface);
   border: 1px solid var(--line); border-left: 4px solid var(--tile); border-radius: var(--radius); padding: .6rem .9rem;
 }
@@ -232,18 +236,18 @@ button.button { font: inherit; cursor: pointer; }
 .foot { display: flex; gap: 1.5rem; padding-block: 1.5rem; color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); }
 .foot a { color: var(--muted); }
 
-/* Module colours */
-.m-checklists { --hue: 152; }
+/* Module colours (--hue-l: lightness in the light theme where the default 42% is too light for white text) */
+.m-checklists { --hue: 152; --hue-l: 32%; }
 .m-meetings { --hue: 210; }
 .m-booking { --hue: 265; }
 .m-contracts { --hue: 18; }
 .m-documents { --hue: 340; }
-.m-onboarding { --hue: 185; }
-.m-quotes { --hue: 40; }
+.m-onboarding { --hue: 185; --hue-l: 33%; }
+.m-quotes { --hue: 40; --hue-l: 36%; }
 .m-calendar { --hue: 230; }
-.m-pricelists { --hue: 95; }
+.m-pricelists { --hue: 95; --hue-l: 31%; }
 .m-expenses { --hue: 0; }
-.m-csvtoolbox { --hue: 125; }
+.m-csvtoolbox { --hue: 125; --hue-l: 32%; }
 .m-stock { --hue: 290; }
 
 @media (prefers-reduced-motion: no-preference) {
