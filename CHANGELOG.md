@@ -8,6 +8,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [0.6.0] - 2026-12-11
 
+### Security
+
+- The dashboard is built with Go 1.27.5, which fixes six vulnerabilities in the Go standard library that reach the
+  dashboard's code, among them excessive memory use when parsing uploads and forms (GO-2026-7037, GO-2026-7038,
+  GO-2026-7039, GO-2026-7049, GO-2026-7051, GO-2026-7052). The CI and release builds now always use the newest Go
+  patch release.
+
 ### Added
 
 - **Equipment Checkout** (`equipment.<domain>`, image `ghcr.io/jsp-it/equipment-checkout:0.1`): lending of shared equipment with checkouts, returns, due dates and reminders. A server app with single sign-on and the roles `user` and `admin` (Staff and Managers: user, Administrators: admin). On the dashboard it shows overdue loans, loans due today, items on loan and items available; Today and the calendar subscription get the loans due and the day's checkouts and returns, and Business Calendar shows the due dates as a layer. It takes part in the example data and in the export and import.

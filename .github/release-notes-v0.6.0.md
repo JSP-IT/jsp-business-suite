@@ -7,6 +7,10 @@ Three new apps join the suite: Equipment Checkout for lending shared equipment, 
 - Both take part in the example data and in the export and import, like the other apps.
 - **Cashflow Planner** (`cashflow.<domain>`): a cash flow forecast with income, payments and scenarios. It runs in the browser: each person's plans stay in their own browser, with no sign-in and nothing on the server. Its tile on the dashboard, shown to everyone, opens the app.
 
+## Security
+
+- **Go 1.27.5**: the dashboard is built with the Go release that fixes six vulnerabilities in the Go standard library reaching its code, among them excessive memory use when parsing uploads and forms (GO-2026-7037, GO-2026-7038, GO-2026-7039, GO-2026-7049, GO-2026-7051, GO-2026-7052). Updating is recommended for every installation.
+
 ## Changed
 
 - In the light theme, five tile colours are darker so that their monograms meet WCAG AA. The dark theme is unchanged.
