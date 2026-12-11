@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/JSP-IT/jsp-business-suite/internal/modules"
 )
 
 func TestBothLanguagesHaveTheSameKeys(t *testing.T) {
@@ -50,6 +52,17 @@ func TestUsedKeysExist(t *testing.T) {
 	})
 	if err != nil {
 		t.Fatal(err)
+	}
+}
+
+// Every module's tile has a description in both languages.
+func TestEveryModuleHasADescription(t *testing.T) {
+	for _, m := range modules.All {
+		for _, lang := range Languages {
+			if T(lang, "desc."+m.ID) == "desc."+m.ID {
+				t.Errorf("%s: no %s description", m.ID, lang)
+			}
+		}
 	}
 }
 

@@ -24,6 +24,9 @@ The suite serves every module on its own host name under one base domain (`SUITE
 | `onboarding.SUITE_DOMAIN` | employee-onboarding |
 | `calendar.SUITE_DOMAIN` | business-calendar |
 | `pricelists.SUITE_DOMAIN` | price-list-builder |
+| `equipment.SUITE_DOMAIN` | equipment-checkout |
+| `handovers.SUITE_DOMAIN` | handover-log |
+| `cashflow.SUITE_DOMAIN` | cashflow-planner (a [browser app](#browser-apps)) |
 
 Apps always run at the root of their host, so no app needs sub-path support. Each app keeps its own cookies.
 
@@ -116,6 +119,10 @@ know are ignored.
 | contract-reminder | `viewer`, `editor`, `admin` |
 | document-expiry-tracker | `viewer`, `editor`, `admin` |
 | employee-onboarding | `employee`, `supervisor`, `admin` |
+| business-calendar | `viewer`, `editor`, `admin` |
+| price-list-builder | `viewer`, `editor`, `admin` |
+| equipment-checkout | `user`, `admin` |
+| handover-log | `employee`, `supervisor`, `admin` |
 
 With single sign-on on, Keycloak decides each person's role. An app that lets admins edit roles says next to the
 role that it is managed in Keycloak, and the next sign-in overwrites a local change.
@@ -647,6 +654,20 @@ Response 201 (200 for a repeated key):
 - `assignee` is the email address the task actually went to, or `null` when unassigned. An app may add fields;
   callers ignore the ones they do not know.
 
+## Browser apps
+
+A browser app keeps its data in the person's own browser and has no sign-in and no server API, such as Cashflow
+Planner. It joins the suite with less than the contract above:
+
+- the suite runs its published image behind the proxy on its own host name, with no Keycloak client and no
+  settings of this contract;
+- the dashboard shows it to everyone who may use the dashboard, as a tile that opens the app's start page directly
+  and says that the data stays in the browser. It is asked for no summary, feed, agenda, example data or export, and
+  the export package does not contain its data: each person keeps their own backups in the app.
+
+When such an app gets a server mode with single sign-on and the endpoints above, it becomes a server app like the
+others.
+
 ## Container image
 
 Each release publishes a multi-arch (`linux/amd64`, `linux/arm64`) image to GitHub Container Registry:
@@ -688,4 +709,5 @@ Each app tests at least:
 - that the app behaves as before when `OIDC_ISSUER` is empty.
 
 The suite's own check, `scripts/e2e_signin.py`, signs in to every app from the dashboard's link and by opening a
-deep page of the app directly, and checks that every app answers the Today feed.
+deep page of the app directly, and checks that every app answers the Today feed. A browser app is checked to open
+from the dashboard's link without any sign-in.

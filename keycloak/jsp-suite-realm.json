@@ -141,6 +141,25 @@
         {
           "name": "admin"
         }
+      ],
+      "equipment-checkout": [
+        {
+          "name": "user"
+        },
+        {
+          "name": "admin"
+        }
+      ],
+      "handover-log": [
+        {
+          "name": "employee"
+        },
+        {
+          "name": "supervisor"
+        },
+        {
+          "name": "admin"
+        }
       ]
     }
   },
@@ -177,6 +196,12 @@
           "admin"
         ],
         "price-list-builder": [
+          "admin"
+        ],
+        "equipment-checkout": [
+          "admin"
+        ],
+        "handover-log": [
           "admin"
         ]
       },
@@ -215,6 +240,12 @@
         ],
         "price-list-builder": [
           "editor"
+        ],
+        "equipment-checkout": [
+          "user"
+        ],
+        "handover-log": [
+          "supervisor"
         ]
       },
       "subGroups": []
@@ -252,6 +283,12 @@
         ],
         "price-list-builder": [
           "viewer"
+        ],
+        "equipment-checkout": [
+          "user"
+        ],
+        "handover-log": [
+          "employee"
         ]
       },
       "subGroups": []
@@ -763,6 +800,110 @@
           "config": {
             "usermodel.clientRoleMapping.clientId": "price-list-builder",
             "claim.name": "resource_access.price-list-builder.roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "false",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ],
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "basic",
+        "profile",
+        "roles",
+        "email"
+      ],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "equipment-checkout",
+      "name": "Equipment Checkout",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${EQUIPMENT_CLIENT_SECRET}",
+      "rootUrl": "${EQUIPMENT_URL}",
+      "baseUrl": "/",
+      "redirectUris": [
+        "${EQUIPMENT_URL}/auth/oidc/callback"
+      ],
+      "webOrigins": [],
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": false,
+      "fullScopeAllowed": true,
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${EQUIPMENT_URL}/"
+      },
+      "protocolMappers": [
+        {
+          "name": "client roles in tokens",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "equipment-checkout",
+            "claim.name": "resource_access.equipment-checkout.roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "false",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ],
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "basic",
+        "profile",
+        "roles",
+        "email"
+      ],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "handover-log",
+      "name": "Handover Log",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${HANDOVERS_CLIENT_SECRET}",
+      "rootUrl": "${HANDOVERS_URL}",
+      "baseUrl": "/",
+      "redirectUris": [
+        "${HANDOVERS_URL}/auth/oidc/callback"
+      ],
+      "webOrigins": [],
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": false,
+      "fullScopeAllowed": true,
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${HANDOVERS_URL}/"
+      },
+      "protocolMappers": [
+        {
+          "name": "client roles in tokens",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "handover-log",
+            "claim.name": "resource_access.handover-log.roles",
             "multivalued": "true",
             "jsonType.label": "String",
             "id.token.claim": "true",

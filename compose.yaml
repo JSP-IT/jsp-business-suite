@@ -1,5 +1,5 @@
 # JSP-IT Business Suite: every module behind one reverse proxy, with single sign-on through Keycloak.
-# Create .env first:  docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.5 init > .env
+# Create .env first:  docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.6 init > .env
 # Then:               docker compose up -d
 name: jsp-business-suite
 
@@ -34,6 +34,9 @@ services:
       QUOTES_URL: ${QUOTES_URL}
       CALENDAR_URL: ${CALENDAR_URL}
       PRICELISTS_URL: ${PRICELISTS_URL}
+      EQUIPMENT_URL: ${EQUIPMENT_URL}
+      HANDOVERS_URL: ${HANDOVERS_URL}
+      CASHFLOW_URL: ${CASHFLOW_URL}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - proxy-data:/data
@@ -54,6 +57,9 @@ services:
           - quotes.${SUITE_DOMAIN}
           - calendar.${SUITE_DOMAIN}
           - pricelists.${SUITE_DOMAIN}
+          - equipment.${SUITE_DOMAIN}
+          - handovers.${SUITE_DOMAIN}
+          - cashflow.${SUITE_DOMAIN}
 
   keycloak-db:
     image: postgres:18.7-alpine
@@ -110,6 +116,10 @@ services:
       CALENDAR_CLIENT_SECRET: ${CALENDAR_CLIENT_SECRET}
       PRICELISTS_URL: ${PRICELISTS_URL}
       PRICELISTS_CLIENT_SECRET: ${PRICELISTS_CLIENT_SECRET}
+      EQUIPMENT_URL: ${EQUIPMENT_URL}
+      EQUIPMENT_CLIENT_SECRET: ${EQUIPMENT_CLIENT_SECRET}
+      HANDOVERS_URL: ${HANDOVERS_URL}
+      HANDOVERS_CLIENT_SECRET: ${HANDOVERS_CLIENT_SECRET}
     volumes:
       - ./keycloak:/opt/keycloak/data/import:ro
     networks: [suite]
@@ -127,7 +137,7 @@ services:
 
   portal:
     <<: *app
-    image: ghcr.io/jsp-it/jsp-business-suite:${SUITE_VERSION:-0.5}
+    image: ghcr.io/jsp-it/jsp-business-suite:${SUITE_VERSION:-0.6}
     environment:
       PORTAL_URL: ${PORTAL_URL}
       OIDC_ISSUER: ${OIDC_ISSUER}
@@ -154,6 +164,12 @@ services:
       CALENDAR_INTERNAL_URL: http://calendar:8080
       PRICELISTS_URL: ${PRICELISTS_URL}
       PRICELISTS_INTERNAL_URL: http://pricelists:8080
+      EQUIPMENT_URL: ${EQUIPMENT_URL}
+      EQUIPMENT_INTERNAL_URL: http://equipment:8080
+      HANDOVERS_URL: ${HANDOVERS_URL}
+      HANDOVERS_INTERNAL_URL: http://handovers:8080
+      # A browser app: the dashboard only links to it.
+      CASHFLOW_URL: ${CASHFLOW_URL}
     volumes:
       - portal-data:/data
 
@@ -302,7 +318,7 @@ services:
       OIDC_CLIENT_SECRET: ${CALENDAR_CLIENT_SECRET}
       PUBLIC_URL: ${CALENDAR_URL}
       # Apps whose deadlines the calendar shows as a layer.
-      SUITE_AGENDA_URLS: http://checklists:3000,http://meetings:3000,http://booking:8080,http://contracts:8080,http://documents:8080,http://onboarding:8080,http://quotes:8080,http://pricelists:8080
+      SUITE_AGENDA_URLS: http://checklists:3000,http://meetings:3000,http://booking:8080,http://contracts:8080,http://documents:8080,http://onboarding:8080,http://quotes:8080,http://pricelists:8080,http://equipment:8080,http://handovers:8080
       COOKIE_SECURE: ${SUITE_HTTPS:-false}
       TRUST_PROXY: "true"
       TZ: ${SUITE_TIME_ZONE:-Europe/Helsinki}
@@ -322,6 +338,52 @@ services:
     volumes:
       - pricelists-data:/data
 
+  equipment:
+    <<: *app
+    image: ghcr.io/jsp-it/equipment-checkout:0.1
+    environment:
+      <<: *oidc
+      OIDC_CLIENT_ID: equipment-checkout
+      OIDC_CLIENT_SECRET: ${EQUIPMENT_CLIENT_SECRET}
+      BASE_URL: ${EQUIPMENT_URL}
+      DEFAULT_LANGUAGE: ${SUITE_LANGUAGE}
+      COOKIE_SECURE: ${SUITE_HTTPS:-false}
+      TRUST_PROXY: "true"
+      TZ: ${SUITE_TIME_ZONE:-Europe/Helsinki}
+      # Due reminders by email: add the SMTP_* settings of the app's README.
+    volumes:
+      - equipment-data:/data
+
+  handovers:
+    <<: *app
+    image: ghcr.io/jsp-it/handover-log:0.1
+    environment:
+      <<: *oidc
+      OIDC_CLIENT_ID: handover-log
+      OIDC_CLIENT_SECRET: ${HANDOVERS_CLIENT_SECRET}
+      PUBLIC_URL: ${HANDOVERS_URL}
+      ASPNETCORE_HTTP_PORTS: "8080"
+      App__DefaultLanguage: ${SUITE_LANGUAGE}
+      Security__SecureCookies: ${SUITE_HTTPS:-false}
+      # Only the proxy and the dashboard reach the app inside the suite network.
+      Security__TrustedNetworks: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      # Notification emails: add the Email__* settings of the app's README.
+    volumes:
+      - handovers-data:/data
+
+  # A browser app: plans stay in each person's browser, so it has no sign-in, no data on the server and no volume.
+  cashflow:
+    image: ghcr.io/jsp-it/cashflow-planner:0.1
+    restart: unless-stopped
+    networks: [suite]
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
 networks:
   suite:
 
@@ -339,3 +401,5 @@ volumes:
   quotes-data:
   calendar-data:
   pricelists-data:
+  equipment-data:
+  handovers-data:

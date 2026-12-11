@@ -70,6 +70,51 @@ func TestAppsExportAndStatus(t *testing.T) {
 	}
 }
 
+// The apps that joined in 0.6.0 answer with their own ids, formats and kinds of records.
+func TestAppsOf060(t *testing.T) {
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/equipment/api/suite/export":
+			io.WriteString(w, `{"contract":1,"app":"equipment-checkout","format":"equipment-checkout-suite-export","formatVersion":1,`+
+				`"counts":{"categories":4,"equipment":12,"borrowers":5,"loans":9,"reminderDeliveries":2,"auditEvents":40},"data":{}}`)
+		case "/equipment/api/suite/import":
+			io.WriteString(w, `{"contract":1,"app":"equipment-checkout","empty":false,"blocking":{"loans":3},"demo":false,`+
+				`"accepts":[{"format":"equipment-checkout-suite-export","formatVersions":[1]}],"importedFrom":null}`)
+		case "/handovers/api/suite/export":
+			io.WriteString(w, `{"contract":1,"app":"handover-log","format":"handover-log-suite-export","formatVersion":1,`+
+				`"counts":{"teams":3,"workAreas":6,"templates":2,"handovers":14,"followUps":8,"amendments":2,"auditEntries":60},"data":{}}`)
+		case "/handovers/api/suite/import":
+			io.WriteString(w, `{"contract":1,"app":"handover-log","empty":true,"blocking":{},"demo":true,`+
+				`"accepts":[{"format":"handover-log-suite-export","formatVersions":[1]}],"importedFrom":null}`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer ts.Close()
+	c := &Apps{}
+	ctx := context.Background()
+	eq, err := c.Export(ctx, ts.URL+"/equipment", "equipment-checkout", "tok", "fi")
+	if err != nil || eq.Format != "equipment-checkout-suite-export" || eq.Counts["loans"] != 9 || eq.Counts["auditEvents"] != 40 {
+		t.Errorf("equipment export %+v %v", eq, err)
+	}
+	if st, err := c.Status(ctx, ts.URL+"/equipment", "equipment-checkout", "tok", "fi"); err != nil || st.Empty || st.Blocking["loans"] != 3 ||
+		!st.Accept("equipment-checkout-suite-export", 1) || st.ImportedFrom != nil {
+		t.Errorf("equipment status %+v %v", st, err)
+	}
+	hl, err := c.Export(ctx, ts.URL+"/handovers", "handover-log", "tok", "en")
+	if err != nil || hl.Format != "handover-log-suite-export" || hl.Counts["handovers"] != 14 || hl.Counts["followUps"] != 8 {
+		t.Errorf("handover export %+v %v", hl, err)
+	}
+	if st, err := c.Status(ctx, ts.URL+"/handovers", "handover-log", "tok", "en"); err != nil || !st.Empty || !st.Demo ||
+		len(st.Blocking) != 0 || !st.Accept("handover-log-suite-export", 1) {
+		t.Errorf("handover status %+v %v", st, err)
+	}
+	// An answer of one app is never taken for the other's.
+	if _, err := c.Export(ctx, ts.URL+"/equipment", "handover-log", "tok", "fi"); !errors.Is(err, ErrInvalid) {
+		t.Errorf("equipment's export as handover-log's: %v", err)
+	}
+}
+
 func TestAppsImport(t *testing.T) {
 	var got map[string]json.RawMessage
 	answer, status := "", http.StatusOK
@@ -144,6 +189,17 @@ func TestRewrites(t *testing.T) {
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("rewrites\n%v\nwant\n%v", got, want)
+	}
+	// The apps of 0.6.0 move like the others.
+	src.Apps["equipment-checkout"] = "https://equipment.old.example"
+	src.Apps["handover-log"] = "https://handovers.old.example"
+	here["equipment-checkout"] = "https://equipment.new.example"
+	here["handover-log"] = "https://handovers.new.example"
+	got = Rewrites(src, "https://new.example", here)
+	if len(got) != 5 || !slices.Contains(got, Rewrite{From: "https://equipment.old.example", To: "https://equipment.new.example"}) ||
+		!slices.Contains(got, Rewrite{From: "https://handovers.old.example", To: "https://handovers.new.example"}) ||
+		got[len(got)-1].From != "https://old.example" {
+		t.Errorf("rewrites with the apps of 0.6.0: %v", got)
 	}
 	if got := Rewrites(Source{PortalURL: "https://x.example"}, "https://x.example", nil); len(got) != 0 {
 		t.Errorf("same installation: %v", got)

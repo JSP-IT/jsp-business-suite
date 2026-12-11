@@ -55,6 +55,34 @@ func TestLoad(t *testing.T) {
 	}
 }
 
+func TestNewAppsOf060(t *testing.T) {
+	m := base()
+	m["EQUIPMENT_URL"] = "https://equipment.apps.example.com"
+	m["EQUIPMENT_INTERNAL_URL"] = "http://equipment:8080"
+	m["HANDOVERS_URL"] = "https://handovers.apps.example.com"
+	m["CASHFLOW_URL"] = "https://cashflow.apps.example.com/"
+	m["EXPENSES_URL"] = "https://expenses.apps.example.com" // a download is never served by the suite
+	c, err := Load(env(m))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(c.Modules) != 6 {
+		t.Fatalf("modules: %+v", c.Modules)
+	}
+	if eq, ok := c.Module("equipment"); !ok || !eq.IsServer() || eq.Repo != "equipment-checkout" || eq.InternalURL != "http://equipment:8080" {
+		t.Errorf("equipment: %+v", eq)
+	}
+	if hl, ok := c.Module("handovers"); !ok || !hl.IsServer() || hl.Repo != "handover-log" || hl.InternalURL != hl.URL {
+		t.Errorf("handovers: %+v", hl)
+	}
+	if cf, ok := c.Module("cashflow"); !ok || !cf.IsWeb() || cf.IsServer() || cf.URL != "https://cashflow.apps.example.com" {
+		t.Errorf("cashflow: %+v", cf)
+	}
+	if _, ok := c.Module("expenses"); ok {
+		t.Error("a download is enabled")
+	}
+}
+
 func TestLoadErrors(t *testing.T) {
 	cases := map[string]func(m map[string]string){
 		"OIDC_ISSUER is required": func(m map[string]string) { delete(m, "OIDC_ISSUER") },

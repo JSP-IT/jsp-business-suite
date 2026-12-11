@@ -23,9 +23,10 @@ client_id() {
   "$kc" get clients --config "$KC_CLI_CONFIG" -r "$realm" -q clientId="$1" -q exact=true --fields id --format csv --noquotes
 }
 
-# add_client <client id> <name> <public URL> <client secret>
+# add_client <client id> <name> <public URL> <client secret> <roles> <role of Administrators> <of Managers> <of Staff>
 add_client() {
-  local cid=$1 name=$2 url=$3 secret=$4 id
+  local cid=$1 name=$2 url=$3 secret=$4 roles=$5 id
+  local groups="Administrators:$6 Managers:$7 Staff:$8"
   if [ -z "$url" ] || [ -z "$secret" ]; then
     echo "$cid: its address or client secret is missing. Run suite-portal env-update and docker compose up -d first." >&2
     return 1
@@ -82,13 +83,13 @@ JSON
     id=$(client_id "$cid")
     echo "$cid: client added."
   fi
-  for role in viewer editor admin; do
+  for role in $roles; do
     if ! "$kc" get "clients/$id/roles/$role" --config "$KC_CLI_CONFIG" -r "$realm" >/dev/null 2>&1; then
       "$kc" create "clients/$id/roles" --config "$KC_CLI_CONFIG" -r "$realm" -s name="$role" >/dev/null
     fi
   done
   # The default groups get the same roles as in a new installation. Groups that were renamed or removed are skipped.
-  for pair in Administrators:admin Managers:editor Staff:viewer; do
+  for pair in $groups; do
     if "$kc" add-roles --config "$KC_CLI_CONFIG" -r "$realm" --gname "${pair%%:*}" --cclientid "$cid" --rolename "${pair##*:}" >/dev/null 2>&1; then
       echo "$cid: group ${pair%%:*} has the role ${pair##*:}."
     fi
@@ -143,6 +144,13 @@ if [ -n "${SUITE_ADMIN_EMAIL:-}" ] && [ -n "$("$kc" get users --config "$KC_CLI_
 fi
 
 # Apps that joined in 0.3.0.
-add_client business-calendar "Business Calendar" "${CALENDAR_URL:-}" "${CALENDAR_CLIENT_SECRET:-}"
-add_client price-list-builder "Price List Builder" "${PRICELISTS_URL:-}" "${PRICELISTS_CLIENT_SECRET:-}"
+add_client business-calendar "Business Calendar" "${CALENDAR_URL:-}" "${CALENDAR_CLIENT_SECRET:-}" \
+  "viewer editor admin" admin editor viewer
+add_client price-list-builder "Price List Builder" "${PRICELISTS_URL:-}" "${PRICELISTS_CLIENT_SECRET:-}" \
+  "viewer editor admin" admin editor viewer
+# Apps that joined in 0.6.0. Cashflow Planner, which joined too, runs in the browser and needs no client.
+add_client equipment-checkout "Equipment Checkout" "${EQUIPMENT_URL:-}" "${EQUIPMENT_CLIENT_SECRET:-}" \
+  "user admin" admin user user
+add_client handover-log "Handover Log" "${HANDOVERS_URL:-}" "${HANDOVERS_CLIENT_SECRET:-}" \
+  "employee supervisor admin" admin supervisor employee
 echo "Done. People who are signed in may need to sign in again to see the new apps."
