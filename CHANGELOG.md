@@ -6,6 +6,28 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-11
+
+### Added
+
+- **Equipment Checkout** (`equipment.<domain>`, image `ghcr.io/jsp-it/equipment-checkout:0.1`): lending of shared equipment with checkouts, returns, due dates and reminders. A server app with single sign-on and the roles `user` and `admin` (Staff and Managers: user, Administrators: admin). On the dashboard it shows overdue loans, loans due today, items on loan and items available; Today and the calendar subscription get the loans due and the day's checkouts and returns, and Business Calendar shows the due dates as a layer. It takes part in the example data and in the export and import.
+- **Handover Log** (`handovers.<domain>`, image `ghcr.io/jsp-it/handover-log:0.1`): written shift handovers with acknowledgements, amendments and follow-ups. A server app with single sign-on and the roles `employee`, `supervisor` and `admin` (Staff: employee, Managers: supervisor, Administrators: admin). On the dashboard it shows the handovers to acknowledge, the person's open and overdue follow-ups and drafts; Today, the calendar subscription and Business Calendar get the follow-ups due and the handovers to acknowledge. It takes part in the example data and in the export and import.
+- **Cashflow Planner** (`cashflow.<domain>`, image `ghcr.io/jsp-it/cashflow-planner:0.1`): a cash flow forecast with income, payments and scenarios. It is a browser app: each person's plans stay in their own browser, with no sign-in and nothing on the server, so it has no Keycloak client, numbers, Today items, example data or export. The dashboard shows it to everyone as a tile that opens the app and says that the data stays in the browser. The container runs read-only.
+- A new kind of module for such browser apps in `internal/modules`, and a section on browser apps in the integration contract. The contract's roles table also lists Business Calendar and Price List Builder, which were missing from it.
+- `keycloak/upgrade.sh` adds the clients of Equipment Checkout and Handover Log with their own roles and the roles of the default groups; it now takes each app's roles instead of assuming viewer, editor and admin.
+- The CI sign-in check signs in to the two new server apps and opens Cashflow Planner from the dashboard (`scripts/e2e_signin.py --web-app`).
+
+### Changed
+
+- The suite has twelve apps: the README and the welcome page name the new ones, and the dashboard's `<APP>_URL` takes `EQUIPMENT`, `HANDOVERS` and `CASHFLOW`.
+- In the light theme, the tile colours of Business Checklists, Employee Onboarding, Quotation Calculator, Price List Builder and CSV Excel Toolbox are darker, so that the white monograms meet WCAG AA (at least 4.5:1). The dark theme is unchanged.
+
+### Upgrading from 0.5
+
+- The new apps need new settings in `.env` (`EQUIPMENT_URL`, `EQUIPMENT_CLIENT_SECRET`, `HANDOVERS_URL`, `HANDOVERS_CLIENT_SECRET`, `CASHFLOW_URL`) and clients in Keycloak, whose realm was imported only on the first start. In the new bundle's folder, with your `.env`: `docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.6 env-update < .env >> .env`, then `docker compose pull && docker compose up -d`, then `docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh`. The script leaves existing clients as they are. With a domain of your own, the DNS wildcard record already covers the new host names; with `--https`, Caddy gets their certificates when it starts.
+- People see the new server apps after their next sign-in to the dashboard. People who were added to groups by hand get the new apps' roles through their groups; people with directly assigned client roles need the new apps' roles assigned too.
+- The images of the existing apps stay as they were.
+
 ## [0.5.0] - 2026-12-09
 
 ### Added
@@ -100,7 +122,8 @@ First release.
 - Container image for `linux/amd64` and `linux/arm64` on GitHub Container Registry
   (`ghcr.io/jsp-it/jsp-business-suite`) and an installation bundle in every release.
 
-[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.2.0...v0.3.0
