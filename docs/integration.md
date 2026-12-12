@@ -458,7 +458,8 @@ mode only (404 in local mode, like their other suite endpoints). Their `data` is
 - **Import:** first the people into Keycloak (see the [package](#export-package)), then each app that was not yet
   imported from this file, one at a time, with `exportId`, the app's document and `urlRewrites`. At the first error
   it stops and reports which apps were imported, which failed and why, and which were not tried. Importing the same
-  file again continues: imported apps are skipped and existing people are reused. Last, the dashboard's own layouts.
+  file again continues: imported apps are skipped and existing people are reused. Last, the dashboard's own layouts
+  and app set.
 
 ### Export package
 
@@ -492,8 +493,9 @@ age -d jsp-it-business-suite-2026-12-08.json.gz.age | gunzip > export.json
     ]
   },
   "portal": {
-    "layouts": [ { "email": "maija@example.com", "layout": { "hidden": ["quotes"] } } ],
-    "defaultLayout": { "feedOff": ["booking"] }
+    "layouts": [ { "email": "maija@example.com", "layout": { "hidden": ["quotes"], "shown": ["stock"] } } ],
+    "defaultLayout": { "feedOff": ["booking"] },
+    "appSet": "retail"
   },
   "apps": { "contract-reminder": { "...": "the app's export document" } },
   "counts": { "contract-reminder": { "contracts": 18, "partners": 9 } }
@@ -505,8 +507,11 @@ age -d jsp-it-business-suite-2026-12-08.json.gz.age | gunzip > export.json
 - `keycloak.users`: every person of the realm except service accounts, with groups by path, realm roles and client
   roles by client id, leaving out the realm's default roles (`default-roles-<realm>` and what it contains). Of the
   attributes only `locale`. No credentials, ids or links to other identity providers.
-- `portal`: each person's dashboard layout by their email address, and the default layout. Calendar subscription
-  addresses are secrets and are not exported: people create new ones.
+- `portal`: each person's dashboard layout by their email address, the default layout and the organisation's
+  [industry app set](#industry-app-sets) (`appSet`, the set's id; missing when none was chosen, as in packages of
+  suite 0.6 and earlier, which then leaves the set of the new installation as it is). A set the reading suite does
+  not know is left out. In a layout, `hidden` are tiles the person hid and `shown` apps outside the app set that the
+  person turned on. Calendar subscription addresses are secrets and are not exported: people create new ones.
 - On import, a person whose email address is already in the realm is left as they are (their password is not
   touched; missing groups are added). Others are created with the same username (the email address if the username
   is taken), names, `enabled` as exported, a verified email, the `locale`, their groups and roles, and a random
@@ -668,6 +673,45 @@ Planner. It joins the suite with less than the contract above:
 When such an app gets a server mode with single sign-on and the endpoints above, it becomes a server app like the
 others.
 
+## Industry app sets
+
+The dashboard groups the apps into industry app sets, so that a small business sees the apps that fit its field.
+The organisation's set is a dashboard setting; apps need nothing for it and must work the same whether they are in
+the set or not.
+
+| Id | Set | Apps (module ids) |
+| --- | --- | --- |
+| `office` | Office and professional services (consulting, accounting, IT, agencies) | `meetings`, `booking`, `contracts`, `documents`, `onboarding`, `quotes`, `pricelists`, `calendar`, `expenses`, `cashflow`, `csvtoolbox` |
+| `trades` | Construction, installation and trades | `quotes`, `pricelists`, `contracts`, `checklists`, `documents`, `equipment`, `stock`, `calendar`, `expenses`, `cashflow` |
+| `retail` | Retail and shops | `stock`, `pricelists`, `checklists`, `handovers`, `calendar`, `contracts`, `onboarding`, `expenses`, `cashflow`, `csvtoolbox` |
+| `hospitality` | Restaurants, cafés and accommodation | `handovers`, `checklists`, `stock`, `documents`, `onboarding`, `calendar`, `contracts`, `expenses`, `cashflow` |
+| `care` | Care, health and wellbeing (clinics, care homes, beauty and therapy) | `handovers`, `checklists`, `documents`, `onboarding`, `equipment`, `meetings`, `calendar`, `contracts`, `expenses` |
+| `operations` | Maintenance, manufacturing and logistics | `handovers`, `checklists`, `equipment`, `stock`, `documents`, `onboarding`, `meetings`, `calendar`, `contracts` |
+| `events` | Events, media and rental | `equipment`, `quotes`, `pricelists`, `calendar`, `booking`, `checklists`, `contracts`, `expenses`, `cashflow` |
+| `all` | All apps | every app |
+
+The table lives in [`internal/modules/sets.go`](../internal/modules/sets.go), with the Finnish and English names and
+descriptions. An app that joins the suite is put into the sets of the fields it fits, or into a new set, in the same
+change; it is always in `all`.
+
+- **The setting.** The dashboard keeps the set's id as the organisation setting `app_set` in its database. No value
+  means that no set was ever chosen and shows every app, so an upgraded installation looks as before. An id that the
+  dashboard does not know (a set removed later) also shows every app.
+- **Choosing it.** While `app_set` has never been chosen, a suite administrator who opens the dashboard goes once to
+  the first-run step `GET /setup`, *What does your business do?*, a radio group of the sets. *Skip* stores `all`.
+  Later, administrators change the set at the top of the layout editor (`/customize`), where everyone sees the set
+  in use. Both forms post to `POST /settings/app-set`; `PUT /settings/app-set` does the same for scripts and answers
+  204. The request needs the suite's `admin` role and the session's CSRF token (form field `csrf`, or the header
+  `X-CSRF-Token` with `PUT`), like the layout actions, and has the fields `set` (the id) and, for *Skip*,
+  `action=skip`.
+- **What it does.** An app is *included* for a person when it is in the set or the person turned it on (the
+  layout's `shown`). Its tile is on the dashboard when it is included and the person has not hidden it (`hidden`);
+  its items are under Today when it is included and not left out of the feed (`feedOff`); its agenda is in the
+  person's calendar subscription when it is included. People still see only the apps they have a role in.
+- **A default, not a lock.** An app outside the set keeps running and keeps its data, the other apps keep calling
+  its endpoints, the dashboard's summary endpoint for it and direct links to it keep working, and example data and
+  the export and import cover it like any app. A change of the set keeps every person's `shown` and `hidden`.
+
 ## Container image
 
 Each release publishes a multi-arch (`linux/amd64`, `linux/arm64`) image to GitHub Container Registry:
@@ -710,4 +754,5 @@ Each app tests at least:
 
 The suite's own check, `scripts/e2e_signin.py`, signs in to every app from the dashboard's link and by opening a
 deep page of the app directly, and checks that every app answers the Today feed. A browser app is checked to open
-from the dashboard's link without any sign-in.
+from the dashboard's link without any sign-in. It skips the administrator's first-run step if it is shown, and
+checks that an app set leaves the apps outside it off the dashboard and that the earlier set brings them back.

@@ -21,7 +21,7 @@ Requirements: [Go 1.27](https://go.dev/dl/), Docker with Compose and Python 3 (f
 
 ```bash
 go run ./cmd/suite-portal init --port 8480 > .env
-docker build -t ghcr.io/jsp-it/jsp-business-suite:0.6 .
+docker build -t ghcr.io/jsp-it/jsp-business-suite:0.7 .
 docker compose up -d --wait proxy keycloak portal
 ```
 
@@ -47,6 +47,11 @@ python3 scripts/e2e_signin.py --app documents -- http://localhost:8480 admin@exa
   installations, with its roles and the roles of the default groups; describe in the changelog anything else they
   must change by hand. A browser app (module kind `Web` in `internal/modules`, such as Cashflow Planner) keeps its
   data in the browser and gets no client: only a service, a host name and its address for the dashboard.
+- **Industry app sets:** when an app joins the suite, rebuild the industry app sets in the same change. Decide which
+  sets the new app belongs to, or add a new industry, in `internal/modules/sets.go`; update `TestSetsTable` in
+  `internal/modules/sets_test.go` (`TestEveryAppIsInAnIndustrySet` fails until the app is in a set), and the sets
+  tables in the README and in [docs/integration.md](docs/integration.md#industry-app-sets). The set of all apps
+  includes every app by itself.
 - **Texts:** add every new text to both languages in `internal/i18n`. Tests check that the keys match.
 - **No inline styles or scripts:** the Content Security Policy blocks them. Use classes in
   `internal/web/static/app.css` and `app.js`. The dashboard must keep working without JavaScript.

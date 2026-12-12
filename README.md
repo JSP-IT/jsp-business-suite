@@ -32,6 +32,8 @@ and [recurring routines](https://github.com/JSP-IT/business-checklists),
   Outlook, Google Calendar or Apple Calendar with a personal calendar subscription.
 - **Apps that work together.** The business calendar shows every app's deadlines, quotations take their products
   and prices from the price lists, and action items from meetings become tasks in checklists or onboardings.
+- **The apps for your field.** At the first start the administrator tells what the business does, for example
+  retail or construction, and everyone's dashboard shows the apps that fit it. The other apps stay one click away.
 - **Try it at once.** An administrator fills every app with realistic example data with one button and removes it
   again just as easily, without touching the organization's own data.
 - **Your server, your data.** Each app keeps its own database on your own server. The suite and its apps are open
@@ -41,7 +43,7 @@ and [recurring routines](https://github.com/JSP-IT/business-checklists),
   one encrypted file and imports it into another installation, for example on a new server. The file is open: age,
   gzip and JSON, readable also without the suite.
 
-> **Status: v0.6.0.** See the [changelog](CHANGELOG.md).
+> **Status: v0.7.0.** See the [changelog](CHANGELOG.md).
 
 ![The dashboard: Today gathers deadlines, meetings, bookings and tasks from every app](docs/screenshots/dashboard.png)
 
@@ -54,6 +56,7 @@ and [recurring routines](https://github.com/JSP-IT/business-checklists),
 - [People, groups and roles](#people-groups-and-roles)
 - [Calendar subscription](#calendar-subscription)
 - [Running it for your organization](#running-it-for-your-organization)
+- [Industry app sets](#industry-app-sets)
 - [Choosing the apps](#choosing-the-apps)
 - [Backup, restore and upgrades](#backup-restore-and-upgrades)
 - [No lock-in: moving to another server](#no-lock-in-moving-to-another-server)
@@ -68,6 +71,20 @@ and [recurring routines](https://github.com/JSP-IT/business-checklists),
 The screenshots show the suite with its example data, which an administrator adds to every app with one button
 (see [Trying it with example data](#trying-it-with-example-data)). Try it yourself to see what the suite is about.
 The screenshots show the dark theme: the dashboard follows the light or dark setting of your device.
+
+**The apps for your field.** At the first start the administrator chooses what the business does, here in the
+light theme:
+
+![The first-run step "What does your business do?" with the industry app sets and All apps](docs/screenshots/first-run-app-set-light.png)
+
+The same step in the dark theme, and later the App set selector at the top of the layout editor, where
+administrators change the set and everyone sees which set is in use:
+
+![The first-run step in the dark theme](docs/screenshots/first-run-app-set.png)
+
+![The layout editor with the App set selector above the app tiles](docs/screenshots/customize-app-set.png)
+
+![The App set selector in the light theme](docs/screenshots/customize-app-set-light.png)
 
 **Each app's key numbers** on the dashboard, below Today:
 
@@ -147,6 +164,8 @@ Every app is also a standalone open-source product. The suite runs their publish
 - **Your own dashboard.** Everyone can put the tiles in the order they like, hide the ones they do not use and
   choose which apps appear under Today. The choices are saved in the dashboard's own small database and follow
   the person to every device. An administrator can make their layout the default for everyone.
+- **Industry app sets.** The organisation's [app set](#industry-app-sets) decides which apps are on by default for
+  everyone. Each person can still turn on an app outside it or hide one inside it.
 - **Apps that work together.** Business Calendar shows the deadlines of the other apps as a layer on the business
   year, Quotation Calculator adds products and prices from Price List Builder to quotations, and Meeting Minutes
   sends action items as tasks to Business Checklists or to an onboarding in Employee Onboarding. The apps ask each
@@ -167,8 +186,8 @@ You need Docker with Compose. Nothing else: no DNS changes and no certificates, 
 
 ```bash
 # Download the installation bundle (jsp-business-suite-vX.Y.Z.tar.gz) of the latest release, then:
-tar xzf jsp-business-suite-v0.6.0.tar.gz && cd jsp-business-suite-v0.6.0
-docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.6 init > .env
+tar xzf jsp-business-suite-v0.7.0.tar.gz && cd jsp-business-suite-v0.7.0
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.7 init > .env
 docker compose up -d
 ```
 
@@ -176,12 +195,13 @@ docker compose up -d
 Keycloak sets up its database.
 
 Open **http://localhost:8480** and sign in as `admin@example.com` with the `SUITE_ADMIN_PASSWORD` from `.env`.
-Keycloak asks you to choose a new password. The dashboard then shows every app.
+Keycloak asks you to choose a new password. The dashboard then asks once what your business does, to show the
+[apps that fit it](#industry-app-sets); **Skip** shows every app.
 
 On Windows PowerShell 5, `>` writes UTF-16, which Docker Compose cannot read. Let `cmd` write the file instead:
 
 ```powershell
-cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.6 init > .env"
+cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.7 init > .env"
 ```
 
 To stop: `docker compose down`. Your data stays in the Docker volumes. To start over from nothing:
@@ -266,7 +286,7 @@ apps.example.com.     A     203.0.113.10
 Then:
 
 ```bash
-docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.6 init \
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.7 init \
   --domain apps.example.com --https --admin-email it@example.com --organization "Example Oy" > .env
 docker compose up -d
 ```
@@ -300,6 +320,37 @@ The realm (clients, roles, groups and the first administrator) is imported from
 [`keycloak/jsp-suite-realm.json`](keycloak/jsp-suite-realm.json) on the first start only. After that, change it
 in the Keycloak console. If you change a client secret in `.env` later, change it in Keycloak too (**Clients →
 (client) → Credentials**).
+
+## Industry app sets
+
+A small business should see the apps that fit its field without hiding a dozen tiles by hand. The first time a
+suite administrator opens the dashboard, it asks **What does your business do?** and offers the sets below. The
+choice can be skipped, which shows every app, and changed later at the top of **Customize**, the layout editor,
+where everyone sees which set is in use.
+
+| Set | Apps |
+| --- | --- |
+| **Office and professional services** (consulting, accounting, IT, agencies) | Meeting Minutes, Office Booking, Contract Reminder, Document Expiry Tracker, Employee Onboarding, Quotation Calculator, Price List Builder, Business Calendar, Expense Calculator, Cashflow Planner, CSV Excel Toolbox |
+| **Construction, installation and trades** | Quotation Calculator, Price List Builder, Contract Reminder, Business Checklists, Document Expiry Tracker, Equipment Checkout, Stock Counter, Business Calendar, Expense Calculator, Cashflow Planner |
+| **Retail and shops** | Stock Counter, Price List Builder, Business Checklists, Handover Log, Business Calendar, Contract Reminder, Employee Onboarding, Expense Calculator, Cashflow Planner, CSV Excel Toolbox |
+| **Restaurants, cafés and accommodation** | Handover Log, Business Checklists, Stock Counter, Document Expiry Tracker, Employee Onboarding, Business Calendar, Contract Reminder, Expense Calculator, Cashflow Planner |
+| **Care, health and wellbeing** (clinics, care homes, beauty and therapy) | Handover Log, Business Checklists, Document Expiry Tracker, Employee Onboarding, Equipment Checkout, Meeting Minutes, Business Calendar, Contract Reminder, Expense Calculator |
+| **Maintenance, manufacturing and logistics** | Handover Log, Business Checklists, Equipment Checkout, Stock Counter, Document Expiry Tracker, Employee Onboarding, Meeting Minutes, Business Calendar, Contract Reminder |
+| **Events, media and rental** | Equipment Checkout, Quotation Calculator, Price List Builder, Business Calendar, Office Booking, Business Checklists, Contract Reminder, Expense Calculator, Cashflow Planner |
+| **All apps** | Every app (the default) |
+
+- **A default, not a lock.** The set decides which apps' tiles, Today items and calendar subscription events are on
+  by default. In **Customize** each person can still show an app outside the set or hide one inside it, and these
+  choices are kept when the set changes. People see only the apps they have a role in, as before.
+- **Nothing breaks.** An app outside the set keeps running and keeps its data, and its integrations with the other
+  apps keep working. Direct links and bookmarks to it work, and turning it back on shows everything again. Example
+  data goes to every app, in the set or not.
+- **Existing installations** have no set, which means all apps: nothing changes on anyone's dashboard after the
+  upgrade. The first administrator who opens the dashboard is asked once.
+- **The export** carries the set to the new installation.
+
+The set only chooses what the dashboard shows. To leave an app out of the installation altogether, see the next
+section.
 
 ## Choosing the apps
 
@@ -335,7 +386,7 @@ suite's folder:
 
 ```bash
 # Appends the missing settings, with fresh client secrets, to .env
-docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.6 env-update < .env >> .env
+docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.7 env-update < .env >> .env
 docker compose pull && docker compose up -d
 # Adds the missing clients and their roles to Keycloak; clients that exist are left as they are
 docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh
@@ -351,7 +402,7 @@ gives `suite-portal` the optional client scope `kc-admin-api`, without which the
 Keycloak's admin API: the page then tells you to run this script.
 
 On Windows PowerShell, run the first command through `cmd`:
-`cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.6 env-update < .env >> .env"`. The script signs in
+`cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.7 env-update < .env >> .env"`. The script signs in
 as Keycloak's own administrator (`KEYCLOAK_ADMIN_USER` and `KEYCLOAK_ADMIN_PASSWORD` in `.env`); if you have
 changed that password in Keycloak, pass the new one with `docker compose exec -e KC_ADMIN_PASSWORD=... keycloak ...`.
 
@@ -363,7 +414,8 @@ dashboard (shown to the suite's administrators) does it.
 
 **What the file contains:** all of the organization's own data in every app (content and its history, shared
 settings such as company details, VAT rates and logos, and the logs that keep reminders from being sent twice), the
-people of Keycloak with their names, email addresses, language, groups and roles, and the dashboard layouts.
+people of Keycloak with their names, email addresses, language, groups and roles, the dashboard layouts and the
+[app set](#industry-app-sets).
 
 **What it does not contain:** passwords, sessions, example data, calendar subscription addresses (people create new
 ones), Keycloak's own settings and Cashflow Planner's plans, which are in each person's browser (they move with the
@@ -386,7 +438,7 @@ the file without the passphrase.
    the file is in use in the new installation and empty. Example data is fine: the import replaces it.
 3. Choose **Import**. People who are not in the new Keycloak are created with a temporary password; people whose
    email address is already there (such as you) are reused and keep their password. Then each app takes its data,
-   and the dashboard layouts follow.
+   and the dashboard layouts and the app set follow.
 4. The result page lists the **temporary passwords once**. Print the page or copy the table and give each person
    their password safely; Keycloak asks for a new one at the first sign-in.
 
@@ -401,7 +453,7 @@ age -d jsp-it-business-suite-2026-12-08.json.gz.age | gunzip > export.json
 ```
 
 `export.json` is one JSON document: each app's data under `apps`, the people under `keycloak` and the layouts
-under `portal`. The [integration contract](docs/integration.md#export-package) describes the format.
+and the app set under `portal`. The [integration contract](docs/integration.md#export-package) describes the format.
 
 ## Dashboard configuration
 
@@ -417,7 +469,7 @@ The dashboard (`ghcr.io/jsp-it/jsp-business-suite`) reads environment variables;
 | `SUITE_LANGUAGE` | `fi` | Default language when the browser does not ask for Finnish or English. |
 | `SUITE_ORGANIZATION` | – | Organization name in the header. |
 | `SUITE_TIME_ZONE` | `Europe/Helsinki` | Time zone that defines "today" for the Today feed and the calendar subscriptions. |
-| `PORTAL_DATABASE_PATH` | `/data/portal.db` | The dashboard's SQLite database: each person's layout, the default layout and the calendar subscriptions. |
+| `PORTAL_DATABASE_PATH` | `/data/portal.db` | The dashboard's SQLite database: each person's layout, the default layout, the app set and the calendar subscriptions. |
 | `SUITE_DOWNLOADS` | `true` | `false` hides the desktop and mobile apps. |
 | `SESSION_IDLE_HOURS`, `SESSION_MAX_HOURS` | `8`, `12` | Dashboard session limits. |
 | `SUMMARY_CACHE_SECONDS` | `30` | How long a person's numbers and Today items are reused. |
@@ -440,7 +492,7 @@ The image also has `suite-portal init` (writes `.env`; `--help` lists its option
   `auth.<domain>/admin/master` at the proxy if you do not need it.
 - **The dashboard** keeps sessions in memory (a restart signs people in again with one redirect), sends a strict
   Content Security Policy and never stores tokens in the browser. Its database holds dashboard layouts, by
-  Keycloak user id and email, and calendar subscriptions; the Today items are fetched when the page opens and kept
+  Keycloak user id and email, the app set and calendar subscriptions; the Today items are fetched when the page opens and kept
   in memory for at most `SUMMARY_CACHE_SECONDS`.
 - **Export and import.** The export file is encrypted with age to a passphrase of at least 12 characters (scrypt)
   and is streamed to the browser: the dashboard never writes it or the passphrase to disk or to the logs. A checked
@@ -470,7 +522,9 @@ standard settings, roles from Keycloak client roles, a summary endpoint for the 
 endpoints for moving installations and a published container image. Then it gets a client in the realm and in
 `keycloak/upgrade.sh`, a service in `compose.yaml`, a block in `Caddyfile` and an entry in
 [`internal/modules`](internal/modules/modules.go). A [browser app](docs/integration.md#browser-apps), which keeps its
-data in the browser, needs only the service, the `Caddyfile` block and the entry.
+data in the browser, needs only the service, the `Caddyfile` block and the entry. In the same change the
+[industry app sets](#industry-app-sets) are rebuilt: the new app goes into the sets of the fields it fits, in
+[`internal/modules/sets.go`](internal/modules/sets.go), or into a new set for a new field.
 
 ## Development
 
@@ -478,7 +532,7 @@ data in the browser, needs only the service, the `Caddyfile` block and the entry
 go test ./...                      # unit tests
 go run ./scripts/checklicenses     # dependency licences
 go run ./cmd/suite-portal init --port 8480 > .env
-docker build -t ghcr.io/jsp-it/jsp-business-suite:0.6 .
+docker build -t ghcr.io/jsp-it/jsp-business-suite:0.7 .
 docker compose up -d proxy keycloak portal
 python3 scripts/e2e_signin.py -- http://localhost:8480 admin@example.com '<SUITE_ADMIN_PASSWORD>' '<new password>'
 ```
