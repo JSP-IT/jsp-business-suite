@@ -91,6 +91,46 @@ type Portal struct {
 	// AppSet is the id of the organisation's industry app set, if one was chosen ("all" when the first-run step was
 	// skipped). Packages of suite 0.6 and earlier have none.
 	AppSet string `json:"appSet,omitempty"`
+	// Messages are the administrators' messages, with the people who dismissed each. Packages of suite versions
+	// before messages have none.
+	Messages []Message `json:"messages,omitempty"`
+	// Notifications are each person's notification settings and read and dismissed marks. The notifications
+	// themselves are not exported: the apps make them again from their own data.
+	Notifications []NotificationPerson `json:"notifications,omitempty"`
+}
+
+// Message is an administrators' message under the dashboard's top bar and in the apps' suite bars.
+type Message struct {
+	// Severity is info or warning.
+	Severity string `json:"severity"`
+	// Text is the message by language: fi and en.
+	Text      map[string]string `json:"text"`
+	Link      string            `json:"link,omitempty"`
+	Starts    time.Time         `json:"starts"`
+	Ends      time.Time         `json:"ends"`
+	CreatedBy string            `json:"createdBy,omitempty"`
+	CreatedAt time.Time         `json:"createdAt"`
+	// DismissedBy are the email addresses of the people who dismissed the message.
+	DismissedBy []string `json:"dismissedBy,omitempty"`
+}
+
+// NotificationPerson is one person's notification data, by their email address.
+type NotificationPerson struct {
+	Email string `json:"email"`
+	// Settings are the apps and kinds the person turned off: {"appsOff": [...], "kindsOff": {"app": [...]}}, with
+	// the dashboard's app ids.
+	Settings json.RawMessage    `json:"settings,omitempty"`
+	Marks    []NotificationMark `json:"marks,omitempty"`
+}
+
+// NotificationMark tells that a person read or dismissed one notification of an app (by the dashboard's app id).
+type NotificationMark struct {
+	App  string    `json:"app"`
+	ID   string    `json:"id"`
+	Time time.Time `json:"time"`
+	// Read and Dismissed are when; a dismissed notification is also read.
+	Read      time.Time  `json:"read"`
+	Dismissed *time.Time `json:"dismissed,omitempty"`
 }
 
 // Layout is one person's dashboard layout, by their email address.

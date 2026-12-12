@@ -21,6 +21,7 @@ import (
 	"github.com/JSP-IT/jsp-business-suite/internal/i18n"
 	"github.com/JSP-IT/jsp-business-suite/internal/layout"
 	"github.com/JSP-IT/jsp-business-suite/internal/modules"
+	"github.com/JSP-IT/jsp-business-suite/internal/notify"
 	"github.com/JSP-IT/jsp-business-suite/internal/store"
 	"github.com/JSP-IT/jsp-business-suite/internal/transfer"
 )
@@ -494,6 +495,174 @@ func (s *Server) exportPortal(ctx context.Context, emails map[string]string) (tr
 	case !errors.Is(err, store.ErrNotFound):
 		return out, err
 	}
+	if out.Messages, err = s.exportMessages(ctx, emails); err != nil {
+		return out, err
+	}
+	if out.Notifications, err = s.exportNotifications(ctx, emails); err != nil {
+		return out, err
+	}
+	return out, nil
+}
+
+// maxImportedMarks bounds the notification marks of one person that an import restores.
+const maxImportedMarks = 5000
+
+// importMessages replaces the administrators' messages with the package's, when it has some, and restores who
+// dismissed them. A message that does not pass the form's checks is left out. It returns the number of messages.
+func (s *Server) importMessages(ctx context.Context, in []transfer.Message, subjects map[string]string) int {
+	if len(in) == 0 {
+		return 0
+	}
+	var msgs []store.Message
+	var dismissals [][]store.Dismissal
+	for _, pm := range in {
+		m := store.Message{Severity: "info", TextFI: shortText(oneLine(pm.Text["fi"]), maxMessageText),
+			TextEN: shortText(oneLine(pm.Text["en"]), maxMessageText), Starts: pm.Starts, Ends: pm.Ends,
+			CreatedBy: shortText(oneLine(pm.CreatedBy), 200), CreatedAt: pm.CreatedAt}
+		if pm.Severity == "warning" {
+			m.Severity = "warning"
+		}
+		if validLink(pm.Link) {
+			m.Link = pm.Link
+		}
+		if m.TextFI == "" && m.TextEN == "" || m.Starts.IsZero() || !m.Ends.After(m.Starts) {
+			s.log.Warn("import: a message was left out: it has no text or no valid time window")
+			continue
+		}
+		var ds []store.Dismissal
+		for _, email := range pm.DismissedBy {
+			if subject := subjects[strings.ToLower(email)]; subject != "" {
+				ds = append(ds, store.Dismissal{Subject: subject, Email: email})
+			}
+		}
+		msgs, dismissals = append(msgs, m), append(dismissals, ds)
+	}
+	if err := s.store.ReplaceMessages(ctx, msgs, dismissals); err != nil {
+		s.log.Error("import: saving the messages failed", "err", err)
+		return 0
+	}
+	return len(msgs)
+}
+
+// importNotifications restores each person's notification settings and marks, for the people who are now in
+// Keycloak. It returns the number of people.
+func (s *Server) importNotifications(ctx context.Context, in []transfer.NotificationPerson, subjects map[string]string) int {
+	n := 0
+	for _, np := range in {
+		subject := subjects[strings.ToLower(np.Email)]
+		if subject == "" {
+			continue
+		}
+		p := store.NotificationPerson{Subject: subject, Email: np.Email}
+		if prefs := notify.ParsePrefs(np.Settings).Known(knownIDs()); len(np.Settings) > 0 && !prefs.IsZero() {
+			p.Prefs = prefs.JSON()
+		}
+		for _, tm := range np.Marks {
+			if len(p.Marks) >= maxImportedMarks {
+				break
+			}
+			if !slices.Contains(knownIDs(), tm.App) || !notify.ValidID(tm.ID) || tm.Time.IsZero() {
+				continue
+			}
+			mk := store.NotificationMark{Module: tm.App, ItemID: tm.ID, ItemTime: tm.Time.UTC().Truncate(time.Second),
+				ReadAt: tm.Read.UTC().Truncate(time.Second)}
+			if tm.Dismissed != nil && !tm.Dismissed.IsZero() {
+				mk.DismissedAt = tm.Dismissed.UTC().Truncate(time.Second)
+			}
+			if mk.ReadAt.IsZero() {
+				mk.ReadAt = mk.DismissedAt
+			}
+			if mk.ReadAt.IsZero() {
+				continue
+			}
+			p.Marks = append(p.Marks, mk)
+		}
+		if p.Prefs == nil && len(p.Marks) == 0 {
+			continue
+		}
+		if err := s.store.ReplaceNotificationPerson(ctx, p); err != nil {
+			s.log.Error("import: saving notification settings failed", "err", err)
+			continue
+		}
+		n++
+	}
+	return n
+}
+
+// emailOf is a person's email address: from Keycloak, else the one saved with their data.
+func emailOf(emails map[string]string, subject, saved string) string {
+	if email := emails[subject]; email != "" {
+		return email
+	}
+	return saved
+}
+
+// exportMessages gathers the administrators' messages, with the people who dismissed each.
+func (s *Server) exportMessages(ctx context.Context, emails map[string]string) ([]transfer.Message, error) {
+	msgs, err := s.store.Messages(ctx)
+	if err != nil {
+		return nil, err
+	}
+	dismissals, err := s.store.Dismissals(ctx)
+	if err != nil {
+		return nil, err
+	}
+	by := map[int64][]string{}
+	for _, d := range dismissals {
+		if email := emailOf(emails, d.Subject, d.Email); email != "" {
+			by[d.MessageID] = append(by[d.MessageID], email)
+		}
+	}
+	var out []transfer.Message
+	for _, m := range msgs {
+		pm := transfer.Message{Severity: m.Severity, Text: map[string]string{}, Link: m.Link, Starts: m.Starts.UTC(), Ends: m.Ends.UTC(),
+			CreatedBy: m.CreatedBy, CreatedAt: m.CreatedAt.UTC(), DismissedBy: by[m.ID]}
+		if m.TextFI != "" {
+			pm.Text["fi"] = m.TextFI
+		}
+		if m.TextEN != "" {
+			pm.Text["en"] = m.TextEN
+		}
+		out = append(out, pm)
+	}
+	return out, nil
+}
+
+// exportNotifications gathers each person's notification settings and marks by their email address.
+func (s *Server) exportNotifications(ctx context.Context, emails map[string]string) ([]transfer.NotificationPerson, error) {
+	people, err := s.store.NotificationPeople(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var out []transfer.NotificationPerson
+	seen := map[string]bool{}
+	for _, p := range people {
+		email := emailOf(emails, p.Subject, p.Email)
+		key := strings.ToLower(email)
+		if email == "" || seen[key] {
+			continue
+		}
+		seen[key] = true
+		np := transfer.NotificationPerson{Email: email}
+		if prefs := notify.ParsePrefs(p.Prefs).Known(knownIDs()); len(p.Prefs) > 0 && !prefs.IsZero() {
+			np.Settings = prefs.JSON()
+		}
+		for _, mk := range p.Marks {
+			tm := transfer.NotificationMark{App: mk.Module, ID: mk.ItemID, Time: mk.ItemTime.UTC(), Read: mk.ReadAt.UTC()}
+			if !mk.DismissedAt.IsZero() {
+				d := mk.DismissedAt.UTC()
+				tm.Dismissed = &d
+			}
+			np.Marks = append(np.Marks, tm)
+		}
+		if np.Settings == nil && len(np.Marks) == 0 {
+			continue
+		}
+		out = append(out, np)
+	}
+	slices.SortFunc(out, func(a, b transfer.NotificationPerson) int {
+		return strings.Compare(strings.ToLower(a.Email), strings.ToLower(b.Email))
+	})
 	return out, nil
 }
 
@@ -518,6 +687,8 @@ type checkView struct {
 	Layouts                int
 	AppSet                 string // the name of the package's app set, if it has one
 	CanImport              bool
+	Messages               int
+	Notifications          int // people with notification settings or marks
 }
 
 // moduleOf names an app of the package: an enabled one, else one the suite knows, else by its id.
@@ -629,6 +800,7 @@ func (s *Server) importCheck(ctx context.Context, sess *auth.Session, p *transfe
 		}
 	}
 	v.Layouts = len(p.Portal.Layouts)
+	v.Messages, v.Notifications = len(p.Portal.Messages), len(p.Portal.Notifications)
 	if set, ok := modules.SetByID(p.Portal.AppSet); ok {
 		v.AppSet = set.Name.In(lang)
 	}
@@ -858,6 +1030,10 @@ func (s *Server) transferImport(w http.ResponseWriter, r *http.Request) {
 	} else if p.Portal.AppSet != "" {
 		s.log.Warn("import: the package's app set is not known to this suite; it was left out", "set", p.Portal.AppSet)
 	}
+	// The administrators' messages, when the package has some, and each person's notification settings and marks.
+	data["Messages"] = s.importMessages(ctx, p.Portal.Messages, subjects)
+	data["Notifications"] = s.importNotifications(ctx, p.Portal.Notifications, subjects)
+	s.noticeCache.forget("")
 	s.calendars.forgetAll()
 	// Every person's numbers and day may have changed.
 	s.cache.Forget("")

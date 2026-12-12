@@ -19,10 +19,34 @@
     </a>
     <nav class="top-nav" aria-label="{{t .Lang "nav.language"}}">
       {{if eq .Lang "fi"}}<a href="/language?lang=en&amp;next={{.Path}}" lang="en" hreflang="en">{{t .Lang "nav.language.en"}}</a>{{else}}<a href="/language?lang=fi&amp;next={{.Path}}" lang="fi" hreflang="fi">{{t .Lang "nav.language.fi"}}</a>{{end}}
-      {{with .Session}}<form method="post" action="/auth/logout"><input type="hidden" name="csrf" value="{{.CSRF}}"><button type="submit" class="link">{{t $.Lang "nav.signout"}}</button></form>{{end}}
+      {{with .Session}}
+      <a class="bell" href="/notifications"{{if $.OnNotifications}} aria-current="page"{{end}}>
+        <svg class="bell-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Zm-2 1H7v-6a5 5 0 0 1 10 0v6Z"/></svg>
+        <span class="visually-hidden">{{t $.Lang "notify.bell"}}</span>
+        <span class="bell-count" data-bell-count="/notifications/count"{{if not $.Unread}} hidden{{end}}><span data-n>{{if $.Unread}}{{$.Unread}}{{end}}</span><span class="visually-hidden"> {{t $.Lang "notify.unread"}}</span></span>
+      </a>
+      <span class="visually-hidden" aria-live="polite" data-bell-status></span>
+      <form method="post" action="/auth/logout"><input type="hidden" name="csrf" value="{{.CSRF}}"><button type="submit" class="link">{{t $.Lang "nav.signout"}}</button></form>
+      {{end}}
     </nav>
   </div>
 </header>
+{{with .Banners}}
+<div class="banners" role="region" aria-label="{{t $.Lang "message.label"}}">
+  {{range .}}
+  <div class="banner banner-{{.Severity}}">
+    <div class="wrap banner-row">
+      <p id="banner-{{.ID}}"><strong>{{t $.Lang (print "message.severity." .Severity)}}:</strong> {{.Text}}{{with .Link}} <a href="{{.}}">{{t $.Lang "message.more"}}</a>{{end}}</p>
+      <form method="post" action="/messages/{{.ID}}/dismiss" data-dismiss>
+        <input type="hidden" name="csrf" value="{{$.Session.CSRF}}">
+        <input type="hidden" name="next" value="{{$.Here}}">
+        <button type="submit" class="button small secondary" aria-describedby="banner-{{.ID}}">{{t $.Lang "message.dismiss"}}</button>
+      </form>
+    </div>
+  </div>
+  {{end}}
+</div>
+{{end}}
 <main id="main" class="wrap" tabindex="-1">
 {{template "content" .}}
 </main>

@@ -44,7 +44,7 @@ The names are the same in every app, whatever its framework.
 | `OIDC_CLIENT_SECRET`, `OIDC_CLIENT_SECRET_FILE` | Client secret (confidential client), or a file that holds it. |
 | `OIDC_PROVIDER_NAME` | Optional name on the sign-in button, e.g. `JSP-IT Business Suite`. Default: a translated "single sign-on". |
 | `AUTH_LOCAL_LOGIN` | `true` (default) or `false`. With `false`, and single sign-on on, the app has no password sign-in, no first-run setup page and no password management: people are managed in Keycloak. An app that has no password sign-in at all ignores it. |
-| `SUITE_URL` | Optional URL of the suite dashboard. When set, the app shows a link back to it. |
+| `SUITE_URL` | Optional URL of the suite dashboard. When set, the app shows a link back to it, and with single sign-on its [suite bar](#suite-bar) (the bell and the administrators' messages). |
 
 Each app also has a setting for its own public base URL (its existing one, such as `APP_URL` or `BASE_URL`). The
 redirect URIs are built from it:
@@ -274,6 +274,161 @@ the person adds to Outlook, Google Calendar or Apple Calendar:
 - The dashboard treats the answer as untrusted and leaves out an item with a bad `id`, a `kind` other than
   `agenda`, a missing `time`, an empty or too long `title` or `detail`, or an `end` before `time`.
 
+## Notifications endpoint
+
+The dashboard's bell and notification panel show what each app wants a person to know: a task given to them, a
+deadline that is near, something another person did that needs their answer. Like the feed, the dashboard asks the
+apps (a pull model) with the person's own access token, and the app decides what the person may see. The endpoint is
+optional: an app without it (404 or 405, an app version that does not offer it) adds nothing to the bell, and
+nothing says so.
+
+```
+GET /api/suite/notifications?since=2026-11-12T08:00:00Z
+Authorization: Bearer <access token>
+Accept-Language: fi
+```
+
+- Authentication, the person, roles, errors (401, 403, 404 when single sign-on is off), `Cache-Control: no-store`
+  and `Accept-Language` work as for the [summary endpoint](#summary-endpoint).
+- `since` (RFC 3339) is the oldest time the dashboard wants; it asks for the last 30 days. Without it the app uses
+  30 days back. An invalid value gives 400.
+- A notification is personal: something the person must do or know, never everything that happens in the app.
+  The app uses the data it already has (a responsible person, an assignee, a due date, a stored time of a change);
+  a kind that would need new data is left out until the app has it. The notifications respect the person's
+  permissions like the app's own pages.
+- The app does not keep track of what the person has read: the dashboard keeps the read and dismissed marks.
+
+Response:
+
+```json
+{
+  "contract": 1,
+  "app": "handover-log",
+  "kinds": [
+    { "id": "handover_to_acknowledge", "label": "Handovers to acknowledge" },
+    { "id": "follow_up_assigned", "label": "Follow-ups given to you" }
+  ],
+  "items": [
+    {
+      "id": "handover:41",
+      "kind": "handover_to_acknowledge",
+      "severity": "warning",
+      "title": "Evening shift handover waits for your acknowledgement",
+      "detail": "Ward 2",
+      "time": "2026-12-11T21:05:00+02:00",
+      "url": "https://handovers.example.com/handovers/41"
+    }
+  ]
+}
+```
+
+- `kinds`: every kind the app can send to this person, with a translated `label` (at most 80 characters), so that
+  the person can turn kinds off in the dashboard's settings even before one has arrived. At most 30.
+- At most 100 items, newest first; the dashboard keeps the 100 newest.
+- `id`: stable and unique in the app's answer, `^[a-z0-9_.:-]{1,80}$`. The same thing keeps its `id` while it is
+  the same notification: the dashboard keeps the person's read and dismissed marks by `id`.
+- `kind`: one of `kinds`, `^[a-z0-9_]{1,40}$`.
+- `severity`: `info`, `warning` (needs attention soon) or `danger` (late or urgent). Anything else is read as
+  `info`.
+- `time`: RFC 3339 with an offset, when the notification arose (the change, the assignment, the day the reminder
+  became due), at most now. A notification whose `time` changes later is new again: if the app updates the same
+  `id` with a later `time`, the person sees it as unread even after reading or dismissing it. Keep `time` the same
+  while nothing new has happened.
+- `title`: translated plain text, at most 160 characters. `detail` (optional): translated plain text, at most 200
+  characters.
+- `url` (optional): absolute URL of the item's page in the app, built from the app's public base URL. The
+  dashboard opens it through the app's single sign-on.
+
+What the dashboard does:
+
+- It asks every app the person has a role in, and has not turned off in their notification settings, at the same
+  time, waiting 4 seconds per app. Notifications are the person's own: the organisation's industry app set does not
+  limit them. A complete answer is kept for `SUMMARY_CACHE_SECONDS` per person; one app that does not answer is
+  named on the panel and asked again next time.
+- The answer is untrusted: an item with a bad `id` or `kind`, an empty `title`, a missing time, a time before
+  `since` or in the future is left out, texts are shortened and a `url` outside the app's public base URL is dropped.
+- The person's marks are in the dashboard's database: read (opened, marked read or all marked read) and dismissed
+  (gone from the panel until its `time` changes). Marks are kept for 90 days after the notification's time.
+- The bell in the top bar shows the number of unread notifications; the panel (`GET /notifications`) lists them,
+  newest first, with mark read, dismiss and mark all read. The settings page (`/notifications/settings`) turns off
+  apps and kinds per person.
+- No email digest: each app keeps sending its own emails as before.
+
+Possible later: an app could push a notification at once to a webhook of the dashboard instead of waiting for the
+next pull. The dashboard has no such receiver yet; the pull above is the contract.
+
+## Suite bar
+
+An app shows a few things from the dashboard at the top of its pages when `SUITE_URL` is set: the link back to the
+dashboard (already there), a bell with the person's number of unread notifications that opens the dashboard's
+notification panel, and the administrators' messages as a banner. The dashboard has one small endpoint for this.
+
+```
+GET <SUITE_URL>/api/suite-bar
+Authorization: Bearer <access token>
+Accept-Language: fi
+```
+
+- The token is the person's own access token in the app. Its `aud` contains `suite-portal` because the person has
+  a role in the dashboard (Keycloak's `roles` client scope), so the dashboard accepts it. The dashboard checks the
+  signature, issuer, expiry, audience and that it is an access token, and asks the other apps for the person's
+  notifications with the same token.
+- Errors in the interoperability standard's form, `{"error": "...", "message": "..."}`: 401 (`unauthorized` without
+  a token, `invalid_token` with `WWW-Authenticate: Bearer` for a token it does not accept), 403 `forbidden` without a
+  role in the dashboard, 503 `unavailable` when the sign-in service cannot be reached.
+- CORS: the dashboard answers a browser only from the suite's own app addresses (the configured public URLs of the
+  server apps), with `Access-Control-Allow-Origin` set to that address, methods `GET, POST` and headers
+  `Authorization, Accept-Language`. Cookies are never used. `Cache-Control: no-store`.
+
+Response:
+
+```json
+{
+  "contract": 1,
+  "unread": 3,
+  "unreadText": "3 unread",
+  "complete": true,
+  "panelUrl": "https://apps.example.com/notifications",
+  "messages": [
+    {
+      "id": 7,
+      "severity": "warning",
+      "text": "Service break on Saturday from 8 to 10.",
+      "link": "https://status.example.com/",
+      "ends": "2026-12-13T08:00:00Z"
+    }
+  ]
+}
+```
+
+- `unread`: the number of unread notifications after the person's settings; `unreadText` the same in words for
+  screen readers. `complete` is `false` when an app did not answer, so the number may be too small.
+- `panelUrl`: the dashboard's notification panel, where the bell leads.
+- `messages`: the administrators' messages shown now that the person has not dismissed, warnings first, in the
+  language of `Accept-Language` (the other language when the message has only one). `severity` is `info` or
+  `warning`; `link` is an `http` or `https` address or `null`.
+- `POST <SUITE_URL>/api/suite-bar/messages/<id>/dismiss` with the same token dismisses a message for the person,
+  also on the dashboard and in the other apps: 204, or 404 `not_found` for an unknown message.
+
+What each app adds to its suite bar:
+
+- **Bell with the count.** A link to `panelUrl` (until the answer has come, `<SUITE_URL>/notifications`) with a
+  bell icon, the visible text or `aria-label` "Notifications" (translated), and the number as a badge when it is not
+  zero. The badge's words come from `unreadText`, so that a screen reader hears "3 unread"; a visually hidden
+  `aria-live="polite"` region tells only when the number grows while the page is open.
+- **Banner.** Each message as a banner directly under the app's top bar: `info` and `warning` styled like the
+  app's own notices, the severity in words (not only colour), the `text` escaped, a "Read more" link when `link` is
+  set, and a "Dismiss" button that sends the dismissal and removes the banner, moving focus to the page's main
+  content. Both themes meet WCAG AA.
+- **Link to the panel.** The bell is that link; nothing else is needed.
+- **How to load.** An app whose pages are made on the server may call the endpoint from its server with the
+  person's stored access token (see [Calls between apps](#calls-between-apps)), or let the page's script call it
+  from the browser with a token it already has. An app whose pages are drawn in the browser asks its own server,
+  which calls the dashboard with the person's token; the browser never gets the token. Load the bar after the page
+  has appeared, wait at most 3 seconds, refresh the count every few minutes at most, and on any error or without a
+  token show only the link back to the dashboard. The dashboard being down never breaks the app's page.
+- Without `SUITE_URL`, or without single sign-on, there is no bell and no banner, and the app works alone.
+
 ## Example data endpoint
 
 The suite's administrator can fill every app with example data, and remove it again, from one page of the
@@ -460,8 +615,8 @@ as a restored backup is checked.
 - **Import:** first the people into Keycloak (see the [package](#export-package)), then each app that was not yet
   imported from this file, one at a time, with `exportId`, the app's document and `urlRewrites`. At the first error
   it stops and reports which apps were imported, which failed and why, and which were not tried. Importing the same
-  file again continues: imported apps are skipped and existing people are reused. Last, the dashboard's own layouts
-  and app set.
+  file again continues: imported apps are skipped and existing people are reused. Last, the dashboard's own layouts,
+  app set, messages and notification settings.
 
 ### Export package
 
@@ -497,7 +652,20 @@ age -d jsp-it-business-suite-2026-12-08.json.gz.age | gunzip > export.json
   "portal": {
     "layouts": [ { "email": "maija@example.com", "layout": { "hidden": ["quotes"], "shown": ["stock"] } } ],
     "defaultLayout": { "feedOff": ["booking"] },
-    "appSet": "retail"
+    "appSet": "retail",
+    "messages": [
+      {
+        "severity": "warning", "text": { "fi": "Huoltokatko lauantaina.", "en": "Service break on Saturday." },
+        "link": "https://status.example.com/", "starts": "2026-12-12T06:00:00Z", "ends": "2026-12-12T10:00:00Z",
+        "createdBy": "maija@example.com", "createdAt": "2026-12-08T09:00:00Z", "dismissedBy": ["pekka@example.com"]
+      }
+    ],
+    "notifications": [
+      {
+        "email": "maija@example.com", "settings": { "appsOff": ["quotes"], "kindsOff": { "handovers": ["follow_up_due"] } },
+        "marks": [ { "app": "handovers", "id": "handover:41", "time": "2026-12-07T19:05:00Z", "read": "2026-12-07T19:30:00Z" } ]
+      }
+    ]
   },
   "apps": { "contract-reminder": { "...": "the app's export document" } },
   "counts": { "contract-reminder": { "contracts": 18, "partners": 9 } }
@@ -514,6 +682,15 @@ age -d jsp-it-business-suite-2026-12-08.json.gz.age | gunzip > export.json
   suite 0.6 and earlier, which then leaves the set of the new installation as it is). A set the reading suite does
   not know is left out. In a layout, `hidden` are tiles the person hid and `shown` apps outside the app set that the
   person turned on. Calendar subscription addresses are secrets and are not exported: people create new ones.
+- `portal.messages` (missing in packages of suite versions before messages): the administrators' messages with their texts by
+  language, time window and the email addresses of the people who dismissed each. A package with messages replaces
+  the messages of the new installation; one without leaves them as they are. A message without text or with an
+  invalid time window is left out, and a link that is not `http` or `https` is dropped.
+- `portal.notifications` (likewise optional): per person, by email address, the notification `settings` (the module
+  ids of the apps and the kinds per app that the person turned off) and the read and dismissed `marks` (app module
+  id, the app's notification `id` and `time`, when read and, if so, when dismissed). The notifications themselves
+  are not exported: the apps make them again from their own data, and the marks then still apply. Data of people
+  who are not in the realm after the import is left out.
 - On import, a person whose email address is already in the realm is left as they are (their password is not
   touched; missing groups are added). Others are created with the same username (the email address if the username
   is taken), names, `enabled` as exported, a verified email, the `locale`, their groups and roles, and a random
@@ -1061,6 +1238,12 @@ Each app tests at least:
   all-day items at the start of the day in `tz`, activity never in the future, and nothing the person cannot
   open in the app),
 - the agenda endpoint (as the feed endpoint, plus 400 for a missing, reversed or too long range),
+- the notifications endpoint, if the app has it (as the summary endpoint, plus 400 for a bad `since`, only the
+  person's own notifications, nothing before `since` or in the future, stable `id`s, a later `time` when the same
+  thing needs attention again, and every `kind` of the items listed in `kinds`),
+- the suite bar, if the app has it: no bell or banner without `SUITE_URL` or single sign-on, the page works when the
+  dashboard is down or slow, texts escaped, and the bell's count and the banners readable in both themes and with a
+  screen reader,
 - the example data endpoint (403 for `POST` and `DELETE` without `admin`, adding twice replaces the set,
   removing keeps the organization's own data, and nothing is sent about example data),
 - the export and import endpoints: a round trip (fill the app with varied own data, export, import into an empty
@@ -1081,4 +1264,6 @@ Each app tests at least:
 
 The suite's own check, `scripts/e2e_signin.py`, signs in to every app from the dashboard's link and by opening a
 deep page of the app directly, and checks that every app answers the Today feed. It skips the administrator's first-run step if it is shown, and
-checks that an app set leaves the apps outside it off the dashboard and that the earlier set brings them back.
+checks that an app set leaves the apps outside it off the dashboard and that the earlier set brings them back. It
+also checks the bell's count, the notification panel and that the suite bar endpoint asks for a token, and an
+administrator's message is written, shown under the top bar, dismissed and deleted.

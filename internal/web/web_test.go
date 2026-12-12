@@ -133,6 +133,23 @@ func (f *fakeOIDC) LogoutURL(_ context.Context, idToken, post string) string {
 	return "https://auth.example.test/logout?id_token_hint=" + idToken + "&post_logout_redirect_uri=" + url.QueryEscape(post)
 }
 
+// barToken is the access token that an app's suite bar sends in the tests; it belongs to the signed-in person.
+const barToken = "bar-token"
+
+func (f *fakeOIDC) VerifyAccess(_ context.Context, raw string) (*auth.Tokens, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.down {
+		return nil, auth.ErrNoProvider
+	}
+	if raw != barToken {
+		return nil, auth.ErrInvalidToken
+	}
+	t := *f.tokens
+	t.AccessToken, t.RefreshToken, t.IDToken = raw, "", ""
+	return &t, nil
+}
+
 // fakeSummaries answers per base URL.
 type fakeSummaries struct {
 	calls int

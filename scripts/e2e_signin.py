@@ -5,7 +5,8 @@ Usage: e2e_signin.py [--app ID ...] [--language LANG] -- PORTAL_URL EMAIL PASSWO
 
 Signs in with EMAIL and PASSWORD (Keycloak asks a new password at the first sign-in; NEW_PASSWORD is then set),
 skips the administrator's first-run step (the app set) if it is shown, checks the dashboard and each tile's numbers,
-the layout editor and the app set, and with --app signs in to that app with the same Keycloak session,
+the layout editor and the app set, the notifications and the administrators' messages, and with --app signs in to
+that app with the same Keycloak session,
 from the dashboard's link and by opening a deep page of the app directly.
 Host names under localhost resolve to this computer, as in browsers. Standard library only.
 """
@@ -190,6 +191,43 @@ def check_app_set(b, portal):
     print(f"  app set Retail and shops shows {len(after)} of {len(before)} tiles; {current.group(1)} restored")
 
 
+def check_notifications_and_messages(b, portal):
+    """The bell's count and the notification panel answer, the suite bar endpoint asks for a token, and an
+    administrator's message is shown under the top bar until it is dismissed."""
+    status, headers, raw = b.request(portal + "/notifications/count")
+    if status != 200 or "unread" not in json.loads(raw):
+        fail(f"the bell's count did not answer (status {status})", raw)
+    status, _, page = b.request(portal + "/notifications")
+    if status != 200 or 'data-bell-count="/notifications/count"' not in page:
+        fail(f"the notification panel did not open (status {status})", page)
+    print(f"  notifications: {json.loads(raw)['unread']} unread")
+    status, headers, raw = b.request(portal + "/api/suite-bar")
+    if status != 401 or not (headers.get("WWW-Authenticate") or "").startswith("Bearer"):
+        fail(f"the suite bar endpoint answered without a token (status {status})", raw)
+    status, _, page = b.request(portal + "/messages")
+    if status == 403:
+        print("  not an administrator: no message is written")
+        return
+    csrf = csrf_of(page)
+    starts = re.search(r'name="starts" value="([^"]+)"', page)
+    ends = re.search(r'name="ends" value="([^"]+)"', page)
+    if status != 200 or not csrf or not starts or not ends:
+        fail(f"the messages page did not open (status {status})", page)
+    marker = "E2E check message"
+    b.follow(portal + "/messages", {"csrf": csrf, "action": "save", "severity": "info", "text_en": marker, "text_fi": marker,
+                                    "starts": starts.group(1), "ends": ends.group(1)})
+    _, _, home = b.request(portal + "/")
+    dismiss = re.search(r'action="/messages/(\d+)/dismiss"', home)
+    if marker not in home or not dismiss:
+        fail("a new message is not shown under the top bar", home)
+    b.follow(portal + f"/messages/{dismiss.group(1)}/dismiss", {"csrf": csrf, "next": "/"})
+    _, _, home = b.request(portal + "/")
+    if marker in home:
+        fail("a dismissed message is still shown", home)
+    b.follow(portal + "/messages", {"csrf": csrf, "action": "delete", "id": dismiss.group(1)})
+    print("  a message is shown under the top bar, dismissed and deleted")
+
+
 def text(body):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", body)).strip()
 
@@ -248,6 +286,7 @@ def main():
     print("  a stale sign-in starts again")
     check_feed_and_layout(b, portal, a.app)
     check_app_set(b, portal)
+    check_notifications_and_messages(b, portal)
     for app in a.app:
         base = portal.replace("://", f"://{app}.", 1)
         # Open the app the way a person does: the tile's link on the dashboard.

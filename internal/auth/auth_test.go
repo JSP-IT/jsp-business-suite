@@ -229,7 +229,55 @@ func TestProvider(t *testing.T) {
 	if _, err := down.AuthCodeURL(ctx, "s", "n", "v"); !errors.Is(err, ErrNoProvider) {
 		t.Errorf("unreachable provider: %v", err)
 	}
+	if _, err := down.VerifyAccess(ctx, "x"); !errors.Is(err, ErrNoProvider) {
+		t.Errorf("verifying without a provider: %v", err)
+	}
 	if down.LogoutURL(ctx, "i", "p") != "" {
 		t.Error("logout URL without a provider")
+	}
+}
+
+// An app's suite bar sends the person's own access token, which the app got for itself.
+func TestVerifyAccess(t *testing.T) {
+	p := newProvider(t)
+	prov := &Provider{Issuer: p.URL, ClientID: "suite-portal", ClientSecret: "s"}
+	ctx := context.Background()
+	good := map[string]any{"sub": "s1", "typ": "Bearer", "azp": "equipment-checkout", "aud": []string{"equipment-checkout", "suite-portal"},
+		"email": "a@example.com", "name": "Anna Example", "resource_access": map[string]any{"suite-portal": map[string]any{"roles": []string{"user"}}}}
+	tok, err := prov.VerifyAccess(ctx, p.sign(t, good))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tok.Subject != "s1" || tok.Email != "a@example.com" || tok.Name != "Anna Example" || !tok.HasRoleNamed("suite-portal", "user") ||
+		tok.AccessToken == "" || tok.Expiry.IsZero() {
+		t.Errorf("tokens %+v", tok)
+	}
+	with := func(k string, v any) map[string]any {
+		c := map[string]any{}
+		for kk, vv := range good {
+			c[kk] = vv
+		}
+		c[k] = v
+		return c
+	}
+	for name, claims := range map[string]map[string]any{
+		"another audience": with("aud", []string{"equipment-checkout"}),
+		"an ID token":      with("typ", "ID"),
+		"expired":          with("exp", time.Now().Add(-time.Minute).Unix()),
+		"another issuer":   with("iss", "https://other.example.com/realms/x"),
+		"no subject":       with("sub", ""),
+	} {
+		if _, err := prov.VerifyAccess(ctx, p.sign(t, claims)); !errors.Is(err, ErrInvalidToken) {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	if _, err := prov.VerifyAccess(ctx, "not-a-token"); !errors.Is(err, ErrInvalidToken) {
+		t.Errorf("garbage: %v", err)
+	}
+	// A token signed with another key.
+	other := newProvider(t)
+	other.URL = p.URL
+	if _, err := prov.VerifyAccess(ctx, other.sign(t, good)); !errors.Is(err, ErrInvalidToken) {
+		t.Errorf("another key: %v", err)
 	}
 }

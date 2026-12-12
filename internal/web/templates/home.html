@@ -9,6 +9,7 @@
     <a class="button secondary" href="/calendar">{{t .Lang "home.calendar"}}</a>
     {{if .IsAdmin}}<a class="button secondary" href="/demo">{{t .Lang "home.demo"}}</a>{{end}}
     {{if .IsAdmin}}<a class="button secondary" href="/transfer">{{t .Lang "home.transfer"}}</a>{{end}}
+    {{if .IsAdmin}}<a class="button secondary" href="/messages">{{t .Lang "home.messages"}}</a>{{end}}
     {{if and .IsAdmin .UsersURL}}<a class="button secondary" href="{{.UsersURL}}">{{t .Lang "nav.manage_users"}}</a>{{end}}
   </div>
 </div>

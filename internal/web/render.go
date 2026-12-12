@@ -8,11 +8,12 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/JSP-IT/jsp-business-suite/internal/auth"
 	"github.com/JSP-IT/jsp-business-suite/internal/i18n"
 )
 
 var pageNames = []string{"welcome", "home", "error", "customize", "setup", "today", "demo", "calendar", "transfer", "transfer_check",
-	"transfer_result"}
+	"transfer_result", "notifications", "notify_settings", "messages"}
 
 func (s *Server) parseTemplates() error {
 	funcs := template.FuncMap{
@@ -74,6 +75,10 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, status int, name
 		data["Lang"] = s.lang(r)
 	}
 	data["Path"] = r.URL.RequestURI()
+	if sess, ok := data["Session"].(*auth.Session); ok && sess != nil {
+		// The top bar's bell and the administrators' messages.
+		s.chrome(r, sess, data)
+	}
 	var buf bytes.Buffer
 	if err := t.Execute(&buf, data); err != nil {
 		s.log.Error("render failed", "page", name, "err", err)
