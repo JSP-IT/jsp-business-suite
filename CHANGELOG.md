@@ -6,6 +6,21 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-12
+
+### Added
+
+- **Meeting rooms and desks from Office Booking** (#17, #18): Meeting Minutes 0.7 books a meeting room for a meeting and keeps the booking in step with it, and Employee Onboarding 0.7 books a desk or room for a newcomer's first days, both from Office Booking 0.6 with links both ways. `compose.yaml` gives both Office Booking's internal address (`SUITE_BOOKING_URL`), and the integration contract describes the booking endpoints.
+- **The status of tasks sent from Meeting Minutes** (#15): Business Checklists 0.7 and Employee Onboarding 0.7 tell how a task is doing (`GET /api/suite/tasks?ids=`), and Meeting Minutes 0.7 shows it with the action item and marks the item done when the task is done. The integration contract describes the task status.
+
+### Changed
+
+- The images of Office Booking move to `:0.6`, and Business Checklists, Meeting Minutes and Employee Onboarding to `:0.7`.
+
+### Upgrading from 0.8
+
+- No new settings in `.env` and no Keycloak changes are needed: download the new bundle, copy your `.env` into its folder, and run `docker compose pull` and `docker compose up -d`. People who are signed in to Meeting Minutes or Employee Onboarding during the upgrade sign in again once before their first room or desk booking.
+
 ## [0.8.0] - 2026-12-12
 
 ### Added
@@ -185,7 +200,8 @@ First release.
 - Container image for `linux/amd64` and `linux/arm64` on GitHub Container Registry
   (`ghcr.io/jsp-it/jsp-business-suite`) and an installation bundle in every release.
 
-[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.6.0...v0.6.1

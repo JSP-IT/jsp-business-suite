@@ -526,8 +526,9 @@ age -d jsp-it-business-suite-2026-12-08.json.gz.age | gunzip > export.json
 
 Some apps use another app's suite endpoint: Business Calendar shows the other apps' deadlines (the agenda
 endpoint), Quotation Calculator takes products from Price List Builder (the catalog endpoint) and makes contract
-drafts of accepted quotations in Contract Reminder (the contract draft endpoint), and Meeting Minutes sends action
-items as tasks to Business Checklists and Employee Onboarding (the task endpoints).
+drafts of accepted quotations in Contract Reminder (the contract draft endpoint), Meeting Minutes sends action items
+as tasks to Business Checklists and Employee Onboarding and follows their status (the task endpoints), and Meeting
+Minutes and Employee Onboarding book rooms and desks from Office Booking (the booking endpoints).
 
 - The calling app calls **from its server**, with the signed-in person's **own** access token. Keycloak's built-in
   `roles` client scope puts every client the person has a role in into the token's `aud`, so the other app accepts
@@ -542,8 +543,8 @@ items as tasks to Business Checklists and Employee Onboarding (the task endpoint
   200 is used; 401 means sign in again; 403 means no role in that app; 404 or 405 means that app version does not
   offer the endpoint; anything else is "not reachable right now".
 - The other apps' **internal** addresses come from a setting of the calling app (`SUITE_AGENDA_URLS`,
-  `SUITE_CATALOG_URL`, `SUITE_CONTRACT_URL`, `SUITE_TASK_URLS`); `compose.yaml` sets them. Without the setting, or
-  without single sign-on, the feature is hidden and the app works alone.
+  `SUITE_CATALOG_URL`, `SUITE_CONTRACT_URL`, `SUITE_TASK_URLS`, `SUITE_BOOKING_URL`); `compose.yaml` sets them.
+  Without the setting, or without single sign-on, the feature is hidden and the app works alone.
 - Answers are untrusted input: the calling app checks `contract`, field types and lengths, shows text escaped and
   links only `http` and `https` addresses.
 
@@ -595,6 +596,7 @@ Business Checklists and Employee Onboarding take tasks from other apps, such as 
 ```
 GET  /api/suite/tasks/targets
 POST /api/suite/tasks
+GET  /api/suite/tasks?ids=checklist-981,checklist-982
 Authorization: Bearer <access token>
 Accept-Language: fi
 ```
@@ -661,6 +663,185 @@ Response 201 (200 for a repeated key):
 
 - `assignee` is the email address the task actually went to, or `null` when unassigned. An app may add fields;
   callers ignore the ones they do not know.
+
+### Task status
+
+`GET /api/suite/tasks?ids=<id>,<id>` tells the caller how the tasks it created are doing (a pull model), so that
+the calling app can show it and finish its own item when the task is done:
+
+- Any role. `ids` are 1 to 50 task ids as `POST` gave them (`^[A-Za-z0-9_.:-]{1,80}$`), separated by commas;
+  repeated ids count once (the limit counts distinct ids). A missing, empty or invalid list, more than 50 distinct
+  ids, or the `ids` parameter given more than once, gives 400.
+- A 404 without the error `not_found`, or a 405, means that the installed version of the app does not offer the
+  endpoint: the caller shows no status.
+- The answer has the tasks that still exist and that the person may open in the app's own pages, in the order of
+  `ids`. A task that was deleted, or that the person may not see, is left out: the caller keeps what it knew.
+
+```json
+{
+  "contract": 1,
+  "app": "business-checklists",
+  "tasks": [
+    {
+      "id": "checklist-981",
+      "title": "Order the year-end inventory list",
+      "url": "https://checklists.example.com/checklists/981",
+      "assignee": "maija.virtanen@example.com",
+      "status": "done",
+      "doneAt": "2026-12-14T13:20:00Z"
+    }
+  ]
+}
+```
+
+- `status`: `open` (not done yet), `done` or `cancelled` (it will not be done). `doneAt`: when it was done, RFC 3339
+  in UTC, possibly with fractions of a second; `null` unless `status` is `done`. `title`, `url` and `assignee` as in
+  the `POST` answer. An app may add fields; callers ignore the ones they do not know.
+- Business Checklists: the checklist made from the task is `done` when completed and `cancelled` when cancelled.
+  Employee Onboarding: the task is `done` when it is finished (done, and confirmed by the employee when it asks for
+  that), and `cancelled` when its onboarding is archived before the task was finished.
+- Meeting Minutes asks when an editor opens a meeting's action items or the action item list, at most once a minute
+  for each task, and only for the action items on the page whose tasks are not yet `done` or `cancelled`. The
+  action item shows the status with a link to the task. When a task becomes `done`, the action item becomes done
+  too, once: a person who opens it again in Meeting Minutes keeps it open.
+
+## Booking endpoints
+
+Office Booking lets other apps see which rooms, desks and shared resources are free and book one for the signed-in
+person, such as a meeting room for a meeting in Meeting Minutes or a desk for a newcomer's first days in Employee
+Onboarding.
+
+```
+GET    /api/suite/bookings/availability?start=2026-12-15T10:00:00+02:00&end=2026-12-15T11:00:00+02:00&type=room&attendees=6
+GET    /api/suite/bookings/availability?date=2027-01-04&type=desk
+POST   /api/suite/bookings
+GET    /api/suite/bookings/{id}
+PUT    /api/suite/bookings/{id}
+DELETE /api/suite/bookings/{id}
+Authorization: Bearer <access token>
+Accept-Language: fi
+```
+
+- Authentication, the person, roles and headers as for the [summary endpoint](#summary-endpoint). Every role that
+  may book in the app's own pages may use them. A booking is always the person's own: it is made for the person
+  behind the token, with that person's rights, and nobody books for someone else through these endpoints. A
+  person may read, change and cancel their own bookings; an administrator of Office Booking also others', as on
+  its pages. As the requests carry only a bearer token, the app's CSRF check does not apply.
+- Office Booking's own rules apply exactly as on its pages: the 15-minute steps, the opening hours, unavailable
+  periods, the resource's capacity and longest booking, how far ahead bookings can be made, no times in the past
+  and no overlaps.
+- Errors are a JSON object with `error` (a stable code) and `message` (translated, from `Accept-Language`), as in
+  the JSP-IT interoperability standard: 400 `validation`, 401 and 403 as for the summary endpoint, 403
+  `forbidden` for another person's booking that the person may see but not change, 404 `not_found` (an unknown
+  resource, or a booking the person may not see), 409 `not_bookable` with a `reason` (below), 412
+  `version_mismatch`, 422 `idempotency_key_reused`.
+
+**Time.** Either `start` and `end`, RFC 3339 times with an offset that fall on one day in Office Booking's time
+zone and on its 15-minute steps; or `date` (`YYYY-MM-DD`), which means the opening hours of that day, for a whole
+working day. One of the two, not both.
+
+**Availability.** `type` (optional) is `room`, `desk` or `shared`; `attendees` (optional) 1 to 1000 people. The
+answer lists the resources in use, at most 200, sorted by type and name, each with whether it can be booked for
+the time and, if not, why:
+
+```json
+{
+  "contract": 1,
+  "app": "office-booking",
+  "start": "2026-12-15T10:00:00+02:00",
+  "end": "2026-12-15T11:00:00+02:00",
+  "resources": [
+    {
+      "id": "3",
+      "name": "Meeting room Aalto",
+      "type": "room",
+      "location": "2nd floor",
+      "capacity": 8,
+      "available": true,
+      "reason": null,
+      "message": null
+    },
+    {
+      "id": "4",
+      "name": "Meeting room Koivu",
+      "type": "room",
+      "location": "2nd floor",
+      "capacity": 10,
+      "available": false,
+      "reason": "booked",
+      "message": "Already booked at 10:00–11:30."
+    }
+  ]
+}
+```
+
+- `start` and `end` are the time asked for in Office Booking's time zone; with `date`, the opening hours of that
+  day, or `null` when the office is closed then.
+- `reason`, when `available` is `false`: `booked`, `unavailable` (an unavailable period, such as a holiday),
+  `closed`, `outside_opening_hours`, `in_past`, `too_far_ahead`, `too_long`, `over_capacity`, `not_on_grid` or
+  `nonexistent_time` (a time skipped by a daylight saving change). `message` says the same in words. The same
+  reasons come with 409 `not_bookable`, which also has `ended` and `cancelled` for a booking that can no longer be
+  changed.
+
+**Booking.** `POST /api/suite/bookings` (`Content-Type: application/json`):
+
+```json
+{
+  "resource": "3",
+  "start": "2026-12-15T10:00:00+02:00",
+  "end": "2026-12-15T11:00:00+02:00",
+  "title": "Weekly meeting",
+  "notes": "Booked for the meeting in Meeting Minutes.",
+  "attendees": 6,
+  "private": false,
+  "source": { "app": "meeting-minutes", "title": "Weekly meeting 15.12.2026", "url": "https://meetings.example.com/meetings/12" }
+}
+```
+
+- `resource`, the time and `title` (1 to 150 characters) are required; `notes` at most 1000 characters; `attendees`
+  `null` or 1 to 1000; `private` (default `false`) hides the title and notes from other employees; `source` as in
+  the [task endpoints](#task-endpoints). Unknown fields are ignored.
+- `Idempotency-Key` (optional, `^[A-Za-z0-9_.:-]{1,80}$`): the same key from the same person returns the booking
+  made earlier, as it is now, with 200 and `Idempotent-Replayed: true` instead of booking again; the same key with
+  another body gives 422 `idempotency_key_reused`. Meeting Minutes sends
+  `meeting-minutes:meeting:<meeting id>:booking:<n>` and Employee Onboarding
+  `employee-onboarding:plan:<plan id>:<date>:<n>`, where `n` grows when the earlier booking was cancelled and a new
+  one is made.
+- The booking shows its source in Office Booking ("From Meeting Minutes: Weekly meeting 15.12.2026", with the
+  link) and is like any other booking of the person: in My bookings, the calendars, emails, feed and agenda.
+
+Response 201 (200 for a repeated key), and the answer of `GET`, `PUT` and `DELETE`:
+
+```json
+{
+  "contract": 1,
+  "app": "office-booking",
+  "booking": {
+    "id": "12",
+    "version": 1,
+    "status": "active",
+    "title": "Weekly meeting",
+    "start": "2026-12-15T10:00:00+02:00",
+    "end": "2026-12-15T11:00:00+02:00",
+    "resource": { "id": "3", "name": "Meeting room Aalto", "type": "room", "location": "2nd floor" },
+    "url": "https://booking.example.com/bookings/12"
+  }
+}
+```
+
+- `status` is `active` or `cancelled`. `version` grows with every change and is also sent as `ETag: "<version>"`.
+  `url` opens the booking in Office Booking.
+- `PUT /api/suite/bookings/{id}` changes the booking: the body is that of `POST` (a missing `source` keeps the
+  stored one). `If-Match: "<version>"` (optional) makes a stale change fail with 412 `version_mismatch`. A booking
+  that has started keeps its start and resource; one that has ended or was cancelled gives 409 `not_bookable`.
+- `DELETE /api/suite/bookings/{id}` cancels the booking and answers 200 with it; cancelling a cancelled booking
+  answers the same. `If-Match` as for `PUT`. Cancelling sends the person the usual cancellation email if they have
+  asked for them.
+- Meeting Minutes keeps the booking of a meeting in step: a new date, time or title changes it, and cancelling or
+  deleting the meeting, or removing its time, cancels it. Employee Onboarding books a desk or room for each of a
+  newcomer's first working days (with `date`, the day's opening hours) and cancels them from the plan. When Office
+  Booking is not reachable or refuses a change, the calling app keeps its own change, shows that the booking was not
+  updated and offers to try again.
 
 ## Contract draft endpoint
 
@@ -818,8 +999,8 @@ Each app tests at least:
   of the export and removed by the import, 409 `not_empty`, 400 for a newer `formatVersion` and for a broken
   reference with nothing written, users matched by email without regard to case, `urlRewrites` applied,
   `importedFrom` set and new records working after the import,
-- the catalog, task and contract draft endpoints, if the app has them (shapes, roles, validation, idempotency and
-  the source shown with the task or contract),
+- the catalog, task, task status, booking and contract draft endpoints, if the app has them (shapes, roles,
+  validation, idempotency and the source shown with the task, booking or contract),
 - calls to other apps, if the app makes them: tokens kept on the server and refreshed, sign in again when the
   refresh fails, each app's failure on its own, and untrusted answers checked; with fakes for the provider and the
   other apps, no network,

@@ -43,7 +43,7 @@ and [recurring routines](https://github.com/JSP-IT/business-checklists),
   one encrypted file and imports it into another installation, for example on a new server. The file is open: age,
   gzip and JSON, readable also without the suite.
 
-> **Status: v0.8.0.** See the [changelog](CHANGELOG.md).
+> **Status: v0.9.0.** See the [changelog](CHANGELOG.md).
 
 ![The dashboard: Today gathers deadlines, meetings, bookings and tasks from every app](docs/screenshots/dashboard.png)
 
@@ -91,7 +91,7 @@ administrators change the set and everyone sees which set is in use:
 ![Tiles for the apps, each server app with its key numbers](docs/screenshots/dashboard-apps.png)
 
 **Apps that work together.** In Meeting Minutes, an action item goes as a task to Business Checklists or to an
-onboarding in Employee Onboarding:
+onboarding in Employee Onboarding, and Meeting Minutes shows when it is done there:
 
 ![Meeting Minutes: Send as a task, with Business Checklists and the onboardings in progress as targets](docs/screenshots/meetings-send-as-task.png)
 
@@ -169,8 +169,9 @@ Every app is also a standalone open-source product. The suite runs their publish
   everyone. Each person can still turn on an app outside it or hide one inside it.
 - **Apps that work together.** Business Calendar shows the deadlines of the other apps as a layer on the business
   year, Quotation Calculator adds products and prices from Price List Builder to quotations and makes contract
-  drafts of accepted quotations in Contract Reminder, and Meeting Minutes sends action items as tasks to Business
-  Checklists or to an onboarding in Employee Onboarding. The apps ask each other on the server with the person's own access token, so each app still decides what the person may see and do.
+  drafts of accepted quotations in Contract Reminder, Meeting Minutes sends action items as tasks to Business
+  Checklists or to an onboarding in Employee Onboarding and shows when they are done, and Meeting Minutes and
+  Employee Onboarding book meeting rooms and desks from Office Booking. The apps ask each other on the server with the person's own access token, so each app still decides what the person may see and do.
 - **Separate data.** Every app keeps its own database in its own Docker volume. Apps never read each other's
   databases; they only use each other's suite endpoints.
 - **One host name per app.** Each app runs at the root of its own host and keeps its own cookies.
@@ -184,8 +185,8 @@ You need Docker with Compose. Nothing else: no DNS changes and no certificates, 
 
 ```bash
 # Download the installation bundle (jsp-business-suite-vX.Y.Z.tar.gz) of the latest release, then:
-tar xzf jsp-business-suite-v0.8.0.tar.gz && cd jsp-business-suite-v0.8.0
-docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.8 init > .env
+tar xzf jsp-business-suite-v0.9.0.tar.gz && cd jsp-business-suite-v0.9.0
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.9 init > .env
 docker compose up -d
 ```
 
@@ -199,7 +200,7 @@ Keycloak asks you to choose a new password. The dashboard then asks once what yo
 On Windows PowerShell 5, `>` writes UTF-16, which Docker Compose cannot read. Let `cmd` write the file instead:
 
 ```powershell
-cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.8 init > .env"
+cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.9 init > .env"
 ```
 
 To stop: `docker compose down`. Your data stays in the Docker volumes. To start over from nothing:
@@ -281,7 +282,7 @@ apps.example.com.     A     203.0.113.10
 Then:
 
 ```bash
-docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.8 init \
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.9 init \
   --domain apps.example.com --https --admin-email it@example.com --organization "Example Oy" > .env
 docker compose up -d
 ```
@@ -353,8 +354,8 @@ section.
 To leave an app out, remove its service (and its volume) from `compose.yaml` and its block from `Caddyfile`. The
 dashboard shows only the apps whose `<APP>_URL` it gets, so remove that line from the `portal` service as well.
 Remove the app's address also from the other apps' integration settings (`SUITE_AGENDA_URLS` of the calendar,
-`SUITE_TASK_URLS` of Meeting Minutes, `SUITE_CATALOG_URL` and `SUITE_CONTRACT_URL` of Quotation Calculator), or
-they report it as not reachable. Its Keycloak client can stay.
+`SUITE_TASK_URLS` of Meeting Minutes, `SUITE_BOOKING_URL` of Meeting Minutes and Employee Onboarding,
+`SUITE_CATALOG_URL` and `SUITE_CONTRACT_URL` of Quotation Calculator), or they report it as not reachable. Its Keycloak client can stay.
 
 ## Backup, restore and upgrades
 
@@ -380,7 +381,7 @@ suite's folder:
 
 ```bash
 # Appends the missing settings, with fresh client secrets, to .env
-docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.8 env-update < .env >> .env
+docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.9 env-update < .env >> .env
 docker compose pull && docker compose up -d
 # Adds the missing clients and their roles to Keycloak; clients that exist are left as they are
 docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh
@@ -396,7 +397,7 @@ gives `suite-portal` the optional client scope `kc-admin-api`, without which the
 Keycloak's admin API: the page then tells you to run this script.
 
 On Windows PowerShell, run the first command through `cmd`:
-`cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.8 env-update < .env >> .env"`. The script signs in
+`cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.9 env-update < .env >> .env"`. The script signs in
 as Keycloak's own administrator (`KEYCLOAK_ADMIN_USER` and `KEYCLOAK_ADMIN_PASSWORD` in `.env`); if you have
 changed that password in Keycloak, pass the new one with `docker compose exec -e KC_ADMIN_PASSWORD=... keycloak ...`.
 
@@ -525,7 +526,7 @@ endpoints for moving installations and a published container image. Then it gets
 go test ./...                      # unit tests
 go run ./scripts/checklicenses     # dependency licences
 go run ./cmd/suite-portal init --port 8480 > .env
-docker build -t ghcr.io/jsp-it/jsp-business-suite:0.8 .
+docker build -t ghcr.io/jsp-it/jsp-business-suite:0.9 .
 docker compose up -d proxy keycloak portal
 python3 scripts/e2e_signin.py -- http://localhost:8480 admin@example.com '<SUITE_ADMIN_PASSWORD>' '<new password>'
 ```
