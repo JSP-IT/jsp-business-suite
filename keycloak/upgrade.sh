@@ -148,9 +148,12 @@ add_client business-calendar "Business Calendar" "${CALENDAR_URL:-}" "${CALENDAR
   "viewer editor admin" admin editor viewer
 add_client price-list-builder "Price List Builder" "${PRICELISTS_URL:-}" "${PRICELISTS_CLIENT_SECRET:-}" \
   "viewer editor admin" admin editor viewer
-# Apps that joined in 0.6.0. Cashflow Planner, which joined too, runs in the browser and needs no client.
+# Apps that joined in 0.6.0.
 add_client equipment-checkout "Equipment Checkout" "${EQUIPMENT_URL:-}" "${EQUIPMENT_CLIENT_SECRET:-}" \
   "user admin" admin user user
 add_client handover-log "Handover Log" "${HANDOVERS_URL:-}" "${HANDOVERS_CLIENT_SECRET:-}" \
   "employee supervisor admin" admin supervisor employee
+# Since 0.8.0 Cashflow Planner (in the suite since 0.6.0 as a browser app) runs in server mode with sign-in.
+add_client cashflow-planner "Cashflow Planner" "${CASHFLOW_URL:-}" "${CASHFLOW_CLIENT_SECRET:-}" \
+  "viewer editor admin" admin editor viewer
 echo "Done. People who are signed in may need to sign in again to see the new apps."

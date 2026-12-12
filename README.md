@@ -43,7 +43,7 @@ and [recurring routines](https://github.com/JSP-IT/business-checklists),
   one encrypted file and imports it into another installation, for example on a new server. The file is open: age,
   gzip and JSON, readable also without the suite.
 
-> **Status: v0.7.0.** See the [changelog](CHANGELOG.md).
+> **Status: v0.8.0.** See the [changelog](CHANGELOG.md).
 
 ![The dashboard: Today gathers deadlines, meetings, bookings and tasks from every app](docs/screenshots/dashboard.png)
 
@@ -95,7 +95,8 @@ onboarding in Employee Onboarding:
 
 ![Meeting Minutes: Send as a task, with Business Checklists and the onboardings in progress as targets](docs/screenshots/meetings-send-as-task.png)
 
-Quotation Calculator adds products and prices from the price lists of Price List Builder:
+Quotation Calculator adds products and prices from the price lists of Price List Builder, and makes a contract
+draft of an accepted quotation in Contract Reminder:
 
 ![Quotation Calculator: Add from price list, with cleaning services found in the price lists](docs/screenshots/quotes-from-price-list.png)
 
@@ -124,7 +125,7 @@ Calendar:
 | [Price&nbsp;List&nbsp;Builder](https://github.com/JSP-IT/price-list-builder) | <code>pricelists.&#8288;&lt;domain&gt;</code> | Branded product and service price lists as PDF. |
 | [Equipment&nbsp;Checkout](https://github.com/JSP-IT/equipment-checkout) | <code>equipment.&#8288;&lt;domain&gt;</code> | Lending of shared equipment: checkouts, returns, due dates and reminders. |
 | [Handover&nbsp;Log](https://github.com/JSP-IT/handover-log) | <code>handovers.&#8288;&lt;domain&gt;</code> | Written shift handovers with acknowledgements, amendments and follow-ups. |
-| [Cashflow&nbsp;Planner](https://github.com/JSP-IT/cashflow-planner) | <code>cashflow.&#8288;&lt;domain&gt;</code> | Cash flow forecast with income, payments and scenarios. A browser app: plans stay in each person's own browser. |
+| [Cashflow&nbsp;Planner](https://github.com/JSP-IT/cashflow-planner) | <code>cashflow.&#8288;&lt;domain&gt;</code> | The organisation's cash flow forecast with planned and actual payments and scenarios. |
 | Sign&#8209;in&nbsp;(Keycloak) | <code>auth.&#8288;&lt;domain&gt;</code> | Single sign-on, users, groups and passwords. |
 
 The dashboard also links to the desktop and mobile apps
@@ -167,14 +168,11 @@ Every app is also a standalone open-source product. The suite runs their publish
 - **Industry app sets.** The organisation's [app set](#industry-app-sets) decides which apps are on by default for
   everyone. Each person can still turn on an app outside it or hide one inside it.
 - **Apps that work together.** Business Calendar shows the deadlines of the other apps as a layer on the business
-  year, Quotation Calculator adds products and prices from Price List Builder to quotations, and Meeting Minutes
-  sends action items as tasks to Business Checklists or to an onboarding in Employee Onboarding. The apps ask each
-  other on the server with the person's own access token, so each app still decides what the person may see and do.
+  year, Quotation Calculator adds products and prices from Price List Builder to quotations and makes contract
+  drafts of accepted quotations in Contract Reminder, and Meeting Minutes sends action items as tasks to Business
+  Checklists or to an onboarding in Employee Onboarding. The apps ask each other on the server with the person's own access token, so each app still decides what the person may see and do.
 - **Separate data.** Every app keeps its own database in its own Docker volume. Apps never read each other's
   databases; they only use each other's suite endpoints.
-- **Browser apps.** Cashflow Planner runs in the browser: the suite serves it on its own host name, and each person's
-  plans stay in their own browser, with no sign-in and nothing on the server. Its tile opens the app; it has no
-  numbers, Today items, example data or export.
 - **One host name per app.** Each app runs at the root of its own host and keeps its own cookies.
 
 The [integration contract](docs/integration.md) describes exactly what an app implements to join the suite.
@@ -186,8 +184,8 @@ You need Docker with Compose. Nothing else: no DNS changes and no certificates, 
 
 ```bash
 # Download the installation bundle (jsp-business-suite-vX.Y.Z.tar.gz) of the latest release, then:
-tar xzf jsp-business-suite-v0.7.0.tar.gz && cd jsp-business-suite-v0.7.0
-docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.7 init > .env
+tar xzf jsp-business-suite-v0.8.0.tar.gz && cd jsp-business-suite-v0.8.0
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.8 init > .env
 docker compose up -d
 ```
 
@@ -201,7 +199,7 @@ Keycloak asks you to choose a new password. The dashboard then asks once what yo
 On Windows PowerShell 5, `>` writes UTF-16, which Docker Compose cannot read. Let `cmd` write the file instead:
 
 ```powershell
-cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.7 init > .env"
+cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.8 init > .env"
 ```
 
 To stop: `docker compose down`. Your data stays in the Docker volumes. To start over from nothing:
@@ -211,9 +209,8 @@ To stop: `docker compose down`. Your data stays in the Docker volumes. To start 
 
 To see the suite with something in it, choose **Example data** on the dashboard (shown to the suite's
 administrators) and add example data to every app with one button: a small company's contracts, documents,
-checklists, meetings, bookings, onboarding plans, quotations, price lists, business year, equipment loans and shift
-handovers, with dates around today. Cashflow Planner has its own example company, which each person opens in the
-app. The same page removes it again. Example data is marked in every app, so removing it never touches your own
+checklists, meetings, bookings, onboarding plans, quotations, price lists, business year, equipment loans, shift
+handovers and cash flow plan, with dates around today. The same page removes it again. Example data is marked in every app, so removing it never touches your own
 data, and no app sends email about it. You need the administrator role in each app, which the `Administrators`
 group gives.
 
@@ -231,13 +228,11 @@ To add a person:
    sign-in.
 3. **Groups → Join group.** Choose one of the groups below.
 
-| Group | Dashboard | Checklists | Meetings | Booking | Contracts | Documents | Onboarding | Quotes | Calendar | Price lists | Equipment | Handovers |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Staff** | user | employee | editor | employee | viewer | viewer | employee | user | viewer | viewer | user | employee |
-| **Managers** | user | manager | editor | employee | editor | editor | supervisor | user | editor | editor | user | supervisor |
-| **Administrators** | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin |
-
-Cashflow Planner has no roles: everyone who uses the dashboard can open it.
+| Group | Dashboard | Checklists | Meetings | Booking | Contracts | Documents | Onboarding | Quotes | Calendar | Price lists | Equipment | Handovers | Cashflow |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Staff** | user | employee | editor | employee | viewer | viewer | employee | user | viewer | viewer | user | employee | viewer |
+| **Managers** | user | manager | editor | employee | editor | editor | supervisor | user | editor | editor | user | supervisor | editor |
+| **Administrators** | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin |
 
 For anything else, give a person client roles directly: **Users → (person) → Role mapping → Assign role → Filter
 by clients**. Each app's roles are listed under its client, for example `contract-reminder` has `viewer`, `editor`
@@ -286,7 +281,7 @@ apps.example.com.     A     203.0.113.10
 Then:
 
 ```bash
-docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.7 init \
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.8 init \
   --domain apps.example.com --https --admin-email it@example.com --organization "Example Oy" > .env
 docker compose up -d
 ```
@@ -299,6 +294,7 @@ internet for that. Add `--language en` for English as the default language.
 - **Keycloak** sends password reset and verification emails. Set the server under **Realm settings → Email** in
   the Keycloak console, then turn on **Forgot password** under **Realm settings → Login**.
 - **The apps** send their own reminders (contracts, documents, checklists, onboarding, equipment loans, handovers).
+  Cashflow Planner sends no email.
   Add each app's email settings (such as `SMTP_*`) to its service in `compose.yaml`; see each app's README.
 
 ### Settings in `.env`
@@ -357,16 +353,14 @@ section.
 To leave an app out, remove its service (and its volume) from `compose.yaml` and its block from `Caddyfile`. The
 dashboard shows only the apps whose `<APP>_URL` it gets, so remove that line from the `portal` service as well.
 Remove the app's address also from the other apps' integration settings (`SUITE_AGENDA_URLS` of the calendar,
-`SUITE_TASK_URLS` of Meeting Minutes, `SUITE_CATALOG_URL` of Quotation Calculator), or they report it as not
-reachable. Its Keycloak client can stay. Cashflow Planner has no volume, client or integration settings: remove its
-service, its `Caddyfile` block and `CASHFLOW_URL` of the `portal` service.
+`SUITE_TASK_URLS` of Meeting Minutes, `SUITE_CATALOG_URL` and `SUITE_CONTRACT_URL` of Quotation Calculator), or
+they report it as not reachable. Its Keycloak client can stay.
 
 ## Backup, restore and upgrades
 
 All data is in Docker volumes: Keycloak's database (`keycloak-db`), each app's data volume, the dashboard's
 layouts and calendar subscriptions (`portal-data`) and the proxy's certificates. Back up `.env` too: it holds the
-secrets. Cashflow Planner's plans are in each person's browser, not on the server: people save them with the app's
-own JSON backup.
+secrets.
 
 - **Keycloak:** `docker compose exec keycloak-db pg_dump -U keycloak keycloak > keycloak.sql`
 - **The apps:** each app's README describes its backup. The SQLite apps can be copied while stopped:
@@ -386,7 +380,7 @@ suite's folder:
 
 ```bash
 # Appends the missing settings, with fresh client secrets, to .env
-docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.7 env-update < .env >> .env
+docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.8 env-update < .env >> .env
 docker compose pull && docker compose up -d
 # Adds the missing clients and their roles to Keycloak; clients that exist are left as they are
 docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh
@@ -402,7 +396,7 @@ gives `suite-portal` the optional client scope `kc-admin-api`, without which the
 Keycloak's admin API: the page then tells you to run this script.
 
 On Windows PowerShell, run the first command through `cmd`:
-`cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.7 env-update < .env >> .env"`. The script signs in
+`cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.8 env-update < .env >> .env"`. The script signs in
 as Keycloak's own administrator (`KEYCLOAK_ADMIN_USER` and `KEYCLOAK_ADMIN_PASSWORD` in `.env`); if you have
 changed that password in Keycloak, pass the new one with `docker compose exec -e KC_ADMIN_PASSWORD=... keycloak ...`.
 
@@ -418,8 +412,8 @@ people of Keycloak with their names, email addresses, language, groups and roles
 [app set](#industry-app-sets).
 
 **What it does not contain:** passwords, sessions, example data, calendar subscription addresses (people create new
-ones), Keycloak's own settings and Cashflow Planner's plans, which are in each person's browser (they move with the
-app's own backup file). Each person gets a new password.
+ones), Keycloak's own settings and each person's own settings that an app keeps in the browser (such as Cashflow
+Planner's language and periods). Each person gets a new password.
 
 **To export**, open **Export and import**, give a passphrase of at least 12 characters twice and choose **Export**.
 The dashboard asks every app for its data at the same time and gives one file,
@@ -465,7 +459,7 @@ The dashboard (`ghcr.io/jsp-it/jsp-business-suite`) reads environment variables;
 | `PORTAL_URL` | – | The dashboard's public address. |
 | `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` (or `_FILE`) | –, `suite-portal`, – | Keycloak realm and the dashboard's client. The secret also seals the calendar subscriptions in the database: after changing it, people create their subscription addresses again. |
 | `<APP>_URL` | – | Public address of an app; the app is shown only when this is set. `<APP>` is `CHECKLISTS`, `MEETINGS`, `BOOKING`, `CONTRACTS`, `DOCUMENTS`, `ONBOARDING`, `QUOTES`, `CALENDAR`, `PRICELISTS`, `EQUIPMENT`, `HANDOVERS` or `CASHFLOW`. |
-| `<APP>_INTERNAL_URL` | `<APP>_URL` | Where the dashboard asks a server app for its numbers, its Today items and the calendar subscriptions' agenda (inside the Compose network). Not used for Cashflow Planner. |
+| `<APP>_INTERNAL_URL` | `<APP>_URL` | Where the dashboard asks a server app for its numbers, its Today items and the calendar subscriptions' agenda (inside the Compose network). |
 | `SUITE_LANGUAGE` | `fi` | Default language when the browser does not ask for Finnish or English. |
 | `SUITE_ORGANIZATION` | – | Organization name in the header. |
 | `SUITE_TIME_ZONE` | `Europe/Helsinki` | Time zone that defines "today" for the Today feed and the calendar subscriptions. |
@@ -521,8 +515,7 @@ An app joins the suite by implementing the [integration contract](docs/integrati
 standard settings, roles from Keycloak client roles, a summary endpoint for the dashboard, export and import
 endpoints for moving installations and a published container image. Then it gets a client in the realm and in
 `keycloak/upgrade.sh`, a service in `compose.yaml`, a block in `Caddyfile` and an entry in
-[`internal/modules`](internal/modules/modules.go). A [browser app](docs/integration.md#browser-apps), which keeps its
-data in the browser, needs only the service, the `Caddyfile` block and the entry. In the same change the
+[`internal/modules`](internal/modules/modules.go). In the same change the
 [industry app sets](#industry-app-sets) are rebuilt: the new app goes into the sets of the fields it fits, in
 [`internal/modules/sets.go`](internal/modules/sets.go), or into a new set for a new field.
 
@@ -532,7 +525,7 @@ data in the browser, needs only the service, the `Caddyfile` block and the entry
 go test ./...                      # unit tests
 go run ./scripts/checklicenses     # dependency licences
 go run ./cmd/suite-portal init --port 8480 > .env
-docker build -t ghcr.io/jsp-it/jsp-business-suite:0.7 .
+docker build -t ghcr.io/jsp-it/jsp-business-suite:0.8 .
 docker compose up -d proxy keycloak portal
 python3 scripts/e2e_signin.py -- http://localhost:8480 admin@example.com '<SUITE_ADMIN_PASSWORD>' '<new password>'
 ```

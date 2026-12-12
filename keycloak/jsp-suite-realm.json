@@ -160,6 +160,17 @@
         {
           "name": "admin"
         }
+      ],
+      "cashflow-planner": [
+        {
+          "name": "viewer"
+        },
+        {
+          "name": "editor"
+        },
+        {
+          "name": "admin"
+        }
       ]
     }
   },
@@ -202,6 +213,9 @@
           "admin"
         ],
         "handover-log": [
+          "admin"
+        ],
+        "cashflow-planner": [
           "admin"
         ]
       },
@@ -246,6 +260,9 @@
         ],
         "handover-log": [
           "supervisor"
+        ],
+        "cashflow-planner": [
+          "editor"
         ]
       },
       "subGroups": []
@@ -289,6 +306,9 @@
         ],
         "handover-log": [
           "employee"
+        ],
+        "cashflow-planner": [
+          "viewer"
         ]
       },
       "subGroups": []
@@ -904,6 +924,58 @@
           "config": {
             "usermodel.clientRoleMapping.clientId": "handover-log",
             "claim.name": "resource_access.handover-log.roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "false",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ],
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "basic",
+        "profile",
+        "roles",
+        "email"
+      ],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "cashflow-planner",
+      "name": "Cashflow Planner",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${CASHFLOW_CLIENT_SECRET}",
+      "rootUrl": "${CASHFLOW_URL}",
+      "baseUrl": "/",
+      "redirectUris": [
+        "${CASHFLOW_URL}/auth/oidc/callback"
+      ],
+      "webOrigins": [],
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": false,
+      "fullScopeAllowed": true,
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${CASHFLOW_URL}/"
+      },
+      "protocolMappers": [
+        {
+          "name": "client roles in tokens",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "cashflow-planner",
+            "claim.name": "resource_access.cashflow-planner.roles",
             "multivalued": "true",
             "jsonType.label": "String",
             "id.token.claim": "true",

@@ -284,20 +284,15 @@ func TestTransferExport(t *testing.T) {
 		t.Fatal(err)
 	}
 	if p.SuiteVersion != "test" || p.ExportID == "" || !p.ExportedAt.Equal(e.srv.now()) || p.Source.PortalURL != "http://suite.example.test" ||
-		p.Source.Apps["contract-reminder"] != "https://contracts.example.test" || len(p.Source.Apps) != 4 || p.Keycloak.Realm != "jsp-suite" {
+		p.Source.Apps["contract-reminder"] != "https://contracts.example.test" || len(p.Source.Apps) != 5 || p.Keycloak.Realm != "jsp-suite" {
 		t.Errorf("package head %+v", p)
 	}
-	if len(p.Apps) != 4 || p.Counts["document-expiry-tracker"]["records"] != len("documents") {
+	if len(p.Apps) != 5 || p.Counts["document-expiry-tracker"]["records"] != len("documents") {
 		t.Errorf("apps %v counts %v", slices.Collect(maps.Keys(p.Apps)), p.Counts)
 	}
-	// A browser app keeps its data in the browser: it is not asked and not in the package.
-	for _, c := range e.apps.calls {
-		if strings.Contains(c, " cashflow ") {
-			t.Errorf("the browser app was asked: %s", c)
-		}
-	}
-	if _, ok := p.Source.Apps["cashflow-planner"]; ok {
-		t.Error("the browser app is in the package's source")
+	// Since 0.8.0 Cashflow Planner keeps its plan on its server, so it is in the package like the other server apps.
+	if p.Source.Apps["cashflow-planner"] != "https://cashflow.example.test" || p.Apps["cashflow-planner"] == nil {
+		t.Errorf("Cashflow Planner is not in the package: %v", p.Source.Apps)
 	}
 	var doc map[string]any
 	json.Unmarshal(p.Apps["business-calendar"], &doc)
@@ -739,8 +734,9 @@ func TestCountsText(t *testing.T) {
 		t.Errorf("blocking: %q", d)
 	}
 
-	// Every key of the eleven server apps has a name in both languages.
+	// Every key of the twelve server apps has a name in both languages.
 	keys := map[string][]string{
+		"cashflow-planner":        {"actuals", "categories", "items", "scenarios"},
 		"equipment-checkout":      {"auditEvents", "borrowers", "categories", "equipment", "loans", "reminderDeliveries"},
 		"handover-log":            {"amendments", "auditEntries", "followUps", "handovers", "teams", "templates", "workAreas"},
 		"business-checklists":     {"categories", "checklists", "comments", "schedules", "templates"},

@@ -9,7 +9,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/JSP-IT/jsp-business-suite/internal/config"
+	"github.com/JSP-IT/jsp-business-suite/internal/demo"
 	"github.com/JSP-IT/jsp-business-suite/internal/feed"
+	"github.com/JSP-IT/jsp-business-suite/internal/summary"
 )
 
 func csrfOf(t *testing.T, body string) string {
@@ -162,75 +165,64 @@ func TestCustomize(t *testing.T) {
 	}
 }
 
-// A browser app (Cashflow Planner) is a tile for everyone who uses the dashboard: it opens the app directly, without
-// single sign-on, and has no numbers, no Today items, no example data and no calendar.
-func TestBrowserApp(t *testing.T) {
+// Since 0.8.0 Cashflow Planner runs in server mode: like the other server apps it is a tile only for people with a
+// role in it, opens through single sign-on, and has numbers, Today items, example data and a calendar layer.
+func TestCashflowPlannerIsAServerApp(t *testing.T) {
 	e := newTestEnv(t)
 	e.oidc.tokens.Roles = map[string][]string{"suite-portal": {"user"}}
 	b := e.browser()
 	b.signIn("/")
 	_, body := b.get("/")
-	if got := tileOrder(body); !slices.Equal(got, []string{"cashflow", "expenses", "csvtoolbox", "stock"}) {
+	if got := tileOrder(body); !slices.Equal(got, []string{"expenses", "csvtoolbox", "stock"}) {
 		t.Fatalf("tiles of a person without app roles: %v", got)
 	}
-	for _, want := range []string{"Cashflow Planner", `href="https://cashflow.example.test/"`, "Suunnitelmasi pysyvät omassa selaimessasi",
-		"Kassavirtasuunnittelu"} {
+	if resp, _ := b.get("/summary/cashflow"); resp.StatusCode != http.StatusNotFound {
+		t.Errorf("summary without a role: %d", resp.StatusCode)
+	}
+
+	e = newTestEnv(t)
+	e.oidc.tokens.Roles["cashflow-planner"] = []string{"viewer"}
+	e.sums.byURL["https://cashflow.example.test"] = &summary.Summary{Contract: 1, Items: []summary.Item{
+		{ID: "balance_today", Label: "Kassa tänään (EUR)", Value: 35412, Tone: "neutral", URL: "https://cashflow.example.test/#/"},
+	}}
+	e.feeds.byURL["https://cashflow.example.test"] = &feed.Feed{Contract: 1}
+	b = e.browser()
+	b.signIn("/")
+	_, body = b.get("/")
+	for _, want := range []string{"Kassavirtasuunnittelu", `data-summary="/summary/cashflow"`,
+		`href="https://cashflow.example.test/auth/oidc/login?next=%2F"`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("home lacks %q", want)
 		}
 	}
-	if strings.Contains(body, "cashflow.example.test/auth/") || strings.Contains(body, `data-summary="/summary/cashflow"`) ||
-		strings.Contains(body, "Sinulla ei vielä ole pääsyä") {
-		t.Error("the browser app's tile is like a server app's")
-	}
-	if strings.Contains(body, `data-feed=`) {
-		t.Error("Today is shown with only a browser app")
-	}
-	if resp, _ := b.get("/summary/cashflow"); resp.StatusCode != http.StatusNotFound {
-		t.Errorf("summary of the browser app: %d", resp.StatusCode)
+	if _, sum := b.get("/summary/cashflow"); !strings.Contains(sum, "Kassa tänään (EUR)") {
+		t.Errorf("summary: %s", sum)
 	}
 	b.get("/feed")
-	if slices.Contains(e.feeds.calls, "https://cashflow.example.test") {
-		t.Error("the browser app's feed was asked")
+	if !slices.Contains(e.feeds.calls, "https://cashflow.example.test") {
+		t.Errorf("the feed did not ask Cashflow Planner: %v", e.feeds.calls)
 	}
-
-	// It can be moved and hidden, but not put under Today.
 	_, page := b.get("/customize")
-	if !strings.Contains(page, "Cashflow Planner") || strings.Contains(page, "Näytä Tänään-osiossa") {
-		t.Errorf("customize page: %s", page)
-	}
-	csrf := csrfOf(t, page)
-	post := func(action string) *http.Response {
-		resp, _ := b.post("/customize", url.Values{"csrf": {csrf}, "action": {action}, "module": {"cashflow"}})
-		return resp
-	}
-	if resp := post("feed-on"); resp.StatusCode != http.StatusBadRequest {
-		t.Errorf("feed for the browser app: %d", resp.StatusCode)
-	}
-	if resp := post("hide"); resp.StatusCode != http.StatusSeeOther {
-		t.Errorf("hiding the browser app: %d", resp.StatusCode)
-	}
-	if _, body := b.get("/"); slices.Contains(tileOrder(body), "cashflow") {
-		t.Error("the hidden browser app is shown")
+	resp, _ := b.post("/customize", url.Values{"csrf": {csrfOf(t, page)}, "action": {"feed-off"}, "module": {"cashflow"}})
+	if resp.StatusCode != http.StatusSeeOther {
+		t.Errorf("leaving Cashflow Planner out of Today: %d", resp.StatusCode)
 	}
 
-	// Example data and the calendar ask only the server apps.
+	// Example data and the calendar ask it like the other server apps.
 	admin := newTestEnv(t)
 	admin.oidc.tokens.Roles["suite-portal"] = []string{"admin"}
+	admin.oidc.tokens.Roles["cashflow-planner"] = []string{"admin"}
+	admin.demos.byURL["https://cashflow.example.test"] = &demo.Status{}
 	ab := admin.browser()
 	ab.signIn("/")
-	if _, page := ab.get("/demo"); strings.Contains(page, "Cashflow Planner") {
-		t.Error("the example data page lists the browser app")
+	if _, page := ab.get("/demo"); !strings.Contains(page, "Cashflow Planner") {
+		t.Error("the example data page does not list Cashflow Planner")
 	}
-	for _, c := range admin.demos.calls {
-		if strings.Contains(c, "cashflow") {
-			t.Errorf("example data asked the browser app: %s", c)
-		}
+	if !slices.Contains(admin.demos.calls, "GET https://cashflow.example.test") {
+		t.Errorf("example data did not ask Cashflow Planner: %v", admin.demos.calls)
 	}
-	for _, m := range admin.srv.roleModules(admin.oidc.tokens) {
-		if m.ID == "cashflow" {
-			t.Error("the browser app is among the apps the calendar asks")
-		}
+	if !slices.ContainsFunc(admin.srv.roleModules(admin.oidc.tokens), func(m config.Enabled) bool { return m.ID == "cashflow" }) {
+		t.Error("Cashflow Planner is not among the apps the calendar asks")
 	}
 }
 
