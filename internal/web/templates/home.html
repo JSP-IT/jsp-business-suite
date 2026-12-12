@@ -88,5 +88,5 @@
 {{end}}
 {{end}}
 
-{{if .Hidden}}<p class="muted hidden-note">{{t .Lang "home.hidden" .Hidden}} <a href="/customize">{{t .Lang "home.customize"}}</a></p>{{end}}
+{{if or .Hidden .Outside}}<p class="muted hidden-note">{{if .Outside}}{{t .Lang "home.outside" .AppSetName .Outside}} {{end}}{{if .Hidden}}{{t .Lang "home.hidden" .Hidden}} {{end}}<a href="/customize">{{t .Lang "home.customize"}}</a></p>{{end}}
 {{end}}

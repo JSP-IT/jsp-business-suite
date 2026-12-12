@@ -10,6 +10,24 @@
 
 {{with .Done}}<p class="notice" role="status">{{t $.Lang .}}</p>{{end}}
 
+<section class="appset-section" aria-labelledby="appset-title">
+  <h2 id="appset-title">{{t .Lang "appset.title"}}</h2>
+  <p class="appset-current">{{t .Lang "appset.in_use"}} <strong>{{.AppSetName}}</strong></p>
+  <p class="muted">{{t .Lang "appset.lead"}}</p>
+  {{if .IsAdmin}}
+  <form method="post" action="/settings/app-set">
+    <input type="hidden" name="csrf" value="{{.Session.CSRF}}">
+    <input type="hidden" name="from" value="customize">
+    {{template "appset-choices" (dict "Lang" .Lang "Choices" .SetChoices)}}
+    <div class="actions">
+      <button type="submit" class="button">{{t .Lang "appset.save"}}</button>
+    </div>
+  </form>
+  {{else}}
+  <p class="muted">{{t .Lang "appset.admin_chooses"}}</p>
+  {{end}}
+</section>
+
 {{range .Groups}}
 <section class="customize" aria-labelledby="g-{{.Title}}">
   <h2 id="g-{{.Title}}">{{t $.Lang .Title}}</h2>
@@ -17,7 +35,7 @@
     {{range .Rows}}
     <li class="row m-{{.ID}}{{if .Hidden}} is-hidden{{end}}" id="row-{{.ID}}">
       <span class="mono" aria-hidden="true">{{.Monogram}}</span>
-      <span class="row-name">{{.Name}}{{if .Hidden}} <span class="badge">{{t $.Lang "customize.hidden"}}</span>{{end}}{{if and .CanFeed .InFeed (not .Hidden)}} <span class="badge soft">{{t $.Lang "customize.in_feed"}}</span>{{end}}</span>
+      <span class="row-name">{{.Name}}{{if .Outside}} <span class="badge">{{t $.Lang "customize.outside"}}</span>{{else if .Hidden}} <span class="badge">{{t $.Lang "customize.hidden"}}</span>{{end}}{{if and .CanFeed .InFeed (not .Hidden)}} <span class="badge soft">{{t $.Lang "customize.in_feed"}}</span>{{end}}</span>
       <form method="post" action="/customize" class="row-actions">
         <input type="hidden" name="csrf" value="{{$.Session.CSRF}}">
         <input type="hidden" name="module" value="{{.ID}}">

@@ -38,7 +38,7 @@
   <h2 id="check-users">{{t .Lang "transfer.users"}}</h2>
   {{with .View.UsersProblem}}<p class="notice warning">{{t $.Lang .}}</p>
   {{else}}<p>{{t .Lang "transfer.users_plan" .View.UsersCreate .View.UsersHere}}</p>{{end}}
-  <p class="muted">{{t .Lang "transfer.layouts_plan" .View.Layouts}}</p>
+  <p class="muted">{{t .Lang "transfer.layouts_plan" .View.Layouts}}{{with .View.AppSet}} {{t $.Lang "transfer.appset_plan" .}}{{end}}</p>
 </section>
 
 {{if .Token}}

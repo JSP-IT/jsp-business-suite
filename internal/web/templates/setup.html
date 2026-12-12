@@ -1,0 +1,17 @@
+{{define "title"}}{{t .Lang "setup.title"}} · {{t .Lang "suite.name"}}{{end}}
+{{define "content"}}
+<div class="setup">
+  <h1>{{t .Lang "setup.title"}}</h1>
+  <p class="lead">{{t .Lang "setup.lead"}}</p>
+  <form method="post" action="/settings/app-set">
+    <input type="hidden" name="csrf" value="{{.Session.CSRF}}">
+    <input type="hidden" name="from" value="setup">
+    {{template "appset-choices" (dict "Lang" .Lang "Choices" .SetChoices)}}
+    <p class="muted">{{t .Lang "setup.note"}}</p>
+    <div class="actions">
+      <button type="submit" class="button">{{t .Lang "setup.use"}}</button>
+      <button type="submit" name="action" value="skip" class="button secondary">{{t .Lang "setup.skip"}}</button>
+    </div>
+  </form>
+</div>
+{{end}}

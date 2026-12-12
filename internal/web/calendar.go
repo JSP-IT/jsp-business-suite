@@ -104,6 +104,13 @@ func (c *calendars) forget(subject string) {
 	delete(c.built, subject)
 }
 
+// forgetAll drops every built calendar, for example after the app set changed.
+func (c *calendars) forgetAll() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	clear(c.built)
+}
+
 func hashToken(token string) []byte {
 	sum := sha256.Sum256([]byte(token))
 	return sum[:]
@@ -435,14 +442,28 @@ func (s *Server) breakSubscription(ctx context.Context, subject string, hash []b
 	}
 }
 
-// calendarBody asks every server app the person has a role in for their agenda at the same time and writes the
+// calendarSources are the server apps whose events are in the person's calendar subscription: those the person
+// has a role in that are included (in the app set, or turned on by the person).
+func (s *Server) calendarSources(ctx context.Context, t *auth.Tokens) []config.Enabled {
+	l, _ := s.layoutOf(ctx, t)
+	set, _ := s.appSet(ctx)
+	var out []config.Enabled
+	for _, m := range s.roleModules(t) {
+		if l.Included(m.ID, set.Has(m.ID)) {
+			out = append(out, m)
+		}
+	}
+	return out
+}
+
+// calendarBody asks every calendar source of the person for their agenda at the same time and writes the
 // calendar. complete is false when an app did not answer; its events are left out.
 func (s *Server) calendarBody(ctx context.Context, lang string, t *auth.Tokens) (body []byte, complete bool) {
 	now := s.now()
 	today := now.In(s.cfg.TimeZone)
 	from := time.Date(today.Year(), today.Month(), today.Day(), 0, 0, 0, 0, s.cfg.TimeZone).AddDate(0, 0, -calendarPastDays)
 	to := from.AddDate(0, 0, feed.MaxAgendaDays-1)
-	mods := s.roleModules(t)
+	mods := s.calendarSources(ctx, t)
 	answers := make([]*feed.AgendaAnswer, len(mods))
 	complete = true
 	var mu sync.Mutex

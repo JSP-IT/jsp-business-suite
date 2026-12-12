@@ -88,6 +88,9 @@ type Portal struct {
 	Layouts []Layout `json:"layouts"`
 	// DefaultLayout is the suite-wide default layout an administrator saved, if any.
 	DefaultLayout json.RawMessage `json:"defaultLayout,omitempty"`
+	// AppSet is the id of the organisation's industry app set, if one was chosen ("all" when the first-run step was
+	// skipped). Packages of suite 0.6 and earlier have none.
+	AppSet string `json:"appSet,omitempty"`
 }
 
 // Layout is one person's dashboard layout, by their email address.
