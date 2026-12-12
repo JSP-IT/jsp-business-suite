@@ -57,11 +57,45 @@ func TestHiddenAndFeed(t *testing.T) {
 	}
 }
 
+// The app set decides what is on by default; the person's own changes win, and they survive a change of the set.
+func TestAppSet(t *testing.T) {
+	inSet := map[string]bool{"checklists": true, "meetings": true}
+	var l Layout
+	if !l.Visible("checklists", inSet["checklists"]) || l.Visible("booking", inSet["booking"]) || l.Included("booking", false) {
+		t.Fatal("the default does not follow the set")
+	}
+	// Turning on an app outside the set, and hiding one inside it.
+	l = l.Show("booking", false).Hide("meetings")
+	if !l.Visible("booking", false) || !l.Included("booking", false) || l.Visible("meetings", true) || !l.Included("meetings", true) {
+		t.Fatalf("own changes: %+v", l)
+	}
+	// Another set: booking is now in it and meetings is not. Both choices are kept.
+	if !l.Visible("booking", true) || l.Visible("meetings", false) {
+		t.Fatalf("after a change of the set: %+v", l)
+	}
+	// Showing an app of the set again needs no entry in Shown; hiding one that was turned on forgets it.
+	l = l.Show("meetings", true)
+	if slices.Contains(l.Shown, "meetings") || !l.Visible("meetings", true) {
+		t.Fatalf("show inside the set: %+v", l)
+	}
+	l = l.Hide("booking")
+	if slices.Contains(l.Shown, "booking") || l.Visible("booking", false) || l.Visible("booking", true) {
+		t.Fatalf("hide an app that was turned on: %+v", l)
+	}
+	l = l.Show("booking", false).Show("booking", false)
+	if !slices.Equal(l.Shown, []string{"booking"}) || len(l.Hidden) != 0 {
+		t.Fatalf("show twice: %+v", l)
+	}
+}
+
 func TestParseAndClean(t *testing.T) {
-	l := Parse([]byte(`{"order":["booking","nope","booking"],"hidden":["x","meetings"],"feedOff":["checklists"]}`)).Clean(all)
+	l := Parse([]byte(`{"order":["booking","nope","booking"],"hidden":["x","meetings"],"shown":["calendar","y","calendar"],"feedOff":["checklists"]}`)).Clean(all)
 	if !slices.Equal(l.Order, []string{"booking"}) || !slices.Equal(l.Hidden, []string{"meetings"}) ||
-		!slices.Equal(l.FeedOff, []string{"checklists"}) {
+		!slices.Equal(l.Shown, []string{"calendar"}) || !slices.Equal(l.FeedOff, []string{"checklists"}) {
 		t.Fatalf("got %+v", l)
+	}
+	if string((Layout{}).JSON()) != `{}` {
+		t.Errorf("empty layout: %s", (Layout{}).JSON())
 	}
 	if got := Parse([]byte("not json")); len(got.Order)+len(got.Hidden)+len(got.FeedOff) != 0 {
 		t.Fatalf("bad JSON gave %+v", got)
