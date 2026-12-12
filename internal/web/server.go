@@ -19,6 +19,7 @@ import (
 	"github.com/JSP-IT/jsp-business-suite/internal/config"
 	"github.com/JSP-IT/jsp-business-suite/internal/i18n"
 	"github.com/JSP-IT/jsp-business-suite/internal/modules"
+	"github.com/JSP-IT/jsp-business-suite/internal/notify"
 	"github.com/JSP-IT/jsp-business-suite/internal/seal"
 	"github.com/JSP-IT/jsp-business-suite/internal/store"
 	"github.com/JSP-IT/jsp-business-suite/internal/summary"
@@ -38,6 +39,8 @@ type OIDC interface {
 	Refresh(ctx context.Context, refreshToken string) (*auth.Tokens, error)
 	Revoke(ctx context.Context, refreshToken string) error
 	LogoutURL(ctx context.Context, idToken, postLogout string) string
+	// VerifyAccess checks the person's access token that an app's suite bar sends.
+	VerifyAccess(ctx context.Context, raw string) (*auth.Tokens, error)
 }
 
 // Summaries fetches an app's numbers; tests replace it.
@@ -65,6 +68,10 @@ type Server struct {
 	csp       string
 	now       func() time.Time
 
+	// Notifications from the apps, kept for a short time per person.
+	notices     Notices
+	noticeCache *ttlCache[noticeSet]
+
 	// Export and import: the apps' endpoints, the Keycloak admin API (with the administrator's own token) and the
 	// checked packages that wait for confirmation.
 	transferApps    TransferApps
@@ -87,9 +94,10 @@ func New(cfg config.Config, o OIDC, sessions *auth.Store, s Summaries, f Feeds, 
 	}
 	srv := &Server{cfg: cfg, oidc: o, sessions: sessions, summaries: s, log: log, version: version,
 		cache: &summary.Cache{TTL: cfg.SummaryTTL}, feeds: f, demos: d, agendas: a, feedCache: &feedCache{ttl: cfg.SummaryTTL},
-		calendars: newCalendars(), sealer: sealer, store: st, now: time.Now,
+		calendars: newCalendars(), sealer: sealer, store: st, now: time.Now, noticeCache: &ttlCache[noticeSet]{ttl: cfg.SummaryTTL},
+		notices: &notify.Client{HTTP: &http.Client{Timeout: 15 * time.Second}, Timeout: 4 * time.Second}, kcHTTP: &http.Client{},
 		// No client-wide timeout: an export may take minutes; each request has its own.
-		transferApps: &transfer.Apps{HTTP: &http.Client{}}, kcHTTP: &http.Client{}, pendingImports: &pendingImports{}}
+		transferApps: &transfer.Apps{HTTP: &http.Client{}}, pendingImports: &pendingImports{}}
 	srv.kcBase, srv.kcRealm, _ = transfer.AdminBase(cfg.Issuer)
 	if err := srv.parseTemplates(); err != nil {
 		return nil, err
@@ -150,6 +158,20 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /calendar", s.calendarPage)
 	mux.HandleFunc("POST /calendar", s.calendarPost)
 	mux.HandleFunc("GET /calendar/{file}", s.calendarFeed)
+	mux.HandleFunc("GET /notifications", s.notificationsPage)
+	mux.HandleFunc("POST /notifications", s.notificationsPost)
+	mux.HandleFunc("GET /notifications/count", s.notificationsCount)
+	mux.HandleFunc("GET /notifications/open", s.notificationOpen)
+	mux.HandleFunc("GET /notifications/settings", s.notifySettingsPage)
+	mux.HandleFunc("POST /notifications/settings", s.notifySettingsPost)
+	mux.HandleFunc("GET /messages", s.messagesPage)
+	mux.HandleFunc("POST /messages", s.messagesPost)
+	mux.HandleFunc("POST /messages/{id}/dismiss", s.messageDismiss)
+	// For the apps' suite bars: the person's own access token, and CORS for the suite's own app addresses.
+	mux.HandleFunc("GET /api/suite-bar", s.suiteBar)
+	mux.HandleFunc("OPTIONS /api/suite-bar", s.suiteBarPreflight)
+	mux.HandleFunc("POST /api/suite-bar/messages/{id}/dismiss", s.suiteBarDismiss)
+	mux.HandleFunc("OPTIONS /api/suite-bar/messages/{id}/dismiss", s.suiteBarPreflight)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		s.errorPage(w, r, http.StatusNotFound, "error.not_found")
 	})

@@ -1,0 +1,76 @@
+{{define "title"}}{{t .Lang "message.title"}} · {{t .Lang "suite.name"}}{{end}}
+{{define "content"}}
+<div class="intro">
+  <div>
+    <h1>{{t .Lang "message.title"}}</h1>
+    <p class="lead">{{t .Lang "message.lead"}}</p>
+  </div>
+  <a class="button" href="/">{{t .Lang "customize.done"}}</a>
+</div>
+
+{{with .Done}}<p class="notice" role="status">{{t $.Lang .}}</p>{{end}}
+{{with .Problems}}
+<div class="notice warning" role="alert">
+  <p>{{t $.Lang "message.problems"}}</p>
+  <ul class="plain">{{range .}}<li>{{t $.Lang .}}</li>{{end}}</ul>
+</div>
+{{end}}
+
+<section class="messages-form" aria-labelledby="message-form-title">
+  <h2 id="message-form-title">{{if .Form.ID}}{{t .Lang "message.edit"}}{{else}}{{t .Lang "message.new"}}{{end}}</h2>
+  <form method="post" action="/messages" class="form wide">
+    <input type="hidden" name="csrf" value="{{.Session.CSRF}}">
+    <input type="hidden" name="action" value="save">
+    {{if .Form.ID}}<input type="hidden" name="id" value="{{.Form.ID}}">{{end}}
+    <fieldset class="severity">
+      <legend>{{t .Lang "message.severity"}}</legend>
+      <p class="check"><input type="radio" id="severity-info" name="severity" value="info"{{if ne .Form.Severity "warning"}} checked{{end}}> <label for="severity-info">{{t .Lang "message.severity.info"}}</label></p>
+      <p class="check"><input type="radio" id="severity-warning" name="severity" value="warning"{{if eq .Form.Severity "warning"}} checked{{end}}> <label for="severity-warning">{{t .Lang "message.severity.warning"}}</label></p>
+    </fieldset>
+    <label for="text-fi">{{t .Lang "message.text_fi"}}</label>
+    <textarea id="text-fi" name="text_fi" rows="3" maxlength="{{.MaxText}}" lang="fi" aria-describedby="text-hint">{{.Form.TextFI}}</textarea>
+    <label for="text-en">{{t .Lang "message.text_en"}}</label>
+    <textarea id="text-en" name="text_en" rows="3" maxlength="{{.MaxText}}" lang="en" aria-describedby="text-hint">{{.Form.TextEN}}</textarea>
+    <p class="muted small" id="text-hint">{{t .Lang "message.text_hint" .MaxText}}</p>
+    <label for="link">{{t .Lang "message.link"}}</label>
+    <input type="url" id="link" name="link" value="{{.Form.Link}}" maxlength="{{.MaxLink}}" placeholder="https://www.example.com/" aria-describedby="link-hint">
+    <p class="muted small" id="link-hint">{{t .Lang "message.link_hint"}}</p>
+    <label for="starts">{{t .Lang "message.starts"}}</label>
+    <input type="datetime-local" id="starts" name="starts" value="{{.Form.Starts}}" required aria-describedby="time-hint">
+    <label for="ends">{{t .Lang "message.ends"}}</label>
+    <input type="datetime-local" id="ends" name="ends" value="{{.Form.Ends}}" required aria-describedby="time-hint">
+    <p class="muted small" id="time-hint">{{t .Lang "message.time_hint" .Zone}}</p>
+    <div class="actions">
+      <button type="submit" class="button">{{t .Lang "message.save"}}</button>
+      {{if .Form.ID}}<a class="button secondary" href="/messages">{{t .Lang "message.cancel"}}</a>{{end}}
+    </div>
+  </form>
+</section>
+
+<section aria-labelledby="message-list-title">
+  <h2 id="message-list-title">{{t .Lang "message.list"}}</h2>
+  {{if .Rows}}
+  <ul class="messages" role="list">
+    {{range .Rows}}
+    <li class="message-row banner-{{.Severity}}">
+      <div class="message-what">
+        <p class="message-head"><span class="badge state-{{.State}}">{{t $.Lang (print "message.state_" .State)}}</span> <strong>{{t $.Lang (print "message.severity." .Severity)}}</strong> · {{.Window}}</p>
+        <p class="message-text">{{.Text}}{{with .Link}} <a href="{{.}}">{{t $.Lang "message.more"}}</a>{{end}}</p>
+      </div>
+      <div class="row-actions">
+        <a class="button small secondary" href="/messages?edit={{.ID}}" aria-label="{{t $.Lang "message.edit_item" .Short}}">{{t $.Lang "message.edit_button"}}</a>
+        <form method="post" action="/messages" class="row-actions">
+          <input type="hidden" name="csrf" value="{{$.Session.CSRF}}">
+          <input type="hidden" name="id" value="{{.ID}}">
+          {{if ne .State "ended"}}<button type="submit" name="action" value="end" class="button small secondary" aria-label="{{t $.Lang "message.end_item" .Short}}">{{t $.Lang "message.end_now"}}</button>{{end}}
+          <button type="submit" name="action" value="delete" class="button small secondary" aria-label="{{t $.Lang "message.delete_item" .Short}}">{{t $.Lang "message.delete"}}</button>
+        </form>
+      </div>
+    </li>
+    {{end}}
+  </ul>
+  {{else}}
+  <p class="notice">{{t .Lang "message.none"}}</p>
+  {{end}}
+</section>
+{{end}}

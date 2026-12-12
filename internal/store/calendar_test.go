@@ -84,7 +84,8 @@ func TestSubscriptions(t *testing.T) {
 	}
 }
 
-// A database of the first version gets the subscriptions table and keeps its layouts.
+// A database of the first version gets the later tables (subscriptions, messages and notifications) and keeps its
+// layouts.
 func TestMigrateFromVersion1(t *testing.T) {
 	ctx := context.Background()
 	path := filepath.Join(t.TempDir(), "portal.db")
@@ -110,7 +111,7 @@ func TestMigrateFromVersion1(t *testing.T) {
 	}
 	defer s.Close()
 	var version int
-	if err := s.db.QueryRowContext(ctx, "PRAGMA user_version").Scan(&version); err != nil || version != 2 {
+	if err := s.db.QueryRowContext(ctx, "PRAGMA user_version").Scan(&version); err != nil || version != 3 {
 		t.Fatalf("version %d, %v", version, err)
 	}
 	if _, err := s.Layout(ctx, "sub-1"); err != nil {

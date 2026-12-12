@@ -29,7 +29,7 @@ func TestBothLanguagesHaveTheSameKeys(t *testing.T) {
 
 // Every key used in a template or in Go code exists.
 func TestUsedKeysExist(t *testing.T) {
-	used := regexp.MustCompile(`"((?:suite|nav|welcome|home|summary|tone|error|desc|feed|customize|demo|calendar|transfer|appset|setup)\.[a-z_.-]+)"`)
+	used := regexp.MustCompile(`"((?:suite|nav|welcome|home|summary|tone|error|desc|feed|customize|demo|calendar|transfer|appset|setup|notify|message|api)\.[a-z_.-]+)"`)
 	root := filepath.Join("..", "..")
 	err := filepath.WalkDir(filepath.Join(root, "internal"), func(path string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() || !(strings.HasSuffix(path, ".go") || strings.HasSuffix(path, ".html")) ||
@@ -44,6 +44,9 @@ func TestUsedKeysExist(t *testing.T) {
 			if strings.HasSuffix(m[1], ".html") {
 				continue // a template file name, not a key
 			}
+			if strings.HasSuffix(m[1], ".") || strings.HasSuffix(m[1], "_") {
+				continue // the start of a key that a template completes, as in (print "message.severity." .Severity)
+			}
 			if T("en", m[1]) == m[1] {
 				t.Errorf("%s uses unknown key %s", path, m[1])
 			}
@@ -52,6 +55,16 @@ func TestUsedKeysExist(t *testing.T) {
 	})
 	if err != nil {
 		t.Fatal(err)
+	}
+}
+
+// The keys that templates complete from a value exist for every value.
+func TestCompletedKeysExist(t *testing.T) {
+	for _, k := range []string{"message.severity.info", "message.severity.warning", "message.state_active", "message.state_upcoming",
+		"message.state_ended", "notify.severity.warning", "notify.severity.danger"} {
+		if T("en", k) == k {
+			t.Errorf("no key %s", k)
+		}
 	}
 }
 

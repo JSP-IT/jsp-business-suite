@@ -20,6 +20,7 @@ import (
 
 	"github.com/JSP-IT/jsp-business-suite/internal/i18n"
 	"github.com/JSP-IT/jsp-business-suite/internal/modules"
+	"github.com/JSP-IT/jsp-business-suite/internal/store"
 	"github.com/JSP-IT/jsp-business-suite/internal/transfer"
 	"github.com/JSP-IT/jsp-business-suite/internal/transfer/kctest"
 )
@@ -230,6 +231,18 @@ func TestTransferExport(t *testing.T) {
 	e.store.SaveLayout(ctx, "sub-gone", "gone@example.com", []byte(`{"feedOff":["contracts"]}`))
 	e.store.SaveSetting(ctx, defaultLayoutKey, []byte(`{"hidden":["stock"]}`))
 	e.chooseAppSet("retail")
+	// A message that Bea dismissed, Maija's notification settings and Bea's marks.
+	msgID, err := e.store.SaveMessage(ctx, store.Message{Severity: "warning", TextFI: "Huoltokatko lauantaina", TextEN: "Service break on Saturday",
+		Link: "https://status.example.com/", Starts: time.Date(2026, 12, 12, 8, 0, 0, 0, time.UTC), Ends: time.Date(2026, 12, 12, 10, 0, 0, 0, time.UTC),
+		CreatedBy: "maija@example.com"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.store.DismissMessage(ctx, msgID, "sub-2", "bea-old@example.com")
+	e.store.SaveNotificationPrefs(ctx, "sub-1", "maija@example.com", []byte(`{"appsOff":["quotes","nope"],"kindsOff":{"contracts":["deadline_reminder"]}}`))
+	marked := time.Now().UTC().Truncate(time.Second)
+	e.store.SaveNotificationMarks(ctx, "sub-2", "bea-old@example.com", []store.NotificationMark{
+		{Module: "contracts", ItemID: "reminder:7", ItemTime: marked.Add(-time.Hour), ReadAt: marked, DismissedAt: marked}})
 	e.srv.now = func() time.Time { return time.Date(2026, 12, 8, 23, 30, 0, 0, time.UTC) }
 
 	b := e.browser()
@@ -311,6 +324,20 @@ func TestTransferExport(t *testing.T) {
 	if p.Portal.AppSet != "retail" {
 		t.Errorf("app set %q", p.Portal.AppSet)
 	}
+	// Messages with the people who dismissed them, and notification data, by the addresses Keycloak has now.
+	if len(p.Portal.Messages) != 1 {
+		t.Fatalf("messages %+v", p.Portal.Messages)
+	}
+	if pm := p.Portal.Messages[0]; pm.Severity != "warning" || pm.Text["fi"] != "Huoltokatko lauantaina" || pm.Text["en"] != "Service break on Saturday" ||
+		pm.Link != "https://status.example.com/" || !pm.Starts.Equal(time.Date(2026, 12, 12, 8, 0, 0, 0, time.UTC)) ||
+		!slices.Equal(pm.DismissedBy, []string{"bea@example.com"}) || pm.CreatedBy != "maija@example.com" {
+		t.Errorf("message %+v", pm)
+	}
+	if n := p.Portal.Notifications; len(n) != 2 || n[0].Email != "bea@example.com" || len(n[0].Marks) != 1 || n[0].Settings != nil ||
+		n[0].Marks[0].App != "contracts" || n[0].Marks[0].ID != "reminder:7" || n[0].Marks[0].Dismissed == nil ||
+		n[1].Email != "maija@example.com" || string(n[1].Settings) != `{"appsOff":["quotes"],"kindsOff":{"contracts":["deadline_reminder"]}}` {
+		t.Errorf("notifications %+v", n)
+	}
 }
 
 // testPackage is an export from another installation with the four apps of the test environment.
@@ -338,6 +365,26 @@ func testPackage(t *testing.T) (*transfer.Package, []byte) {
 		p.Counts[m.Repo] = map[string]int{"records": 3}
 	}
 	p.Source.Apps["document-expiry-tracker"] = "https://documents.example.test" // the same address here
+	// Messages: one that Pekka dismissed, one with a link that is not allowed, and one without text, which is left out.
+	window := func(pm transfer.Message) transfer.Message {
+		pm.Starts, pm.Ends = time.Date(2026, 12, 1, 8, 0, 0, 0, time.UTC), time.Date(2027, 1, 1, 8, 0, 0, 0, time.UTC)
+		return pm
+	}
+	p.Portal.Messages = []transfer.Message{
+		window(transfer.Message{Severity: "warning", Text: map[string]string{"fi": "Huoltokatko", "en": "Service break"}, Link: "https://status.example.com/",
+			DismissedBy: []string{"Pekka@example.com", "nobody@example.com"}}),
+		window(transfer.Message{Severity: "alarm", Text: map[string]string{"en": "Welcome"}, Link: "javascript:alert(1)"}),
+		window(transfer.Message{Severity: "info", Text: map[string]string{"sv": "Hej"}}),
+	}
+	marked := time.Date(2026, 12, 8, 7, 0, 0, 0, time.UTC)
+	p.Portal.Notifications = []transfer.NotificationPerson{
+		{Email: "pekka@example.com", Settings: json.RawMessage(`{"appsOff":["documents","nope"]}`), Marks: []transfer.NotificationMark{
+			{App: "contracts", ID: "reminder:7", Time: marked, Read: marked, Dismissed: &marked},
+			{App: "nope", ID: "x", Time: marked, Read: marked},
+			{App: "contracts", ID: "BAD ID", Time: marked, Read: marked},
+		}},
+		{Email: "nobody@example.com", Settings: json.RawMessage(`{"appsOff":["documents"]}`)},
+	}
 	var buf bytes.Buffer
 	if err := transfer.Seal(&buf, "correct horse battery", p); err != nil {
 		t.Fatal(err)
@@ -379,7 +426,8 @@ func TestTransferImport(t *testing.T) {
 	}
 	for _, want := range []string{"Sisältää omia tietoja (tarjoukset 2): tuonti ei ole mahdollinen.", "Sisältää esimerkkiaineistoa, jonka tuonti korvaa.",
 		"Tyhjä: valmis tuontiin.", "Tiedostossa: records 3", "Luodaan 1 käyttäjää, ja 1 on jo täällä", "Tämä asennus ei voi ottaa tiedostoa vastaan",
-		"https://old.example", "8.12.2026 klo 8.15", "Sovellusvalikoima: Hoiva, terveys ja hyvinvointi."} {
+		"https://old.example", "8.12.2026 klo 8.15", "Sovellusvalikoima: Hoiva, terveys ja hyvinvointi.",
+		"Tiedotteita: 3. Henkilöitä, joilla on ilmoitusasetuksia: 2."} {
 		if !strings.Contains(body, want) {
 			t.Errorf("check page lacks %q", want)
 		}
@@ -457,6 +505,28 @@ func TestTransferImport(t *testing.T) {
 	}
 	if set, err := e.store.Setting(t.Context(), appSetKey); err != nil || string(set) != "care" {
 		t.Errorf("app set %s %v", set, err)
+	}
+	// Messages and notification data, for the people who are here now.
+	msgs, err := e.store.Messages(t.Context())
+	if err != nil || len(msgs) != 2 {
+		t.Fatalf("messages %+v %v", msgs, err)
+	}
+	slices.SortFunc(msgs, func(a, b store.Message) int { return strings.Compare(a.Severity, b.Severity) })
+	if msgs[0].Severity != "info" || msgs[0].TextEN != "Welcome" || msgs[0].Link != "" ||
+		msgs[1].Severity != "warning" || msgs[1].TextFI != "Huoltokatko" || msgs[1].Link != "https://status.example.com/" {
+		t.Errorf("messages %+v", msgs)
+	}
+	if ds, err := e.store.Dismissals(t.Context()); err != nil || len(ds) != 1 || ds[0].Subject != pekka.ID || ds[0].MessageID != msgs[1].ID {
+		t.Errorf("dismissals %+v %v", ds, err)
+	}
+	if prefs, err := e.store.NotificationPrefs(t.Context(), pekka.ID); err != nil || string(prefs) != `{"appsOff":["documents"]}` {
+		t.Errorf("notification settings %s %v", prefs, err)
+	}
+	if marks, err := e.store.NotificationMarks(t.Context(), pekka.ID); err != nil || len(marks) != 1 || marks["contracts|reminder:7"].DismissedAt.IsZero() {
+		t.Errorf("marks %+v %v", marks, err)
+	}
+	if !strings.Contains(body, "Tiedotteita palautettiin: 2. Ilmoitusasetukset palautettiin 1 henkilölle.") {
+		t.Error("result page lacks the messages and notifications")
 	}
 
 	// The package is gone after the import.

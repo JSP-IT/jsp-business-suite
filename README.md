@@ -32,6 +32,9 @@ and [recurring routines](https://github.com/JSP-IT/business-checklists),
   Outlook, Google Calendar or Apple Calendar with a personal calendar subscription.
 - **Apps that work together.** The business calendar shows every app's deadlines, quotations take their products
   and prices from the price lists, and action items from meetings become tasks in checklists or onboardings.
+- **Notifications and messages.** A bell in the top bar gathers what the apps want each person to know, with read
+  and dismissed marks and settings of their own, and administrators write messages to everyone, such as a service
+  break, shown as a banner under the top bar.
 - **The apps for your field.** At the first start the administrator tells what the business does, for example
   retail or construction, and everyone's dashboard shows the apps that fit it. The other apps stay one click away.
 - **Try it at once.** An administrator fills every app with realistic example data with one button and removes it
@@ -43,7 +46,7 @@ and [recurring routines](https://github.com/JSP-IT/business-checklists),
   one encrypted file and imports it into another installation, for example on a new server. The file is open: age,
   gzip and JSON, readable also without the suite.
 
-> **Status: v0.10.0.** See the [changelog](CHANGELOG.md).
+> **Status: v0.11.0.** See the [changelog](CHANGELOG.md).
 
 ![The dashboard: Today gathers deadlines, meetings, bookings and tasks from every app](docs/screenshots/dashboard.png)
 
@@ -162,6 +165,14 @@ Every app is also a standalone open-source product. The suite runs their publish
 - **Calendar subscription.** Everyone can subscribe to their own read-only calendar of deadlines, meetings,
   bookings and tasks from every app. The dashboard keeps an offline token for the person, and when the calendar
   app fetches the address, it asks each app's agenda with the person's own access token.
+- **Notifications.** The bell in the top bar shows the number of the person's unread notifications, and the
+  notification panel lists them: tasks given to the person, deadlines that are near, changes made by others. The
+  dashboard asks the apps that offer notifications with the person's own access token, like the Today feed, and
+  keeps only who has read or dismissed what. Each person chooses the apps and kinds of notifications they want.
+  Apps without notifications add nothing. The apps can show the same bell in their own top bar.
+- **Messages.** Suite administrators write messages to everyone (a notice or a warning, in Finnish and English,
+  for a time window, with an optional link), shown as a banner under the top bar of the dashboard and of the apps.
+  Each person can dismiss a message; a changed message is shown again.
 - **Your own dashboard.** Everyone can put the tiles in the order they like, hide the ones they do not use and
   choose which apps appear under Today. The choices are saved in the dashboard's own small database and follow
   the person to every device. An administrator can make their layout the default for everyone.
@@ -187,8 +198,8 @@ You need Docker with Compose. Nothing else: no DNS changes and no certificates, 
 
 ```bash
 # Download the installation bundle (jsp-business-suite-vX.Y.Z.tar.gz) of the latest release, then:
-tar xzf jsp-business-suite-v0.10.0.tar.gz && cd jsp-business-suite-v0.10.0
-docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.10 init > .env
+tar xzf jsp-business-suite-v0.11.0.tar.gz && cd jsp-business-suite-v0.11.0
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.11 init > .env
 docker compose up -d
 ```
 
@@ -202,7 +213,7 @@ Keycloak asks you to choose a new password. The dashboard then asks once what yo
 On Windows PowerShell 5, `>` writes UTF-16, which Docker Compose cannot read. Let `cmd` write the file instead:
 
 ```powershell
-cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.10 init > .env"
+cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.11 init > .env"
 ```
 
 To stop: `docker compose down`. Your data stays in the Docker volumes. To start over from nothing:
@@ -284,7 +295,7 @@ apps.example.com.     A     203.0.113.10
 Then:
 
 ```bash
-docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.10 init \
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.11 init \
   --domain apps.example.com --https --admin-email it@example.com --organization "Example Oy" > .env
 docker compose up -d
 ```
@@ -384,7 +395,7 @@ suite's folder:
 
 ```bash
 # Appends the missing settings, with fresh client secrets, to .env
-docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.10 env-update < .env >> .env
+docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.11 env-update < .env >> .env
 docker compose pull && docker compose up -d
 # Adds the missing clients and their roles to Keycloak; clients that exist are left as they are
 docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh
@@ -400,7 +411,7 @@ gives `suite-portal` the optional client scope `kc-admin-api`, without which the
 Keycloak's admin API: the page then tells you to run this script.
 
 On Windows PowerShell, run the first command through `cmd`:
-`cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.10 env-update < .env >> .env"`. The script signs in
+`cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.11 env-update < .env >> .env"`. The script signs in
 as Keycloak's own administrator (`KEYCLOAK_ADMIN_USER` and `KEYCLOAK_ADMIN_PASSWORD` in `.env`); if you have
 changed that password in Keycloak, pass the new one with `docker compose exec -e KC_ADMIN_PASSWORD=... keycloak ...`.
 
@@ -412,8 +423,9 @@ dashboard (shown to the suite's administrators) does it.
 
 **What the file contains:** all of the organization's own data in every app (content and its history, shared
 settings such as company details, VAT rates and logos, and the logs that keep reminders from being sent twice), the
-people of Keycloak with their names, email addresses, language, groups and roles, the dashboard layouts and the
-[app set](#industry-app-sets).
+people of Keycloak with their names, email addresses, language, groups and roles, the dashboard layouts, the
+[app set](#industry-app-sets), the administrators' messages with who dismissed them, and each person's notification
+settings and read and dismissed marks. The notifications themselves come from the apps' data again.
 
 **What it does not contain:** passwords, sessions, example data, calendar subscription addresses (people create new
 ones), Keycloak's own settings and each person's own settings that an app keeps in the browser (such as Cashflow
@@ -436,7 +448,7 @@ the file without the passphrase.
    the file is in use in the new installation and empty. Example data is fine: the import replaces it.
 3. Choose **Import**. People who are not in the new Keycloak are created with a temporary password; people whose
    email address is already there (such as you) are reused and keep their password. Then each app takes its data,
-   and the dashboard layouts and the app set follow.
+   and the dashboard layouts, the app set, the messages and the notification settings follow.
 4. The result page lists the **temporary passwords once**. Print the page or copy the table and give each person
    their password safely; Keycloak asks for a new one at the first sign-in.
 
@@ -450,8 +462,8 @@ created are reused. The checked file waits on the server, in memory only, for 15
 age -d jsp-it-business-suite-2026-12-08.json.gz.age | gunzip > export.json
 ```
 
-`export.json` is one JSON document: each app's data under `apps`, the people under `keycloak` and the layouts
-and the app set under `portal`. The [integration contract](docs/integration.md#export-package) describes the format.
+`export.json` is one JSON document: each app's data under `apps`, the people under `keycloak` and the layouts,
+the app set, the messages and the notification settings under `portal`. The [integration contract](docs/integration.md#export-package) describes the format.
 
 ## Dashboard configuration
 
@@ -467,10 +479,10 @@ The dashboard (`ghcr.io/jsp-it/jsp-business-suite`) reads environment variables;
 | `SUITE_LANGUAGE` | `fi` | Default language when the browser does not ask for Finnish or English. |
 | `SUITE_ORGANIZATION` | – | Organization name in the header. |
 | `SUITE_TIME_ZONE` | `Europe/Helsinki` | Time zone that defines "today" for the Today feed and the calendar subscriptions. |
-| `PORTAL_DATABASE_PATH` | `/data/portal.db` | The dashboard's SQLite database: each person's layout, the default layout, the app set and the calendar subscriptions. |
+| `PORTAL_DATABASE_PATH` | `/data/portal.db` | The dashboard's SQLite database: each person's layout, the default layout, the app set, the calendar subscriptions, the administrators' messages and each person's notification settings and marks. |
 | `SUITE_DOWNLOADS` | `true` | `false` hides the desktop and mobile apps. |
 | `SESSION_IDLE_HOURS`, `SESSION_MAX_HOURS` | `8`, `12` | Dashboard session limits. |
-| `SUMMARY_CACHE_SECONDS` | `30` | How long a person's numbers and Today items are reused. |
+| `SUMMARY_CACHE_SECONDS` | `30` | How long a person's numbers, Today items and notifications are reused. |
 | `COOKIE_SECURE` | from `PORTAL_URL` | Secure cookies (`__Host-` prefix) and HSTS. |
 | `HOST`, `PORT`, `LOG_LEVEL` | `0.0.0.0`, `8080`, `info` | Listening address and logging. |
 
@@ -492,6 +504,12 @@ The image also has `suite-portal init` (writes `.env`; `--help` lists its option
   Content Security Policy and never stores tokens in the browser. Its database holds dashboard layouts, by
   Keycloak user id and email, the app set and calendar subscriptions; the Today items are fetched when the page opens and kept
   in memory for at most `SUMMARY_CACHE_SECONDS`.
+- **Notifications and the apps' suite bars.** Notifications are fetched from the apps with the person's own access
+  token and kept in memory for at most `SUMMARY_CACHE_SECONDS`; the database keeps only the person's settings and
+  which notifications they read or dismissed (by the app's id, for 90 days). The endpoint for the apps' suite bars
+  (`/api/suite-bar`) accepts only the person's access token from an app, checked for signature, issuer, expiry and
+  the dashboard's audience, never cookies, and answers browsers only from the suite's own app addresses (CORS). A
+  notification's link opens only under its app's own address.
 - **Export and import.** The export file is encrypted with age to a passphrase of at least 12 characters (scrypt)
   and is streamed to the browser: the dashboard never writes it or the passphrase to disk or to the logs. A checked
   import file is kept decrypted in memory only, bound to the administrator's session, for at most 15 minutes, and
@@ -529,7 +547,7 @@ endpoints for moving installations and a published container image. Then it gets
 go test ./...                      # unit tests
 go run ./scripts/checklicenses     # dependency licences
 go run ./cmd/suite-portal init --port 8480 > .env
-docker build -t ghcr.io/jsp-it/jsp-business-suite:0.10 .
+docker build -t ghcr.io/jsp-it/jsp-business-suite:0.11 .
 docker compose up -d proxy keycloak portal
 python3 scripts/e2e_signin.py -- http://localhost:8480 admin@example.com '<SUITE_ADMIN_PASSWORD>' '<new password>'
 ```

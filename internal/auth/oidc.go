@@ -189,7 +189,46 @@ func (p *Provider) Revoke(ctx context.Context, refreshToken string) error {
 	return nil
 }
 
+// ErrInvalidToken means that an access token another app sent is not valid for the dashboard.
+var ErrInvalidToken = errors.New("access token is not valid")
+
+// VerifyAccess checks an access token that a suite app sends on the signed-in person's behalf, such as for its suite
+// bar: the signature (with the provider's keys), the issuer, the expiry and that the audience includes the dashboard's
+// client id, which Keycloak's roles client scope puts there for everyone who has a role in the dashboard. An ID token
+// is refused. It reads the person and their client roles; the token itself becomes the access token, so the
+// dashboard can ask the apps with the person's own token.
+func (p *Provider) VerifyAccess(ctx context.Context, raw string) (*Tokens, error) {
+	prov, err := p.discover(ctx)
+	if err != nil {
+		return nil, err
+	}
+	at, err := prov.Verifier(&oidc.Config{ClientID: p.ClientID}).Verify(p.ctx(ctx), raw)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %v", ErrInvalidToken, err)
+	}
+	var c claims
+	if err := at.Claims(&c); err != nil {
+		return nil, fmt.Errorf("%w: %v", ErrInvalidToken, err)
+	}
+	if c.Type != "" && !strings.EqualFold(c.Type, "Bearer") {
+		return nil, fmt.Errorf("%w: token type %q", ErrInvalidToken, c.Type)
+	}
+	if c.Subject == "" {
+		return nil, fmt.Errorf("%w: no subject", ErrInvalidToken)
+	}
+	out := &Tokens{AccessToken: raw, Expiry: at.Expiry, Subject: c.Subject, Email: c.Email, Name: c.Name, Roles: map[string][]string{}}
+	if out.Name == "" {
+		out.Name = c.PreferredUsername
+	}
+	for client, ra := range c.ResourceAccess {
+		out.Roles[client] = ra.Roles
+	}
+	return out, nil
+}
+
 type claims struct {
+	// Type is Keycloak's token type: Bearer for an access token, ID for an ID token.
+	Type              string `json:"typ"`
 	Subject           string `json:"sub"`
 	Name              string `json:"name"`
 	PreferredUsername string `json:"preferred_username"`

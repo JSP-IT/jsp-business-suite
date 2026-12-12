@@ -1,0 +1,49 @@
+{{define "title"}}{{t .Lang "notify.title"}} · {{t .Lang "suite.name"}}{{end}}
+{{define "content"}}
+<div class="intro">
+  <div>
+    <h1>{{t .Lang "notify.title"}}</h1>
+    <p class="lead">{{t .Lang "notify.lead"}}</p>
+  </div>
+  <div class="intro-actions">
+    {{if .View.Unread}}
+    <form method="post" action="/notifications">
+      <input type="hidden" name="csrf" value="{{.Session.CSRF}}">
+      <button type="submit" name="action" value="read-all" class="button secondary">{{t .Lang "notify.read_all"}}</button>
+    </form>
+    {{end}}
+    <a class="button secondary" href="/notifications/settings">{{t .Lang "notify.settings"}}</a>
+  </div>
+</div>
+
+{{with .Done}}<p class="notice" role="status">{{t $.Lang .}}</p>{{end}}
+{{with .View.Missing}}<p class="notice warning" role="status">{{t $.Lang "notify.missing" (join . ", ")}}</p>{{end}}
+
+<section class="notices-section" aria-labelledby="notices-title">
+  <h2 id="notices-title">{{t .Lang "notify.list"}} <span class="count">{{if .View.Unread}}{{t .Lang "notify.unread_count" .View.Unread}}{{else}}{{t .Lang "notify.none_unread"}}{{end}}</span></h2>
+  {{if .View.Rows}}
+  <ul class="notices" role="list">
+    {{range .View.Rows}}
+    <li class="notice-item m-{{.Module}} tone-{{.Tone}}{{if not .Read}} is-new{{end}}">
+      <span class="chip" aria-hidden="true">{{.Monogram}}</span>
+      <div class="notice-what">
+        <p class="notice-title">{{if not .Read}}<span class="badge new">{{t $.Lang "notify.new"}}</span> {{end}}{{if ne .Tone "neutral"}}<span class="badge severity">{{t $.Lang (print "notify.severity." .Severity)}}</span> {{end}}{{if .Link}}<a href="{{.Link}}">{{.Title}}</a>{{else}}{{.Title}}{{end}}</p>
+        {{with .Detail}}<p class="detail">{{.}}</p>{{end}}
+        <p class="notice-meta">{{.Name}} · <time datetime="{{.Time.Format "2006-01-02T15:04:05Z07:00"}}">{{.When}}</time></p>
+      </div>
+      <form method="post" action="/notifications" class="notice-actions">
+        <input type="hidden" name="csrf" value="{{$.Session.CSRF}}">
+        <input type="hidden" name="app" value="{{.Module}}">
+        <input type="hidden" name="id" value="{{.ID}}">
+        {{if not .Read}}<button type="submit" name="action" value="read" class="button small secondary" aria-label="{{t $.Lang "notify.read_item" .Title}}">{{t $.Lang "notify.read"}}</button>{{end}}
+        <button type="submit" name="action" value="dismiss" class="button small secondary" aria-label="{{t $.Lang "notify.dismiss_item" .Title}}">{{t $.Lang "notify.dismiss"}}</button>
+      </form>
+    </li>
+    {{end}}
+  </ul>
+  {{else}}
+  <p class="notice">{{t .Lang "notify.empty"}}</p>
+  {{end}}
+</section>
+<p class="muted hidden-note">{{t .Lang "notify.keep_note"}}</p>
+{{end}}

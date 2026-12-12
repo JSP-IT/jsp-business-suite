@@ -1,0 +1,45 @@
+{{define "title"}}{{t .Lang "notify.settings"}} · {{t .Lang "suite.name"}}{{end}}
+{{define "content"}}
+<div class="intro">
+  <div>
+    <h1>{{t .Lang "notify.settings"}}</h1>
+    <p class="lead">{{t .Lang "notify.settings_lead"}}</p>
+  </div>
+  <a class="button secondary" href="/notifications">{{t .Lang "notify.back"}}</a>
+</div>
+
+{{with .Done}}<p class="notice" role="status">{{t $.Lang .}}</p>{{end}}
+
+{{if .Apps}}
+<form method="post" action="/notifications/settings" class="notify-settings">
+  <input type="hidden" name="csrf" value="{{.Session.CSRF}}">
+  {{range .Apps}}
+  {{$app := .}}
+  <fieldset class="notify-app m-{{.ID}}">
+    <legend><span class="mono" aria-hidden="true">{{.Monogram}}</span> {{.Name}}</legend>
+    <p class="check"><input type="checkbox" id="app-{{.ID}}" name="app" value="{{.ID}}"{{if .On}} checked{{end}}> <label for="app-{{.ID}}">{{t $.Lang "notify.app_on" .Name}}</label></p>
+    {{if .Kinds}}
+    <p class="muted" id="kinds-{{.ID}}">{{t $.Lang "notify.kinds"}}</p>
+    <ul class="checks" role="list" aria-labelledby="kinds-{{.ID}}">
+      {{range .Kinds}}
+      <li class="check">
+        <input type="hidden" name="shown" value="{{$app.ID}}:{{.ID}}">
+        <input type="checkbox" id="kind-{{$app.ID}}-{{.ID}}" name="kind" value="{{$app.ID}}:{{.ID}}"{{if .On}} checked{{end}}>
+        <label for="kind-{{$app.ID}}-{{.ID}}">{{.Label}}</label>
+      </li>
+      {{end}}
+    </ul>
+    {{else if eq .State "ok"}}<p class="muted">{{t $.Lang "notify.app_no_kinds"}}</p>
+    {{else if eq .State "unsupported"}}<p class="muted">{{t $.Lang "notify.app_unsupported"}}</p>
+    {{else if eq .State "forbidden"}}<p class="muted">{{t $.Lang "notify.app_forbidden"}}</p>
+    {{else}}<p class="muted">{{t $.Lang "notify.app_unavailable"}}</p>{{end}}
+  </fieldset>
+  {{end}}
+  <div class="actions">
+    <button type="submit" class="button">{{t .Lang "notify.save"}}</button>
+  </div>
+</form>
+{{else}}
+<p class="notice">{{t .Lang "notify.no_apps"}}</p>
+{{end}}
+{{end}}
