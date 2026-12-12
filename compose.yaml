@@ -190,7 +190,7 @@ services:
 
   checklists:
     <<: *app
-    image: ghcr.io/jsp-it/business-checklists:0.6
+    image: ghcr.io/jsp-it/business-checklists:0.7
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: business-checklists
@@ -204,14 +204,16 @@ services:
 
   meetings:
     <<: *app
-    image: ghcr.io/jsp-it/meeting-minutes:0.6
+    image: ghcr.io/jsp-it/meeting-minutes:0.7
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: meeting-minutes
       OIDC_CLIENT_SECRET: ${MEETINGS_CLIENT_SECRET}
       PUBLIC_URL: ${MEETINGS_URL}
-      # Apps that take action items as tasks ("Send as a task").
+      # Apps that take action items as tasks ("Send as a task") and report their status.
       SUITE_TASK_URLS: http://checklists:3000,http://onboarding:8080
+      # Meeting rooms for meetings ("Book a room").
+      SUITE_BOOKING_URL: http://booking:8080
       COOKIE_SECURE: ${SUITE_HTTPS:-false}
       TRUST_PROXY: "true"
       TZ: ${SUITE_TIME_ZONE:-Europe/Helsinki}
@@ -220,7 +222,7 @@ services:
 
   booking:
     <<: *app
-    image: ghcr.io/jsp-it/office-booking:0.5
+    image: ghcr.io/jsp-it/office-booking:0.6
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: office-booking
@@ -268,7 +270,7 @@ services:
 
   onboarding:
     <<: *app
-    image: ghcr.io/jsp-it/employee-onboarding:0.6
+    image: ghcr.io/jsp-it/employee-onboarding:0.7
     environment: &onboarding-env
       <<: *oidc
       OIDC_CLIENT_ID: employee-onboarding
@@ -278,12 +280,14 @@ services:
       APP_TIMEZONE: Europe/Helsinki
       SESSION_SECURE_COOKIE: ${SUITE_HTTPS:-false}
       TRUSTED_PROXIES: "*"
+      # Desks and rooms for a newcomer's first days ("Workspace for the first days").
+      SUITE_BOOKING_URL: http://booking:8080
     volumes:
       - onboarding-data:/data
 
   onboarding-scheduler:
     <<: *app
-    image: ghcr.io/jsp-it/employee-onboarding:0.6
+    image: ghcr.io/jsp-it/employee-onboarding:0.7
     command: ["php", "artisan", "schedule:work"]
     environment:
       <<: *onboarding-env

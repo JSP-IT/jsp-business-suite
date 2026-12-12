@@ -12,9 +12,12 @@ All notable changes to this project are documented in this file. The format is b
 
 - **Contract drafts of accepted quotations** (#16): Quotation Calculator 0.7 makes a contract draft of an accepted quotation in Contract Reminder 0.6, with the customer as the partner and links both ways. `compose.yaml` gives Quotation Calculator Contract Reminder's internal address (`SUITE_CONTRACT_URL`), and the integration contract describes the contract draft endpoint.
 
+- **Meeting rooms and desks from Office Booking** (#17, #18): Meeting Minutes 0.7 books a meeting room for a meeting and keeps the booking in step with it, and Employee Onboarding 0.7 books a desk or room for a newcomer's first days, both from Office Booking 0.6 with links both ways. `compose.yaml` gives both Office Booking's internal address (`SUITE_BOOKING_URL`), and the integration contract describes the booking endpoints.
+- **The status of tasks sent from Meeting Minutes** (#15): Business Checklists 0.7 and Employee Onboarding 0.7 tell how a task is doing (`GET /api/suite/tasks?ids=`), and Meeting Minutes 0.7 shows it with the action item and marks the item done when the task is done. The integration contract describes the task status.
+
 ### Changed
 
-- The images of Contract Reminder move to `:0.6` and Quotation Calculator to `:0.7`.
+- The images of Contract Reminder move to `:0.6`, Quotation Calculator to `:0.7`, Office Booking to `:0.6`, and Business Checklists, Meeting Minutes and Employee Onboarding to `:0.7`.
 
 - **Cashflow Planner runs in server mode** (image `ghcr.io/jsp-it/cashflow-planner:0.2`): the organisation has one shared cash flow plan on the server instead of a plan in each person's browser. It is a server app like the others, with single sign-on and the roles `viewer`, `editor` and `admin` (Staff: viewer, Managers: editor, Administrators: admin). Its data is in the new volume `cashflow-data`.
 - Its tile is shown to the people who have a role in it, with cash today, the lowest balance ahead and the payments and income of the next 7 days. Today and the calendar subscription get the day's payments, income and balance warnings, and Business Calendar shows them as a layer.

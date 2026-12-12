@@ -1,12 +1,15 @@
-Cashflow Planner now runs in server mode in the suite: the organisation has one shared cash flow plan on its own server, with single sign-on, roles, numbers on the dashboard, Today items, example data and the export and import, like the other apps. Accepted quotations become contract drafts in Contract Reminder.
+Cashflow Planner now runs in server mode in the suite: the organisation has one shared cash flow plan on its own server, with single sign-on, roles, numbers on the dashboard, Today items, example data and the export and import, like the other apps. Accepted quotations become contract drafts in Contract Reminder, meetings and newcomers get rooms and desks from Office Booking, and Meeting Minutes follows the tasks it sent.
 
 ## Added
 
 - **Contract drafts of accepted quotations:** in Quotation Calculator, an accepted quotation becomes a contract draft in Contract Reminder with one click, with the customer as the partner and links both ways. Contract Reminder shows the draft's source and asks to check the terms and activate it.
 
+- **Meeting rooms and desks:** in Meeting Minutes, book a meeting room from Office Booking for a meeting; a new time or a cancelled meeting updates the booking. In Employee Onboarding, book a desk or room for a newcomer's first days.
+- **Task status:** an action item that Meeting Minutes sent as a task to Business Checklists or Employee Onboarding shows how the task is doing there, and becomes done when the task is done.
+
 ## Changed
 
-- The images of Contract Reminder move to `:0.6` and Quotation Calculator to `:0.7`.
+- The images of Contract Reminder move to `:0.6`, Quotation Calculator to `:0.7`, Office Booking to `:0.6`, and Business Checklists, Meeting Minutes and Employee Onboarding to `:0.7`.
 - **Cashflow Planner** (`cashflow.<domain>`, image `ghcr.io/jsp-it/cashflow-planner:0.2`) keeps one shared plan on the server instead of a plan in each person's browser. Single sign-on with the roles viewer, editor and admin (Staff: viewer, Managers: editor, Administrators: admin).
 - Its tile shows cash today, the lowest balance ahead and the payments and income of the next 7 days, to the people who have a role in it. Today, the calendar subscription and Business Calendar get the day's payments, income and balance warnings.
 - **Example data** adds and removes an example company in Cashflow Planner too, and the **export and import** move its plan with everything else.
@@ -25,7 +28,7 @@ docker compose up -d
 docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh
 ```
 
-`env-update` adds `CASHFLOW_CLIENT_SECRET`. The script adds the client `cashflow-planner` with its roles and gives the Administrators, Managers and Staff groups their roles in it; it changes nothing that is already in place. People see Cashflow Planner after their next sign-in to the dashboard. People with directly assigned client roles, outside the groups, need a role in `cashflow-planner` assigned too.
+People who are signed in to Meeting Minutes or Employee Onboarding during the update sign in again once before their first room or desk booking. `env-update` adds `CASHFLOW_CLIENT_SECRET`. The script adds the client `cashflow-planner` with its roles and gives the Administrators, Managers and Staff groups their roles in it; it changes nothing that is already in place. People see Cashflow Planner after their next sign-in to the dashboard. People with directly assigned client roles, outside the groups, need a role in `cashflow-planner` assigned too.
 
 On Windows PowerShell, run the first command as `cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.8 env-update < .env >> .env"`. The README's upgrade section has the details.
 
