@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-12
+
 ### Added
 
 - **Notifications** (#39): a bell in the dashboard's top bar shows the number of the person's unread notifications, and the notification panel (`/notifications`) lists what the apps want the person to know, newest first, with mark as read, dismiss and mark all as read. Opening a notification marks it read and opens it in its app through single sign-on. Each person chooses the apps and the kinds of notifications they want (`/notifications/settings`). The dashboard asks the apps that offer the new optional endpoint `GET /api/suite/notifications?since=` with the person's own access token, like the Today feed; apps without it add nothing. The dashboard keeps only the read and dismissed marks and the settings. No email digest: the apps keep sending their own emails.
@@ -14,9 +16,10 @@ All notable changes to this project are documented in this file. The format is b
 - Export and import keep the messages with who dismissed them, and each person's notification settings and read and dismissed marks.
 - The CI sign-in check opens the bell's count and the notification panel, checks that the suite bar endpoint asks for a token, and writes, dismisses and deletes a message.
 
-### Upgrading
+### Upgrading from 0.10
 
-- No new settings and no Keycloak changes: the dashboard adds its new tables to its database at start.
+- No new settings in `.env` and no Keycloak changes are needed: download the new bundle, copy your `.env` into its folder, and run `docker compose pull` and `docker compose up -d`. The dashboard adds its new tables to its database at start.
+- The bell counts notifications from the apps whose versions offer them; the apps add the endpoint and their own bell and banner in their next releases.
 
 ## [0.10.0] - 2026-12-12
 
@@ -227,7 +230,8 @@ First release.
 - Container image for `linux/amd64` and `linux/arm64` on GitHub Container Registry
   (`ghcr.io/jsp-it/jsp-business-suite`) and an installation bundle in every release.
 
-[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.7.0...v0.8.0
