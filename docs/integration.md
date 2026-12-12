@@ -525,8 +525,9 @@ age -d jsp-it-business-suite-2026-12-08.json.gz.age | gunzip > export.json
 ## Calls between apps
 
 Some apps use another app's suite endpoint: Business Calendar shows the other apps' deadlines (the agenda
-endpoint), Quotation Calculator takes products from Price List Builder (the catalog endpoint) and Meeting Minutes
-sends action items as tasks to Business Checklists and Employee Onboarding (the task endpoints).
+endpoint), Quotation Calculator takes products from Price List Builder (the catalog endpoint) and makes contract
+drafts of accepted quotations in Contract Reminder (the contract draft endpoint), and Meeting Minutes sends action
+items as tasks to Business Checklists and Employee Onboarding (the task endpoints).
 
 - The calling app calls **from its server**, with the signed-in person's **own** access token. Keycloak's built-in
   `roles` client scope puts every client the person has a role in into the token's `aud`, so the other app accepts
@@ -541,8 +542,8 @@ sends action items as tasks to Business Checklists and Employee Onboarding (the 
   200 is used; 401 means sign in again; 403 means no role in that app; 404 or 405 means that app version does not
   offer the endpoint; anything else is "not reachable right now".
 - The other apps' **internal** addresses come from a setting of the calling app (`SUITE_AGENDA_URLS`,
-  `SUITE_CATALOG_URL`, `SUITE_TASK_URLS`); `compose.yaml` sets them. Without the setting, or without single
-  sign-on, the feature is hidden and the app works alone.
+  `SUITE_CATALOG_URL`, `SUITE_CONTRACT_URL`, `SUITE_TASK_URLS`); `compose.yaml` sets them. Without the setting, or
+  without single sign-on, the feature is hidden and the app works alone.
 - Answers are untrusted input: the calling app checks `contract`, field types and lengths, shows text escaped and
   links only `http` and `https` addresses.
 
@@ -661,6 +662,93 @@ Response 201 (200 for a repeated key):
 - `assignee` is the email address the task actually went to, or `null` when unassigned. An app may add fields;
   callers ignore the ones they do not know.
 
+## Contract draft endpoint
+
+Contract Reminder makes contract drafts of other apps' records, such as accepted quotations of Quotation
+Calculator.
+
+```
+POST /api/suite/contract-drafts
+Authorization: Bearer <access token>
+Accept-Language: fi
+Content-Type: application/json
+Idempotency-Key: quotation-calculator:quote:42:contract
+```
+
+- Authentication and headers as for the [summary endpoint](#summary-endpoint). The roles that may add contracts in
+  Contract Reminder's own pages (`admin`, `editor`) may post; others get 403.
+- Errors follow the JSP-IT interoperability standard 1.0.0: `{"error": "...", "message": "..."}` with `message` in
+  the language of `Accept-Language`, and `issues` (`[{"path": "...", "message": "..."}]`) for `validation`. Codes:
+  401 `unauthorized` or `invalid_token`, 403 `forbidden`, 503 `unavailable` (the provider cannot be reached), 400
+  `invalid_json` (not a JSON object, or not `application/json`), 400 `validation`, 422 `idempotency_key_reused`.
+  Without single sign-on the endpoint answers 404.
+
+```json
+{
+  "title": "Club room renovation",
+  "reference": "Q-2026-0042",
+  "partner": {
+    "name": "Asunto Oy Koivurinne",
+    "businessId": "1234567-8",
+    "contactPerson": "Anna Laine",
+    "email": "anna.laine@example.com",
+    "phone": "040 123 4567",
+    "address": "Koivukuja 3\n00100 Helsinki"
+  },
+  "startDate": "2027-01-04",
+  "endDate": "2027-03-31",
+  "value": { "amount": "7460.00", "currency": "EUR", "period": "one_time" },
+  "notes": null,
+  "source": { "app": "quotation-calculator", "title": "Q-2026-0042 Club room renovation", "url": "https://quotes.example.com/quotes/42" }
+}
+```
+
+- `title` (1 to 200 characters, one line) and `startDate` (`YYYY-MM-DD`, 1900 to 2199) are required.
+  `reference` at most 100 characters; `endDate` `YYYY-MM-DD` or `null` (not before `startDate`; without it the
+  contract is valid until further notice); `notes` at most 10 000 characters.
+- `partner` is optional; with it, `name` (at most 200) is required and `businessId` (50), `contactPerson` (150),
+  `email` (255), `phone` (50) and `address` (500) are optional. An email address or phone number that Contract
+  Reminder's own form would refuse is left out rather than refused.
+- `value` is optional: `amount` a decimal string with a dot and at most two decimals (`^\d{1,12}(\.\d{1,2})?$`),
+  `currency` ISO 4217, `period` `one_time` (the default), `monthly` or `annual`.
+- `source` is optional: `app` (`^[a-z0-9-]{1,40}$`), `title` (at most 200) and an `http` or `https` `url` (at most
+  500). Unknown fields are ignored.
+- The partner: an existing partner with the same business ID (compared without spaces and case) is used; otherwise
+  one with the same name (without regard to case and extra spaces) and no other business ID; otherwise a new one is
+  added. An existing partner is never changed, and example data is never used.
+- The draft has the status `draft`: no deadlines, no reminders, and it is not counted as an active contract in the
+  summary. Its owner is the caller. Its page shows the source ("From Quotation Calculator: Q-2026-0042 Club room
+  renovation", with the link) and asks to check the terms and activate it; the dashboard tells how many drafts are
+  waiting.
+- `Idempotency-Key` (optional, `^[A-Za-z0-9_.:-]{1,80}$`), per person, with a fingerprint of the request: the same
+  key with the same body returns the draft made earlier with 200 and `Idempotent-Replayed: true`; the same key with
+  another body gives 422 `idempotency_key_reused` and makes nothing. A refused request does not use up the key.
+  Quotation Calculator sends `quotation-calculator:quote:<quotation id>:contract`.
+
+Response 201 (200 for a repeated key):
+
+```json
+{
+  "contract": 1,
+  "app": "contract-reminder",
+  "draft": {
+    "id": "contract:12",
+    "title": "Club room renovation",
+    "status": "draft",
+    "url": "https://contracts.example.com/contracts/12",
+    "partner": { "id": "partner:3", "name": "Asunto Oy Koivurinne" }
+  }
+}
+```
+
+- `id` `^[A-Za-z0-9_.:-]{1,80}$`; `url` opens the contract (from the app's public address); `partner` is `null` without one.
+  `status` is the contract's current status (a replay after activation says `active`). An app may add fields;
+  callers ignore the ones they do not know.
+- The caller stores `id` and `url` with its record and links to the contract. Quotation Calculator offers the
+  action on a saved, accepted quotation, and its suite export keeps the link (`contractLink`), which `urlRewrites`
+  move on import. Contract Reminder's export keeps `sourceApp`, `sourceTitle`, `sourceUrl` and the idempotency key,
+  and rewrites `sourceUrl` on import.
+
 ## Industry app sets
 
 The dashboard groups the apps into industry app sets, so that a small business sees the apps that fit its field.
@@ -730,8 +818,8 @@ Each app tests at least:
   of the export and removed by the import, 409 `not_empty`, 400 for a newer `formatVersion` and for a broken
   reference with nothing written, users matched by email without regard to case, `urlRewrites` applied,
   `importedFrom` set and new records working after the import,
-- the catalog and task endpoints, if the app has them (shapes, roles, validation, idempotency and the source shown
-  with the task),
+- the catalog, task and contract draft endpoints, if the app has them (shapes, roles, validation, idempotency and
+  the source shown with the task or contract),
 - calls to other apps, if the app makes them: tokens kept on the server and refreshed, sign in again when the
   refresh fails, each app's failure on its own, and untrusted answers checked; with fakes for the provider and the
   other apps, no network,

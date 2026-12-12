@@ -1,7 +1,12 @@
-Cashflow Planner now runs in server mode in the suite: the organisation has one shared cash flow plan on its own server, with single sign-on, roles, numbers on the dashboard, Today items, example data and the export and import, like the other apps.
+Cashflow Planner now runs in server mode in the suite: the organisation has one shared cash flow plan on its own server, with single sign-on, roles, numbers on the dashboard, Today items, example data and the export and import, like the other apps. Accepted quotations become contract drafts in Contract Reminder.
+
+## Added
+
+- **Contract drafts of accepted quotations:** in Quotation Calculator, an accepted quotation becomes a contract draft in Contract Reminder with one click, with the customer as the partner and links both ways. Contract Reminder shows the draft's source and asks to check the terms and activate it.
 
 ## Changed
 
+- The images of Contract Reminder move to `:0.6` and Quotation Calculator to `:0.7`.
 - **Cashflow Planner** (`cashflow.<domain>`, image `ghcr.io/jsp-it/cashflow-planner:0.2`) keeps one shared plan on the server instead of a plan in each person's browser. Single sign-on with the roles viewer, editor and admin (Staff: viewer, Managers: editor, Administrators: admin).
 - Its tile shows cash today, the lowest balance ahead and the payments and income of the next 7 days, to the people who have a role in it. Today, the calendar subscription and Business Calendar get the day's payments, income and balance warnings.
 - **Example data** adds and removes an example company in Cashflow Planner too, and the **export and import** move its plan with everything else.

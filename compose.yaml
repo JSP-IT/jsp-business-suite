@@ -235,7 +235,7 @@ services:
 
   contracts:
     <<: *app
-    image: ghcr.io/jsp-it/contract-reminder:0.5
+    image: ghcr.io/jsp-it/contract-reminder:0.6
     environment: &contracts-env
       <<: *oidc
       OIDC_CLIENT_ID: contract-reminder
@@ -253,7 +253,7 @@ services:
 
   contracts-scheduler:
     <<: *app
-    image: ghcr.io/jsp-it/contract-reminder:0.5
+    image: ghcr.io/jsp-it/contract-reminder:0.6
     command: ["php", "artisan", "schedule:work"]
     environment:
       <<: *contracts-env
@@ -298,7 +298,7 @@ services:
 
   quotes:
     <<: *app
-    image: ghcr.io/jsp-it/quotation-calculator:0.6
+    image: ghcr.io/jsp-it/quotation-calculator:0.7
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: quotation-calculator
@@ -306,6 +306,8 @@ services:
       PUBLIC_URL: ${QUOTES_URL}
       # Products and prices for quotations ("Add from price list").
       SUITE_CATALOG_URL: http://pricelists:8080
+      # Contract drafts of accepted quotations ("Create a contract draft").
+      SUITE_CONTRACT_URL: http://contracts:8080
       QuotationCalculator__ForwardedHeaders: "true"
       QuotationCalculator__SecureCookies: ${SUITE_HTTPS:-false}
     volumes:

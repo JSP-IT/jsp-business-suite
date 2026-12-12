@@ -95,7 +95,8 @@ onboarding in Employee Onboarding:
 
 ![Meeting Minutes: Send as a task, with Business Checklists and the onboardings in progress as targets](docs/screenshots/meetings-send-as-task.png)
 
-Quotation Calculator adds products and prices from the price lists of Price List Builder:
+Quotation Calculator adds products and prices from the price lists of Price List Builder, and makes a contract
+draft of an accepted quotation in Contract Reminder:
 
 ![Quotation Calculator: Add from price list, with cleaning services found in the price lists](docs/screenshots/quotes-from-price-list.png)
 
@@ -167,9 +168,9 @@ Every app is also a standalone open-source product. The suite runs their publish
 - **Industry app sets.** The organisation's [app set](#industry-app-sets) decides which apps are on by default for
   everyone. Each person can still turn on an app outside it or hide one inside it.
 - **Apps that work together.** Business Calendar shows the deadlines of the other apps as a layer on the business
-  year, Quotation Calculator adds products and prices from Price List Builder to quotations, and Meeting Minutes
-  sends action items as tasks to Business Checklists or to an onboarding in Employee Onboarding. The apps ask each
-  other on the server with the person's own access token, so each app still decides what the person may see and do.
+  year, Quotation Calculator adds products and prices from Price List Builder to quotations and makes contract
+  drafts of accepted quotations in Contract Reminder, and Meeting Minutes sends action items as tasks to Business
+  Checklists or to an onboarding in Employee Onboarding. The apps ask each other on the server with the person's own access token, so each app still decides what the person may see and do.
 - **Separate data.** Every app keeps its own database in its own Docker volume. Apps never read each other's
   databases; they only use each other's suite endpoints.
 - **One host name per app.** Each app runs at the root of its own host and keeps its own cookies.
@@ -352,8 +353,8 @@ section.
 To leave an app out, remove its service (and its volume) from `compose.yaml` and its block from `Caddyfile`. The
 dashboard shows only the apps whose `<APP>_URL` it gets, so remove that line from the `portal` service as well.
 Remove the app's address also from the other apps' integration settings (`SUITE_AGENDA_URLS` of the calendar,
-`SUITE_TASK_URLS` of Meeting Minutes, `SUITE_CATALOG_URL` of Quotation Calculator), or they report it as not
-reachable. Its Keycloak client can stay.
+`SUITE_TASK_URLS` of Meeting Minutes, `SUITE_CATALOG_URL` and `SUITE_CONTRACT_URL` of Quotation Calculator), or
+they report it as not reachable. Its Keycloak client can stay.
 
 ## Backup, restore and upgrades
 
