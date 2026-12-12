@@ -1,5 +1,5 @@
 # JSP-IT Business Suite: every module behind one reverse proxy, with single sign-on through Keycloak.
-# Create .env first:  docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.9 init > .env
+# Create .env first:  docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.10 init > .env
 # Then:               docker compose up -d
 name: jsp-business-suite
 
@@ -139,7 +139,7 @@ services:
 
   portal:
     <<: *app
-    image: ghcr.io/jsp-it/jsp-business-suite:${SUITE_VERSION:-0.9}
+    image: ghcr.io/jsp-it/jsp-business-suite:${SUITE_VERSION:-0.10}
     environment:
       PORTAL_URL: ${PORTAL_URL}
       OIDC_ISSUER: ${OIDC_ISSUER}
@@ -237,7 +237,7 @@ services:
 
   contracts:
     <<: *app
-    image: ghcr.io/jsp-it/contract-reminder:0.6
+    image: ghcr.io/jsp-it/contract-reminder:0.7
     environment: &contracts-env
       <<: *oidc
       OIDC_CLIENT_ID: contract-reminder
@@ -250,12 +250,14 @@ services:
       TRUSTED_PROXIES: "*"
       # Reminder emails: set MAIL_MAILER=smtp and the MAIL_* settings of the app's README.
       MAIL_MAILER: log
+      # Partners from Quotation Calculator's customers ("Find in another app").
+      SUITE_DIRECTORY_URL: http://quotes:8080
     volumes:
       - contracts-data:/data
 
   contracts-scheduler:
     <<: *app
-    image: ghcr.io/jsp-it/contract-reminder:0.6
+    image: ghcr.io/jsp-it/contract-reminder:0.7
     command: ["php", "artisan", "schedule:work"]
     environment:
       <<: *contracts-env
@@ -302,7 +304,7 @@ services:
 
   quotes:
     <<: *app
-    image: ghcr.io/jsp-it/quotation-calculator:0.7
+    image: ghcr.io/jsp-it/quotation-calculator:0.8
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: quotation-calculator
@@ -312,6 +314,8 @@ services:
       SUITE_CATALOG_URL: http://pricelists:8080
       # Contract drafts of accepted quotations ("Create a contract draft").
       SUITE_CONTRACT_URL: http://contracts:8080
+      # Customers from Contract Reminder's partners ("Find in another app").
+      SUITE_DIRECTORY_URL: http://contracts:8080
       QuotationCalculator__ForwardedHeaders: "true"
       QuotationCalculator__SecureCookies: ${SUITE_HTTPS:-false}
     volumes:
@@ -335,7 +339,7 @@ services:
 
   pricelists:
     <<: *app
-    image: ghcr.io/jsp-it/price-list-builder:0.5
+    image: ghcr.io/jsp-it/price-list-builder:0.6
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: price-list-builder

@@ -6,6 +6,21 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-12
+
+### Added
+
+- **Customers and partners from each other** (#21): Quotation Calculator 0.8 and Contract Reminder 0.7 fill in a new customer or partner from the other app's customers and partners (**Find in another app**), and the saved record links back to where its details came from. `compose.yaml` gives both the other app's internal address (`SUITE_DIRECTORY_URL`), and the integration contract describes the directory endpoint.
+- **Price list price changes** (#23): on a draft quotation, Quotation Calculator 0.8 tells row by row when a price in Price List Builder 0.6 has changed since the row was added, with **Use the new price**, or when the item is gone. The integration contract describes the catalog lookup by `ids`.
+
+### Changed
+
+- The images of Quotation Calculator move to `:0.8`, Contract Reminder to `:0.7` and Price List Builder to `:0.6`.
+
+### Upgrading from 0.9
+
+- No new settings in `.env` and no Keycloak changes are needed: download the new bundle, copy your `.env` into its folder, and run `docker compose pull` and `docker compose up -d`. People who are signed in to Contract Reminder during the upgrade sign in again once before their first search in another app.
+
 ## [0.9.0] - 2026-12-12
 
 ### Added
@@ -200,7 +215,8 @@ First release.
 - Container image for `linux/amd64` and `linux/arm64` on GitHub Container Registry
   (`ghcr.io/jsp-it/jsp-business-suite`) and an installation bundle in every release.
 
-[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.6.1...v0.7.0

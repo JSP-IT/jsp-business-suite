@@ -525,10 +525,12 @@ age -d jsp-it-business-suite-2026-12-08.json.gz.age | gunzip > export.json
 ## Calls between apps
 
 Some apps use another app's suite endpoint: Business Calendar shows the other apps' deadlines (the agenda
-endpoint), Quotation Calculator takes products from Price List Builder (the catalog endpoint) and makes contract
-drafts of accepted quotations in Contract Reminder (the contract draft endpoint), Meeting Minutes sends action items
-as tasks to Business Checklists and Employee Onboarding and follows their status (the task endpoints), and Meeting
-Minutes and Employee Onboarding book rooms and desks from Office Booking (the booking endpoints).
+endpoint), Quotation Calculator takes products from Price List Builder and checks their prices again later (the
+catalog endpoint) and makes contract drafts of accepted quotations in Contract Reminder (the contract draft
+endpoint), Quotation Calculator and Contract Reminder fill in a new customer or partner from each other's customers
+and partners (the directory endpoint), Meeting Minutes sends action items as tasks to Business Checklists and
+Employee Onboarding and follows their status (the task endpoints), and Meeting Minutes and Employee Onboarding book
+rooms and desks from Office Booking (the booking endpoints).
 
 - The calling app calls **from its server**, with the signed-in person's **own** access token. Keycloak's built-in
   `roles` client scope puts every client the person has a role in into the token's `aud`, so the other app accepts
@@ -543,8 +545,9 @@ Minutes and Employee Onboarding book rooms and desks from Office Booking (the bo
   200 is used; 401 means sign in again; 403 means no role in that app; 404 or 405 means that app version does not
   offer the endpoint; anything else is "not reachable right now".
 - The other apps' **internal** addresses come from a setting of the calling app (`SUITE_AGENDA_URLS`,
-  `SUITE_CATALOG_URL`, `SUITE_CONTRACT_URL`, `SUITE_TASK_URLS`, `SUITE_BOOKING_URL`); `compose.yaml` sets them.
-  Without the setting, or without single sign-on, the feature is hidden and the app works alone.
+  `SUITE_CATALOG_URL`, `SUITE_CONTRACT_URL`, `SUITE_DIRECTORY_URL`, `SUITE_TASK_URLS`, `SUITE_BOOKING_URL`);
+  `compose.yaml` sets them. Without the setting, or without single sign-on, the feature is hidden and the app works
+  alone.
 - Answers are untrusted input: the calling app checks `contract`, field types and lengths, shows text escaped and
   links only `http` and `https` addresses.
 
@@ -588,6 +591,72 @@ Accept-Language: fi
   transit); `vatRate` is a decimal string in percent, or `null` without VAT information; `vatIncluded` tells whether
   `price` includes VAT. `name` at most 200 characters, `description` at most 2000, `unit` at most 30; `description`
   and `unit` may be empty. `currency` is ISO 4217. `url` opens the price list.
+
+Looking up items by id, for example to tell whether a price has changed since a quotation row was added:
+
+```
+GET /api/suite/catalog?ids=list-7:row-42,list-7:row-43
+```
+
+- `ids` optional: a comma-separated list of at most 50 item ids, each `^[A-Za-z0-9_.:-]{1,80}$`; an invalid list
+  gives 400. With `ids`, `limit` defaults to 50 and the answer has only the asked items that are still in the
+  catalog, in the usual order. An item whose row or price list was removed, or that is no longer a priced row, is
+  left out.
+- An older app version ignores `ids`. The caller tells this from the answer: an item that was not asked for means
+  the lookup is not supported, and the caller then shows no hints rather than wrong ones.
+- Quotation Calculator remembers on each row taken from a price list the item's `id`, `price` and `vatIncluded`.
+  On a draft quotation it looks the rows up again and tells, row by row, when the price list price has changed
+  (with **Use the new price**) or the item is gone. It never changes a row by itself, and sent, accepted or
+  rejected quotations are not checked.
+
+## Directory endpoint
+
+Quotation Calculator (its customers) and Contract Reminder (its partners) give the organizations they know for
+other apps to fill in their own forms, so the same customer is not typed twice.
+
+```
+GET /api/suite/directory?q=northwind&limit=20
+Authorization: Bearer <access token>
+Accept-Language: fi
+```
+
+- Authentication, errors and headers as for the [summary endpoint](#summary-endpoint); any role. Errors follow the
+  JSP-IT interoperability standard: `{"error": …, "message": …}` with `message` in the language of
+  `Accept-Language`.
+- `q` optional, at most 100 characters, matched without regard to case on the name, business ID, contact person and
+  email address. `limit` optional, 1 to 50, default 20. An invalid value gives 400 `validation`.
+- Sorted by name. Read only: nothing in the app changes.
+
+```json
+{
+  "contract": 1,
+  "app": "contract-reminder",
+  "name": "Sopimusmuistuttaja",
+  "items": [
+    {
+      "id": "partner:3",
+      "name": "Northwind Facilities Oy",
+      "businessId": "1234567-8",
+      "contactPerson": "Aino Example",
+      "email": "aino@example.com",
+      "phone": "+358 40 123 4567",
+      "address": "Example Street 1\n00100 Helsinki",
+      "url": "https://contracts.example.com/partners/3"
+    }
+  ]
+}
+```
+
+- `name` is the app's own name in the language of `Accept-Language`, for the calling app to show ("Found in …").
+- `id` stable, `^[A-Za-z0-9_.:-]{1,80}$` (`customer:<id>` in Quotation Calculator, `partner:<id>` in Contract
+  Reminder). `name` 1 to 200 characters; `businessId` at most 50, `contactPerson` at most 150, `email` at most 255,
+  `phone` at most 50 and `address` at most 500 (it may have line breaks); a missing detail is an empty string.
+  `url` opens the record in the app. Notes, websites and other details stay in the app.
+- The calling app searches from its server with the person's own token (see [Calls between apps](#calls-between-apps)),
+  checks the answer, leaves out entries that do not fit and details its own form would not accept, and fills in its
+  form for the person to check and save. The saved record keeps where it came from (the app id, the name there and
+  `url`) and shows it with a link; the suite export and import keep that link and rewrite it with `urlRewrites`.
+  The details are copied once; later changes in either app stay in that app.
 
 ## Task endpoints
 
@@ -999,8 +1068,9 @@ Each app tests at least:
   of the export and removed by the import, 409 `not_empty`, 400 for a newer `formatVersion` and for a broken
   reference with nothing written, users matched by email without regard to case, `urlRewrites` applied,
   `importedFrom` set and new records working after the import,
-- the catalog, task, task status, booking and contract draft endpoints, if the app has them (shapes, roles,
-  validation, idempotency and the source shown with the task, booking or contract),
+- the catalog, directory, task, task status, booking and contract draft endpoints, if the app has them (shapes,
+  roles, validation, idempotency, the catalog lookup by `ids`, and the source shown with the task, booking,
+  contract, customer or partner),
 - calls to other apps, if the app makes them: tokens kept on the server and refreshed, sign in again when the
   refresh fails, each app's failure on its own, and untrusted answers checked; with fakes for the provider and the
   other apps, no network,
