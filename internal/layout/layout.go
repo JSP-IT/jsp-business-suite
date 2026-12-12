@@ -1,6 +1,7 @@
-// Package layout is a person's dashboard layout: the order of the app tiles, the tiles they hide and the apps
-// whose items they leave out of the feed. It stores only what differs from the default, so an app added to the
-// suite later shows up for everyone, in its place, and in the feed.
+// Package layout is a person's dashboard layout: the order of the app tiles, the tiles they hide, the apps outside
+// the organisation's app set that they turn on and the apps whose items they leave out of the feed. It stores only
+// what differs from the default, so an app added to the suite later shows up for everyone, in its place, and in
+// the feed, and a change of the app set keeps each person's own choices.
 package layout
 
 import (
@@ -12,6 +13,7 @@ import (
 type Layout struct {
 	Order   []string `json:"order,omitempty"`   // module ids in the order the person wants them; others follow
 	Hidden  []string `json:"hidden,omitempty"`  // tiles not shown on the dashboard
+	Shown   []string `json:"shown,omitempty"`   // apps outside the app set that the person turned on
 	FeedOff []string `json:"feedOff,omitempty"` // apps left out of the feed
 }
 
@@ -44,7 +46,7 @@ func (l Layout) Clean(known []string) Layout {
 		}
 		return out
 	}
-	return Layout{Order: keep(l.Order), Hidden: keep(l.Hidden), FeedOff: keep(l.FeedOff)}
+	return Layout{Order: keep(l.Order), Hidden: keep(l.Hidden), Shown: keep(l.Shown), FeedOff: keep(l.FeedOff)}
 }
 
 // Arrange returns ids, which are in the default order, in the person's order: the ids the person has placed
@@ -66,6 +68,31 @@ func (l Layout) Arrange(ids []string) []string {
 
 // IsHidden tells whether the person has hidden the tile.
 func (l Layout) IsHidden(id string) bool { return slices.Contains(l.Hidden, id) }
+
+// Included tells whether the app is on for the person: in the organisation's app set (inSet), or turned on by the
+// person. An app that is not included has no tile, no items under Today and no events in the calendar
+// subscription; it keeps running, and a direct link to it works.
+func (l Layout) Included(id string, inSet bool) bool { return inSet || slices.Contains(l.Shown, id) }
+
+// Visible tells whether the app's tile is on the dashboard: included and not hidden.
+func (l Layout) Visible(id string, inSet bool) bool { return l.Included(id, inSet) && !l.IsHidden(id) }
+
+// Show puts a tile on the dashboard. An app outside the app set is remembered as turned on, so it stays on when
+// the set changes.
+func (l Layout) Show(id string, inSet bool) Layout {
+	l.Hidden = set(l.Hidden, id, false)
+	if !inSet {
+		l.Shown = set(l.Shown, id, true)
+	}
+	return l
+}
+
+// Hide takes a tile off the dashboard, whether or not the app is in the app set.
+func (l Layout) Hide(id string) Layout {
+	l.Shown = set(l.Shown, id, false)
+	l.Hidden = set(l.Hidden, id, true)
+	return l
+}
 
 // InFeed tells whether the app's items are in the person's feed.
 func (l Layout) InFeed(id string) bool { return !slices.Contains(l.FeedOff, id) }

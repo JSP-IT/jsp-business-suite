@@ -138,6 +138,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /today", s.todayPage)
 	mux.HandleFunc("GET /customize", s.customize)
 	mux.HandleFunc("POST /customize", s.customizePost)
+	mux.HandleFunc("GET /setup", s.setupPage)
+	mux.HandleFunc("PUT /settings/app-set", s.appSetSave)
+	mux.HandleFunc("POST /settings/app-set", s.appSetSave)
 	mux.HandleFunc("GET /demo", s.demoPage)
 	mux.HandleFunc("POST /demo", s.demoPost)
 	mux.HandleFunc("GET /transfer", s.transferPage)
@@ -401,9 +404,16 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/auth/login", http.StatusSeeOther)
 		return
 	}
+	admin := t.HasRoleNamed(s.cfg.ClientID, "admin")
+	set, chosen := s.appSet(r.Context())
+	if admin && !chosen {
+		// The first run: the administrator chooses the organisation's app set, or skips it, once.
+		http.Redirect(w, r, "/setup", http.StatusSeeOther)
+		return
+	}
 	l, _ := s.layoutOf(r.Context(), t)
 	all := s.groups(lang, t)
-	visible, hidden := arrange(all, l)
+	visible, hidden, outside := arrange(all, l, set)
 	hasApps := len(all[0].Tiles) > 0
 	name := t.Name
 	if name == "" {
@@ -411,8 +421,9 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 	}
 	s.render(w, r, http.StatusOK, "home", map[string]any{
 		"Lang": lang, "Session": sess, "Name": name, "Groups": visible, "HasApps": hasApps, "Hidden": hidden,
-		"ShowFeed": len(s.feedModules(t, l)) > 0, "Today": i18n.Date(lang, time.Now().In(s.cfg.TimeZone)),
-		"IsAdmin": t.HasRoleNamed(s.cfg.ClientID, "admin"), "UsersURL": usersURL(s.cfg.Issuer),
+		"Outside": outside, "AppSetName": set.Name.In(lang),
+		"ShowFeed": len(s.feedModules(t, l, set)) > 0, "Today": i18n.Date(lang, time.Now().In(s.cfg.TimeZone)),
+		"IsAdmin": admin, "UsersURL": usersURL(s.cfg.Issuer),
 	})
 }
 

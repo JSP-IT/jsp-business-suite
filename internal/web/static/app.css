@@ -202,6 +202,24 @@ button.button { font: inherit; cursor: pointer; }
 .badge.soft { background: var(--good-bg); color: var(--good-text); }
 .actions { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 1.5rem; }
 
+/* App set: the first-run step and the layout editor */
+.setup, .appset-section { max-width: 64rem; }
+.appset-current { margin: .5rem 0 0; }
+.appset { border: 0; padding: 0; margin: 1.25rem 0 0; min-width: 0; }
+.appset legend { font-weight: 650; font-size: 1.05rem; padding: 0; margin-bottom: .6rem; }
+.choices { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+.choice {
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .7rem; align-items: start; align-content: start;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem;
+}
+.choice input { position: relative; z-index: 1; margin: .2rem 0 0; width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
+.choice label { font-weight: 650; cursor: pointer; }
+/* The whole card selects the set. */
+.choice label::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
+.choice-desc { grid-column: 2; margin: .15rem 0 0; color: var(--muted); font-size: .92rem; }
+.choice-apps { display: block; margin-top: .3rem; font-size: .85rem; }
+.choice:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+
 /* Calendar subscription */
 .address-row { display: flex; gap: .5rem; flex-wrap: wrap; align-items: stretch; margin-top: 1rem; }
 .address {

@@ -125,6 +125,7 @@ type transferEnv struct {
 func newTransferEnv(t *testing.T) *transferEnv {
 	e := newTestEnv(t)
 	e.oidc.tokens.Roles["suite-portal"] = []string{"admin"}
+	e.chooseAppSet("all")
 	fa := &fakeApps{apps: map[string]*fakeApp{}}
 	ats := httptest.NewServer(fa)
 	t.Cleanup(ats.Close)
@@ -228,6 +229,7 @@ func TestTransferExport(t *testing.T) {
 	e.store.SaveLayout(ctx, "sub-1", "old-address@example.com", []byte(`{"hidden":["quotes"],"order":["nope"]}`))
 	e.store.SaveLayout(ctx, "sub-gone", "gone@example.com", []byte(`{"feedOff":["contracts"]}`))
 	e.store.SaveSetting(ctx, defaultLayoutKey, []byte(`{"hidden":["stock"]}`))
+	e.chooseAppSet("retail")
 	e.srv.now = func() time.Time { return time.Date(2026, 12, 8, 23, 30, 0, 0, time.UTC) }
 
 	b := e.browser()
@@ -311,6 +313,9 @@ func TestTransferExport(t *testing.T) {
 		string(p.Portal.Layouts[1].Layout) != `{"hidden":["quotes"]}` || string(p.Portal.DefaultLayout) != `{"hidden":["stock"]}` {
 		t.Errorf("portal %+v %s", p.Portal.Layouts, p.Portal.DefaultLayout)
 	}
+	if p.Portal.AppSet != "retail" {
+		t.Errorf("app set %q", p.Portal.AppSet)
+	}
 }
 
 // testPackage is an export from another installation with the four apps of the test environment.
@@ -328,7 +333,7 @@ func testPackage(t *testing.T) (*transfer.Package, []byte) {
 		Portal: transfer.Portal{Layouts: []transfer.Layout{
 			{Email: "pekka@example.com", Layout: json.RawMessage(`{"hidden":["calendar"]}`)},
 			{Email: "nobody@example.com", Layout: json.RawMessage(`{}`)},
-		}, DefaultLayout: json.RawMessage(`{"feedOff":["quotes"]}`)},
+		}, DefaultLayout: json.RawMessage(`{"feedOff":["quotes"]}`), AppSet: "care"},
 		Apps: map[string]json.RawMessage{}, Counts: map[string]map[string]int{},
 	}
 	for _, id := range []string{"contracts", "documents", "quotes", "calendar"} {
@@ -379,7 +384,7 @@ func TestTransferImport(t *testing.T) {
 	}
 	for _, want := range []string{"Sisältää omia tietoja (tarjoukset 2): tuonti ei ole mahdollinen.", "Sisältää esimerkkiaineistoa, jonka tuonti korvaa.",
 		"Tyhjä: valmis tuontiin.", "Tiedostossa: records 3", "Luodaan 1 käyttäjää, ja 1 on jo täällä", "Tämä asennus ei voi ottaa tiedostoa vastaan",
-		"https://old.example", "8.12.2026 klo 8.15"} {
+		"https://old.example", "8.12.2026 klo 8.15", "Sovellusvalikoima: Hoiva, terveys ja hyvinvointi."} {
 		if !strings.Contains(body, want) {
 			t.Errorf("check page lacks %q", want)
 		}
@@ -454,6 +459,9 @@ func TestTransferImport(t *testing.T) {
 	}
 	if l, err := e.store.Setting(t.Context(), defaultLayoutKey); err != nil || string(l) != `{"feedOff":["quotes"]}` {
 		t.Errorf("default layout %s %v", l, err)
+	}
+	if set, err := e.store.Setting(t.Context(), appSetKey); err != nil || string(set) != "care" {
+		t.Errorf("app set %s %v", set, err)
 	}
 
 	// The package is gone after the import.

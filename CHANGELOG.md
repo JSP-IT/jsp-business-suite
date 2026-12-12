@@ -6,6 +6,23 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-12
+
+### Added
+
+- **Industry app sets.** One choice turns on the apps that fit the organisation's field: Office and professional services; Construction, installation and trades; Retail and shops; Restaurants, cafés and accommodation; Care, health and wellbeing; Maintenance, manufacturing and logistics; Events, media and rental; or All apps. The set decides which apps' tiles, Today items and calendar subscription events are on by default for everyone. It is a default, not a lock: in the layout editor each person can still show an app outside the set or hide one inside it, and these choices are kept when the set changes. Apps outside the set keep running with their data and integrations, direct links to them work, and example data covers them as before.
+- A first-run step, **What does your business do?**, which the first suite administrator who opens the dashboard sees once while no set has been chosen. **Skip** keeps all apps.
+- An **App set** selector at the top of the layout editor (Customize): administrators change the set there, and everyone sees which set is in use. The dashboard notes how many other apps are available.
+- `POST` and `PUT /settings/app-set` for administrators, with the session's CSRF token, store the organisation setting `app_set`. A person's layout gets `shown`, the apps outside the set that they turned on.
+- The export carries the app set (`portal.appSet`), and the import restores it. Packages from earlier versions have none and leave the set as it is.
+- The sets live in one table in `internal/modules` with Finnish and English names and descriptions and tests. CONTRIBUTING.md says that adding an app to the suite rebuilds the sets in the same change; a test fails while a new app is in no industry set.
+- The CI sign-in check skips the first-run step and checks that an app set leaves the apps outside it off the dashboard and that the earlier set brings them back.
+- The README and the integration contract describe the sets, with screenshots of the first-run step and the selector in the light and dark themes.
+
+### Upgrading from 0.6
+
+- No new settings and no Keycloak changes are needed. Existing installations have no app set, which means all apps: nothing changes on anyone's dashboard after the upgrade. The first suite administrator who opens the dashboard is asked once what the business does; **Skip** keeps everything as it was.
+
 ## [0.6.1] - 2026-12-12
 
 ### Changed
@@ -139,7 +156,8 @@ First release.
 - Container image for `linux/amd64` and `linux/arm64` on GitHub Container Registry
   (`ghcr.io/jsp-it/jsp-business-suite`) and an installation bundle in every release.
 
-[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.4.0...v0.5.0

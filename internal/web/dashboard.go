@@ -24,7 +24,26 @@ type Feeds interface {
 	Fetch(ctx context.Context, baseURL, publicURL, accessToken, lang string, day time.Time) (*feed.Feed, error)
 }
 
-const defaultLayoutKey = "default_layout"
+const (
+	defaultLayoutKey = "default_layout"
+	// appSetKey is the organisation's industry app set. Missing means it has never been chosen, which shows every
+	// app; an administrator then gets the first-run step once.
+	appSetKey = "app_set"
+)
+
+// appSet returns the organisation's app set, and whether one has been chosen. An unreadable or unknown value
+// gives every app.
+func (s *Server) appSet(ctx context.Context) (set modules.Set, chosen bool) {
+	b, err := s.store.Setting(ctx, appSetKey)
+	if err != nil {
+		if !errors.Is(err, store.ErrNotFound) {
+			s.log.Warn("reading the app set failed", "err", err)
+			return modules.SetOf(""), true // do not ask again because of a passing database problem
+		}
+		return modules.SetOf(""), false
+	}
+	return modules.SetOf(string(b)), true
+}
 
 // group is the tiles shown together in one section of the dashboard, in the default order.
 type group struct {
@@ -102,8 +121,9 @@ func (s *Server) hasDefaultLayout(ctx context.Context) bool {
 	return err == nil
 }
 
-// arrange puts each group's tiles in the person's order and leaves out hidden ones.
-func arrange(gs []group, l layout.Layout) (visible []group, hidden int) {
+// arrange puts each group's tiles in the person's order and leaves out the ones that are off: hidden by the
+// person, or outside the app set and not turned on by the person.
+func arrange(gs []group, l layout.Layout, set modules.Set) (visible []group, hidden, outside int) {
 	for _, g := range gs {
 		byID := map[string]tile{}
 		for _, t := range g.Tiles {
@@ -111,22 +131,26 @@ func arrange(gs []group, l layout.Layout) (visible []group, hidden int) {
 		}
 		out := group{Kind: g.Kind, Title: g.Title}
 		for _, id := range l.Arrange(g.ids()) {
-			if l.IsHidden(id) {
+			switch {
+			case !l.Included(id, set.Has(id)):
+				outside++
+			case l.IsHidden(id):
 				hidden++
-				continue
+			default:
+				out.Tiles = append(out.Tiles, byID[id])
 			}
-			out.Tiles = append(out.Tiles, byID[id])
 		}
 		visible = append(visible, out)
 	}
-	return visible, hidden
+	return visible, hidden, outside
 }
 
-// feedModules are the server apps whose items are in the person's feed.
-func (s *Server) feedModules(t *auth.Tokens, l layout.Layout) []config.Enabled {
+// feedModules are the server apps whose items are in the person's feed: those the person has a role in that are
+// included (in the app set, or turned on by the person) and not left out of the feed.
+func (s *Server) feedModules(t *auth.Tokens, l layout.Layout, set modules.Set) []config.Enabled {
 	var out []config.Enabled
 	for _, m := range s.cfg.Modules {
-		if m.Kind == modules.Server && t.HasRole(m.Repo) && l.InFeed(m.ID) {
+		if m.Kind == modules.Server && t.HasRole(m.Repo) && l.Included(m.ID, set.Has(m.ID)) && l.InFeed(m.ID) {
 			out = append(out, m)
 		}
 	}
@@ -154,12 +178,14 @@ var doneMessages = map[string]string{
 	"reset":           "customize.done_reset",
 	"default-saved":   "customize.done_default_saved",
 	"default-cleared": "customize.done_default_cleared",
+	"set-saved":       "customize.done_set_saved",
 }
 
-// customizeRow is one tile on the customize page.
+// customizeRow is one tile on the customize page. Hidden is true for every tile that is not on the dashboard;
+// Outside tells that it is off because the app is not in the app set.
 type customizeRow struct {
 	tile
-	Hidden, InFeed, CanFeed, First, Last bool
+	Hidden, Outside, InFeed, CanFeed, First, Last bool
 }
 
 type customizeGroup struct {
@@ -174,6 +200,7 @@ func (s *Server) customize(w http.ResponseWriter, r *http.Request) {
 	}
 	lang := s.lang(r)
 	l, custom := s.layoutOf(r.Context(), t)
+	set, _ := s.appSet(r.Context())
 	var view []customizeGroup
 	for _, g := range s.groups(lang, t) {
 		if len(g.Tiles) == 0 {
@@ -186,15 +213,16 @@ func (s *Server) customize(w http.ResponseWriter, r *http.Request) {
 		cg := customizeGroup{Title: g.Title}
 		ids := l.Arrange(g.ids())
 		for i, id := range ids {
-			cg.Rows = append(cg.Rows, customizeRow{tile: byID[id], Hidden: l.IsHidden(id), InFeed: l.InFeed(id),
-				CanFeed: byID[id].IsServer(), First: i == 0, Last: i == len(ids)-1})
+			included := l.Included(id, set.Has(id))
+			cg.Rows = append(cg.Rows, customizeRow{tile: byID[id], Hidden: !l.Visible(id, set.Has(id)), Outside: !included,
+				InFeed: l.InFeed(id), CanFeed: byID[id].IsServer() && included, First: i == 0, Last: i == len(ids)-1})
 		}
 		view = append(view, cg)
 	}
 	s.render(w, r, http.StatusOK, "customize", map[string]any{
 		"Lang": lang, "Session": sess, "Groups": view, "Custom": custom,
 		"IsAdmin": t.HasRoleNamed(s.cfg.ClientID, "admin"), "HasDefault": s.hasDefaultLayout(r.Context()),
-		"Done": doneMessages[r.URL.Query().Get("done")],
+		"Done": doneMessages[r.URL.Query().Get("done")], "AppSetName": set.Name.In(lang), "SetChoices": s.setChoices(lang, set),
 	})
 }
 
@@ -220,6 +248,7 @@ func (s *Server) customizePost(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	l, _ := s.layoutOf(ctx, t)
+	set, _ := s.appSet(ctx)
 	admin := t.HasRoleNamed(s.cfg.ClientID, "admin")
 	var err error
 	done, anchor := "", ""
@@ -240,9 +269,9 @@ func (s *Server) customizePost(w http.ResponseWriter, r *http.Request) {
 		case "down":
 			l = l.Move(allIDs(gs), g.ids(), id, +1)
 		case "hide":
-			l = l.SetHidden(id, true)
+			l = l.Hide(id)
 		case "show":
-			l = l.SetHidden(id, false)
+			l = l.Show(id, set.Has(id))
 		case "feed-on", "feed-off":
 			if !tl.IsServer() {
 				s.errorPage(w, r, http.StatusBadRequest, "error.bad_request")
@@ -262,6 +291,11 @@ func (s *Server) customizePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.feedCache.forget(sess.ID + "|")
+	if action := r.PostFormValue("action"); action == "save-default" || action == "clear-default" {
+		s.calendars.forgetAll() // the default layout may turn apps on or off for others
+	} else {
+		s.calendars.forget(t.Subject)
+	}
 	target := "/customize"
 	if done != "" {
 		target += "?done=" + done
@@ -336,7 +370,8 @@ func (c *feedCache) forget(prefix string) {
 func (s *Server) today(ctx context.Context, sess *auth.Session, t *auth.Tokens, lang string) feedView {
 	day := time.Now().In(s.cfg.TimeZone)
 	l, _ := s.layoutOf(ctx, t)
-	mods := s.feedModules(t, l)
+	set, _ := s.appSet(ctx)
+	mods := s.feedModules(t, l, set)
 	ids := make([]string, len(mods))
 	for i, m := range mods {
 		ids[i] = m.ID

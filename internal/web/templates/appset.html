@@ -1,0 +1,14 @@
+{{define "appset-choices"}}
+<fieldset class="appset">
+  <legend>{{t .Lang "appset.legend"}}</legend>
+  <ul class="choices" role="list">
+    {{range .Choices}}
+    <li class="choice">
+      <input type="radio" name="set" value="{{.ID}}" id="set-{{.ID}}" aria-describedby="set-{{.ID}}-desc"{{if .Checked}} checked{{end}}>
+      <label for="set-{{.ID}}">{{.Name}}</label>
+      <p class="choice-desc" id="set-{{.ID}}-desc">{{.Description}}{{with .Apps}} <span class="choice-apps">{{t $.Lang "appset.apps" .}}</span>{{end}}</p>
+    </li>
+    {{end}}
+  </ul>
+</fieldset>
+{{end}}

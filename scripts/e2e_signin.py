@@ -4,7 +4,8 @@
 Usage: e2e_signin.py [--app ID ...] [--web-app ID ...] [--language LANG] -- PORTAL_URL EMAIL PASSWORD [NEW_PASSWORD]
 
 Signs in with EMAIL and PASSWORD (Keycloak asks a new password at the first sign-in; NEW_PASSWORD is then set),
-checks the dashboard and each tile's numbers, and with --app signs in to that app with the same Keycloak session,
+skips the administrator's first-run step (the app set) if it is shown, checks the dashboard and each tile's numbers,
+the layout editor and the app set, and with --app signs in to that app with the same Keycloak session,
 from the dashboard's link and by opening a deep page of the app directly. With --web-app it checks that the
 dashboard links straight to that browser app, which opens without any sign-in.
 Host names under localhost resolve to this computer, as in browsers. Standard library only.
@@ -147,6 +148,48 @@ def check_feed_and_layout(b, portal, apps):
     print(f"  hiding a tile ({first}) and restoring the default layout work")
 
 
+def csrf_of(page):
+    m = re.search(r'name="csrf" value="([^"]+)"', page)
+    return html.unescape(m.group(1)) if m else None
+
+
+def first_run(b, portal, page):
+    """An administrator's first visit asks what the business does; Skip keeps every app and is not asked again."""
+    csrf = csrf_of(page)
+    if not csrf or 'type="radio" name="set"' not in page or "<legend>" not in page:
+        fail("the first-run step has no choice of the app set", page)
+    url, status, body = b.follow(portal + "/settings/app-set", {"csrf": csrf, "from": "setup", "action": "skip"})
+    if status != 200 or url != portal + "/" or "/auth/logout" not in body:
+        fail(f"skipping the first-run step ended at {url} (status {status})", body)
+    print("  first-run step: skipped, every app stays on")
+    return body
+
+
+def check_app_set(b, portal):
+    """An administrator's app set leaves the apps outside it off the dashboard, and the earlier set brings them back."""
+    _, _, page = b.request(portal + "/customize")
+    if 'action="/settings/app-set"' not in page:
+        print("  not an administrator: the app set is not changed")
+        return
+    csrf = csrf_of(page)
+    current = re.search(r'value="([a-z]+)" id="set-[a-z]+" aria-describedby="[^"]+" checked', page)
+    if not csrf or not current:
+        fail("the layout editor has no app set selector", page)
+    _, _, home = b.request(portal + "/")
+    before = tiles(home)
+    # Retail and shops: Document Expiry Tracker is not in it.
+    b.follow(portal + "/settings/app-set", {"csrf": csrf, "from": "customize", "set": "retail"})
+    _, _, home = b.request(portal + "/")
+    after = tiles(home)
+    if not set(after) <= set(before) or ("documents" in before and "documents" in after):
+        fail(f"the app set Retail and shops gave {after}, from {before}")
+    b.follow(portal + "/settings/app-set", {"csrf": csrf, "from": "customize", "set": current.group(1)})
+    _, _, home = b.request(portal + "/")
+    if tiles(home) != before:
+        fail(f"restoring the app set {current.group(1)} gave {tiles(home)}, not {before}")
+    print(f"  app set Retail and shops shows {len(after)} of {len(before)} tiles; {current.group(1)} restored")
+
+
 def text(body):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", body)).strip()
 
@@ -188,6 +231,8 @@ def main():
             url, status, body = b.follow(action, {"username": a.email, "password": a.password})
     if status != 200 or not url.startswith(portal + "/") or "/auth/logout" not in body:
         fail(f"did not reach the signed-in dashboard (status {status}, {url})", body)
+    if url == portal + "/setup":
+        body = first_run(b, portal, body)
     dashboard = body
     tiles = re.findall(r'data-summary="([^"]+)"', body)
     print(f"signed in; dashboard has {len(tiles)} app tiles")
@@ -203,6 +248,7 @@ def main():
         fail(f"a stale sign-in did not start again (status {status}, {url})", body)
     print("  a stale sign-in starts again")
     check_feed_and_layout(b, portal, a.app)
+    check_app_set(b, portal)
     for app in a.app:
         base = portal.replace("://", f"://{app}.", 1)
         # Open the app the way a person does: the tile's link on the dashboard.

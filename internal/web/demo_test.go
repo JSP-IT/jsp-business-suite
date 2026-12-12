@@ -30,6 +30,7 @@ func TestDemoPage(t *testing.T) {
 	}
 
 	e.oidc.tokens.Roles["suite-portal"] = []string{"admin"}
+	e.chooseAppSet("all")
 	b = e.browser()
 	b.signIn("/")
 	if _, body := b.get("/"); !strings.Contains(body, `href="/demo"`) {

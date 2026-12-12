@@ -264,6 +264,14 @@ func newTestEnv(t *testing.T) *testEnv {
 	return &testEnv{t: t, srv: srv, ts: ts, oidc: o, sums: s, feeds: f, demos: d, agendas: a, store: st}
 }
 
+// chooseAppSet stores the organisation's app set, as after the first-run step.
+func (e *testEnv) chooseAppSet(id string) {
+	e.t.Helper()
+	if err := e.store.SaveSetting(e.t.Context(), appSetKey, []byte(id)); err != nil {
+		e.t.Fatal(err)
+	}
+}
+
 type browser struct {
 	e *testEnv
 	c *http.Client
@@ -427,6 +435,8 @@ func TestSignInAndDashboard(t *testing.T) {
 func TestAdminAndRefresh(t *testing.T) {
 	e := newTestEnv(t)
 	e.oidc.tokens.Roles["suite-portal"] = []string{"admin"}
+	// Past the first-run step.
+	e.chooseAppSet("all")
 	e.oidc.tokens.Expiry = time.Now().Add(10 * time.Second) // about to expire: the next page refreshes
 	b := e.browser()
 	b.signIn("/")

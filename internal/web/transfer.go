@@ -488,6 +488,12 @@ func (s *Server) exportPortal(ctx context.Context, emails map[string]string) (tr
 	case !errors.Is(err, store.ErrNotFound):
 		return out, err
 	}
+	switch b, err := s.store.Setting(ctx, appSetKey); {
+	case err == nil:
+		out.AppSet = modules.SetOf(string(b)).ID
+	case !errors.Is(err, store.ErrNotFound):
+		return out, err
+	}
 	return out, nil
 }
 
@@ -510,6 +516,7 @@ type checkView struct {
 	UsersCreate, UsersHere int
 	UsersProblem           string
 	Layouts                int
+	AppSet                 string // the name of the package's app set, if it has one
 	CanImport              bool
 }
 
@@ -622,6 +629,9 @@ func (s *Server) importCheck(ctx context.Context, sess *auth.Session, p *transfe
 		}
 	}
 	v.Layouts = len(p.Portal.Layouts)
+	if set, ok := modules.SetByID(p.Portal.AppSet); ok {
+		v.AppSet = set.Name.In(lang)
+	}
 	v.CanImport = v.UsersProblem == ""
 	for _, r := range v.Rows {
 		if r.InFile && !r.OK {
@@ -840,6 +850,15 @@ func (s *Server) transferImport(w http.ResponseWriter, r *http.Request) {
 			s.log.Error("import: saving the default layout failed", "err", err)
 		}
 	}
+	// The app set, when the package has one this suite knows; an unknown set leaves the setting as it is.
+	if _, ok := modules.SetByID(p.Portal.AppSet); ok {
+		if err := s.store.SaveSetting(ctx, appSetKey, []byte(p.Portal.AppSet)); err != nil {
+			s.log.Error("import: saving the app set failed", "err", err)
+		}
+	} else if p.Portal.AppSet != "" {
+		s.log.Warn("import: the package's app set is not known to this suite; it was left out", "set", p.Portal.AppSet)
+	}
+	s.calendars.forgetAll()
 	// Every person's numbers and day may have changed.
 	s.cache.Forget("")
 	s.feedCache.forget("")
