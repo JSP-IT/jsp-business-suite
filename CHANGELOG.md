@@ -6,6 +6,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-12
+
+### Changed
+
+- Equipment Checkout runs as 0.2 (`ghcr.io/jsp-it/equipment-checkout:0.2`), which follows the JSP-IT interoperability standard 1.0.0. Its webhooks accept only https addresses, check each delivery's address when they connect, and keep their signing secrets encrypted in `webhook-secrets.key` in the app's data volume. The suite uses none of its webhooks, so nothing changes in the suite itself. Handover Log 0.1.2 and Cashflow Planner 0.1.1 come in through their `0.1` images.
+
 ## [0.6.0] - 2026-12-11
 
 ### Security
@@ -133,7 +139,8 @@ First release.
 - Container image for `linux/amd64` and `linux/arm64` on GitHub Container Registry
   (`ghcr.io/jsp-it/jsp-business-suite`) and an installation bundle in every release.
 
-[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.3.0...v0.4.0
