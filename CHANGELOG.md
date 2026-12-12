@@ -6,6 +6,29 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-12
+
+### Changed
+
+- **Cashflow Planner runs in server mode** (image `ghcr.io/jsp-it/cashflow-planner:0.2`): the organisation has one shared cash flow plan on the server instead of a plan in each person's browser. It is a server app like the others, with single sign-on and the roles `viewer`, `editor` and `admin` (Staff: viewer, Managers: editor, Administrators: admin). Its data is in the new volume `cashflow-data`.
+- Its tile is shown to the people who have a role in it, with cash today, the lowest balance ahead and the payments and income of the next 7 days. Today and the calendar subscription get the day's payments, income and balance warnings, and Business Calendar shows them as a layer.
+- Cashflow Planner takes part in the example data (an example company that the example data page adds and removes) and in the export and import (`cashflow-planner-suite-export`, version 1). The dashboard names its records as planned payments, actual payments and scenarios.
+- The CI sign-in check signs in to Cashflow Planner like the other apps, from the dashboard's link and by opening the app directly.
+
+### Removed
+
+- The browser app kind of module, the browser app tile ("the data stays in this browser") and the section on browser apps in the integration contract: no app in the suite is one any more. The contract's roles table lists `cashflow-planner`.
+
+### Upgrading from 0.7
+
+- Cashflow Planner needs a client secret in `.env` (`CASHFLOW_CLIENT_SECRET`) and a client in Keycloak. In the new bundle's folder, with your `.env`: `docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.8 env-update < .env >> .env`, then `docker compose pull && docker compose up -d`, then `docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh`. The script adds the client `cashflow-planner` with its roles and gives the Administrators, Managers and Staff groups their roles; it leaves everything else as it is.
+- People see Cashflow Planner after their next sign-in to the dashboard. People with directly assigned client roles, outside the groups, need a role in `cashflow-planner` assigned too.
+- **Before you upgrade**, ask everyone who keeps a plan in Cashflow Planner to save a backup in the app (**Settings → Export backup (JSON)**). Until 0.7 the plans were in each person's browser; after the upgrade the app shows the shared plan from the server, which starts empty, and the plans in the browsers are no longer shown. To keep a plan, an administrator restores its backup in the suite's Cashflow Planner after the upgrade.
+
+### Known issues
+
+- Business Calendar 0.5 does not know Cashflow Planner's name yet, so its layer names Cashflow Planner's items by the app's id (`cashflow-planner`), as it does for Equipment Checkout and Handover Log. The dashboard, Today and the calendar subscription are not affected.
+
 ## [0.7.0] - 2026-12-12
 
 ### Added
@@ -156,7 +179,8 @@ First release.
 - Container image for `linux/amd64` and `linux/arm64` on GitHub Container Registry
   (`ghcr.io/jsp-it/jsp-business-suite`) and an installation bundle in every release.
 
-[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.5.0...v0.6.0
