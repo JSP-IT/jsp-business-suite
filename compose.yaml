@@ -340,7 +340,7 @@ services:
 
   equipment:
     <<: *app
-    image: ghcr.io/jsp-it/equipment-checkout:0.1
+    image: ghcr.io/jsp-it/equipment-checkout:0.2
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: equipment-checkout
