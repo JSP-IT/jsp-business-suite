@@ -115,6 +115,36 @@ func TestAppsOf060(t *testing.T) {
 	}
 }
 
+// Cashflow Planner, a server app since 0.8.0, answers with its own id, format and kinds of records.
+func TestCashflowPlanner(t *testing.T) {
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/api/suite/export":
+			io.WriteString(w, `{"contract":1,"app":"cashflow-planner","format":"cashflow-planner-suite-export","formatVersion":1,"appVersion":"0.2.0",`+
+				`"users":[],"counts":{"categories":11,"scenarios":4,"items":18,"actuals":41},"data":{"format":"cashflow-planner-backup","formatVersion":1}}`)
+		case "/api/suite/import":
+			io.WriteString(w, `{"contract":1,"app":"cashflow-planner","empty":false,"blocking":{"items":18,"actuals":41,"scenarios":3},"demo":true,`+
+				`"accepts":[{"format":"cashflow-planner-suite-export","formatVersions":[1]}],"importedFrom":null}`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer ts.Close()
+	c := &Apps{}
+	ctx := context.Background()
+	cf, err := c.Export(ctx, ts.URL, "cashflow-planner", "tok", "fi")
+	if err != nil || cf.Format != "cashflow-planner-suite-export" || cf.Counts["items"] != 18 || cf.Counts["actuals"] != 41 {
+		t.Errorf("cashflow export %+v %v", cf, err)
+	}
+	if st, err := c.Status(ctx, ts.URL, "cashflow-planner", "tok", "fi"); err != nil || st.Empty || !st.Demo || st.Blocking["scenarios"] != 3 ||
+		!st.Accept("cashflow-planner-suite-export", 1) || st.Accept("cashflow-planner-suite-export", 2) {
+		t.Errorf("cashflow status %+v %v", st, err)
+	}
+	if _, err := c.Export(ctx, ts.URL, "price-list-builder", "tok", "fi"); !errors.Is(err, ErrInvalid) {
+		t.Errorf("Cashflow Planner's export as Price List Builder's: %v", err)
+	}
+}
+
 func TestAppsImport(t *testing.T) {
 	var got map[string]json.RawMessage
 	answer, status := "", http.StatusOK

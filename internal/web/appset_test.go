@@ -11,8 +11,9 @@ import (
 	"github.com/JSP-IT/jsp-business-suite/internal/demo"
 )
 
-// allTiles are the tiles of the test person when every app is on.
-var allTiles = []string{"contracts", "documents", "calendar", "cashflow", "expenses", "csvtoolbox", "stock"}
+// allTiles are the tiles of the test person when every app is on: the server apps they have a role in and the
+// downloads. They have no role in Cashflow Planner, which is installed too.
+var allTiles = []string{"contracts", "documents", "calendar", "expenses", "csvtoolbox", "stock"}
 
 func adminRoles() map[string][]string {
 	return map[string][]string{"suite-portal": {"admin"}, "contract-reminder": {"editor"}, "document-expiry-tracker": {"viewer"},
@@ -177,7 +178,7 @@ func TestAppSetDecidesDefaults(t *testing.T) {
 	b := e.browser()
 	b.signIn("/")
 	_, body := b.get("/")
-	if got := tileOrder(body); !slices.Equal(got, []string{"contracts", "calendar", "cashflow", "expenses"}) {
+	if got := tileOrder(body); !slices.Equal(got, []string{"contracts", "calendar", "expenses"}) {
 		t.Fatalf("tiles of the set: %v", got)
 	}
 	if !strings.Contains(body, "Sovellusvalikoima: Tapahtumat, media ja vuokraus. Muita sovelluksia saatavilla: 3.") {
@@ -212,7 +213,7 @@ func TestAppSetDecidesDefaults(t *testing.T) {
 	post("show", "documents")
 	post("hide", "contracts")
 	_, body = b.get("/")
-	if got := tileOrder(body); !slices.Equal(got, []string{"documents", "calendar", "cashflow", "expenses"}) {
+	if got := tileOrder(body); !slices.Equal(got, []string{"documents", "calendar", "expenses"}) {
 		t.Fatalf("after own changes: %v", got)
 	}
 	e.feeds.calls = nil
@@ -228,13 +229,13 @@ func TestAppSetDecidesDefaults(t *testing.T) {
 	// person's own choices stay.
 	e.chooseAppSet("retail")
 	_, body = b.get("/")
-	if got := tileOrder(body); !slices.Equal(got, []string{"documents", "calendar", "cashflow", "expenses", "csvtoolbox", "stock"}) {
+	if got := tileOrder(body); !slices.Equal(got, []string{"documents", "calendar", "expenses", "csvtoolbox", "stock"}) {
 		t.Errorf("after a change of the set: %v", got)
 	}
 	// Every app: everything the person did not hide.
 	e.chooseAppSet("all")
 	_, body = b.get("/")
-	if got := tileOrder(body); !slices.Equal(got, []string{"documents", "calendar", "cashflow", "expenses", "csvtoolbox", "stock"}) ||
+	if got := tileOrder(body); !slices.Equal(got, []string{"documents", "calendar", "expenses", "csvtoolbox", "stock"}) ||
 		strings.Contains(body, "Sovellusvalikoima:") {
 		t.Errorf("every app: %v", got)
 	}

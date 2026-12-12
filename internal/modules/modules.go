@@ -9,10 +9,6 @@ const (
 	Server Kind = iota
 	// Download modules are desktop or mobile apps that people install themselves.
 	Download
-	// Web modules are browser apps that the suite serves from their own image behind the proxy. They keep their
-	// data in the person's browser and have no sign-in and no server API, so the dashboard only links to them: no
-	// Keycloak client, numbers, Today items, example data or export.
-	Web
 )
 
 // Module describes one app.
@@ -27,9 +23,6 @@ type Module struct {
 
 // IsServer tells whether the module signs people in through Keycloak and answers the suite endpoints.
 func (m Module) IsServer() bool { return m.Kind == Server }
-
-// IsWeb tells whether the module is a browser app that the suite serves without sign-in.
-func (m Module) IsWeb() bool { return m.Kind == Web }
 
 // RepoURL is the module's repository on GitHub.
 func (m Module) RepoURL() string { return "https://github.com/JSP-IT/" + m.Repo }
@@ -61,7 +54,7 @@ var All = []Module{
 	{ID: "pricelists", Repo: "price-list-builder", Name: "Price List Builder", Monogram: "PL", Kind: Server},
 	{ID: "equipment", Repo: "equipment-checkout", Name: "Equipment Checkout", Monogram: "EQ", Kind: Server},
 	{ID: "handovers", Repo: "handover-log", Name: "Handover Log", Monogram: "HL", Kind: Server},
-	{ID: "cashflow", Repo: "cashflow-planner", Name: "Cashflow Planner", Monogram: "CF", Kind: Web},
+	{ID: "cashflow", Repo: "cashflow-planner", Name: "Cashflow Planner", Monogram: "CF", Kind: Server},
 	{ID: "expenses", Repo: "expense-calculator", Name: "Expense Calculator", Monogram: "EC", Kind: Download, Platforms: "Windows, macOS, Linux"},
 	{ID: "csvtoolbox", Repo: "csv-excel-toolbox", Name: "CSV Excel Toolbox", Monogram: "CX", Kind: Download, Platforms: "Windows, macOS, Linux"},
 	{ID: "stock", Repo: "stock-counter", Name: "Stock Counter", Monogram: "SC", Kind: Download, Platforms: "Android"},

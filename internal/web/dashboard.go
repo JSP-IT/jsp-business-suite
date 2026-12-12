@@ -61,12 +61,12 @@ func (g group) ids() []string {
 }
 
 // groups lists the tiles a person can have on the dashboard, before their layout: the server apps they have a
-// role in, the browser apps (which have no roles: everyone who uses the dashboard may open them) and the downloads.
+// role in and the downloads.
 func (s *Server) groups(lang string, t *auth.Tokens) []group {
 	gs := []group{{Kind: modules.Server, Title: "home.apps"}}
 	for _, m := range s.cfg.Modules {
 		tl := tile{Enabled: m, Description: i18n.T(lang, "desc."+m.ID)}
-		if (m.Kind == modules.Server && t.HasRole(m.Repo)) || m.Kind == modules.Web {
+		if m.Kind == modules.Server && t.HasRole(m.Repo) {
 			gs[0].Tiles = append(gs[0].Tiles, tl)
 		}
 	}

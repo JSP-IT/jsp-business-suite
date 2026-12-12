@@ -20,7 +20,7 @@ func TestModulesAreDistinct(t *testing.T) {
 		if (m.Kind == Download) != (m.Platforms != "") {
 			t.Errorf("%s: platforms belong to the downloads only", m.ID)
 		}
-		if m.IsServer() == (m.Kind != Server) || m.IsWeb() == (m.Kind != Web) {
+		if m.IsServer() == (m.Kind != Server) {
 			t.Errorf("%s: kind %d", m.ID, m.Kind)
 		}
 	}
@@ -30,7 +30,8 @@ func TestAppsOf060(t *testing.T) {
 	for id, want := range map[string]Module{
 		"equipment": {ID: "equipment", Repo: "equipment-checkout", Name: "Equipment Checkout", Monogram: "EQ", Kind: Server},
 		"handovers": {ID: "handovers", Repo: "handover-log", Name: "Handover Log", Monogram: "HL", Kind: Server},
-		"cashflow":  {ID: "cashflow", Repo: "cashflow-planner", Name: "Cashflow Planner", Monogram: "CF", Kind: Web},
+		// A browser app in 0.6.0 and 0.7.0, a server app (server mode) since 0.8.0.
+		"cashflow": {ID: "cashflow", Repo: "cashflow-planner", Name: "Cashflow Planner", Monogram: "CF", Kind: Server},
 	} {
 		if m, ok := ByID(id); !ok || m != want {
 			t.Errorf("%s: %+v", id, m)

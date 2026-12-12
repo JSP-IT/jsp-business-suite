@@ -61,6 +61,7 @@ func TestNewAppsOf060(t *testing.T) {
 	m["EQUIPMENT_INTERNAL_URL"] = "http://equipment:8080"
 	m["HANDOVERS_URL"] = "https://handovers.apps.example.com"
 	m["CASHFLOW_URL"] = "https://cashflow.apps.example.com/"
+	m["CASHFLOW_INTERNAL_URL"] = "http://cashflow:8080"
 	m["EXPENSES_URL"] = "https://expenses.apps.example.com" // a download is never served by the suite
 	c, err := Load(env(m))
 	if err != nil {
@@ -75,7 +76,9 @@ func TestNewAppsOf060(t *testing.T) {
 	if hl, ok := c.Module("handovers"); !ok || !hl.IsServer() || hl.Repo != "handover-log" || hl.InternalURL != hl.URL {
 		t.Errorf("handovers: %+v", hl)
 	}
-	if cf, ok := c.Module("cashflow"); !ok || !cf.IsWeb() || cf.IsServer() || cf.URL != "https://cashflow.apps.example.com" {
+	// Since 0.8.0 Cashflow Planner is a server app (its server mode), like the others.
+	if cf, ok := c.Module("cashflow"); !ok || !cf.IsServer() || cf.Repo != "cashflow-planner" || cf.URL != "https://cashflow.apps.example.com" ||
+		cf.InternalURL != "http://cashflow:8080" {
 		t.Errorf("cashflow: %+v", cf)
 	}
 	if _, ok := c.Module("expenses"); ok {

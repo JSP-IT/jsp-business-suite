@@ -66,7 +66,7 @@ func TestLocalDefaults(t *testing.T) {
 	secrets := []string{"SUITE_ADMIN_PASSWORD", "KEYCLOAK_ADMIN_PASSWORD", "KEYCLOAK_DB_PASSWORD", "PORTAL_CLIENT_SECRET",
 		"CHECKLISTS_CLIENT_SECRET", "MEETINGS_CLIENT_SECRET", "BOOKING_CLIENT_SECRET", "CONTRACTS_CLIENT_SECRET",
 		"DOCUMENTS_CLIENT_SECRET", "ONBOARDING_CLIENT_SECRET", "QUOTES_CLIENT_SECRET", "CALENDAR_CLIENT_SECRET",
-		"PRICELISTS_CLIENT_SECRET", "EQUIPMENT_CLIENT_SECRET", "HANDOVERS_CLIENT_SECRET"}
+		"PRICELISTS_CLIENT_SECRET", "EQUIPMENT_CLIENT_SECRET", "HANDOVERS_CLIENT_SECRET", "CASHFLOW_CLIENT_SECRET"}
 	seen := map[string]bool{}
 	for _, k := range secrets {
 		if len(m[k]) < 40 || seen[m[k]] {
@@ -77,12 +77,8 @@ func TestLocalDefaults(t *testing.T) {
 	if _, ok := m["EXPENSES_URL"]; ok {
 		t.Error("download modules get no URL")
 	}
-	// A browser app has no Keycloak client.
-	if _, ok := m["CASHFLOW_CLIENT_SECRET"]; ok {
-		t.Error("a browser app gets a client secret")
-	}
-	if n := strings.Count(b.String(), "_CLIENT_SECRET="); n != 12 {
-		t.Errorf("%d client secrets, want the dashboard's and 11 server apps'", n)
+	if n := strings.Count(b.String(), "_CLIENT_SECRET="); n != 13 {
+		t.Errorf("%d client secrets, want the dashboard's and 12 server apps'", n)
 	}
 
 	// The portal's own settings load from the generated file.
@@ -182,11 +178,26 @@ func TestUpdate(t *testing.T) {
 		t.Fatal(err)
 	}
 	m = parse(t, add.String())
-	if n != 5 || len(m) != 5 || m["EQUIPMENT_URL"] != "https://equipment.apps.example.com" ||
+	if n != 6 || len(m) != 6 || m["EQUIPMENT_URL"] != "https://equipment.apps.example.com" ||
 		m["HANDOVERS_URL"] != "https://handovers.apps.example.com" || m["CASHFLOW_URL"] != "https://cashflow.apps.example.com" ||
 		len(m["EQUIPMENT_CLIENT_SECRET"]) != 43 || len(m["HANDOVERS_CLIENT_SECRET"]) != 43 ||
-		m["EQUIPMENT_CLIENT_SECRET"] == m["HANDOVERS_CLIENT_SECRET"] {
+		m["EQUIPMENT_CLIENT_SECRET"] == m["HANDOVERS_CLIENT_SECRET"] || len(m["CASHFLOW_CLIENT_SECRET"]) != 43 {
 		t.Fatalf("added to a 0.5 file %d: %q", n, add.String())
+	}
+	// A file from 0.6 or 0.7, when Cashflow Planner was a browser app: only its client secret is added.
+	old = old[:0]
+	for line := range strings.SplitSeq(full.String(), "\n") {
+		if !strings.HasPrefix(line, "CASHFLOW_CLIENT_SECRET=") {
+			old = append(old, line)
+		}
+	}
+	add.Reset()
+	n, err = Update(strings.NewReader(strings.Join(old, "\n")), &add, day)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m = parse(t, add.String()); n != 1 || len(m) != 1 || len(m["CASHFLOW_CLIENT_SECRET"]) != 43 {
+		t.Fatalf("added to a 0.7 file %d: %q", n, add.String())
 	}
 	for _, bad := range []string{"", "FOO=bar\n", "SUITE_DOMAIN=x\nSUITE_PORT=abc\n", "S\x00U\x00"} {
 		if _, err := Update(strings.NewReader(bad), &add, day); err == nil {
