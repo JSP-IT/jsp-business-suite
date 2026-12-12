@@ -257,6 +257,10 @@ Accept-Language: fi
   feed would show on each day of the range, with the same `id`s. An item that repeats has one item per day, so
   its `id` includes the day (e.g. `schedule:7:2026-12-08`).
 - At most 500 items, sorted by `time`; the nearest ones are kept.
+- A date is in the agenda of one app only, the app that owns it. Equipment Checkout's inspection, calibration and
+  warranty dates of items are in its own agenda (ids `inspection:<item id>`, `calibration:<item id>` and
+  `warranty:<item id>`, all-day); they are not copied to Document Expiry Tracker, so the same date never appears
+  twice in Today, Business Calendar or the calendar subscription.
 
 The suite dashboard uses the agenda endpoint for each person's **calendar subscription**, an iCalendar address that
 the person adds to Outlook, Google Calendar or Apple Calendar:
@@ -706,8 +710,9 @@ endpoint), Quotation Calculator takes products from Price List Builder and check
 catalog endpoint) and makes contract drafts of accepted quotations in Contract Reminder (the contract draft
 endpoint), Quotation Calculator and Contract Reminder fill in a new customer or partner from each other's customers
 and partners (the directory endpoint), Meeting Minutes sends action items as tasks to Business Checklists and
-Employee Onboarding and follows their status (the task endpoints), and Meeting Minutes and Employee Onboarding book
-rooms and desks from Office Booking (the booking endpoints).
+Employee Onboarding and follows their status (the task endpoints), Meeting Minutes and Employee Onboarding book
+rooms and desks from Office Booking (the booking endpoints), and Handover Log reports equipment problems of a
+handover to Equipment Checkout (the equipment endpoints).
 
 - The calling app calls **from its server**, with the signed-in person's **own** access token. Keycloak's built-in
   `roles` client scope puts every client the person has a role in into the token's `aud`, so the other app accepts
@@ -722,8 +727,8 @@ rooms and desks from Office Booking (the booking endpoints).
   200 is used; 401 means sign in again; 403 means no role in that app; 404 or 405 means that app version does not
   offer the endpoint; anything else is "not reachable right now".
 - The other apps' **internal** addresses come from a setting of the calling app (`SUITE_AGENDA_URLS`,
-  `SUITE_CATALOG_URL`, `SUITE_CONTRACT_URL`, `SUITE_DIRECTORY_URL`, `SUITE_TASK_URLS`, `SUITE_BOOKING_URL`);
-  `compose.yaml` sets them. Without the setting, or without single sign-on, the feature is hidden and the app works
+  `SUITE_CATALOG_URL`, `SUITE_CONTRACT_URL`, `SUITE_DIRECTORY_URL`, `SUITE_TASK_URLS`, `SUITE_BOOKING_URL`,
+  `SUITE_EQUIPMENT_URL`); `compose.yaml` sets them. Without the setting, or without single sign-on, the feature is hidden and the app works
   alone.
 - Answers are untrusted input: the calling app checks `contract`, field types and lengths, shows text escaped and
   links only `http` and `https` addresses.
@@ -1176,6 +1181,114 @@ Response 201 (200 for a repeated key):
   move on import. Contract Reminder's export keeps `sourceApp`, `sourceTitle`, `sourceUrl` and the idempotency key,
   and rewrites `sourceUrl` on import.
 
+## Equipment endpoints
+
+Equipment Checkout lets other apps find its items and report a problem with one, such as a broken or missing item
+noted in a handover of Handover Log.
+
+```
+GET  /api/suite/equipment?q=pallet&limit=20
+POST /api/suite/equipment/{id}/problems
+Authorization: Bearer <access token>
+Accept-Language: fi
+```
+
+- Authentication, the person, roles and headers as for the [summary endpoint](#summary-endpoint). As the requests
+  carry only a bearer token, the app's CSRF check does not apply. Without single sign-on the endpoints answer 404.
+- Errors follow the JSP-IT interoperability standard 1.0.0: a JSON object with `error` (a stable code) and
+  `message` (translated, from `Accept-Language`), and `issues` (`[{"path": "...", "message": "..."}]`) for
+  `validation`. Codes: 401 `unauthorized` or `invalid_token`, 403 `forbidden`, 404 `not_found`, 400 `invalid_json`
+  and `validation`, 422 `idempotency_key_reused`, 503 `unavailable` (the sign-in provider cannot be reached).
+
+`GET /api/suite/equipment` finds items (any role):
+
+- `q` optional, at most 100 characters, matched without regard to case on the asset tag, name, serial number,
+  location and description; an item whose asset tag equals `q` comes first. `limit` optional, 1 to 50, default 20.
+  An invalid value gives 400 `validation`.
+- Retired items are left out; the others are sorted by asset tag.
+
+```json
+{
+  "contract": 1,
+  "app": "equipment-checkout",
+  "items": [
+    {
+      "id": "5b0e8c52-3f4a-4c1e-9d2b-7a61f0c3e814",
+      "assetTag": "TL-012",
+      "name": "Pallet jack",
+      "category": "Tools",
+      "location": "Storage room",
+      "status": "active",
+      "availability": "available",
+      "url": "https://equipment.example.com/equipment/5b0e8c52-3f4a-4c1e-9d2b-7a61f0c3e814"
+    }
+  ]
+}
+```
+
+- `id` is the item's UUID. `category` is `null` without one; `location` may be empty. `status` is `active` or
+  `maintenance`; `availability` is `available`, `on_loan` or `maintenance`. `url` opens the item.
+
+`POST /api/suite/equipment/{id}/problems` (`Content-Type: application/json`) reports a problem with the item:
+
+```json
+{
+  "kind": "broken",
+  "note": "The lifting handle is loose. Do not use.",
+  "maintenance": true,
+  "source": { "app": "handover-log", "title": "Evening shift 12.12.2026", "url": "https://handovers.example.com/handovers/42" }
+}
+```
+
+- The roles that may lend in Equipment Checkout (`user`, `admin`) may post; others get 403. An unknown or retired
+  item gives 404 `not_found`, and so does an Equipment Checkout older than 0.3.0, which has no such endpoint; the
+  caller cannot tell the two apart, so it keeps the problem and its message names both.
+- `kind` is required: `broken` or `missing`. `note` at most 1000 characters (line breaks allowed), may be empty.
+  `maintenance` (default `false`) takes an item that is in use out of use: its status becomes `maintenance` and it
+  cannot be lent. Only an administrator puts it back in use, on Equipment Checkout's own pages. `source` is
+  optional, as in the [task endpoints](#task-endpoints): `app` (`^[a-z0-9-]{1,40}$`), `title` (1 to 200) and an
+  `http` or `https` `url` (at most 500). Unknown fields are ignored; invalid input gives 400 `validation`.
+- The item's page shows the report: its kind, note, who reported it and when, and its source ("From Handover Log:
+  Evening shift 12.12.2026", with the link). An administrator marks it resolved there. The report is in the item's
+  audit trail, and a change of status sends the usual `equipment.updated` webhook event.
+- `Idempotency-Key` (optional, `^[A-Za-z0-9_.:-]{1,80}$`), per person, with a fingerprint of the request: the same
+  key with the same body returns the report made earlier with `Idempotent-Replayed: true`; the same key with
+  another body gives 422 `idempotency_key_reused`. The item also remembers the key: the same key on the same item
+  never makes a second report, even after the stored answer has expired. Handover Log sends
+  `handover-log:equipment-problem:<problem uid>`.
+
+Response 201 (a repeat answers like the first request, or 200 when only the item remembered the key):
+
+```json
+{
+  "contract": 1,
+  "app": "equipment-checkout",
+  "problem": {
+    "id": "0f7d2a9e-6b1c-4e58-8a3d-2c9e5b71d460",
+    "kind": "broken",
+    "reportedAt": "2026-12-12T19:40:00Z",
+    "url": "https://equipment.example.com/equipment/5b0e8c52-3f4a-4c1e-9d2b-7a61f0c3e814#problem-0f7d2a9e-6b1c-4e58-8a3d-2c9e5b71d460",
+    "item": {
+      "id": "5b0e8c52-3f4a-4c1e-9d2b-7a61f0c3e814",
+      "assetTag": "TL-012",
+      "name": "Pallet jack",
+      "status": "maintenance",
+      "availability": "maintenance",
+      "url": "https://equipment.example.com/equipment/5b0e8c52-3f4a-4c1e-9d2b-7a61f0c3e814"
+    }
+  }
+}
+```
+
+- `id` is the report's UUID; `url` opens it on the item's page. `item.status` and `item.availability` are the
+  item's state after the report. An app may add fields; callers ignore the ones they do not know.
+- Handover Log offers the report on a handover's page, for a person who can open the handover: find the item,
+  choose broken or missing, write a note and tick "Take out of use". It stores the problem first, then reports it,
+  and keeps the report's address and the item's address with the handover, which links to both. When Equipment
+  Checkout is not reachable or refuses, the problem stays in the handover with the reason and a "Try again" button,
+  which sends the same `Idempotency-Key`. The suite export of both apps keeps the links (Handover Log's
+  `equipmentProblems`, Equipment Checkout's `problems` with `sourceUrl`), and `urlRewrites` move the addresses.
+
 ## Industry app sets
 
 The dashboard groups the apps into industry app sets, so that a small business sees the apps that fit its field.
@@ -1251,9 +1364,9 @@ Each app tests at least:
   of the export and removed by the import, 409 `not_empty`, 400 for a newer `formatVersion` and for a broken
   reference with nothing written, users matched by email without regard to case, `urlRewrites` applied,
   `importedFrom` set and new records working after the import,
-- the catalog, directory, task, task status, booking and contract draft endpoints, if the app has them (shapes,
-  roles, validation, idempotency, the catalog lookup by `ids`, and the source shown with the task, booking,
-  contract, customer or partner),
+- the catalog, directory, task, task status, booking, contract draft and equipment endpoints, if the app has them
+  (shapes, roles, validation, idempotency, the catalog lookup by `ids`, and the source shown with the task, booking,
+  contract, customer, partner or problem report),
 - calls to other apps, if the app makes them: tokens kept on the server and refreshed, sign in again when the
   refresh fails, each app's failure on its own, and untrusted answers checked; with fakes for the provider and the
   other apps, no network,
