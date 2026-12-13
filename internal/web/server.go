@@ -20,6 +20,7 @@ import (
 	"github.com/JSP-IT/jsp-business-suite/internal/i18n"
 	"github.com/JSP-IT/jsp-business-suite/internal/modules"
 	"github.com/JSP-IT/jsp-business-suite/internal/notify"
+	"github.com/JSP-IT/jsp-business-suite/internal/releases"
 	"github.com/JSP-IT/jsp-business-suite/internal/seal"
 	"github.com/JSP-IT/jsp-business-suite/internal/store"
 	"github.com/JSP-IT/jsp-business-suite/internal/summary"
@@ -78,6 +79,9 @@ type Server struct {
 	kcBase, kcRealm string
 	kcHTTP          *http.Client
 	pendingImports  *pendingImports
+
+	// The latest releases of the desktop and mobile apps, for the download page.
+	releases *releases.Cache
 }
 
 // New builds a server.
@@ -99,6 +103,22 @@ func New(cfg config.Config, o OIDC, sessions *auth.Store, s Summaries, f Feeds, 
 		// No client-wide timeout: an export may take minutes; each request has its own.
 		transferApps: &transfer.Apps{HTTP: &http.Client{}}, pendingImports: &pendingImports{}}
 	srv.kcBase, srv.kcRealm, _ = transfer.AdminBase(cfg.Issuer)
+	srv.releases = &releases.Cache{Log: log}
+	if st != nil {
+		srv.releases.Store = st
+	}
+	if cfg.ReleaseCheck {
+		srv.releases.Fetcher = &releases.Client{UserAgent: "JSP-IT-Business-Suite/" + version, HTTP: &http.Client{
+			Timeout: 10 * time.Second,
+			// GitHub answers from its own API host; a redirect elsewhere is not followed.
+			CheckRedirect: func(req *http.Request, via []*http.Request) error {
+				if len(via) >= 3 || req.URL.Scheme+"://"+req.URL.Host != releases.DefaultAPI {
+					return http.ErrUseLastResponse
+				}
+				return nil
+			},
+		}}
+	}
 	if err := srv.parseTemplates(); err != nil {
 		return nil, err
 	}
@@ -164,6 +184,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /notifications/open", s.notificationOpen)
 	mux.HandleFunc("GET /notifications/settings", s.notifySettingsPage)
 	mux.HandleFunc("POST /notifications/settings", s.notifySettingsPost)
+	mux.HandleFunc("GET /downloads/{module}", s.downloadPage)
 	mux.HandleFunc("GET /messages", s.messagesPage)
 	mux.HandleFunc("POST /messages", s.messagesPost)
 	mux.HandleFunc("POST /messages/{id}/dismiss", s.messageDismiss)

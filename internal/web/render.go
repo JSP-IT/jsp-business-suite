@@ -13,7 +13,7 @@ import (
 )
 
 var pageNames = []string{"welcome", "home", "error", "customize", "setup", "today", "demo", "calendar", "transfer", "transfer_check",
-	"transfer_result", "notifications", "notify_settings", "messages"}
+	"transfer_result", "notifications", "notify_settings", "messages", "downloads"}
 
 func (s *Server) parseTemplates() error {
 	funcs := template.FuncMap{

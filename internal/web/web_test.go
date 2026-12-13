@@ -374,7 +374,7 @@ func TestSignInAndDashboard(t *testing.T) {
 		t.Fatalf("home: %d", resp.StatusCode)
 	}
 	for _, want := range []string{"Hei, Maija Meikäläinen", "Contract Reminder", "Document Expiry Tracker", "Business Calendar",
-		"Stock Counter", "https://github.com/JSP-IT/stock-counter/releases/latest", `data-summary="/summary/contracts"`, "Example Oy", "Kirjaudu ulos"} {
+		"Stock Counter", `href="/downloads/stock"`, `data-summary="/summary/contracts"`, "Example Oy", "Kirjaudu ulos"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("home lacks %q", want)
 		}
@@ -391,6 +391,9 @@ func TestSignInAndDashboard(t *testing.T) {
 	}
 	if strings.Contains(body, "Käyttäjien hallinta") {
 		t.Error("a non-admin sees user management")
+	}
+	if strings.Contains(body, "github.com/JSP-IT/stock-counter/releases") {
+		t.Error("a download tile links to GitHub instead of the download page")
 	}
 	if m := regexp.MustCompile(`>\s*(home|summary|nav|error|welcome|desc)\.[a-z_.]+\s*<`).FindString(body); m != "" {
 		t.Errorf("untranslated key %q", m)

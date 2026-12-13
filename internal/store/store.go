@@ -1,7 +1,8 @@
 // Package store keeps the dashboard's own data in SQLite: each person's dashboard layout, the suite-wide default
 // layout, each person's calendar subscription, the administrators' messages and who dismissed them, and each person's
-// notification settings and read and dismissed marks. The apps keep their own data, notifications included; the
-// dashboard stores nothing else.
+// notification settings and read and dismissed marks. The settings table also keeps the latest public releases of the
+// desktop and mobile apps that the download page read from GitHub. The apps keep their own data, notifications
+// included; the dashboard stores nothing else.
 package store
 
 import (

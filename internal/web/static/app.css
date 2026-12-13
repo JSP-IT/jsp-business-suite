@@ -122,9 +122,9 @@ h3 a:hover { text-decoration: underline; }
 
 /* A module's colour. In the light theme a module can darken it with --hue-l, so that the white monogram keeps a
    contrast of at least 4.5:1 (WCAG AA) also with the lighter hues; the dark theme uses one lightness for all. */
-.tile, .feed-item, .row, .notice-item, .notify-app { --tile: hsl(var(--hue, 220) var(--tile-s) var(--hue-l, var(--tile-l))); }
+.tile, .feed-item, .row, .notice-item, .notify-app, .download-head { --tile: hsl(var(--hue, 220) var(--tile-s) var(--hue-l, var(--tile-l))); }
 @media (prefers-color-scheme: dark) {
-  .tile, .feed-item, .row, .notice-item, .notify-app { --tile: hsl(var(--hue, 220) var(--tile-s) var(--tile-l)); }
+  .tile, .feed-item, .row, .notice-item, .notify-app, .download-head { --tile: hsl(var(--hue, 220) var(--tile-s) var(--tile-l)); }
 }
 
 .tile {
@@ -336,6 +336,41 @@ button.button { font: inherit; cursor: pointer; }
 .badge.state-active { background: var(--good-bg); color: var(--good-text); }
 .badge.state-upcoming, .badge.state-ended { background: var(--surface); color: var(--text); }
 
+/* Download page of the desktop and mobile apps */
+.download-head { display: flex; gap: .9rem; align-items: center; }
+.download-head .mono { width: 3rem; height: 3rem; font-size: 1.1rem; }
+.release-meta { margin: 1rem 0 0; }
+.notice.info { background: var(--info-bg); color: var(--info-text); border-color: transparent; }
+.release-missing, .device-note { margin-top: 1.25rem; }
+.release-missing p { margin: 0; }
+.release-missing p + p { margin-top: .75rem; }
+.download-section h2 { margin-bottom: .75rem; }
+.download-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); align-items: start; }
+.download-os {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 1.1rem 1.25rem 1.25rem; min-width: 0;
+}
+.download-os.is-suggested { border: 2px solid var(--accent); max-width: 48rem; }
+.download-os h3 { font-size: 1.15rem; }
+.download-os h4 { font-size: 1rem; margin: 1.25rem 0 .35rem; }
+.download-main { margin: .9rem 0 0; }
+.file-info { margin: .4rem 0 0; color: var(--muted); font-size: .92rem; overflow-wrap: anywhere; }
+.packages .file-info { display: block; margin: 0; }
+.filename, .steps code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .88em; }
+.more-title { margin: 1rem 0 .25rem; font-weight: 600; }
+.packages { margin: 0; padding-left: 1.25rem; display: grid; gap: .4rem; }
+.steps { margin: 0; padding-left: 1.4rem; display: grid; gap: .4rem; }
+.steps code {
+  display: inline-block; margin-top: .2rem; padding: .1rem .4rem; border-radius: 6px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--text); overflow-wrap: anywhere;
+}
+.download-os .notice { margin: .75rem 0 0; padding: .65rem .9rem; font-size: .95rem; }
+.qr { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin: 1rem 0 0; }
+.qr svg { flex: none; width: 176px; height: 176px; border-radius: 8px; border: 1px solid var(--line); forced-color-adjust: none; }
+.qr figcaption { flex: 1 1 12rem; }
+.download-foot { margin-top: 2rem; }
+.download-foot .muted + .muted { margin-top: .5rem; }
+
 @media print {
   .top, .foot, .intro .button, .skip, .banners { display: none; }
   body { background: #fff; color: #000; }
@@ -369,6 +404,6 @@ button.button { font: inherit; cursor: pointer; }
 @media (forced-colors: active) {
   .tile { border-top-width: 4px; }
   .item { border: 1px solid CanvasText; }
-  .bell-count, .banner, .notice-item, .message-row { border: 1px solid CanvasText; }
+  .bell-count, .banner, .notice-item, .message-row, .notice.info { border: 1px solid CanvasText; }
   .notice-item.is-new { border-left: 4px solid Highlight; }
 }

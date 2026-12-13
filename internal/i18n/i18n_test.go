@@ -29,7 +29,7 @@ func TestBothLanguagesHaveTheSameKeys(t *testing.T) {
 
 // Every key used in a template or in Go code exists.
 func TestUsedKeysExist(t *testing.T) {
-	used := regexp.MustCompile(`"((?:suite|nav|welcome|home|summary|tone|error|desc|feed|customize|demo|calendar|transfer|appset|setup|notify|message|api)\.[a-z_.-]+)"`)
+	used := regexp.MustCompile(`"((?:suite|nav|welcome|home|summary|tone|error|desc|feed|customize|demo|calendar|transfer|appset|setup|notify|message|api|download)\.[a-z_.-]+)"`)
 	root := filepath.Join("..", "..")
 	err := filepath.WalkDir(filepath.Join(root, "internal"), func(path string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() || !(strings.HasSuffix(path, ".go") || strings.HasSuffix(path, ".html")) ||
@@ -64,6 +64,22 @@ func TestCompletedKeysExist(t *testing.T) {
 		"message.state_ended", "notify.severity.warning", "notify.severity.danger"} {
 		if T("en", k) == k {
 			t.Errorf("no key %s", k)
+		}
+	}
+	// The download page: each system, processor and package format.
+	for _, k := range []string{"windows", "macos", "linux", "android", "ios"} {
+		if T("en", "download.os."+k) == "download.os."+k {
+			t.Errorf("no key download.os.%s", k)
+		}
+	}
+	for _, k := range []string{"x64", "arm64", "universal", "mac_x64", "mac_arm64"} {
+		if T("en", "download.arch."+k) == "download.arch."+k {
+			t.Errorf("no key download.arch.%s", k)
+		}
+	}
+	for _, k := range []string{"msi", "msix", "exe", "zip", "dmg", "pkg", "deb", "rpm", "appimage", "tar.gz", "apk"} {
+		if T("en", "download.format."+k) == "download.format."+k {
+			t.Errorf("no key download.format.%s", k)
 		}
 	}
 }
@@ -104,5 +120,8 @@ func TestDateAndClock(t *testing.T) {
 	}
 	if DateTime("fi", d) != "7.12.2026 klo 9.05" || DateTime("en", d) != "7 December 2026 at 09:05" {
 		t.Errorf("date and time %q %q", DateTime("fi", d), DateTime("en", d))
+	}
+	if Day("fi", d) != "7.12.2026" || Day("en", d) != "7 December 2026" {
+		t.Errorf("day %q %q", Day("fi", d), Day("en", d))
 	}
 }

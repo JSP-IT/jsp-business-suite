@@ -29,7 +29,7 @@ func TestLoad(t *testing.T) {
 	}
 	if c.PublicURL != "https://apps.example.com" || c.Issuer != "https://auth.apps.example.com/realms/jsp-suite" ||
 		c.ClientID != "suite-portal" || c.ClientSecret != "secret" || !c.CookieSecure || c.Language != "fi" ||
-		c.Port != 8080 || !c.Downloads || c.SessionIdle != 8*time.Hour || c.SummaryTTL != 30*time.Second {
+		c.Port != 8080 || !c.Downloads || !c.ReleaseCheck || c.SessionIdle != 8*time.Hour || c.SummaryTTL != 30*time.Second {
 		t.Errorf("config: %+v", c)
 	}
 	if len(c.Modules) != 3 {
@@ -98,6 +98,7 @@ func TestLoadErrors(t *testing.T) {
 		"DOCUMENTS_INTERNAL_URL":  func(m map[string]string) { m["DOCUMENTS_INTERNAL_URL"] = "ftp://documents" },
 		"SESSION_IDLE_HOURS":      func(m map[string]string) { m["SESSION_IDLE_HOURS"] = "0" },
 		"SUITE_TIME_ZONE":         func(m map[string]string) { m["SUITE_TIME_ZONE"] = "Mars/Olympus" },
+		"SUITE_RELEASE_CHECK":     func(m map[string]string) { m["SUITE_RELEASE_CHECK"] = "sometimes" },
 		"OIDC_CLIENT_SECRET_FILE": func(m map[string]string) { m["OIDC_CLIENT_SECRET_FILE"] = filepath.Join(t.TempDir(), "missing") },
 	}
 	for want, mod := range cases {
@@ -118,11 +119,12 @@ func TestSecretFile(t *testing.T) {
 	m["OIDC_CLIENT_SECRET_FILE"] = path
 	m["COOKIE_SECURE"] = "false"
 	m["SUITE_LANGUAGE"] = "EN"
+	m["SUITE_RELEASE_CHECK"] = "false"
 	c, err := Load(env(m))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.ClientSecret != "from-file" || c.CookieSecure || c.Language != "en" {
+	if c.ClientSecret != "from-file" || c.CookieSecure || c.Language != "en" || c.ReleaseCheck {
 		t.Errorf("config: %+v", c)
 	}
 }
