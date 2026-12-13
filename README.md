@@ -10,43 +10,24 @@
 **JSP-IT Business Suite** brings twelve JSP-IT business apps together into **one self-hosted suite** for a small or
 medium-sized organization: one sign-in for every app, one dashboard that shows what needs attention in each of them,
 and one Docker Compose setup that runs them all on your own server, behind a reverse proxy with automatic HTTPS.
-Finnish and English.
+Three desktop and mobile apps are installed from the dashboard. Finnish and English, light and dark theme.
 
-The suite covers the everyday work of running a business: the [business year](https://github.com/JSP-IT/business-calendar)
-and [recurring routines](https://github.com/JSP-IT/business-checklists),
-[meetings and their action items](https://github.com/JSP-IT/meeting-minutes),
-[room and desk bookings](https://github.com/JSP-IT/office-booking),
-[contracts and their deadlines](https://github.com/JSP-IT/contract-reminder),
-[expiring documents](https://github.com/JSP-IT/document-expiry-tracker),
-[onboarding new employees](https://github.com/JSP-IT/employee-onboarding),
-[quotations](https://github.com/JSP-IT/quotation-calculator),
-[price lists](https://github.com/JSP-IT/price-list-builder),
-[lending shared equipment](https://github.com/JSP-IT/equipment-checkout),
-[shift handovers](https://github.com/JSP-IT/handover-log) and
-[cash flow planning](https://github.com/JSP-IT/cashflow-planner).
-
-- **Sign in once.** Keycloak signs people in to every app; groups such as Administrators, Managers and Staff give
+- **Sign in once.** Keycloak signs people in to every app. Groups such as Administrators, Managers and Staff give
   each person the right role in each app, and nobody needs a password per app.
 - **See your day.** The dashboard shows each app's key numbers and a **Today** list of the person's deadlines,
   meetings, bookings and tasks from every app, always with the person's own permissions. The same items come to
   Outlook, Google Calendar or Apple Calendar with a personal calendar subscription.
-- **Apps that work together.** The business calendar shows every app's deadlines, quotations take their products
-  and prices from the price lists, action items from meetings become tasks in checklists or onboardings, the cash
-  flow forecast shows the money that quotations and contracts bring in or take out, and the stock counting app
-  counts the shared equipment by its QR labels.
-- **Notifications and messages.** A bell in the top bar gathers what the apps want each person to know, with read
-  and dismissed marks and settings of their own, and administrators write messages to everyone, such as a service
-  break, shown as a banner under the top bar.
-- **The apps for your field.** At the first start the administrator tells what the business does, for example
-  retail or construction, and everyone's dashboard shows the apps that fit it. The other apps stay one click away.
-- **Try it at once.** An administrator fills every app with realistic example data with one button and removes it
-  again just as easily, without touching the organization's own data.
-- **Your server, your data.** Each app keeps its own database on your own server. The suite and its apps are open
-  source under the MIT licence, and every app is also a standalone product: start with one app and add the suite
-  later, or the other way round.
-- **No lock-in.** An administrator exports everything, every app's data, the users and the dashboard layouts, into
-  one encrypted file and imports it into another installation, for example on a new server. The file is open: age,
-  gzip and JSON, readable also without the suite.
+- **Apps that work together.** Quotations take their prices from the price lists, meeting action items become
+  tasks, the cash flow forecast shows what quotations and contracts bring in, and more.
+- **Notifications and messages.** One bell gathers what every app wants each person to know, and administrators
+  write messages to everyone, such as a service break.
+- **The apps for your field.** The administrator tells what the business does, for example retail or construction,
+  and everyone's dashboard shows the apps that fit it.
+- **Try it at once.** One button fills every app with realistic example data, and another removes it.
+- **Your server, your data, no lock-in.** Each app keeps its own database on your own server. Everything moves to
+  another installation in one encrypted file in open formats. The suite and its apps are open source under the MIT
+  licence, and every app is also a standalone product: start with one app and add the suite later, or the other way
+  round.
 
 > **Status: v0.15.0.** See the [changelog](CHANGELOG.md).
 
@@ -54,110 +35,24 @@ and [recurring routines](https://github.com/JSP-IT/business-checklists),
 
 ## Contents
 
-- [Screenshots](#screenshots)
 - [What is in the suite](#what-is-in-the-suite)
-- [How it works](#how-it-works)
 - [Quick start on your own computer](#quick-start-on-your-own-computer)
-- [People, groups and roles](#people-groups-and-roles)
-- [Calendar subscription](#calendar-subscription)
-- [Desktop and mobile apps](#desktop-and-mobile-apps)
+- [Using the suite](#using-the-suite)
+  - [The dashboard](#the-dashboard) ·
+    [The apps for your field](#the-apps-for-your-field) ·
+    [Apps that work together](#apps-that-work-together) ·
+    [Notifications and messages](#notifications-and-messages) ·
+    [Calendar subscription](#calendar-subscription) ·
+    [Desktop and mobile apps](#desktop-and-mobile-apps)
 - [Running it for your organization](#running-it-for-your-organization)
-- [Industry app sets](#industry-app-sets)
-- [Choosing the apps](#choosing-the-apps)
+- [People, groups and roles](#people-groups-and-roles)
+- [Leaving apps out of the installation](#leaving-apps-out-of-the-installation)
 - [Backup, restore and upgrades](#backup-restore-and-upgrades)
 - [No lock-in: moving to another server](#no-lock-in-moving-to-another-server)
+- [How it works](#how-it-works)
 - [Dashboard configuration](#dashboard-configuration)
 - [Security](#security)
-- [Adding an app to the suite](#adding-an-app-to-the-suite)
-- [Development](#development)
-- [License](#license)
-
-## Screenshots
-
-The screenshots show the suite with its example data, which an administrator adds to every app with one button
-(see [Trying it with example data](#trying-it-with-example-data)). Try it yourself to see what the suite is about.
-The screenshots show the dark theme: the dashboard follows the light or dark setting of your device.
-
-**The apps for your field.** At the first start the administrator chooses what the business does, here in the
-light theme:
-
-![The first-run step "What does your business do?" with the industry app sets and All apps](docs/screenshots/first-run-app-set-light.png)
-
-The same step in the dark theme, and later the App set selector at the top of the layout editor, where
-administrators change the set and everyone sees which set is in use:
-
-![The first-run step in the dark theme](docs/screenshots/first-run-app-set.png)
-
-![The layout editor with the App set selector above the app tiles](docs/screenshots/customize-app-set.png)
-
-![The App set selector in the light theme](docs/screenshots/customize-app-set-light.png)
-
-**Each app's key numbers** on the dashboard, below Today:
-
-![Tiles for the apps, each server app with its key numbers](docs/screenshots/dashboard-apps.png)
-
-**Desktop and mobile apps.** The tiles of the apps that people install themselves open a download page: the
-package for your own system first, with short installation steps, then the other systems:
-
-![The download page of Expense Calculator on a Windows computer: the Windows package first, then macOS and Linux](docs/screenshots/download-page.png)
-
-![The same download page in the light theme](docs/screenshots/download-page-light.png)
-
-At a computer, Stock Counter's page has a QR code that takes the APK straight to the phone:
-
-![Stock Counter's download page at a computer, with the QR code of the APK and the Android installation steps](docs/screenshots/download-page-qr.png)
-
-**Apps that work together.** In Meeting Minutes, an action item goes as a task to Business Checklists or to an
-onboarding in Employee Onboarding, and Meeting Minutes shows when it is done there. Contract deadlines in Contract
-Reminder, document renewals in Document Expiry Tracker, activities in Business Calendar and open follow-ups in
-Handover Log go there as tasks the same way:
-
-![Meeting Minutes: Send as a task, with Business Checklists and the onboardings in progress as targets](docs/screenshots/meetings-send-as-task.png)
-
-Quotation Calculator adds products and prices from the price lists of Price List Builder, and makes a contract
-draft of an accepted quotation in Contract Reminder:
-
-![Quotation Calculator: Add from price list, with cleaning services found in the price lists](docs/screenshots/quotes-from-price-list.png)
-
-Cashflow Planner shows in its forecast the money that the sent and accepted quotations of Quotation Calculator and
-the contracts of Contract Reminder are expected to bring in or take out. Cashflow Planner also imports the running
-costs of the Expense Calculator desktop app as planned payments: export a scenario's expenses as CSV in Expense
-Calculator and import the file in Cashflow Planner. Importing a newer file updates the payments it created earlier
-and lists the costs that are no longer in it; payments entered by hand are never touched.
-
-Meeting Minutes adds upcoming deadlines, bookings and activities of the other apps as agenda topics of a meeting.
-Contract Reminder and Employee Onboarding add the documents that expire, such as a contract's insurance certificate
-or a newcomer's work permit, to Document Expiry Tracker and show how they are doing. Stock Counter counts Equipment
-Checkout's items by their QR labels on an Android phone and sends the result back, and the items that were not
-found are marked missing for follow-up.
-
-**Calendar subscription.** Everyone gets their own private address for Outlook, Google Calendar or Apple
-Calendar:
-
-![The Calendar subscription page with the address and instructions for each calendar app](docs/screenshots/calendar-subscription.png)
-
-**Notifications and messages.** The bell in the top bar shows the number of unread notifications, and its panel
-lists what the apps want the person to know, newest first, each with Mark as read and Dismiss:
-
-![The notification panel opened from the bell: unread tasks, bookings, handovers and expired documents from Employee Onboarding, Office Booking, Handover Log and Document Expiry Tracker, each with Mark as read and Dismiss](docs/screenshots/bell-panel.png)
-
-![The same notification panel in the light theme](docs/screenshots/bell-panel-light.png)
-
-An administrator's message, such as a service break, is shown as a banner under the top bar of the dashboard:
-
-![The warning "Service break on Saturday 10–12: the apps are not available." as a banner under the dashboard's top bar, with Read more and Dismiss](docs/screenshots/message-banner.png)
-
-![The same message banner on the dashboard in the light theme](docs/screenshots/message-banner-light.png)
-
-Every app shows the same message, and the bell with the same count, in its own top bar, here Business Checklists:
-
-![The same warning at the top of Business Checklists, with the bell and its count next to the link back to the dashboard](docs/screenshots/message-banner-app.png)
-
-![The message in Business Checklists in the light theme](docs/screenshots/message-banner-app-light.png)
-
-**Example data.** One button fills every app with realistic example data, and another removes it:
-
-![The Example data page with the number of example records in each app](docs/screenshots/example-data.png)
+- [Adding an app to the suite](#adding-an-app-to-the-suite) · [Development](#development) · [License](#license)
 
 ## What is in the suite
 
@@ -175,73 +70,18 @@ Every app shows the same message, and the bell with the same count, in its own t
 | [Price&nbsp;List&nbsp;Builder](https://github.com/JSP-IT/price-list-builder) | <code>pricelists.&#8288;&lt;domain&gt;</code> | Branded product and service price lists as PDF. |
 | [Equipment&nbsp;Checkout](https://github.com/JSP-IT/equipment-checkout) | <code>equipment.&#8288;&lt;domain&gt;</code> | Lending of shared equipment: checkouts, returns, due dates, reminders and inventory counts. |
 | [Handover&nbsp;Log](https://github.com/JSP-IT/handover-log) | <code>handovers.&#8288;&lt;domain&gt;</code> | Written shift handovers with acknowledgements, amendments and follow-ups. |
-| [Cashflow&nbsp;Planner](https://github.com/JSP-IT/cashflow-planner) | <code>cashflow.&#8288;&lt;domain&gt;</code> | The organisation's cash flow forecast with planned and actual payments and scenarios; imports Expense Calculator's costs. |
+| [Cashflow&nbsp;Planner](https://github.com/JSP-IT/cashflow-planner) | <code>cashflow.&#8288;&lt;domain&gt;</code> | The organisation's cash flow forecast with planned and actual payments and scenarios. |
 | Sign&#8209;in&nbsp;(Keycloak) | <code>auth.&#8288;&lt;domain&gt;</code> | Single sign-on, users, groups and passwords. |
 
-The dashboard also has a [download page](#desktop-and-mobile-apps) for each of the desktop and mobile apps
-[Expense Calculator](https://github.com/JSP-IT/expense-calculator),
-[CSV Excel Toolbox](https://github.com/JSP-IT/csv-excel-toolbox) and
-[Stock Counter](https://github.com/JSP-IT/stock-counter), which people install themselves.
+People install these themselves from the dashboard's [download page](#desktop-and-mobile-apps):
+
+| App | Runs on | What it does |
+| --- | --- | --- |
+| [Expense&nbsp;Calculator](https://github.com/JSP-IT/expense-calculator) | Windows, macOS, Linux | Operating costs, break-even and target profit, and alternative plans compared. |
+| [CSV&nbsp;Excel&nbsp;Toolbox](https://github.com/JSP-IT/csv-excel-toolbox) | Windows, macOS, Linux | Cleaning, merging, converting and splitting CSV files and Excel workbooks on your own computer. |
+| [Stock&nbsp;Counter](https://github.com/JSP-IT/stock-counter) | Android | Counts Equipment Checkout's items by their QR labels. |
 
 Every app is also a standalone open-source product. The suite runs their published container images unchanged.
-
-## How it works
-
-```
-                 browser
-                    │  https://<domain>, https://contracts.<domain>, https://auth.<domain> …
-            ┌───────▼────────┐
-            │  Caddy proxy   │  one host name per app, automatic HTTPS
-            └─┬───┬───┬───┬──┘
-   ┌──────────┘   │   │   └───────────────┐
-┌──▼───────┐ ┌────▼───▼─────┐      ┌──────▼──────┐
-│Dashboard │ │  the apps    │◄────►│  Keycloak   │  users, groups, roles,
-│(portal)  │ │ (own data)   │ OIDC │ + PostgreSQL│  single sign-on
-└──────────┘ └──────────────┘      └─────────────┘
-```
-
-- **One sign-in.** Every app signs people in through Keycloak with OpenID Connect. Signing in once gives access
-  to every app the person has a role in. The apps have no passwords of their own in the suite.
-- **Roles from groups.** Keycloak groups give each person a role in each app (see
-  [People, groups and roles](#people-groups-and-roles)). Each app creates its user at the first sign-in.
-- **Dashboard.** The dashboard shows a tile for each app the person can use. Each tile asks the app for a few
-  numbers with the person's own access token, so people only see numbers they are allowed to see.
-- **Today.** Above the tiles, the dashboard gathers the person's day from every app: deadlines, meetings,
-  bookings and tasks due today, and what has happened today, such as completed checklists. Each app answers with
-  the person's own access token, so the feed shows only what the person may see in the app.
-- **Calendar subscription.** Everyone can subscribe to their own read-only calendar of deadlines, meetings,
-  bookings and tasks from every app. The dashboard keeps an offline token for the person, and when the calendar
-  app fetches the address, it asks each app's agenda with the person's own access token.
-- **Notifications.** The bell in the top bar shows the number of the person's unread notifications, and the
-  notification panel lists them: tasks given to the person, deadlines that are near, changes made by others. The
-  dashboard asks the apps that offer notifications with the person's own access token, like the Today feed, and
-  keeps only who has read or dismissed what. Each person chooses the apps and kinds of notifications they want.
-  Ten apps send notifications of their own; Business Calendar and Price List Builder have nothing addressed to one
-  person and add none. Every app shows the same bell, with the same count, in its own top bar.
-- **Messages.** Suite administrators write messages to everyone (a notice or a warning, in Finnish and English,
-  for a time window, with an optional link), shown as a banner under the top bar of the dashboard and of the apps.
-  Each person can dismiss a message; a changed message is shown again.
-- **Your own dashboard.** Everyone can put the tiles in the order they like, hide the ones they do not use and
-  choose which apps appear under Today. The choices are saved in the dashboard's own small database and follow
-  the person to every device. An administrator can make their layout the default for everyone.
-- **Industry app sets.** The organisation's [app set](#industry-app-sets) decides which apps are on by default for
-  everyone. Each person can still turn on an app outside it or hide one inside it.
-- **Apps that work together.** Business Calendar shows the deadlines of the other apps as a layer on the business
-  year, Quotation Calculator adds products and prices from Price List Builder to quotations, tells when a price
-  has changed and makes contract drafts of accepted quotations in Contract Reminder, Quotation Calculator and
-  Contract Reminder fill in a new customer or partner from each other's, Meeting Minutes sends action items as
-  tasks to Business Checklists or to an onboarding in Employee Onboarding and shows when they are done, and Meeting
-  Minutes and Employee Onboarding book meeting rooms and desks from Office Booking, Handover Log reports broken
-  or missing equipment of a handover to Equipment Checkout, Meeting Minutes adds the other apps' upcoming items as
-  agenda topics, Contract Reminder and Employee Onboarding add documents that expire to Document Expiry Tracker, and
-  Cashflow Planner shows the payments that Quotation Calculator and Contract Reminder expect. The apps ask each
-  other on the server with the person's own access token, so each app still decides what the person may see and do.
-  Stock Counter, on a phone, signs in the same way and sends its inventory counts to Equipment Checkout.
-- **Separate data.** Every app keeps its own database in its own Docker volume. Apps never read each other's
-  databases; they only use each other's suite endpoints.
-- **One host name per app.** Each app runs at the root of its own host and keeps its own cookies.
-
-The [integration contract](docs/integration.md) describes exactly what an app implements to join the suite.
 
 ## Quick start on your own computer
 
@@ -260,7 +100,7 @@ Keycloak sets up its database.
 
 Open **http://localhost:8480** and sign in as `admin@example.com` with the `SUITE_ADMIN_PASSWORD` from `.env`.
 Keycloak asks you to choose a new password. The dashboard then asks once what your business does, to show the
-[apps that fit it](#industry-app-sets); **Skip** shows every app.
+[apps that fit it](#the-apps-for-your-field); **Skip** shows every app.
 
 On Windows PowerShell 5, `>` writes UTF-16, which Docker Compose cannot read. Let `cmd` write the file instead:
 
@@ -276,48 +116,118 @@ To stop: `docker compose down`. Your data stays in the Docker volumes. To start 
 To see the suite with something in it, choose **Example data** on the dashboard (shown to the suite's
 administrators) and add example data to every app with one button: a small company's contracts, documents,
 checklists, meetings, bookings, onboarding plans, quotations, price lists, business year, equipment loans, shift
-handovers and cash flow plan, with dates around today. The same page removes it again. Example data is marked in every app, so removing it never touches your own
-data, and no app sends email about it. You need the administrator role in each app, which the `Administrators`
-group gives.
+handovers and cash flow plan, with dates around today. The same page removes it again. Example data is marked in
+every app, so removing it never touches your own data, and no app sends email about it. You need the administrator
+role in each app, which the `Administrators` group gives.
 
-## People, groups and roles
+![The Example data page with the number of example records in each app](docs/screenshots/example-data.png)
 
-People are managed in Keycloak. Suite administrators open **Manage users** on the dashboard, which leads to the
-Keycloak console of the suite (`https://auth.<domain>/admin/jsp-suite/console/`), and sign in with their own
-suite account.
+## Using the suite
 
-To add a person:
+The screenshots show the suite with its example data in the dark theme. The dashboard and the apps follow the
+light or dark setting of your device.
 
-1. **Users → Add user.** Fill in the email address, first and last name, and turn on **Email verified**. A verified
-   email links the person to a user that may already exist in an app with the same address.
-2. **Credentials → Set password.** Give a temporary password: Keycloak asks the person for a new one at the first
-   sign-in.
-3. **Groups → Join group.** Choose one of the groups below.
+### The dashboard
 
-| Group | Dashboard | Checklists | Meetings | Booking | Contracts | Documents | Onboarding | Quotes | Calendar | Price lists | Equipment | Handovers | Cashflow |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Staff** | user | employee | editor | employee | viewer | viewer | employee | user | viewer | viewer | user | employee | viewer |
-| **Managers** | user | manager | editor | employee | editor | editor | supervisor | user | editor | editor | user | supervisor | editor |
-| **Administrators** | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin |
+The dashboard shows a tile for each app the person can use, with the app's key numbers: overdue tasks, contract
+deadlines, expiring documents and more. Above the tiles, **Today** gathers the person's day from every app:
+deadlines, meetings, bookings and tasks due today, and what has happened today, such as completed checklists. Each
+app answers with the person's own access token, so people see only what they may see in the app.
 
-For anything else, give a person client roles directly: **Users → (person) → Role mapping → Assign role → Filter
-by clients**. Each app's roles are listed under its client, for example `contract-reminder` has `viewer`, `editor`
-and `admin`. A person with several roles in one app gets the most privileged one. A person with no role in an app
-does not see it on the dashboard and cannot sign in to it.
+![Tiles for the apps, each server app with its key numbers](docs/screenshots/dashboard-apps.png)
 
-Roles take effect at the person's next sign-in to the app. To take someone's access away, disable the user in
-Keycloak (**Enabled** off); their sessions in the apps end when they expire (at most a working day).
+In **Customize**, the layout editor, everyone puts the tiles in the order they like, hides the ones they do not use
+and chooses which apps appear under Today. The choices are saved in the dashboard's own small database and follow
+the person to every device. An administrator can make their layout the default for everyone.
 
-The first administrator comes from `.env` (`SUITE_ADMIN_EMAIL`, `SUITE_ADMIN_PASSWORD`) and is in the
-Administrators group. Their account can also manage users in Keycloak.
+### The apps for your field
 
-## Calendar subscription
+A small business should see the apps that fit its field without hiding a dozen tiles by hand. The first time a
+suite administrator opens the dashboard, it asks **What does your business do?** and offers the sets below. The
+choice can be skipped, which shows every app, and changed later at the top of **Customize**, where everyone sees
+which set is in use.
+
+![The first-run step "What does your business do?" with the industry app sets and All apps](docs/screenshots/first-run-app-set.png)
+
+![The layout editor with the App set selector above the app tiles](docs/screenshots/customize-app-set.png)
+| Set | Apps |
+| --- | --- |
+| **Office and professional services** (consulting, accounting, IT, agencies) | Meeting Minutes, Office Booking, Contract Reminder, Document Expiry Tracker, Employee Onboarding, Quotation Calculator, Price List Builder, Business Calendar, Expense Calculator, Cashflow Planner, CSV Excel Toolbox |
+| **Construction, installation and trades** | Quotation Calculator, Price List Builder, Contract Reminder, Business Checklists, Document Expiry Tracker, Equipment Checkout, Stock Counter, Business Calendar, Expense Calculator, Cashflow Planner |
+| **Retail and shops** | Stock Counter, Price List Builder, Business Checklists, Handover Log, Business Calendar, Contract Reminder, Employee Onboarding, Expense Calculator, Cashflow Planner, CSV Excel Toolbox |
+| **Restaurants, cafés and accommodation** | Handover Log, Business Checklists, Stock Counter, Document Expiry Tracker, Employee Onboarding, Business Calendar, Contract Reminder, Expense Calculator, Cashflow Planner |
+| **Care, health and wellbeing** (clinics, care homes, beauty and therapy) | Handover Log, Business Checklists, Document Expiry Tracker, Employee Onboarding, Equipment Checkout, Meeting Minutes, Business Calendar, Contract Reminder, Expense Calculator |
+| **Maintenance, manufacturing and logistics** | Handover Log, Business Checklists, Equipment Checkout, Stock Counter, Document Expiry Tracker, Employee Onboarding, Meeting Minutes, Business Calendar, Contract Reminder |
+| **Events, media and rental** | Equipment Checkout, Quotation Calculator, Price List Builder, Business Calendar, Office Booking, Business Checklists, Contract Reminder, Expense Calculator, Cashflow Planner |
+| **All apps** | Every app (the default) |
+
+- **A default, not a lock.** The set decides which apps' tiles, Today items and calendar subscription events are on
+  by default. In **Customize** each person can still show an app outside the set or hide one inside it, and these
+  choices are kept when the set changes. People see only the apps they have a role in, as before.
+- **Nothing breaks.** An app outside the set keeps running and keeps its data, and its integrations with the other
+  apps keep working. Direct links and bookmarks to it work, and turning it back on shows everything again. Example
+  data goes to every app, in the set or not.
+- **Existing installations** have no set, which means all apps: nothing changes on anyone's dashboard after the
+  upgrade. The first administrator who opens the dashboard is asked once.
+- **The export** carries the set to the new installation.
+
+The set only chooses what the dashboard shows. To leave an app out of the installation altogether, see
+[Leaving apps out of the installation](#leaving-apps-out-of-the-installation).
+
+### Apps that work together
+
+| App | Works with | What happens |
+| --- | --- | --- |
+| Meeting Minutes | Business Checklists, Employee Onboarding | An action item goes as a task to Business Checklists or to an onboarding in progress, and Meeting Minutes shows when it is done there. |
+| Contract Reminder, Document Expiry Tracker, Business Calendar, Handover Log | Business Checklists, Employee Onboarding | Contract deadlines, document renewals, activities and open follow-ups go there as tasks the same way. |
+| Meeting Minutes, Employee Onboarding | Office Booking | Meeting rooms and desks are booked from Office Booking. |
+| Meeting Minutes | the other apps | Upcoming deadlines, bookings and activities of the other apps are added as agenda topics of a meeting. |
+| Business Calendar | the other apps | The other apps' deadlines are shown as a layer on the business year. |
+| Quotation Calculator | Price List Builder | Products and prices are added from the price lists, and the quotation tells when a price has changed. |
+| Quotation Calculator | Contract Reminder | An accepted quotation becomes a contract draft. Both apps fill in a new customer or partner from each other's. |
+| Contract Reminder, Employee Onboarding | Document Expiry Tracker | Documents that expire, such as a contract's insurance certificate or a newcomer's work permit, are added to the tracker, and the app shows how they are doing. |
+| Handover Log | Equipment Checkout | Broken or missing equipment of a handover is reported to Equipment Checkout. |
+| Cashflow Planner | Quotation Calculator, Contract Reminder | The forecast shows the money that sent and accepted quotations and the contracts are expected to bring in or take out. |
+| Cashflow Planner | Expense Calculator (desktop) | A scenario's running costs, exported as CSV in Expense Calculator, are imported as planned payments. A newer file updates the payments it created earlier and lists the costs no longer in it; payments entered by hand are never touched. |
+| Stock Counter (Android) | Equipment Checkout | Stock Counter counts the items by their QR labels and sends the result back; the items not found are marked missing for follow-up. |
+
+The apps ask each other on the server with the person's own access token, so each app still decides what the
+person may see and do. Stock Counter, on a phone, signs in with the suite's single sign-on the same way. Every app
+also works on its own: the integrations are settings in `compose.yaml`, and the
+[integration contract](docs/integration.md) describes each of them.
+
+![Meeting Minutes: Send as a task, with Business Checklists and the onboardings in progress as targets](docs/screenshots/meetings-send-as-task.png)
+
+![Quotation Calculator: Add from price list, with cleaning services found in the price lists](docs/screenshots/quotes-from-price-list.png)
+
+### Notifications and messages
+
+The **bell** in the top bar shows the number of the person's unread notifications, and its panel lists what the
+apps want the person to know, newest first: tasks given to the person, deadlines that are near, changes made by
+others, each with **Mark as read** and **Dismiss**. Each person chooses the apps and kinds of notifications they
+want. Ten apps send notifications of their own; Business Calendar and Price List Builder have nothing addressed to
+one person and add none.
+
+![The notification panel opened from the bell: unread tasks, bookings, handovers and expired documents from Employee Onboarding, Office Booking, Handover Log and Document Expiry Tracker, each with Mark as read and Dismiss](docs/screenshots/bell-panel.png)
+
+Suite administrators write **messages** to everyone: a notice or a warning, in Finnish and English, for a time
+window, with an optional link. A message is shown as a banner under the top bar of the dashboard and of every app.
+Each person can dismiss a message; a changed message is shown again.
+
+![The warning "Service break on Saturday 10–12: the apps are not available." as a banner under the dashboard's top bar, with Read more and Dismiss](docs/screenshots/message-banner.png)
+
+Every app shows the same message, and the bell with the same count, in its own top bar, here Business Checklists:
+
+![The same warning at the top of Business Checklists, with the bell and its count next to the link back to the dashboard](docs/screenshots/message-banner-app.png)
+### Calendar subscription
 
 Everyone can see their deadlines, meetings, bookings and tasks from every app in their own calendar: choose
 **Calendar subscription** on the dashboard and **Create my subscription address**. The page gives a private address
 and short instructions for Outlook, Google Calendar and Apple Calendar; **Add to calendar** opens the calendar app
 directly where the device supports it. Subscribe once and the calendar follows: it is read-only and the calendar app
 fetches it again every 30 minutes or so (Google Calendar less often).
+
+![The Calendar subscription page with the address and instructions for each calendar app](docs/screenshots/calendar-subscription.png)
 
 - **What is in it:** every app's agenda items (the same items as under Today) from two weeks back to eleven weeks
   ahead, in the language the person used when creating the address. Each event links to its page in the app.
@@ -334,15 +244,14 @@ fetches it again every 30 minutes or so (Google Calendar less often).
   days (Keycloak's offline session idle time). The page then says so and the person can create a new address.
   Removing someone's roles takes effect at the calendar's next update.
 
-## Desktop and mobile apps
+### Desktop and mobile apps
 
 Expense Calculator and CSV Excel Toolbox (Windows, macOS and Linux) and Stock Counter (Android) are installed on
 people's own computers and phones. They work on their own and need nothing from the suite; Stock Counter can also
 sign in with the suite's single sign-on to [count Equipment Checkout's
 items](docs/integration.md#inventory-counts-from-stock-counter), and Cashflow Planner imports Expense Calculator's
-costs from a CSV file. Their tiles open the
-dashboard's download page for the app instead of GitHub, where a person would have to pick the right file among
-archives and checksums:
+costs from a CSV file. Their tiles open the dashboard's download page for the app instead of GitHub, where a person
+would have to pick the right file among archives and checksums:
 
 - **The right file with one button.** The page suggests the package for the person's own system, from the browser's
   user agent, and lists the other systems below it. Each system has a button with a direct link to the latest
@@ -357,6 +266,9 @@ archives and checksums:
 - **The version and release date**, and links to the release notes, `SHA256SUMS` and the app's full installation
   instructions.
 
+![The download page of Expense Calculator on a Windows computer: the Windows package first, then macOS and Linux](docs/screenshots/download-page.png)
+
+![Stock Counter's download page at a computer, with the QR code of the APK and the Android installation steps](docs/screenshots/download-page-qr.png)
 The dashboard reads each app's latest release from GitHub's public API (`api.github.com`, without a token) at most
 once a day, waits for it at most 4 seconds, and keeps the answer in its own database, so a restart does not ask
 again. When GitHub cannot be reached, it tries again after an hour at the earliest and the page shows the last known
@@ -391,8 +303,8 @@ internet for that. Add `--language en` for English as the default language.
 - **Keycloak** sends password reset and verification emails. Set the server under **Realm settings → Email** in
   the Keycloak console, then turn on **Forgot password** under **Realm settings → Login**.
 - **The apps** send their own reminders (contracts, documents, checklists, onboarding, equipment loans, handovers).
-  Cashflow Planner sends no email.
-  Add each app's email settings (such as `SMTP_*`) to its service in `compose.yaml`; see each app's README.
+  Cashflow Planner sends no email. Add each app's email settings (such as `SMTP_*`) to its service in
+  `compose.yaml`; see each app's README.
 
 ### Settings in `.env`
 
@@ -412,49 +324,56 @@ internet for that. Add `--language en` for English as the default language.
 The realm (clients, roles, groups and the first administrator) is imported from
 [`keycloak/jsp-suite-realm.json`](keycloak/jsp-suite-realm.json) on the first start only. After that, change it
 in the Keycloak console. If you change a client secret in `.env` later, change it in Keycloak too (**Clients →
-(client) → Credentials**).
+(client) → Credentials**). The dashboard's own settings are in [Dashboard configuration](#dashboard-configuration).
 
-## Industry app sets
+## People, groups and roles
 
-A small business should see the apps that fit its field without hiding a dozen tiles by hand. The first time a
-suite administrator opens the dashboard, it asks **What does your business do?** and offers the sets below. The
-choice can be skipped, which shows every app, and changed later at the top of **Customize**, the layout editor,
-where everyone sees which set is in use.
+People are managed in Keycloak. Suite administrators open **Manage users** on the dashboard, which leads to the
+Keycloak console of the suite (`https://auth.<domain>/admin/jsp-suite/console/`), and sign in with their own
+suite account.
 
-| Set | Apps |
-| --- | --- |
-| **Office and professional services** (consulting, accounting, IT, agencies) | Meeting Minutes, Office Booking, Contract Reminder, Document Expiry Tracker, Employee Onboarding, Quotation Calculator, Price List Builder, Business Calendar, Expense Calculator, Cashflow Planner, CSV Excel Toolbox |
-| **Construction, installation and trades** | Quotation Calculator, Price List Builder, Contract Reminder, Business Checklists, Document Expiry Tracker, Equipment Checkout, Stock Counter, Business Calendar, Expense Calculator, Cashflow Planner |
-| **Retail and shops** | Stock Counter, Price List Builder, Business Checklists, Handover Log, Business Calendar, Contract Reminder, Employee Onboarding, Expense Calculator, Cashflow Planner, CSV Excel Toolbox |
-| **Restaurants, cafés and accommodation** | Handover Log, Business Checklists, Stock Counter, Document Expiry Tracker, Employee Onboarding, Business Calendar, Contract Reminder, Expense Calculator, Cashflow Planner |
-| **Care, health and wellbeing** (clinics, care homes, beauty and therapy) | Handover Log, Business Checklists, Document Expiry Tracker, Employee Onboarding, Equipment Checkout, Meeting Minutes, Business Calendar, Contract Reminder, Expense Calculator |
-| **Maintenance, manufacturing and logistics** | Handover Log, Business Checklists, Equipment Checkout, Stock Counter, Document Expiry Tracker, Employee Onboarding, Meeting Minutes, Business Calendar, Contract Reminder |
-| **Events, media and rental** | Equipment Checkout, Quotation Calculator, Price List Builder, Business Calendar, Office Booking, Business Checklists, Contract Reminder, Expense Calculator, Cashflow Planner |
-| **All apps** | Every app (the default) |
+To add a person:
 
-- **A default, not a lock.** The set decides which apps' tiles, Today items and calendar subscription events are on
-  by default. In **Customize** each person can still show an app outside the set or hide one inside it, and these
-  choices are kept when the set changes. People see only the apps they have a role in, as before.
-- **Nothing breaks.** An app outside the set keeps running and keeps its data, and its integrations with the other
-  apps keep working. Direct links and bookmarks to it work, and turning it back on shows everything again. Example
-  data goes to every app, in the set or not.
-- **Existing installations** have no set, which means all apps: nothing changes on anyone's dashboard after the
-  upgrade. The first administrator who opens the dashboard is asked once.
-- **The export** carries the set to the new installation.
+1. **Users → Add user.** Fill in the email address, first and last name, and turn on **Email verified**. A verified
+   email links the person to a user that may already exist in an app with the same address.
+2. **Credentials → Set password.** Give a temporary password: Keycloak asks the person for a new one at the first
+   sign-in.
+3. **Groups → Join group.** Choose one of the groups below.
 
-The set only chooses what the dashboard shows. To leave an app out of the installation altogether, see the next
-section.
+| Group | Dashboard | Checklists | Meetings | Booking | Contracts | Documents | Onboarding | Quotes | Calendar | Price lists | Equipment | Handovers | Cashflow |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Staff** | user | employee | editor | employee | viewer | viewer | employee | user | viewer | viewer | user | employee | viewer |
+| **Managers** | user | manager | editor | employee | editor | editor | supervisor | user | editor | editor | user | supervisor | editor |
+| **Administrators** | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin |
 
-## Choosing the apps
+For anything else, give a person client roles directly: **Users → (person) → Role mapping → Assign role → Filter
+by clients**. Each app's roles are listed under its client, for example `contract-reminder` has `viewer`, `editor`
+and `admin`. A person with several roles in one app gets the most privileged one. A person with no role in an app
+does not see it on the dashboard and cannot sign in to it.
+
+Roles take effect at the person's next sign-in to the app. To take someone's access away, disable the user in
+Keycloak (**Enabled** off); their sessions in the apps end when they expire (at most a working day).
+
+The first administrator comes from `.env` (`SUITE_ADMIN_EMAIL`, `SUITE_ADMIN_PASSWORD`) and is in the
+Administrators group. Their account can also manage users in Keycloak.
+
+## Leaving apps out of the installation
 
 To leave an app out, remove its service (and its volume) from `compose.yaml` and its block from `Caddyfile`. The
 dashboard shows only the apps whose `<APP>_URL` it gets, so remove that line from the `portal` service as well.
-Remove the app's address also from the other apps' integration settings (`SUITE_AGENDA_URLS` of the calendar and
-Meeting Minutes, `SUITE_TASK_URLS` of Meeting Minutes, Contract Reminder, Document Expiry Tracker, the calendar and
-Handover Log, `SUITE_BOOKING_URL` of Meeting Minutes and Employee Onboarding, `SUITE_CATALOG_URL`,
-`SUITE_CONTRACT_URL` and `SUITE_DIRECTORY_URL` of Quotation Calculator, `SUITE_DIRECTORY_URL` of Contract Reminder,
-`SUITE_EQUIPMENT_URL` of Handover Log, `SUITE_DOCUMENTS_URL` of Contract Reminder and Employee Onboarding, and
-`SUITE_CASHFLOW_URLS` of Cashflow Planner), or they report it as not reachable. Its Keycloak client can stay.
+Remove the app's address also from the other apps' integration settings, or they report it as not reachable:
+
+- `SUITE_AGENDA_URLS` of the calendar and Meeting Minutes;
+- `SUITE_TASK_URLS` of Meeting Minutes, Contract Reminder, Document Expiry Tracker, the calendar and Handover Log;
+- `SUITE_BOOKING_URL` of Meeting Minutes and Employee Onboarding;
+- `SUITE_CATALOG_URL`, `SUITE_CONTRACT_URL` and `SUITE_DIRECTORY_URL` of Quotation Calculator;
+- `SUITE_DIRECTORY_URL` of Contract Reminder;
+- `SUITE_EQUIPMENT_URL` of Handover Log;
+- `SUITE_DOCUMENTS_URL` of Contract Reminder and Employee Onboarding;
+- `SUITE_CASHFLOW_URLS` of Cashflow Planner.
+
+Its Keycloak client can stay. To only hide apps from the dashboard, choose an
+[app set](#the-apps-for-your-field) instead.
 
 ## Backup, restore and upgrades
 
@@ -504,13 +423,14 @@ changed that password in Keycloak, pass the new one with `docker compose exec -e
 
 Everything the organization has in the suite moves to another installation with one file: from a hosted suite to
 your own server, to a new server, or from a test installation to the real one. **Export and import** on the
-dashboard (shown to the suite's administrators) does it.
+dashboard (shown to the suite's administrators) does it. The file is open: age, gzip and JSON, readable also
+without the suite.
 
 **What the file contains:** all of the organization's own data in every app (content and its history, shared
 settings such as company details, VAT rates and logos, and the logs that keep reminders from being sent twice), the
 people of Keycloak with their names, email addresses, language, groups and roles, the dashboard layouts, the
-[app set](#industry-app-sets), the administrators' messages with who dismissed them, and each person's notification
-settings and read and dismissed marks. The notifications themselves come from the apps' data again.
+[app set](#the-apps-for-your-field), the administrators' messages with who dismissed them, and each person's
+notification settings and read and dismissed marks. The notifications themselves come from the apps' data again.
 
 **What it does not contain:** passwords, sessions, example data, calendar subscription addresses (people create new
 ones), Keycloak's own settings and each person's own settings that an app keeps in the browser (such as Cashflow
@@ -548,7 +468,38 @@ age -d jsp-it-business-suite-2026-12-08.json.gz.age | gunzip > export.json
 ```
 
 `export.json` is one JSON document: each app's data under `apps`, the people under `keycloak` and the layouts,
-the app set, the messages and the notification settings under `portal`. The [integration contract](docs/integration.md#export-package) describes the format.
+the app set, the messages and the notification settings under `portal`. The
+[integration contract](docs/integration.md#export-package) describes the format.
+
+## How it works
+
+```
+                 browser
+                    │  https://<domain>, https://contracts.<domain>, https://auth.<domain> …
+            ┌───────▼────────┐
+            │  Caddy proxy   │  one host name per app, automatic HTTPS
+            └─┬───┬───┬───┬──┘
+   ┌──────────┘   │   │   └───────────────┐
+┌──▼───────┐ ┌────▼───▼─────┐      ┌──────▼──────┐
+│Dashboard │ │  the apps    │◄────►│  Keycloak   │  users, groups, roles,
+│(portal)  │ │ (own data)   │ OIDC │ + PostgreSQL│  single sign-on
+└──────────┘ └──────────────┘      └─────────────┘
+```
+
+- **One sign-in.** Every app signs people in through Keycloak with OpenID Connect. Signing in once gives access
+  to every app the person has a role in. The apps have no passwords of their own in the suite.
+- **Roles from groups.** Keycloak groups give each person a role in each app (see
+  [People, groups and roles](#people-groups-and-roles)). Each app creates its user at the first sign-in.
+- **The person's own token.** The dashboard's numbers, Today items, notifications and calendar subscriptions, and
+  the apps' calls to each other, all ask the apps with the person's own access token, so each app decides what the
+  person may see. For the calendar subscription the dashboard keeps an offline token for the person.
+- **The dashboard's own data.** The dashboard keeps only the layouts, the app set, the calendar subscriptions, the
+  administrators' messages and who has read or dismissed which notification. Everything else stays in the apps.
+- **Separate data.** Every app keeps its own database in its own Docker volume. Apps never read each other's
+  databases; they only use each other's suite endpoints.
+- **One host name per app.** Each app runs at the root of its own host and keeps its own cookies.
+
+The [integration contract](docs/integration.md) describes exactly what an app implements to join the suite.
 
 ## Dashboard configuration
 
@@ -588,8 +539,8 @@ The image also has `suite-portal init` (writes `.env`; `--help` lists its option
   `auth.<domain>/admin/master` at the proxy if you do not need it.
 - **The dashboard** keeps sessions in memory (a restart signs people in again with one redirect), sends a strict
   Content Security Policy and never stores tokens in the browser. Its database holds dashboard layouts, by
-  Keycloak user id and email, the app set and calendar subscriptions; the Today items are fetched when the page opens and kept
-  in memory for at most `SUMMARY_CACHE_SECONDS`.
+  Keycloak user id and email, the app set and calendar subscriptions; the Today items are fetched when the page
+  opens and kept in memory for at most `SUMMARY_CACHE_SECONDS`.
 - **Notifications and the apps' suite bars.** Notifications are fetched from the apps with the person's own access
   token and kept in memory for at most `SUMMARY_CACHE_SECONDS`; the database keeps only the person's settings and
   which notifications they read or dismissed (by the app's id, for 90 days). The endpoint for the apps' suite bars
@@ -629,8 +580,8 @@ standard settings, roles from Keycloak client roles, a summary endpoint for the 
 endpoints for moving installations and a published container image. Then it gets a client in the realm and in
 `keycloak/upgrade.sh`, a service in `compose.yaml`, a block in `Caddyfile` and an entry in
 [`internal/modules`](internal/modules/modules.go). In the same change the
-[industry app sets](#industry-app-sets) are rebuilt: the new app goes into the sets of the fields it fits, in
-[`internal/modules/sets.go`](internal/modules/sets.go), or into a new set for a new field.
+[industry app sets](#the-apps-for-your-field) are rebuilt: the new app goes into the sets of the fields it fits,
+in [`internal/modules/sets.go`](internal/modules/sets.go), or into a new set for a new field.
 
 ## Development
 
