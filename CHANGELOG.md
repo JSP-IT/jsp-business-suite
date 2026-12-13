@@ -6,10 +6,28 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-13
+
 ### Added
 
-- **Download page for the desktop and mobile apps** (#45): the tiles of Expense Calculator, CSV Excel Toolbox and Stock Counter open a page in the dashboard instead of GitHub. It suggests the package for the person's own system from the browser and lists the other systems below, each with a button to the latest release's file, short installation steps in Finnish and English (including the SmartScreen and Gatekeeper warnings while the packages are not code-signed, Android's permission to install unknown apps and Stock Counter's test-signed APKs), the version and release date, and links to the release notes and `SHA256SUMS`. At a computer, a QR code takes Stock Counter's APK straight to the phone; the dashboard draws it itself with the module `rsc.io/qr` (BSD-3-Clause).
+- **Expected payments in the cash flow forecast** (#36, #37): Cashflow Planner 0.5 shows the money that the sent and accepted quotations of Quotation Calculator 0.10 and the contracts of Contract Reminder 0.11 are expected to bring in or take out, as read-only lines linked back to the quotation or contract. A sent quotation counts once the person gives it a win probability, and a record can be left out. The integration contract has the new generic cashflow endpoint (`GET /api/suite/cashflow`), and `compose.yaml` gives Cashflow Planner the two apps' addresses (`SUITE_CASHFLOW_URLS`). Contract Reminder 0.11 gets a direction (cost or income), a VAT rate and a quarterly value period for contracts; a quotation made into a contract draft is counted once.
+- **Documents that expire, from other apps** (#20): Contract Reminder adds the documents that a contract requires, such as an insurance certificate, and Employee Onboarding a newcomer's hygiene passport, work permit or driving licence to Document Expiry Tracker 0.8, and both show how the documents are doing, including renewals. The integration contract has the new document endpoints, and `compose.yaml` gives both apps Document Expiry Tracker's address (`SUITE_DOCUMENTS_URL`).
+- **Agenda topics from other apps** (#22): in Meeting Minutes 0.9, an editor adds the other apps' upcoming deadlines, bookings and activities as agenda topics of a meeting. `compose.yaml` gives Meeting Minutes the apps' addresses (`SUITE_AGENDA_URLS`).
+- **Inventory counts with Stock Counter** (#46): Stock Counter 0.2 (Android) signs in with the suite's single sign-on, counts Equipment Checkout's items by their QR labels and sends the result to Equipment Checkout 0.5, which marks the items that were not found as missing for follow-up. The realm gets the public client `stock-counter` (PKCE, Equipment Checkout's audience and roles), and the integration contract describes the counts.
+- **Expense Calculator's costs in Cashflow Planner** (#47): the README tells how Cashflow Planner imports the running costs exported from Expense Calculator as a CSV file.
+- **Download page for the desktop and mobile apps for the desktop and mobile apps** (#45): the tiles of Expense Calculator, CSV Excel Toolbox and Stock Counter open a page in the dashboard instead of GitHub. It suggests the package for the person's own system from the browser and lists the other systems below, each with a button to the latest release's file, short installation steps in Finnish and English (including the SmartScreen and Gatekeeper warnings while the packages are not code-signed, Android's permission to install unknown apps and Stock Counter's test-signed APKs), the version and release date, and links to the release notes and `SHA256SUMS`. At a computer, a QR code takes Stock Counter's APK straight to the phone; the dashboard draws it itself with the module `rsc.io/qr` (BSD-3-Clause).
 - The dashboard reads the apps' latest releases from GitHub's public API at most once a day and keeps them in its database; without network access the page links to the releases pages. The new optional setting `SUITE_RELEASE_CHECK` (default `true`, passed by `compose.yaml`) turns the check off.
+
+### Changed
+
+- The images move to Meeting Minutes `:0.9`, Document Expiry Tracker `:0.8`, Contract Reminder `:0.11`, Employee Onboarding `:0.9`, Quotation Calculator `:0.10`, Equipment Checkout `:0.5` and Cashflow Planner `:0.5`.
+- Equipment Checkout's dashboard figure shows the items marked missing in place of the items on loan.
+- The README's "Choosing the apps" lists every integration setting that names another app.
+
+### Upgrading from 0.14
+
+- Download the new bundle, copy your `.env` into its folder, and run `docker compose pull` and `docker compose up -d`. No new settings in `.env` are needed.
+- For Stock Counter's inventory counts, run `keycloak/upgrade.sh` once (see the README's upgrade section): it adds the client `stock-counter`. Everything else works without it.
 
 ## [0.14.0] - 2026-12-13
 
@@ -284,7 +302,9 @@ First release.
 - Container image for `linux/amd64` and `linux/arm64` on GitHub Container Registry
   (`ghcr.io/jsp-it/jsp-business-suite`) and an installation bundle in every release.
 
-[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.14.0...v0.15.0
+[0.14.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.10.0...v0.11.0

@@ -1,8 +1,8 @@
 #!/bin/bash
 # Adds to an existing installation the Keycloak clients of the apps that joined JSP-IT Business Suite after its realm
 # was first imported, with their roles and the roles of the default groups, and the settings that later releases need
-# (such as the optional client scope offline_access of the dashboard). Clients that exist are left as they are, and
-# running it again changes nothing.
+# (such as the optional client scope offline_access of the dashboard), and the public client of the phone app Stock
+# Counter. Clients that exist are left as they are, and running it again changes nothing.
 #
 #   docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh
 #
@@ -156,4 +156,67 @@ add_client handover-log "Handover Log" "${HANDOVERS_URL:-}" "${HANDOVERS_CLIENT_
 # Since 0.8.0 Cashflow Planner (in the suite since 0.6.0 as a browser app) runs in server mode with sign-in.
 add_client cashflow-planner "Cashflow Planner" "${CASHFLOW_URL:-}" "${CASHFLOW_CLIENT_SECRET:-}" \
   "viewer editor admin" admin editor viewer
+
+# Since 0.15.0 the phone app Stock Counter counts Equipment Checkout's items with the person's own token: a public
+# client with PKCE, whose access tokens carry Equipment Checkout's audience and the person's roles there.
+eq=$(client_id equipment-checkout)
+if [ -z "$eq" ]; then
+  echo "stock-counter: Equipment Checkout is not in the suite, so the client is not added."
+else
+  id=$(client_id stock-counter)
+  if [ -n "$id" ]; then
+    echo "stock-counter: the client exists; left as it is."
+  else
+    "$kc" create clients --config "$KC_CLI_CONFIG" -r "$realm" -f - >/dev/null <<'JSON'
+{
+  "clientId": "stock-counter",
+  "name": "Stock Counter",
+  "description": "Android app: counts Equipment Checkout's items by their QR labels",
+  "enabled": true,
+  "protocol": "openid-connect",
+  "publicClient": true,
+  "redirectUris": ["fi.jspit.stockcounter:/oauth2redirect"],
+  "webOrigins": [],
+  "standardFlowEnabled": true,
+  "implicitFlowEnabled": false,
+  "directAccessGrantsEnabled": false,
+  "serviceAccountsEnabled": false,
+  "consentRequired": false,
+  "frontchannelLogout": false,
+  "fullScopeAllowed": false,
+  "attributes": {
+    "pkce.code.challenge.method": "S256",
+    "oauth2.device.authorization.grant.enabled": "false",
+    "oidc.ciba.grant.enabled": "false"
+  },
+  "protocolMappers": [
+    {
+      "name": "equipment-checkout audience",
+      "protocol": "openid-connect",
+      "protocolMapper": "oidc-audience-mapper",
+      "consentRequired": false,
+      "config": {
+        "included.client.audience": "equipment-checkout",
+        "id.token.claim": "false",
+        "access.token.claim": "true",
+        "introspection.token.claim": "true"
+      }
+    }
+  ],
+  "defaultClientScopes": ["web-origins", "acr", "basic", "profile", "roles", "email"],
+  "optionalClientScopes": []
+}
+JSON
+    id=$(client_id stock-counter)
+    echo "stock-counter: client added."
+  fi
+  for role in user admin; do
+    rid=$("$kc" get "clients/$eq/roles/$role" --config "$KC_CLI_CONFIG" -r "$realm" --fields id --format csv --noquotes 2>/dev/null || true)
+    if [ -n "$rid" ]; then
+      "$kc" create "clients/$id/scope-mappings/clients/$eq" --config "$KC_CLI_CONFIG" -r "$realm" \
+        -b "[{\"id\":\"$rid\",\"name\":\"$role\"}]" >/dev/null
+      echo "stock-counter: its tokens may carry the Equipment Checkout role $role."
+    fi
+  done
+fi
 echo "Done. People who are signed in may need to sign in again to see the new apps."

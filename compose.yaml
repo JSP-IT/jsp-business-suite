@@ -1,5 +1,5 @@
 # JSP-IT Business Suite: every module behind one reverse proxy, with single sign-on through Keycloak.
-# Create .env first:  docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.14 init > .env
+# Create .env first:  docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.15 init > .env
 # Then:               docker compose up -d
 name: jsp-business-suite
 
@@ -141,7 +141,7 @@ services:
 
   portal:
     <<: *app
-    image: ghcr.io/jsp-it/jsp-business-suite:${SUITE_VERSION:-0.14}
+    image: ghcr.io/jsp-it/jsp-business-suite:${SUITE_VERSION:-0.15}
     environment:
       PORTAL_URL: ${PORTAL_URL}
       OIDC_ISSUER: ${OIDC_ISSUER}
@@ -180,7 +180,7 @@ services:
 
   documents:
     <<: *app
-    image: ghcr.io/jsp-it/document-expiry-tracker:0.7
+    image: ghcr.io/jsp-it/document-expiry-tracker:0.8
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: document-expiry-tracker
@@ -209,7 +209,7 @@ services:
 
   meetings:
     <<: *app
-    image: ghcr.io/jsp-it/meeting-minutes:0.8
+    image: ghcr.io/jsp-it/meeting-minutes:0.9
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: meeting-minutes
@@ -219,6 +219,8 @@ services:
       SUITE_TASK_URLS: http://checklists:3000,http://onboarding:8080
       # Meeting rooms for meetings ("Book a room").
       SUITE_BOOKING_URL: http://booking:8080
+      # Apps whose upcoming items can become agenda topics ("Add from other apps").
+      SUITE_AGENDA_URLS: http://checklists:3000,http://booking:8080,http://contracts:8080,http://documents:8080,http://onboarding:8080,http://quotes:8080,http://pricelists:8080,http://equipment:8080,http://handovers:8080,http://cashflow:8080,http://calendar:8080
       COOKIE_SECURE: ${SUITE_HTTPS:-false}
       TRUST_PROXY: "true"
       TZ: ${SUITE_TIME_ZONE:-Europe/Helsinki}
@@ -242,7 +244,7 @@ services:
 
   contracts:
     <<: *app
-    image: ghcr.io/jsp-it/contract-reminder:0.9
+    image: ghcr.io/jsp-it/contract-reminder:0.11
     environment: &contracts-env
       <<: *oidc
       OIDC_CLIENT_ID: contract-reminder
@@ -259,12 +261,14 @@ services:
       SUITE_DIRECTORY_URL: http://quotes:8080
       # Apps that take contract deadlines as tasks ("Send as a task") and report their status.
       SUITE_TASK_URLS: http://checklists:3000,http://onboarding:8080
+      # Documents that a contract requires, such as an insurance certificate ("Add a document").
+      SUITE_DOCUMENTS_URL: http://documents:8080
     volumes:
       - contracts-data:/data
 
   contracts-scheduler:
     <<: *app
-    image: ghcr.io/jsp-it/contract-reminder:0.9
+    image: ghcr.io/jsp-it/contract-reminder:0.11
     command: ["php", "artisan", "schedule:work"]
     environment:
       <<: *contracts-env
@@ -279,7 +283,7 @@ services:
 
   onboarding:
     <<: *app
-    image: ghcr.io/jsp-it/employee-onboarding:0.8
+    image: ghcr.io/jsp-it/employee-onboarding:0.9
     environment: &onboarding-env
       <<: *oidc
       OIDC_CLIENT_ID: employee-onboarding
@@ -291,12 +295,14 @@ services:
       TRUSTED_PROXIES: "*"
       # Desks and rooms for a newcomer's first days ("Workspace for the first days").
       SUITE_BOOKING_URL: http://booking:8080
+      # A newcomer's documents that expire, such as a work permit ("Add a document").
+      SUITE_DOCUMENTS_URL: http://documents:8080
     volumes:
       - onboarding-data:/data
 
   onboarding-scheduler:
     <<: *app
-    image: ghcr.io/jsp-it/employee-onboarding:0.8
+    image: ghcr.io/jsp-it/employee-onboarding:0.9
     command: ["php", "artisan", "schedule:work"]
     environment:
       <<: *onboarding-env
@@ -311,7 +317,7 @@ services:
 
   quotes:
     <<: *app
-    image: ghcr.io/jsp-it/quotation-calculator:0.9
+    image: ghcr.io/jsp-it/quotation-calculator:0.10
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: quotation-calculator
@@ -361,7 +367,7 @@ services:
 
   equipment:
     <<: *app
-    image: ghcr.io/jsp-it/equipment-checkout:0.4
+    image: ghcr.io/jsp-it/equipment-checkout:0.5
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: equipment-checkout
@@ -398,12 +404,14 @@ services:
 
   cashflow:
     <<: *app
-    image: ghcr.io/jsp-it/cashflow-planner:0.3
+    image: ghcr.io/jsp-it/cashflow-planner:0.5
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: cashflow-planner
       OIDC_CLIENT_SECRET: ${CASHFLOW_CLIENT_SECRET}
       PUBLIC_URL: ${CASHFLOW_URL}
+      # Apps whose expected payments the forecast shows (quotations and contracts).
+      SUITE_CASHFLOW_URLS: http://quotes:8080,http://contracts:8080
       COOKIE_SECURE: ${SUITE_HTTPS:-false}
       TZ: ${SUITE_TIME_ZONE:-Europe/Helsinki}
     volumes:
