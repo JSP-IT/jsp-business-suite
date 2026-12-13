@@ -892,6 +892,53 @@
       "optionalClientScopes": []
     },
     {
+      "clientId": "stock-counter",
+      "name": "Stock Counter",
+      "description": "Android app: counts Equipment Checkout's items by their QR labels",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "redirectUris": [
+        "fi.jspit.stockcounter:/oauth2redirect"
+      ],
+      "webOrigins": [],
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "consentRequired": false,
+      "frontchannelLogout": false,
+      "fullScopeAllowed": false,
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "oauth2.device.authorization.grant.enabled": "false",
+        "oidc.ciba.grant.enabled": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "equipment-checkout audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "equipment-checkout",
+            "id.token.claim": "false",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ],
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "basic",
+        "profile",
+        "roles",
+        "email"
+      ],
+      "optionalClientScopes": []
+    },
+    {
       "clientId": "handover-log",
       "name": "Handover Log",
       "enabled": true,
@@ -996,6 +1043,14 @@
       "optionalClientScopes": []
     }
   ],
+  "clientScopeMappings": {
+    "equipment-checkout": [
+      {
+        "client": "stock-counter",
+        "roles": ["user", "admin"]
+      }
+    ]
+  },
   "users": [
     {
       "username": "${SUITE_ADMIN_EMAIL}",

@@ -31,7 +31,9 @@ and [recurring routines](https://github.com/JSP-IT/business-checklists),
   meetings, bookings and tasks from every app, always with the person's own permissions. The same items come to
   Outlook, Google Calendar or Apple Calendar with a personal calendar subscription.
 - **Apps that work together.** The business calendar shows every app's deadlines, quotations take their products
-  and prices from the price lists, and action items from meetings become tasks in checklists or onboardings.
+  and prices from the price lists, action items from meetings become tasks in checklists or onboardings, the cash
+  flow forecast shows the money that quotations and contracts bring in or take out, and the stock counting app
+  counts the shared equipment by its QR labels.
 - **Notifications and messages.** A bell in the top bar gathers what the apps want each person to know, with read
   and dismissed marks and settings of their own, and administrators write messages to everyone, such as a service
   break, shown as a banner under the top bar.
@@ -46,7 +48,7 @@ and [recurring routines](https://github.com/JSP-IT/business-checklists),
   one encrypted file and imports it into another installation, for example on a new server. The file is open: age,
   gzip and JSON, readable also without the suite.
 
-> **Status: v0.14.0.** See the [changelog](CHANGELOG.md).
+> **Status: v0.15.0.** See the [changelog](CHANGELOG.md).
 
 ![The dashboard: Today gathers deadlines, meetings, bookings and tasks from every app](docs/screenshots/dashboard.png)
 
@@ -117,6 +119,18 @@ draft of an accepted quotation in Contract Reminder:
 
 ![Quotation Calculator: Add from price list, with cleaning services found in the price lists](docs/screenshots/quotes-from-price-list.png)
 
+Cashflow Planner shows in its forecast the money that the sent and accepted quotations of Quotation Calculator and
+the contracts of Contract Reminder are expected to bring in or take out. Cashflow Planner also imports the running
+costs of the Expense Calculator desktop app as planned payments: export a scenario's expenses as CSV in Expense
+Calculator and import the file in Cashflow Planner. Importing a newer file updates the payments it created earlier
+and lists the costs that are no longer in it; payments entered by hand are never touched.
+
+Meeting Minutes adds upcoming deadlines, bookings and activities of the other apps as agenda topics of a meeting.
+Contract Reminder and Employee Onboarding add the documents that expire, such as a contract's insurance certificate
+or a newcomer's work permit, to Document Expiry Tracker and show how they are doing. Stock Counter counts Equipment
+Checkout's items by their QR labels on an Android phone and sends the result back, and the items that were not
+found are marked missing for follow-up.
+
 **Calendar subscription.** Everyone gets their own private address for Outlook, Google Calendar or Apple
 Calendar:
 
@@ -140,9 +154,9 @@ Calendar:
 | [Quotation&nbsp;Calculator](https://github.com/JSP-IT/quotation-calculator) | <code>quotes.&#8288;&lt;domain&gt;</code> | Quotations with margins, discounts and VAT. |
 | [Business&nbsp;Calendar](https://github.com/JSP-IT/business-calendar) | <code>calendar.&#8288;&lt;domain&gt;</code> | The business year on a planning wheel, with deadlines and who is responsible. |
 | [Price&nbsp;List&nbsp;Builder](https://github.com/JSP-IT/price-list-builder) | <code>pricelists.&#8288;&lt;domain&gt;</code> | Branded product and service price lists as PDF. |
-| [Equipment&nbsp;Checkout](https://github.com/JSP-IT/equipment-checkout) | <code>equipment.&#8288;&lt;domain&gt;</code> | Lending of shared equipment: checkouts, returns, due dates and reminders. |
+| [Equipment&nbsp;Checkout](https://github.com/JSP-IT/equipment-checkout) | <code>equipment.&#8288;&lt;domain&gt;</code> | Lending of shared equipment: checkouts, returns, due dates, reminders and inventory counts. |
 | [Handover&nbsp;Log](https://github.com/JSP-IT/handover-log) | <code>handovers.&#8288;&lt;domain&gt;</code> | Written shift handovers with acknowledgements, amendments and follow-ups. |
-| [Cashflow&nbsp;Planner](https://github.com/JSP-IT/cashflow-planner) | <code>cashflow.&#8288;&lt;domain&gt;</code> | The organisation's cash flow forecast with planned and actual payments and scenarios. |
+| [Cashflow&nbsp;Planner](https://github.com/JSP-IT/cashflow-planner) | <code>cashflow.&#8288;&lt;domain&gt;</code> | The organisation's cash flow forecast with planned and actual payments and scenarios; imports Expense Calculator's costs. |
 | Sign&#8209;in&nbsp;(Keycloak) | <code>auth.&#8288;&lt;domain&gt;</code> | Single sign-on, users, groups and passwords. |
 
 The dashboard also has a [download page](#desktop-and-mobile-apps) for each of the desktop and mobile apps
@@ -198,9 +212,12 @@ Every app is also a standalone open-source product. The suite runs their publish
   has changed and makes contract drafts of accepted quotations in Contract Reminder, Quotation Calculator and
   Contract Reminder fill in a new customer or partner from each other's, Meeting Minutes sends action items as
   tasks to Business Checklists or to an onboarding in Employee Onboarding and shows when they are done, and Meeting
-  Minutes and Employee Onboarding book meeting rooms and desks from Office Booking, and Handover Log reports broken
-  or missing equipment of a handover to Equipment Checkout. The apps ask each other on the
-  server with the person's own access token, so each app still decides what the person may see and do.
+  Minutes and Employee Onboarding book meeting rooms and desks from Office Booking, Handover Log reports broken
+  or missing equipment of a handover to Equipment Checkout, Meeting Minutes adds the other apps' upcoming items as
+  agenda topics, Contract Reminder and Employee Onboarding add documents that expire to Document Expiry Tracker, and
+  Cashflow Planner shows the payments that Quotation Calculator and Contract Reminder expect. The apps ask each
+  other on the server with the person's own access token, so each app still decides what the person may see and do.
+  Stock Counter, on a phone, signs in the same way and sends its inventory counts to Equipment Checkout.
 - **Separate data.** Every app keeps its own database in its own Docker volume. Apps never read each other's
   databases; they only use each other's suite endpoints.
 - **One host name per app.** Each app runs at the root of its own host and keeps its own cookies.
@@ -214,8 +231,8 @@ You need Docker with Compose. Nothing else: no DNS changes and no certificates, 
 
 ```bash
 # Download the installation bundle (jsp-business-suite-vX.Y.Z.tar.gz) of the latest release, then:
-tar xzf jsp-business-suite-v0.14.0.tar.gz && cd jsp-business-suite-v0.14.0
-docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.14 init > .env
+tar xzf jsp-business-suite-v0.15.0.tar.gz && cd jsp-business-suite-v0.15.0
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.15 init > .env
 docker compose up -d
 ```
 
@@ -229,7 +246,7 @@ Keycloak asks you to choose a new password. The dashboard then asks once what yo
 On Windows PowerShell 5, `>` writes UTF-16, which Docker Compose cannot read. Let `cmd` write the file instead:
 
 ```powershell
-cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.14 init > .env"
+cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.15 init > .env"
 ```
 
 To stop: `docker compose down`. Your data stays in the Docker volumes. To start over from nothing:
@@ -301,7 +318,10 @@ fetches it again every 30 minutes or so (Google Calendar less often).
 ## Desktop and mobile apps
 
 Expense Calculator and CSV Excel Toolbox (Windows, macOS and Linux) and Stock Counter (Android) are installed on
-people's own computers and phones. They work on their own and need nothing from the suite. Their tiles open the
+people's own computers and phones. They work on their own and need nothing from the suite; Stock Counter can also
+sign in with the suite's single sign-on to [count Equipment Checkout's
+items](docs/integration.md#inventory-counts-from-stock-counter), and Cashflow Planner imports Expense Calculator's
+costs from a CSV file. Their tiles open the
 dashboard's download page for the app instead of GitHub, where a person would have to pick the right file among
 archives and checksums:
 
@@ -339,7 +359,7 @@ apps.example.com.     A     203.0.113.10
 Then:
 
 ```bash
-docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.14 init \
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.15 init \
   --domain apps.example.com --https --admin-email it@example.com --organization "Example Oy" > .env
 docker compose up -d
 ```
@@ -410,10 +430,12 @@ section.
 
 To leave an app out, remove its service (and its volume) from `compose.yaml` and its block from `Caddyfile`. The
 dashboard shows only the apps whose `<APP>_URL` it gets, so remove that line from the `portal` service as well.
-Remove the app's address also from the other apps' integration settings (`SUITE_AGENDA_URLS` of the calendar,
-`SUITE_TASK_URLS` of Meeting Minutes, `SUITE_BOOKING_URL` of Meeting Minutes and Employee Onboarding,
-`SUITE_CATALOG_URL`, `SUITE_CONTRACT_URL` and `SUITE_DIRECTORY_URL` of Quotation Calculator, `SUITE_DIRECTORY_URL`
-of Contract Reminder), or they report it as not reachable. Its Keycloak client can stay.
+Remove the app's address also from the other apps' integration settings (`SUITE_AGENDA_URLS` of the calendar and
+Meeting Minutes, `SUITE_TASK_URLS` of Meeting Minutes, Contract Reminder, Document Expiry Tracker, the calendar and
+Handover Log, `SUITE_BOOKING_URL` of Meeting Minutes and Employee Onboarding, `SUITE_CATALOG_URL`,
+`SUITE_CONTRACT_URL` and `SUITE_DIRECTORY_URL` of Quotation Calculator, `SUITE_DIRECTORY_URL` of Contract Reminder,
+`SUITE_EQUIPMENT_URL` of Handover Log, `SUITE_DOCUMENTS_URL` of Contract Reminder and Employee Onboarding, and
+`SUITE_CASHFLOW_URLS` of Cashflow Planner), or they report it as not reachable. Its Keycloak client can stay.
 
 ## Backup, restore and upgrades
 
@@ -439,7 +461,7 @@ suite's folder:
 
 ```bash
 # Appends the missing settings, with fresh client secrets, to .env
-docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.14 env-update < .env >> .env
+docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.15 env-update < .env >> .env
 docker compose pull && docker compose up -d
 # Adds the missing clients and their roles to Keycloak; clients that exist are left as they are
 docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh
@@ -455,7 +477,7 @@ gives `suite-portal` the optional client scope `kc-admin-api`, without which the
 Keycloak's admin API: the page then tells you to run this script.
 
 On Windows PowerShell, run the first command through `cmd`:
-`cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.14 env-update < .env >> .env"`. The script signs in
+`cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.15 env-update < .env >> .env"`. The script signs in
 as Keycloak's own administrator (`KEYCLOAK_ADMIN_USER` and `KEYCLOAK_ADMIN_PASSWORD` in `.env`); if you have
 changed that password in Keycloak, pass the new one with `docker compose exec -e KC_ADMIN_PASSWORD=... keycloak ...`.
 
@@ -597,7 +619,7 @@ endpoints for moving installations and a published container image. Then it gets
 go test ./...                      # unit tests
 go run ./scripts/checklicenses     # dependency licences
 go run ./cmd/suite-portal init --port 8480 > .env
-docker build -t ghcr.io/jsp-it/jsp-business-suite:0.14 .
+docker build -t ghcr.io/jsp-it/jsp-business-suite:0.15 .
 docker compose up -d proxy keycloak portal
 python3 scripts/e2e_signin.py -- http://localhost:8480 admin@example.com '<SUITE_ADMIN_PASSWORD>' '<new password>'
 ```

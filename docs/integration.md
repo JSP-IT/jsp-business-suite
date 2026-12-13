@@ -261,6 +261,11 @@ Accept-Language: fi
   warranty dates of items are in its own agenda (ids `inspection:<item id>`, `calibration:<item id>` and
   `warranty:<item id>`, all-day); they are not copied to Document Expiry Tracker, so the same date never appears
   twice in Today, Business Calendar or the calendar subscription.
+- Meeting Minutes lets an editor pick items from the other apps' agendas (from today to two weeks after a meeting) as
+  topics of the meeting's agenda. It asks with the person's own access token, as in [Calls between
+  apps](#calls-between-apps), and keeps the app's id, the item's `id`, its title and its `url` (only under the app's
+  own address), so keep `id`s stable: the same item is never added to a meeting twice, and a changed `id` is a new
+  item. It leaves out its own agenda (`app` `meeting-minutes`) when its address is in the list.
 
 The suite dashboard uses the agenda endpoint for each person's **calendar subscription**, an iCalendar address that
 the person adds to Outlook, Google Calendar or Apple Calendar:
@@ -715,16 +720,22 @@ age -d jsp-it-business-suite-2026-12-08.json.gz.age | gunzip > export.json
 
 ## Calls between apps
 
-Some apps use another app's suite endpoint: Business Calendar shows the other apps' deadlines (the agenda
-endpoint), Quotation Calculator takes products from Price List Builder and checks their prices again later (the
-catalog endpoint) and makes contract drafts of accepted quotations in Contract Reminder (the contract draft
-endpoint), Quotation Calculator and Contract Reminder fill in a new customer or partner from each other's customers
-and partners (the directory endpoint), Meeting Minutes, Contract Reminder, Document Expiry Tracker, Business
-Calendar and Handover Log send action items, contract deadlines, document renewals, activities and open follow-ups
-as tasks to Business Checklists and Employee Onboarding and follow their status (the task endpoints), Meeting
-Minutes and Employee Onboarding book
-rooms and desks from Office Booking (the booking endpoints), and Handover Log reports equipment problems of a
-handover to Equipment Checkout (the equipment endpoints).
+Some apps use another app's suite endpoint: Business Calendar shows the other apps' deadlines and Meeting Minutes
+adds them as agenda topics of a meeting (the agenda endpoint), Quotation Calculator takes products from Price List
+Builder and checks their prices again later (the catalog endpoint) and makes contract drafts of accepted quotations
+in Contract Reminder (the contract draft endpoint), Quotation Calculator and Contract Reminder fill in a new customer
+or partner from each other's customers and partners (the directory endpoint), Meeting Minutes, Contract Reminder,
+Document Expiry Tracker, Business Calendar and Handover Log send action items, contract deadlines, document renewals,
+activities and open follow-ups as tasks to Business Checklists and Employee Onboarding and follow their status (the
+task endpoints), Meeting Minutes and Employee Onboarding book rooms and desks from Office Booking (the booking
+endpoints), Handover Log reports equipment problems of a handover to Equipment Checkout (the equipment endpoints),
+Contract Reminder and Employee Onboarding add the documents that expire, such as a contract's insurance certificate
+or a newcomer's work permit, to Document Expiry Tracker and show how they are doing (the document endpoints), and
+Cashflow Planner shows the money that Quotation Calculator and Contract Reminder expect to come in or go out in its
+forecast (the cashflow endpoint). The phone app Stock Counter counts Equipment Checkout's items by their QR labels
+and sends the result back as an inventory record (see [inventory counts from Stock
+Counter](#inventory-counts-from-stock-counter)); as a phone app it calls with the person's token from the phone, not
+from a server.
 
 - The calling app calls **from its server**, with the signed-in person's **own** access token. Keycloak's built-in
   `roles` client scope puts every client the person has a role in into the token's `aud`, so the other app accepts
@@ -740,8 +751,8 @@ handover to Equipment Checkout (the equipment endpoints).
   offer the endpoint; anything else is "not reachable right now".
 - The other apps' **internal** addresses come from a setting of the calling app (`SUITE_AGENDA_URLS`,
   `SUITE_CATALOG_URL`, `SUITE_CONTRACT_URL`, `SUITE_DIRECTORY_URL`, `SUITE_TASK_URLS`, `SUITE_BOOKING_URL`,
-  `SUITE_EQUIPMENT_URL`); `compose.yaml` sets them. Without the setting, or without single sign-on, the feature is hidden and the app works
-  alone.
+  `SUITE_EQUIPMENT_URL`, `SUITE_DOCUMENTS_URL`, `SUITE_CASHFLOW_URLS`); `compose.yaml` sets them. Without the
+  setting, or without single sign-on, the feature is hidden and the app works alone.
 - Answers are untrusted input: the calling app checks `contract`, field types and lengths, shows text escaped and
   links only `http` and `https` addresses.
 
@@ -1325,6 +1336,395 @@ Response 201 (a repeat answers like the first request, or 200 when only the item
   which sends the same `Idempotency-Key`. The suite export of both apps keeps the links (Handover Log's
   `equipmentProblems`, Equipment Checkout's `problems` with `sourceUrl`), and `urlRewrites` move the addresses.
 
+## Document endpoints
+
+Document Expiry Tracker takes documents that expire from other apps, so that their expiry dates are tracked and
+reminded like any other document, and tells the other apps how the documents are doing: Contract Reminder adds the
+insurance certificate or licence that a contract requires, Employee Onboarding a newcomer's hygiene passport,
+occupational safety card, work permit or driving licence.
+
+```
+GET  /api/suite/documents/targets
+POST /api/suite/documents
+GET  /api/suite/documents?ids=12,13
+Authorization: Bearer <access token>
+Accept-Language: fi
+```
+
+- Authentication, the person, roles and headers as for the [summary endpoint](#summary-endpoint). As the requests
+  carry only a bearer token, the app's CSRF check does not apply. Without single sign-on the endpoints answer 404;
+  Document Expiry Tracker needs no setting of its own for them.
+- Errors follow the JSP-IT interoperability standard 1.0.0: `{"error": "...", "message": "..."}` with `message` in
+  the language of `Accept-Language`, and `issues` (`[{"path": "...", "message": "..."}]`) for `validation`. Codes:
+  401 `unauthorized` or `invalid_token`, 403 `forbidden`, 400 `invalid_json` (not a JSON object, or not
+  `application/json`) and `validation`, 404 `not_found`, 422 `idempotency_key_reused`, 503 `unavailable` (the sign-in
+  provider cannot be reached).
+
+`GET /api/suite/documents/targets` tells where the person can add a document (any role):
+
+```json
+{
+  "contract": 1,
+  "app": "document-expiry-tracker",
+  "name": "Document Expiry Tracker",
+  "targets": [
+    { "id": "category:3", "title": "Insurance", "detail": "Reminders 90 and 30 days before expiry" },
+    { "id": "none", "title": "No category", "detail": "Reminders 30 days before expiry" }
+  ]
+}
+```
+
+- The categories sorted by name (`category:<id>`, with the category's description or its reminders as `detail`) and
+  last `none`, *No category*. `id` `^[A-Za-z0-9_.:-]{1,80}$`. Editors and administrators get the list; a viewer, who
+  may not add documents, gets an empty one, and the caller tells the person so.
+
+`POST /api/suite/documents` (`Content-Type: application/json`) adds a document:
+
+```json
+{
+  "target": "category:3",
+  "title": "Liability insurance certificate",
+  "identifier": "POL-772001",
+  "owner": "Example Properties Ltd",
+  "issuer": null,
+  "issueDate": null,
+  "expiryDate": "2027-03-31",
+  "responsible": "olli.owner@example.com",
+  "notes": null,
+  "source": { "app": "contract-reminder", "title": "Office lease", "url": "https://contracts.example.com/contracts/12" }
+}
+```
+
+- Editors and administrators may post; others get 403 `forbidden`. An unknown target gives 404 `not_found`.
+- `target` and `title` (1 to 200 characters, one line) are required. `identifier`, `owner` and `issuer` at most 200
+  characters each; `issueDate` and `expiryDate` `YYYY-MM-DD` (1900 to 2199) or `null` (without `expiryDate` the
+  document does not expire); `notes` at most 4000 characters. The values are checked as the document form checks them
+  (400 `validation` with `issues`). Unknown fields are ignored.
+- `responsible` (optional) is an email address: the active user with that address is the responsible person who gets
+  the reminders, or else the caller. The answer tells who it is.
+- `source` is optional, as in the [task endpoints](#task-endpoints): `app` (`^[a-z0-9-]{1,40}$`), `title` (1 to 200)
+  and an `http` or `https` `url` (at most 500). The document's page shows it ("From Contract Reminder: Office lease",
+  with the link).
+- A document made this way is like any other: it gets the category's reminders and is not confidential; an
+  administrator or its responsible editor can make it so in Document Expiry Tracker. Confidentiality is not part of
+  the request.
+- `Idempotency-Key` (optional, `^[A-Za-z0-9_.:-]{1,80}$`), per person, with a fingerprint of the request: the same
+  key with the same body returns the document made earlier, as it is now, with 200 and `Idempotent-Replayed: true`;
+  the same key with another body gives 422 `idempotency_key_reused` and makes nothing. A refused request does not use
+  up the key. The key is kept with the document: once the document is deleted, the key makes a new one. Callers send
+  a random key made when the form is shown and kept when it is sent again: Contract Reminder
+  `contract-reminder:document:<contract id>:<form key>`, Employee Onboarding `employee-onboarding:plan:<plan
+  id>:document:<form key>` (`<form key>` is 20 lowercase letters and digits). A key that would be longer than 80
+  characters (a long client id) becomes the first 20 characters of the app id, `:document:` and 40 hexadecimal
+  characters of the SHA-256 of the full key.
+
+Response 201 (200 for a repeated key):
+
+```json
+{
+  "contract": 1,
+  "app": "document-expiry-tracker",
+  "document": {
+    "id": "57",
+    "title": "Liability insurance certificate",
+    "category": "Insurance",
+    "identifier": "POL-772001",
+    "owner": "Example Properties Ltd",
+    "expiryDate": "2027-03-31",
+    "status": "valid",
+    "renewedOn": null,
+    "responsible": "olli.owner@example.com",
+    "url": "https://documents.example.com/documents/57"
+  }
+}
+```
+
+`GET /api/suite/documents?ids=57,58` tells how documents are doing (any role):
+
+- `ids`: 1 to 50 positive whole numbers, comma-separated (a repeated id counts once); anything else gives 400
+  `validation`.
+- The answer has the documents that still exist and that the person may see, in the order of `ids`: a confidential
+  document only to administrators and its responsible person. A document that is missing from the answer was deleted
+  or is not visible to the person; callers keep what they knew.
+
+```json
+{
+  "contract": 1,
+  "app": "document-expiry-tracker",
+  "documents": [
+    {
+      "id": "57",
+      "title": "Liability insurance certificate",
+      "category": "Insurance",
+      "identifier": "POL-772001",
+      "owner": "Example Properties Ltd",
+      "expiryDate": "2028-03-31",
+      "status": "valid",
+      "renewedOn": "2027-03-10",
+      "responsible": "olli.owner@example.com",
+      "url": "https://documents.example.com/documents/57"
+    }
+  ]
+}
+```
+
+- `id` is a string (`^[A-Za-z0-9_.:-]{1,80}$`). `category` is `null` without one; `expiryDate` is `null` for a
+  document that does not expire. `status` is `valid`, `expiring` (within its warning period), `expired`, `no_expiry`
+  or `archived`. A renewal shows as a later `expiryDate`, a `valid` status and `renewedOn`, the date of the latest
+  renewal (or `null`). `responsible` is an email address or `null`; `url` opens the document. An app may add fields;
+  callers ignore the ones they do not know.
+
+What the callers do:
+
+- **Contract Reminder** (`SUITE_DOCUMENTS_URL`) offers **Add a document to Document Expiry Tracker** on a contract
+  that is not archived, to the people who may change it (`admin`, `editor`). The form asks the targets, the
+  document's name, number, holder (the partner by default) and expiry date; the contract's owner is sent as the
+  responsible person when they are an active user, and a confidential contract warns that the document will not be
+  confidential there. The contract's page lists the documents with their link, expiry date and status.
+- **Employee Onboarding** (`SUITE_DOCUMENTS_URL`) offers it on a plan that is not archived, to its supervisor and
+  administrators, with the hygiene passport, occupational safety card, work permit and driving licence offered as
+  names. The newcomer is the holder (`owner`) and, when they have an account, the responsible person; the form asks
+  to mark a personal document such as a work permit confidential in Document Expiry Tracker. The newcomer sees the
+  documents of their own plan.
+- Both store the document's `id`, `title`, `url`, `status`, `expiryDate` and `renewedOn` with their record and link
+  to the document in a new tab. They ask the status only for the people who may change the record, when its page is
+  opened, at most once a minute for each document, 50 ids a request; as the status changes with time, they keep
+  asking as long as the document is on the record. A document whose `expiryDate` has passed shows as expired at once,
+  before the next answer. **Remove** takes a document off the record and leaves it in Document Expiry Tracker.
+- When Document Expiry Tracker is not reachable or refuses the document, the form keeps what was typed and tells why
+  (sign in again, no access, the category is gone, the version does not take documents, the problems it found), and
+  sending it again uses the same key. 404 without `not_found` (an older version) means the endpoints are not offered.
+- The suite export of both apps keeps the links and keys (Contract Reminder's `trackedDocuments`, Employee
+  Onboarding's `planDocuments`), and `urlRewrites` move the documents' `url`. Document Expiry Tracker's export keeps
+  each document's `sourceApp`, `sourceTitle`, `sourceUrl`, `suiteKey` and `suiteFingerprint`, and `urlRewrites` move
+  `sourceUrl`. The example data of each app has a document from another app or in another app, without a link; its
+  status is never asked.
+
+## Cashflow endpoint
+
+Any app may give the money it expects to come in or go out, so that Cashflow Planner (server mode) can show it in its
+forecast: Quotation Calculator gives its sent and accepted quotations, Contract Reminder the payments of its
+contracts. Cashflow Planner is the caller.
+
+```
+GET /api/suite/cashflow?from=2027-01-01&to=2027-12-31
+Authorization: Bearer <access token>
+Accept-Language: fi
+```
+
+- Authentication, errors and headers as for the [summary endpoint](#summary-endpoint) (`Cache-Control: no-store`, 401
+  `invalid_token`, 403 without a role, 404 without single sign-on). Errors follow the JSP-IT interoperability
+  standard: `{"error": …, "message": …}`. Only people who may see the amounts in the app's own pages get items;
+  others get 200 with an empty `items`.
+- `from` and `to` are days (`YYYY-MM-DD`), both included; `to` is at most 731 days after `from` (`to − from ≤ 731`:
+  2027-01-01 to 2029-01-01 is accepted, to 2029-01-02 is not). Missing, invalid, `to` before `from` or longer gives
+  400 `invalid_range`.
+
+```json
+{
+  "contract": 1,
+  "app": "contract-reminder",
+  "currency": "EUR",
+  "items": [
+    {
+      "id": "contract:17:2027-01-01",
+      "source": "contract:17",
+      "direction": "out",
+      "date": "2027-01-01",
+      "amount": "1240.00",
+      "vat": "240.00",
+      "title": "Office lease",
+      "counterparty": "Example Properties Oy",
+      "status": "active",
+      "probability": null,
+      "url": "https://contracts.example.com/contracts/17"
+    }
+  ]
+}
+```
+
+- One item per expected payment; the payments of a recurring record are expanded inside the range. `id`
+  `^[A-Za-z0-9_.:-]{1,80}$`, stable: the same payment keeps its id (`<kind>:<record id>:<date>` for a recurring one,
+  `<kind>:<record id>` for a single one). `source` is the record (`^[A-Za-z0-9_.:-]{1,80}$`), so that the caller can
+  group the payments of a record and link it.
+- `direction`: `in` (income to the business) or `out` (a cost). `date`: when the money is expected to move (the due
+  date, not the invoice date), by the app's documented rule.
+- `amount`: the gross amount that moves on the bank account, a decimal string with two decimals, more than zero.
+  `vat`: the VAT included in it, in the same format, or `null` when unknown. `currency`: ISO 4217, at the top level;
+  every item is in the app's currency, and records in other currencies are left out, not converted.
+- `title` 1–160 and `counterparty` 0–160 characters of plain text, in the language of `Accept-Language` where the app
+  translates. `status`: `draft`, `sent`, `accepted`, `active`, `ending` (notice given, or the record ends inside the
+  range) or an app-specific value such as `ended`; callers show unknown values as text. `probability`: 0–100 when the
+  app knows how likely the payment is, else `null`. Quotation Calculator gives 100 for an accepted quotation and
+  `null` for a sent one: the person sets the win probability in Cashflow Planner.
+- `url`: `http` or `https`, opens the record in the app.
+- Optional `name` at the top level: the app's own name in the language of `Accept-Language`, as in the [directory
+  endpoint](#directory-endpoint).
+- At most 2000 items, sorted by `date`; when there are more, the nearest are kept. An app may add fields; callers
+  ignore unknown ones.
+- Confidential records: an app that has confidentiality rules applies them; a person who may not see a record gets
+  nothing about it.
+- An accepted quotation made into a contract draft in Contract Reminder is left out by Quotation Calculator once the
+  draft exists, and Contract Reminder gives the draft (status `draft`) and later the contract, with the same ids, so
+  the same income is not given twice.
+
+**Quotation Calculator** gives sent quotations that have not expired and accepted ones as `in`, one item each, with
+the id and source `quote:<id>`; the date is the day of acceptance (sent: the last day of validity) plus the payment
+term read from the quotation's terms, 14 days by default. Drafts, rejected and expired quotations, and quotations
+that have a contract draft, are left out.
+
+**Contract Reminder** gives the payments of contracts with a value: `out` for a cost and `in` for income (the
+contract's direction), the value plus VAT at the contract's VAT rate (`vat` `null` when the rate is not given). A
+one-time value is one item (`contract:<id>`) on the start date; a monthly, quarterly or yearly value is paid on the
+start date and then every 1, 3 or 12 months on the same day, or the last day of a shorter month
+(`contract:<id>:<date>`). Payments stop at the end date of a fixed-term contract or one renewed by decision, at the
+end of the term the notice ends for an automatically renewing contract with notice given (without notice, at the end
+of the range), and on the archive day of an archived contract. Contract drafts made from another app, such as
+Quotation Calculator's "Create a contract draft", are given with status `draft`; drafts made by hand, contracts
+without a value and contracts in another currency than `APP_CURRENCY` are left out.
+
+**Cashflow Planner** (server mode, setting `SUITE_CASHFLOW_URLS` with the apps' internal base addresses) asks every
+app from its server with the person's own token (see [Calls between apps](#calls-between-apps)) for the days of its
+forecast, at most once in 5 minutes per person and at once when the person refreshes. It checks the answer field by
+field and leaves out items that do not fit, and keeps a link only at the app's own address. It shows every item as a
+read-only line of the forecast ("From Contract Reminder: Office lease"), linked back. The person can leave a record
+(`app` + `source`) out and give a sent quotation without a probability a win probability, which weights it; until
+then a sent quotation is not counted. These choices are kept in the plan per `app` + `source`, so they survive new
+answers, and go with its backups and the suite export and import; the items are never stored in the plan, and an item
+that disappears from the answer disappears from the forecast. When an app cannot be reached, the last items it gave
+the person stay with a note and their time. An app in another currency than the plan's is not counted. Cashflow
+Planner's own summary, feed, agenda and notifications use only the plan's own items, so the dashboard does not show
+these payments twice. No example data is needed: the lines come from the other apps' example data.
+
+## Inventory counts from Stock Counter
+
+Stock Counter (Android, 0.2.0 or later) counts the items of Equipment Checkout (0.5.0 or later) by the QR labels that
+Equipment Checkout prints, and sends the result back as an inventory record. Items that were not found and are not on
+loan are then marked missing in Equipment Checkout for follow-up. Both apps work fully on their own: Stock Counter's
+counting from CSV files never uses the network, and Equipment Checkout's inventory counts can also be recorded with
+an API token.
+
+**Sign-in.** Stock Counter is the realm's **public** client `stock-counter`: authorization code flow with PKCE
+(`S256`) in the system browser (a Custom Tab, RFC 8252), redirect URI `fi.jspit.stockcounter:/oauth2redirect`, scopes
+`openid profile email`, no client secret and no `offline_access`. The client has `fullScopeAllowed: false`, a client
+scope mapping to Equipment Checkout's roles `user` and `admin` and an audience mapper for `equipment-checkout`, so
+its access tokens carry `aud: equipment-checkout` and `resource_access.equipment-checkout.roles` with the person's
+own role. Equipment Checkout accepts them like its own tokens; the person's changes are recorded under their name.
+`keycloak/upgrade.sh` adds the client to an existing installation.
+
+In the app, the person enters once the Equipment Checkout address and the suite's sign-in address (the issuer,
+`https://auth.example.com/realms/jsp-suite`); the app reads the discovery document and checks the issuer. Only https
+addresses are used, redirects are not followed, and the redirect is accepted only with the `state` of a sign-in the
+app started within ten minutes. The access and refresh tokens are encrypted with a key in the Android Keystore and
+never logged; the access token is refreshed when it expires within 30 seconds. Instead of single sign-on, the app can
+use an Equipment Checkout API token with write access. Both Equipment Checkout's and Keycloak's public addresses must
+be reachable from the phones that count, as they are for the browser; nothing else is set in the suite.
+
+**Endpoints.** These are Equipment Checkout's own API (`/api/v1`, OpenAPI 1.3.0 at `/api/v1/openapi.json`), not
+`/api/suite` endpoints, so that the same calls work with an API token outside the suite. Errors follow the JSP-IT
+interoperability standard 1.0.0 (`error`, `message`, and `errors` by field for 422 `validation`).
+
+```
+GET  /api/v1/inventory/items?limit=500&location=Storage%20room&cursor=...
+POST /api/v1/inventory/counts
+GET  /api/v1/inventory/counts/{id}
+Authorization: Bearer <access token>
+Accept-Language: fi
+```
+
+`GET /api/v1/inventory/items` (any role, or a read token) lists the items that are not retired, paged (`limit` 1 to
+500, `cursor` from `nextCursor`, `null` on the last page), optionally of one `location` (without regard to case):
+
+```json
+{
+  "items": [
+    {
+      "id": "5b0e8c52-3f4a-4c1e-9d2b-7a61f0c3e814",
+      "assetTag": "TL-012",
+      "name": "Pallet jack",
+      "category": { "id": "1c4e6a20-7b3d-4f1e-a9c8-2d5b7e9f0a13", "name": "Tools" },
+      "location": "Storage room",
+      "status": "active",
+      "availability": "on_loan",
+      "onLoan": true,
+      "dueDate": "2026-12-20",
+      "missing": false,
+      "codes": ["https://equipment.example.com/equipment/5b0e8c52-3f4a-4c1e-9d2b-7a61f0c3e814", "TL-012"]
+    }
+  ],
+  "nextCursor": null,
+  "nextAfter": null
+}
+```
+
+- `codes` are what a scan can read: the address in the item's QR label and its asset tag. A scanned code matches an
+  item when it equals one of them (the asset tag without regard to case) or is an address that ends in
+  `/equipment/{id}`, so labels printed under another address of the register still match. `onLoan` says which items
+  are expected to be away; `missing` which are marked missing already.
+
+`POST /api/v1/inventory/counts` (`user` or `admin`, or a write token; `Content-Type: application/json`, at most 4
+MiB) records a count:
+
+```json
+{
+  "countedAt": "2026-12-13T10:00:00Z",
+  "location": "Storage room",
+  "app": "stock-counter",
+  "found": ["5b0e8c52-3f4a-4c1e-9d2b-7a61f0c3e814"],
+  "missing": ["7c2d9e41-0a5b-4c8f-b316-e9d24a7f1b05"],
+  "onLoan": [],
+  "unknown": ["OLD-77"]
+}
+```
+
+- `countedAt` RFC 3339, now by default, at most an hour ahead; `counter` by default the person; `location` the
+  location counted (empty for all); `note` optional; `app` `^[a-z0-9-]{1,40}$`. `found`, `missing` and `onLoan` are
+  item IDs, each item in one list only, 20 000 at most together; `unknown` are scanned codes that matched no item, 1
+  000 at most, 500 characters each. At least one item or code is needed. Invalid input gives 422 `validation` with
+  the fields.
+- In one transaction, each **missing** item gets a missing report linked to the count (unless it is marked missing
+  already; one that is on loan by now is recorded as on loan, a retired one is not marked), each item **found** has
+  its open missing reports resolved, and an ID of no item is kept with the unknown codes. The mark also ends when the
+  item is checked out or returned, or an administrator resolves it on the item's page.
+- `Idempotency-Key` (1 to 200 characters): the same key with the same body returns the first answer (24 hours); the
+  same key with another body gives 422 `idempotency_key_reused`. The count itself remembers the caller and key, so
+  the same count is never recorded twice, even after the stored answer has expired. Stock Counter fixes the result
+  and the key when it first sends, and a "Try again" after a network error sends exactly the same request.
+
+Response 201:
+
+```json
+{
+  "id": "0f7d2a9e-6b1c-4e58-8a3d-2c9e5b71d460",
+  "countedAt": "2026-12-13T10:00:00Z",
+  "counter": "Maija Example",
+  "location": "Storage room",
+  "note": "",
+  "app": "stock-counter",
+  "recordedBy": "Maija Example",
+  "createdAt": "2026-12-13T10:02:11Z",
+  "url": "https://equipment.example.com/inventory/0f7d2a9e-6b1c-4e58-8a3d-2c9e5b71d460",
+  "totals": { "found": 1, "missing": 1, "onLoan": 0, "unknown": 1, "markedMissing": 1 },
+  "items": [
+    { "id": "5b0e8c52-3f4a-4c1e-9d2b-7a61f0c3e814", "assetTag": "TL-012", "name": "Pallet jack", "result": "found", "markedMissing": false },
+    { "id": "7c2d9e41-0a5b-4c8f-b316-e9d24a7f1b05", "assetTag": "TL-013", "name": "Laser level", "result": "missing", "markedMissing": true }
+  ],
+  "unknown": ["OLD-77"]
+}
+```
+
+- `url` opens the count on Equipment Checkout's pages (*Equipment → Inventory counts*), which link each item; the
+  item's page links back to the count from its missing report. Stock Counter shows "Open in Equipment Checkout" with
+  this address.
+- Missing items are visible in Equipment Checkout: a filter on the equipment list (`/equipment?missing=1`), a badge
+  on the list and the item's page, a section on the overview, the `missing` figure of its summary (in place of
+  `on_loan`), and an `item_missing` notification for administrators.
+- When Equipment Checkout or the sign-in cannot be reached, Stock Counter says so and keeps the count on the phone;
+  nothing is lost. 401 means sign in again; 403 no role in Equipment Checkout.
+- The suite export of Equipment Checkout includes `inventoryCounts` with their items and unknown codes, and the
+  missing reports keep `countId`; import restores both. Equipment Checkout's example data has one count from Stock
+  Counter with a missing item.
+
 ## Industry app sets
 
 The dashboard groups the apps into industry app sets, so that a small business sees the apps that fit its field.
@@ -1400,9 +1800,10 @@ Each app tests at least:
   of the export and removed by the import, 409 `not_empty`, 400 for a newer `formatVersion` and for a broken
   reference with nothing written, users matched by email without regard to case, `urlRewrites` applied,
   `importedFrom` set and new records working after the import,
-- the catalog, directory, task, task status, booking, contract draft and equipment endpoints, if the app has them
-  (shapes, roles, validation, idempotency, the catalog lookup by `ids`, and the source shown with the task, booking,
-  contract, customer, partner or problem report),
+- the catalog, directory, task, task status, booking, contract draft, equipment, document and cashflow endpoints, if
+  the app has them (shapes, roles, validation, idempotency, the catalog lookup by `ids`, the document status by
+  `ids`, the cashflow range and stable item ids, and the source shown with the task, booking, contract, customer,
+  partner, problem report or document),
 - calls to other apps, if the app makes them: tokens kept on the server and refreshed, sign in again when the
   refresh fails, each app's failure on its own, and untrusted answers checked; with fakes for the provider and the
   other apps, no network,
