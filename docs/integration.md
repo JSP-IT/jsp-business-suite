@@ -719,8 +719,10 @@ Some apps use another app's suite endpoint: Business Calendar shows the other ap
 endpoint), Quotation Calculator takes products from Price List Builder and checks their prices again later (the
 catalog endpoint) and makes contract drafts of accepted quotations in Contract Reminder (the contract draft
 endpoint), Quotation Calculator and Contract Reminder fill in a new customer or partner from each other's customers
-and partners (the directory endpoint), Meeting Minutes sends action items as tasks to Business Checklists and
-Employee Onboarding and follows their status (the task endpoints), Meeting Minutes and Employee Onboarding book
+and partners (the directory endpoint), Meeting Minutes, Contract Reminder, Document Expiry Tracker, Business
+Calendar and Handover Log send action items, contract deadlines, document renewals, activities and open follow-ups
+as tasks to Business Checklists and Employee Onboarding and follow their status (the task endpoints), Meeting
+Minutes and Employee Onboarding book
 rooms and desks from Office Booking (the booking endpoints), and Handover Log reports equipment problems of a
 handover to Equipment Checkout (the equipment endpoints).
 
@@ -852,7 +854,9 @@ Accept-Language: fi
 
 ## Task endpoints
 
-Business Checklists and Employee Onboarding take tasks from other apps, such as action items from Meeting Minutes.
+Business Checklists and Employee Onboarding take tasks from other apps: action items from Meeting Minutes, contract
+deadlines from Contract Reminder, document renewals from Document Expiry Tracker, occurrences of activities from
+Business Calendar and open follow-ups from Handover Log.
 
 ```
 GET  /api/suite/tasks/targets
@@ -904,8 +908,17 @@ Accept-Language: fi
 - The task shows its source in the app ("From Meeting Minutes: Weekly meeting 7.12.2026", with the link) and
   appears in the app's lists, numbers, feed and agenda like any other task.
 - `Idempotency-Key` (optional, `^[A-Za-z0-9_.:-]{1,80}$`): the same key from the same person returns the task
-  created earlier with 200 instead of creating another one. Meeting Minutes sends
-  `meeting-minutes:action:<action id>:<app>`.
+  created earlier with 200 instead of creating another one. The callers' keys:
+  - Meeting Minutes: `meeting-minutes:action:<action id>:<app>`.
+  - Contract Reminder: `contract-reminder:deadline:<contract id>:<type>:<YYYY-MM-DD>:<app>`, where `type` is
+    `notice`, `decision`, `expiry` or `review`.
+  - Document Expiry Tracker: `document-expiry-tracker:renewal:<document id>-<expiry date as YYYYMMDD>:<app>`, so
+    that the renewal of the next expiry date becomes a new task.
+  - Business Calendar: one task per occurrence of an activity, `business-calendar:activity:<activity id>:<date>:<app>`.
+  - Handover Log: `handover-log:followup:<follow-up id>:<app>`.
+  - A caller whose key would be longer than 80 characters shortens it with a SHA-256 hash: Contract Reminder sends
+    `contract-reminder:deadline:` and the first 40 hex digits of the hash of the whole key; Business Calendar replaces
+    the activity id with `x` and the first 15 hex digits of its hash (its web client's activity ids are UUIDs).
 
 Response 201 (200 for a repeated key):
 
@@ -965,6 +978,19 @@ the calling app can show it and finish its own item when the task is done:
   for each task, and only for the action items on the page whose tasks are not yet `done` or `cancelled`. The
   action item shows the status with a link to the task. When a task becomes `done`, the action item becomes done
   too, once: a person who opens it again in Meeting Minutes keeps it open.
+- The other callers ask the same way: when someone who may change the item opens its page, at most once a minute
+  for each task, only for tasks that are not yet `done` or `cancelled`. The item shows "Sent as a task to <app>:
+  <title>" with the status and a link to the task. A `cancelled` task only shows its status. What `done` does:
+  - Contract Reminder: the task of a review date finishes the review: the review date is removed from the contract,
+    once, if it is still the date that was sent. A notice deadline, a renewal decision or a contract end has no single
+    "done" (notice may or may not be given, a renewal may or may not be agreed), so their tasks only show the status.
+    Renewal dates are not sent; they follow from the notice deadline.
+  - Document Expiry Tracker: a `done` task does not renew the document, because the new expiry date is still
+    recorded in the tracker; the document's page asks the person to do that.
+  - Business Calendar (asks also when the person comes back to the calendar's tab): the occurrence is marked done
+    once, with `doneAt` (or the current time if `doneAt` is later); a person who opens it again keeps it open.
+  - Handover Log (asks on a handover's page and on the follow-up list): the follow-up becomes done once, in the name
+    of the other app; a person who opens it again keeps it open.
 
 ## Booking endpoints
 
