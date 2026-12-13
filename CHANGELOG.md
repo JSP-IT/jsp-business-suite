@@ -6,6 +6,24 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-13
+
+### Added
+
+- **More "Send as a task"** (#19, #26): Contract Reminder 0.9 sends a contract's deadlines, Document Expiry Tracker 0.7 the renewal of an expiring document, Business Calendar 0.7 an occurrence of an activity and Handover Log 0.4 an open follow-up as a task to Business Checklists or to an onboarding in Employee Onboarding, and each shows the task's status. A done task finishes a review in Contract Reminder, the occurrence in Business Calendar and the follow-up in Handover Log once; in Document Expiry Tracker it asks for the new expiry date. `compose.yaml` gives the four apps the task apps' internal addresses (`SUITE_TASK_URLS`), and the integration contract lists every caller's idempotency key and what a done task does.
+
+### Changed
+
+- The images move to Contract Reminder `:0.9`, Document Expiry Tracker `:0.7`, Business Calendar `:0.7` and Handover Log `:0.4`.
+
+### Fixed
+
+- Office Booking 0.7.1 (pulled with the `:0.7` image): after changing the language, signing out ends the single sign-on session again.
+
+### Upgrading from 0.13
+
+- No new settings in `.env` and no Keycloak changes are needed: download the new bundle, copy your `.env` into its folder, and run `docker compose pull` and `docker compose up -d`. If an app asks you to sign in again the first time you send a task, it is only once.
+
 ## [0.13.0] - 2026-12-13
 
 ### Added

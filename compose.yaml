@@ -1,5 +1,5 @@
 # JSP-IT Business Suite: every module behind one reverse proxy, with single sign-on through Keycloak.
-# Create .env first:  docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.13 init > .env
+# Create .env first:  docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.14 init > .env
 # Then:               docker compose up -d
 name: jsp-business-suite
 
@@ -141,7 +141,7 @@ services:
 
   portal:
     <<: *app
-    image: ghcr.io/jsp-it/jsp-business-suite:${SUITE_VERSION:-0.13}
+    image: ghcr.io/jsp-it/jsp-business-suite:${SUITE_VERSION:-0.14}
     environment:
       PORTAL_URL: ${PORTAL_URL}
       OIDC_ISSUER: ${OIDC_ISSUER}
@@ -179,7 +179,7 @@ services:
 
   documents:
     <<: *app
-    image: ghcr.io/jsp-it/document-expiry-tracker:0.6
+    image: ghcr.io/jsp-it/document-expiry-tracker:0.7
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: document-expiry-tracker
@@ -187,6 +187,8 @@ services:
       BASE_URL: ${DOCUMENTS_URL}
       TRUST_PROXY: "true"
       DEFAULT_LANGUAGE: ${SUITE_LANGUAGE}
+      # Apps that take document renewals as tasks ("Send the renewal as a task") and report their status.
+      SUITE_TASK_URLS: http://checklists:3000,http://onboarding:8080
     volumes:
       - documents-data:/data
 
@@ -239,7 +241,7 @@ services:
 
   contracts:
     <<: *app
-    image: ghcr.io/jsp-it/contract-reminder:0.8
+    image: ghcr.io/jsp-it/contract-reminder:0.9
     environment: &contracts-env
       <<: *oidc
       OIDC_CLIENT_ID: contract-reminder
@@ -254,12 +256,14 @@ services:
       MAIL_MAILER: log
       # Partners from Quotation Calculator's customers ("Find in another app").
       SUITE_DIRECTORY_URL: http://quotes:8080
+      # Apps that take contract deadlines as tasks ("Send as a task") and report their status.
+      SUITE_TASK_URLS: http://checklists:3000,http://onboarding:8080
     volumes:
       - contracts-data:/data
 
   contracts-scheduler:
     <<: *app
-    image: ghcr.io/jsp-it/contract-reminder:0.8
+    image: ghcr.io/jsp-it/contract-reminder:0.9
     command: ["php", "artisan", "schedule:work"]
     environment:
       <<: *contracts-env
@@ -325,7 +329,7 @@ services:
 
   calendar:
     <<: *app
-    image: ghcr.io/jsp-it/business-calendar:0.6
+    image: ghcr.io/jsp-it/business-calendar:0.7
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: business-calendar
@@ -333,6 +337,8 @@ services:
       PUBLIC_URL: ${CALENDAR_URL}
       # Apps whose deadlines the calendar shows as a layer.
       SUITE_AGENDA_URLS: http://checklists:3000,http://meetings:3000,http://booking:8080,http://contracts:8080,http://documents:8080,http://onboarding:8080,http://quotes:8080,http://pricelists:8080,http://equipment:8080,http://handovers:8080,http://cashflow:8080
+      # Apps that take activities as tasks ("Send as a task") and report their status.
+      SUITE_TASK_URLS: http://checklists:3000,http://onboarding:8080
       COOKIE_SECURE: ${SUITE_HTTPS:-false}
       TRUST_PROXY: "true"
       TZ: ${SUITE_TIME_ZONE:-Europe/Helsinki}
@@ -370,7 +376,7 @@ services:
 
   handovers:
     <<: *app
-    image: ghcr.io/jsp-it/handover-log:0.3
+    image: ghcr.io/jsp-it/handover-log:0.4
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: handover-log
@@ -383,6 +389,8 @@ services:
       Security__TrustedNetworks: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
       # Broken or missing equipment of a handover, reported to Equipment Checkout.
       SUITE_EQUIPMENT_URL: http://equipment:8080
+      # Apps that take open follow-ups as tasks ("Send as a task") and report their status.
+      SUITE_TASK_URLS: http://checklists:3000,http://onboarding:8080
       # Notification emails: add the Email__* settings of the app's README.
     volumes:
       - handovers-data:/data
