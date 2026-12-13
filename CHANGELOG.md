@@ -6,6 +6,21 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-12
+
+### Added
+
+- **Equipment problems from handovers** (#27): on a handover's page, Handover Log 0.2 finds an item in Equipment Checkout 0.3 and reports it broken or missing, optionally taking it out of use, with links both ways. A report that cannot be sent stays with the handover with the reason and **Try again**. `compose.yaml` gives Handover Log Equipment Checkout's internal address (`SUITE_EQUIPMENT_URL`), and the integration contract describes the equipment endpoints.
+- **Inspection, calibration and warranty dates** (#31): Equipment Checkout 0.3 keeps the next inspection, calibration and warranty end of each item and shows them in its own agenda and Today feed, so they are in Business Calendar and the calendar subscription. They are not copied to Document Expiry Tracker, so the same date never appears twice; the integration contract says so.
+
+### Changed
+
+- The images of Equipment Checkout move to `:0.3` and Handover Log to `:0.2`.
+
+### Upgrading from 0.11
+
+- No new settings in `.env` and no Keycloak changes are needed: download the new bundle, copy your `.env` into its folder, and run `docker compose pull` and `docker compose up -d`. People who are signed in to Handover Log during the upgrade sign in again once before their first equipment report.
+
 ## [0.11.0] - 2026-12-12
 
 ### Added
@@ -230,7 +245,8 @@ First release.
 - Container image for `linux/amd64` and `linux/arm64` on GitHub Container Registry
   (`ghcr.io/jsp-it/jsp-business-suite`) and an installation bundle in every release.
 
-[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.8.0...v0.9.0

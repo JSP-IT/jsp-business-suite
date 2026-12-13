@@ -1,5 +1,5 @@
 # JSP-IT Business Suite: every module behind one reverse proxy, with single sign-on through Keycloak.
-# Create .env first:  docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.11 init > .env
+# Create .env first:  docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.12 init > .env
 # Then:               docker compose up -d
 name: jsp-business-suite
 
@@ -139,7 +139,7 @@ services:
 
   portal:
     <<: *app
-    image: ghcr.io/jsp-it/jsp-business-suite:${SUITE_VERSION:-0.11}
+    image: ghcr.io/jsp-it/jsp-business-suite:${SUITE_VERSION:-0.12}
     environment:
       PORTAL_URL: ${PORTAL_URL}
       OIDC_ISSUER: ${OIDC_ISSUER}
@@ -352,7 +352,7 @@ services:
 
   equipment:
     <<: *app
-    image: ghcr.io/jsp-it/equipment-checkout:0.2
+    image: ghcr.io/jsp-it/equipment-checkout:0.3
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: equipment-checkout
@@ -368,7 +368,7 @@ services:
 
   handovers:
     <<: *app
-    image: ghcr.io/jsp-it/handover-log:0.1
+    image: ghcr.io/jsp-it/handover-log:0.2
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: handover-log
@@ -379,6 +379,8 @@ services:
       Security__SecureCookies: ${SUITE_HTTPS:-false}
       # Only the proxy and the dashboard reach the app inside the suite network.
       Security__TrustedNetworks: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      # Broken or missing equipment of a handover, reported to Equipment Checkout.
+      SUITE_EQUIPMENT_URL: http://equipment:8080
       # Notification emails: add the Email__* settings of the app's README.
     volumes:
       - handovers-data:/data
