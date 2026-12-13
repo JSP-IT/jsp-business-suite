@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+
+- **Download page for the desktop and mobile apps** (#45): the tiles of Expense Calculator, CSV Excel Toolbox and Stock Counter open a page in the dashboard instead of GitHub. It suggests the package for the person's own system from the browser and lists the other systems below, each with a button to the latest release's file, short installation steps in Finnish and English (including the SmartScreen and Gatekeeper warnings while the packages are not code-signed, Android's permission to install unknown apps and Stock Counter's test-signed APKs), the version and release date, and links to the release notes and `SHA256SUMS`. At a computer, a QR code takes Stock Counter's APK straight to the phone; the dashboard draws it itself with the module `rsc.io/qr` (BSD-3-Clause).
+- The dashboard reads the apps' latest releases from GitHub's public API at most once a day and keeps them in its database; without network access the page links to the releases pages. The new optional setting `SUITE_RELEASE_CHECK` (default `true`, passed by `compose.yaml`) turns the check off.
+
 ## [0.14.0] - 2026-12-13
 
 ### Added

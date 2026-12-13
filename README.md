@@ -58,6 +58,7 @@ and [recurring routines](https://github.com/JSP-IT/business-checklists),
 - [Quick start on your own computer](#quick-start-on-your-own-computer)
 - [People, groups and roles](#people-groups-and-roles)
 - [Calendar subscription](#calendar-subscription)
+- [Desktop and mobile apps](#desktop-and-mobile-apps)
 - [Running it for your organization](#running-it-for-your-organization)
 - [Industry app sets](#industry-app-sets)
 - [Choosing the apps](#choosing-the-apps)
@@ -92,6 +93,17 @@ administrators change the set and everyone sees which set is in use:
 **Each app's key numbers** on the dashboard, below Today:
 
 ![Tiles for the apps, each server app with its key numbers](docs/screenshots/dashboard-apps.png)
+
+**Desktop and mobile apps.** The tiles of the apps that people install themselves open a download page: the
+package for your own system first, with short installation steps, then the other systems:
+
+![The download page of Expense Calculator on a Windows computer: the Windows package first, then macOS and Linux](docs/screenshots/download-page.png)
+
+![The same download page in the light theme](docs/screenshots/download-page-light.png)
+
+At a computer, Stock Counter's page has a QR code that takes the APK straight to the phone:
+
+![Stock Counter's download page at a computer, with the QR code of the APK and the Android installation steps](docs/screenshots/download-page-qr.png)
 
 **Apps that work together.** In Meeting Minutes, an action item goes as a task to Business Checklists or to an
 onboarding in Employee Onboarding, and Meeting Minutes shows when it is done there. Contract deadlines in Contract
@@ -133,7 +145,7 @@ Calendar:
 | [Cashflow&nbsp;Planner](https://github.com/JSP-IT/cashflow-planner) | <code>cashflow.&#8288;&lt;domain&gt;</code> | The organisation's cash flow forecast with planned and actual payments and scenarios. |
 | Sign&#8209;in&nbsp;(Keycloak) | <code>auth.&#8288;&lt;domain&gt;</code> | Single sign-on, users, groups and passwords. |
 
-The dashboard also links to the desktop and mobile apps
+The dashboard also has a [download page](#desktop-and-mobile-apps) for each of the desktop and mobile apps
 [Expense Calculator](https://github.com/JSP-IT/expense-calculator),
 [CSV Excel Toolbox](https://github.com/JSP-IT/csv-excel-toolbox) and
 [Stock Counter](https://github.com/JSP-IT/stock-counter), which people install themselves.
@@ -285,6 +297,34 @@ fetches it again every 30 minutes or so (Google Calendar less often).
   Sessions**, or **Clients → suite-portal → Sessions**), or when the calendar has not fetched the address for 30
   days (Keycloak's offline session idle time). The page then says so and the person can create a new address.
   Removing someone's roles takes effect at the calendar's next update.
+
+## Desktop and mobile apps
+
+Expense Calculator and CSV Excel Toolbox (Windows, macOS and Linux) and Stock Counter (Android) are installed on
+people's own computers and phones. They work on their own and need nothing from the suite. Their tiles open the
+dashboard's download page for the app instead of GitHub, where a person would have to pick the right file among
+archives and checksums:
+
+- **The right file with one button.** The page suggests the package for the person's own system, from the browser's
+  user agent, and lists the other systems below it. Each system has a button with a direct link to the latest
+  release's file, and the other packages for the same system (for example Apple silicon and Intel, or `.deb` and
+  `.tar.gz`) with their sizes.
+- **Short installation steps** in Finnish and English for each system, with what to do when Windows SmartScreen or
+  macOS Gatekeeper warns about a package that is not code-signed yet, and Android's permission to install unknown
+  apps. For Stock Counter the page also says what to do about an earlier test-signed APK, which a later version
+  cannot be installed over.
+- **A QR code for Stock Counter**: at a computer, scan it with the phone to download the APK straight to the phone.
+  The dashboard draws the code itself; no outside service sees the link.
+- **The version and release date**, and links to the release notes, `SHA256SUMS` and the app's full installation
+  instructions.
+
+The dashboard reads each app's latest release from GitHub's public API (`api.github.com`, without a token) at most
+once a day, waits for it at most 4 seconds, and keeps the answer in its own database, so a restart does not ask
+again. When GitHub cannot be reached, it tries again after an hour at the earliest and the page shows the last known
+release, or a link to the app's releases page on GitHub. Only files under the app's own
+`https://github.com/JSP-IT/<app>/releases/download/` address are shown. On a server without internet access, or to
+keep the dashboard from contacting GitHub, set `SUITE_RELEASE_CHECK=false` in `.env`: the page then links to the
+releases pages.
 
 ## Running it for your organization
 
@@ -483,8 +523,9 @@ The dashboard (`ghcr.io/jsp-it/jsp-business-suite`) reads environment variables;
 | `SUITE_LANGUAGE` | `fi` | Default language when the browser does not ask for Finnish or English. |
 | `SUITE_ORGANIZATION` | – | Organization name in the header. |
 | `SUITE_TIME_ZONE` | `Europe/Helsinki` | Time zone that defines "today" for the Today feed and the calendar subscriptions. |
-| `PORTAL_DATABASE_PATH` | `/data/portal.db` | The dashboard's SQLite database: each person's layout, the default layout, the app set, the calendar subscriptions, the administrators' messages and each person's notification settings and marks. |
+| `PORTAL_DATABASE_PATH` | `/data/portal.db` | The dashboard's SQLite database: each person's layout, the default layout, the app set, the calendar subscriptions, the administrators' messages, each person's notification settings and marks, and the desktop and mobile apps' latest releases. |
 | `SUITE_DOWNLOADS` | `true` | `false` hides the desktop and mobile apps. |
+| `SUITE_RELEASE_CHECK` | `true` | `false` keeps the [download page](#desktop-and-mobile-apps) from reading the apps' latest releases from the GitHub API; it then links to the releases pages. |
 | `SESSION_IDLE_HOURS`, `SESSION_MAX_HOURS` | `8`, `12` | Dashboard session limits. |
 | `SUMMARY_CACHE_SECONDS` | `30` | How long a person's numbers, Today items and notifications are reused. |
 | `COOKIE_SECURE` | from `PORTAL_URL` | Secure cookies (`__Host-` prefix) and HSTS. |
@@ -532,6 +573,11 @@ The image also has `suite-portal init` (writes `.env`; `--help` lists its option
   the token (a disabled person, a revoked offline session), the dashboard marks the subscription broken. The feed
   answers 404 to an unknown, stopped or broken address without saying which, and its events come from the apps with
   the person's current permissions. Built calendars are kept in memory for at most 15 minutes.
+- **Download page.** The dashboard asks GitHub's public API for the desktop and mobile apps' latest releases without
+  a token and without anything about the people, at most once a day per app, and treats the answer as untrusted:
+  only the release's own files under `https://github.com/JSP-IT/<app>/releases/download/` with plain file names are
+  shown, and the release notes link is built from the version, not taken from the answer. The browser contacts
+  GitHub only when the person downloads a file or opens a link. `SUITE_RELEASE_CHECK=false` turns the check off.
 
 See [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
 

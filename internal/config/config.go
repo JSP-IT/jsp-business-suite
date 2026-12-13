@@ -47,6 +47,7 @@ type Config struct {
 	DatabasePath string         // the dashboard's own SQLite database (layouts)
 	TimeZone     *time.Location // defines "today" for the feed
 	Downloads    bool
+	ReleaseCheck bool // the download page reads the apps' latest releases from the GitHub API
 	LogLevel     string
 	Modules      []Enabled
 }
@@ -101,6 +102,12 @@ func Load(getenv Getenv) (Config, error) {
 	if v := getenv("SUITE_DOWNLOADS"); v != "" {
 		if c.Downloads, err = strconv.ParseBool(v); err != nil {
 			errs = append(errs, fmt.Errorf("SUITE_DOWNLOADS: %q is not true or false", v))
+		}
+	}
+	c.ReleaseCheck = true
+	if v := getenv("SUITE_RELEASE_CHECK"); v != "" {
+		if c.ReleaseCheck, err = strconv.ParseBool(v); err != nil {
+			errs = append(errs, fmt.Errorf("SUITE_RELEASE_CHECK: %q is not true or false", v))
 		}
 	}
 	idle, err := intSetting(getenv, "SESSION_IDLE_HOURS", 8, 1, 24*30)

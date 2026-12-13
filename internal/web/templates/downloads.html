@@ -1,0 +1,85 @@
+{{define "title"}}{{t .Lang "download.title" .App.Name}} · {{t .Lang "suite.name"}}{{end}}
+{{define "content"}}
+<div class="intro">
+  <div class="download-head m-{{.App.ID}}">
+    <span class="mono" aria-hidden="true">{{.App.Monogram}}</span>
+    <div>
+      <h1>{{t .Lang "download.title" .App.Name}}</h1>
+      <p class="lead">{{.Description}}</p>
+    </div>
+  </div>
+  <a class="button secondary" href="/">{{t .Lang "download.back"}}</a>
+</div>
+
+{{if .Release}}
+<p class="release-meta">{{.VersionLine}} <a href="{{.Release.NotesURL}}">{{t .Lang "download.notes"}}</a>{{with .Sums}} · <a href="{{.}}">{{t $.Lang "download.sums"}}</a>{{end}}</p>
+{{else}}
+<div class="notice warning release-missing">
+  <p>{{t .Lang "download.unavailable"}}</p>
+  <p><a class="button" href="{{.ReleasesURL}}">{{t .Lang "download.open_releases"}}</a></p>
+</div>
+{{end}}
+
+{{with .NotForDevice}}<p class="notice info device-note">{{.}}{{if $.ScanHint}} {{t $.Lang "download.not_for_device_qr"}}{{end}}</p>{{end}}
+
+{{with .Suggested}}
+<section class="download-section" aria-labelledby="for-device">
+  <h2 id="for-device">{{t $.Lang "download.for_device"}}</h2>
+  {{template "download-system" (dict "Lang" $.Lang "S" . "Root" $ "Suggested" true)}}
+</section>
+{{end}}
+
+{{if .Others}}
+<section class="download-section" aria-labelledby="other-systems">
+  <h2 id="other-systems">{{if .Suggested}}{{t .Lang "download.others"}}{{else}}{{t .Lang "download.choose"}}{{end}}</h2>
+  <div class="download-grid">
+    {{range .Others}}{{template "download-system" (dict "Lang" $.Lang "S" . "Root" $ "Suggested" false)}}{{end}}
+  </div>
+</section>
+{{end}}
+
+<div class="download-foot">
+  {{if .Release}}<p class="muted">{{t .Lang "download.verify"}}</p>{{end}}
+  <p class="muted"><a href="{{.ReadmeURL}}">{{t .Lang "download.readme"}}</a> · <a href="{{.AllURL}}">{{t .Lang "download.all"}}</a></p>
+  {{with .Checked}}<p class="muted">{{t $.Lang "download.checked" .}}</p>{{end}}
+</div>
+{{end}}
+
+{{define "download-system"}}
+{{$s := .S}}
+<article class="download-os{{if .Suggested}} is-suggested{{end}}" aria-labelledby="os-{{$s.ID}}">
+  <h3 id="os-{{$s.ID}}">{{$s.Name}}</h3>
+  {{if $s.Packages}}
+  {{with index $s.Packages 0}}
+  <p class="download-main"><a class="button{{if and (not $.Suggested) $.Root.Suggested}} secondary{{end}}" href="{{.URL}}" aria-describedby="file-{{$s.ID}}">{{t $.Lang "download.button" $s.Name}}</a></p>
+  <p class="file-info" id="file-{{$s.ID}}">{{.Label}} · <span class="filename">{{.Name}}</span>{{with .Size}} · {{.}}{{end}}</p>
+  {{end}}
+  {{if gt (len $s.Packages) 1}}
+  <p class="more-title">{{t $.Lang "download.more"}}</p>
+  <ul class="packages">
+    {{range slice $s.Packages 1}}<li><a href="{{.URL}}">{{.Label}}</a> <span class="file-info"><span class="filename">{{.Name}}</span>{{with .Size}} · {{.}}{{end}}</span></li>{{end}}
+  </ul>
+  {{end}}
+  {{else if .Root.Release}}
+  <p>{{t $.Lang "download.no_package" $s.Name}}</p>
+  <p><a class="button secondary" href="{{.Root.Release.NotesURL}}">{{t $.Lang "download.open_releases"}}</a></p>
+  {{else}}
+  <p><a class="button secondary" href="{{.Root.ReleasesURL}}">{{t $.Lang "download.open_releases"}}</a></p>
+  {{end}}
+  {{with $s.QR}}
+  <figure class="qr">
+    <svg viewBox="0 0 {{.Size}} {{.Size}}" width="176" height="176" role="img" aria-labelledby="qr-title-{{$s.ID}}" shape-rendering="crispEdges" focusable="false">
+      <title id="qr-title-{{$s.ID}}">{{.Title}}</title>
+      <rect width="{{.Size}}" height="{{.Size}}" fill="#fff"/>
+      <path fill="#000" d="{{.Path}}"/>
+    </svg>
+    <figcaption>{{t $.Lang "download.qr_caption"}}</figcaption>
+  </figure>
+  {{end}}
+  <h4>{{t $.Lang "download.install"}}</h4>
+  <ol class="steps">
+    {{range $s.Steps}}<li>{{.Text}}{{with .Code}} <code>{{.}}</code>{{end}}</li>{{end}}
+  </ol>
+  {{range $s.Notes}}<p class="notice info">{{.}}</p>{{end}}
+</article>
+{{end}}
