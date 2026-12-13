@@ -6,6 +6,22 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-13
+
+### Added
+
+- **The bell and the administrators' messages in every app** (#39, #40): each app shows the bell with the person's number of unread notifications and the administrators' messages under its own top bar, and the dismissal works in every app. The apps' servers ask the dashboard with the person's own access token; the browser never gets it.
+- **Notifications from the apps** (#39, #38): Business Checklists, Meeting Minutes, Office Booking, Contract Reminder, Document Expiry Tracker, Employee Onboarding, Quotation Calculator, Equipment Checkout, Handover Log and Cashflow Planner send the person's own notifications to the bell: tasks and checklists given to them, deadlines and reminders, overdue loans, handovers to acknowledge, a cancelled booking and a forecast under the minimum balance. Business Calendar and Price List Builder have nothing addressed to one person and add none.
+- `compose.yaml` gives every app the dashboard's internal address, `SUITE_INTERNAL_URL: http://portal:8080`, and the integration contract describes it and the apps' own suite bar endpoints.
+
+### Changed
+
+- The images move to Document Expiry Tracker `:0.6`, Business Checklists and Meeting Minutes `:0.8`, Office Booking `:0.7`, Contract Reminder and Employee Onboarding `:0.8`, Quotation Calculator `:0.9`, Business Calendar `:0.6`, Price List Builder `:0.7`, Equipment Checkout `:0.4`, Handover Log `:0.3` and Cashflow Planner `:0.3`.
+
+### Upgrading from 0.12
+
+- No new settings in `.env` and no Keycloak changes are needed: download the new bundle, copy your `.env` into its folder, and run `docker compose pull` and `docker compose up -d`. The bell appears in an app after the person's next sign-in to it.
+
 ## [0.12.0] - 2026-12-12
 
 ### Added
@@ -245,7 +261,8 @@ First release.
 - Container image for `linux/amd64` and `linux/arm64` on GitHub Container Registry
   (`ghcr.io/jsp-it/jsp-business-suite`) and an installation bundle in every release.
 
-[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.9.0...v0.10.0

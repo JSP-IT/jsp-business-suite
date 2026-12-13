@@ -431,6 +431,16 @@ What each app adds to its suite bar:
   which calls the dashboard with the person's token; the browser never gets the token. Load the bar after the page
   has appeared, wait at most 3 seconds, refresh the count every few minutes at most, and on any error or without a
   token show only the link back to the dashboard. The dashboard being down never breaks the app's page.
+- **The dashboard's address for server calls.** A call from an app's server goes to the setting
+  `SUITE_INTERNAL_URL`, the dashboard's address inside the suite network (`compose.yaml` sets
+  `http://portal:8080`), and falls back to `SUITE_URL`; the public address may not be reachable from inside a
+  container. `panelUrl` and the links stay public: an app uses `panelUrl` only when it is under `SUITE_URL`.
+- **The app's own endpoints.** Every app of the suite loads the bar the same way: its server keeps the person's
+  tokens (only when single sign-on and `SUITE_URL` are on), calls the dashboard at most once a minute per session,
+  and gives its pages `GET /suite-bar` (or `GET /api/suite-bar` in an app whose server routes are all under
+  `/api/`), which answers the checked bar or 204 when there is none, and
+  `POST /suite-bar/messages/{id}/dismiss` with the app's own CSRF protection, which always answers 204. The
+  browser never gets the token.
 - Without `SUITE_URL`, or without single sign-on, there is no bell and no banner, and the app works alone.
 
 ## Example data endpoint
