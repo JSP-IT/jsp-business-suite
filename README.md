@@ -136,6 +136,25 @@ Calendar:
 
 ![The Calendar subscription page with the address and instructions for each calendar app](docs/screenshots/calendar-subscription.png)
 
+**Notifications and messages.** The bell in the top bar shows the number of unread notifications, and its panel
+lists what the apps want the person to know, newest first, each with Mark as read and Dismiss:
+
+![The notification panel opened from the bell: unread tasks, bookings, handovers and expired documents from Employee Onboarding, Office Booking, Handover Log and Document Expiry Tracker, each with Mark as read and Dismiss](docs/screenshots/bell-panel.png)
+
+![The same notification panel in the light theme](docs/screenshots/bell-panel-light.png)
+
+An administrator's message, such as a service break, is shown as a banner under the top bar of the dashboard:
+
+![The warning "Service break on Saturday 10–12: the apps are not available." as a banner under the dashboard's top bar, with Read more and Dismiss](docs/screenshots/message-banner.png)
+
+![The same message banner on the dashboard in the light theme](docs/screenshots/message-banner-light.png)
+
+Every app shows the same message, and the bell with the same count, in its own top bar, here Business Checklists:
+
+![The same warning at the top of Business Checklists, with the bell and its count next to the link back to the dashboard](docs/screenshots/message-banner-app.png)
+
+![The message in Business Checklists in the light theme](docs/screenshots/message-banner-app-light.png)
+
 **Example data.** One button fills every app with realistic example data, and another removes it:
 
 ![The Example data page with the number of example records in each app](docs/screenshots/example-data.png)
