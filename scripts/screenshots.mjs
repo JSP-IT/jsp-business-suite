@@ -49,9 +49,11 @@ if (!email || !password) throw new Error('Set SUITE_ADMIN_EMAIL and SUITE_ADMIN_
 const root = fileURLToPath(new URL('../docs/screenshots/', import.meta.url));
 
 // The browser's language and the search on the quotation in each language, and the message shown in the banners.
+// Both searches find the same three rows of the office cleaning price list (the results are sorted by the translated
+// list names, so a broader word would show other rows first in one of the languages).
 const texts = {
-  en: { locale: 'en-GB', search: 'clean' },
-  fi: { locale: 'fi-FI', search: 'pesu' },
+  en: { locale: 'en-GB', search: 'office' },
+  fi: { locale: 'fi-FI', search: 'toimisto' },
 };
 const message = {
   fi: 'Huoltokatko lauantaina klo 10–12: sovellukset eivät ole käytettävissä.',
