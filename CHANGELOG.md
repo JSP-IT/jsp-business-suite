@@ -6,6 +6,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-14
+
+### Changed
+
+- The images move to Meeting Minutes `:0.10` (Finnish sample data; the other suite apps named by their English product names in every language) and Quotation Calculator `:0.11` (Finnish sample data, phone layout fix). The app fixes released today come with the images the suite already uses: Business Calendar 0.7.3 and Price List Builder 0.7.1 (no console error on static hosts), Business Checklists 0.8.2 (singular counts), Document Expiry Tracker 0.8.2 and Equipment Checkout 0.5.2 (the same example data in English and Finnish; Equipment Checkout also lists the latest checkouts and returns by the time they happened).
+- The README screenshots now also come in Finnish (`docs/screenshots/fi/`), taken with the new `scripts/screenshots.mjs`, and the English screenshots show 0.15.
+
 ## [0.15.0] - 2026-12-13
 
 ### Added
@@ -302,7 +309,8 @@ First release.
 - Container image for `linux/amd64` and `linux/arm64` on GitHub Container Registry
   (`ghcr.io/jsp-it/jsp-business-suite`) and an installation bundle in every release.
 
-[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.15.1...HEAD
+[0.15.1]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.15.0...v0.15.1
 [0.15.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.12.0...v0.13.0

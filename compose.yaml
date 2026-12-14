@@ -209,7 +209,7 @@ services:
 
   meetings:
     <<: *app
-    image: ghcr.io/jsp-it/meeting-minutes:0.9
+    image: ghcr.io/jsp-it/meeting-minutes:0.10
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: meeting-minutes
@@ -317,7 +317,7 @@ services:
 
   quotes:
     <<: *app
-    image: ghcr.io/jsp-it/quotation-calculator:0.10
+    image: ghcr.io/jsp-it/quotation-calculator:0.11
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: quotation-calculator
