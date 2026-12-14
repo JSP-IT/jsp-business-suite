@@ -143,9 +143,11 @@ func (s *Server) demoPost(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	slices.SortFunc(failed, func(a, b string) int { return s.moduleIndex(a) - s.moduleIndex(b) })
-	// Every person's numbers and day may have changed.
+	// Every person's numbers, day, notifications and calendar may have changed.
 	s.cache.Forget("")
 	s.feedCache.forget("")
+	s.noticeCache.forget("")
+	s.calendars.forgetAll()
 	q := url.Values{"done": {done}}
 	if len(failed) > 0 {
 		q.Set("failed", strings.Join(failed, ","))

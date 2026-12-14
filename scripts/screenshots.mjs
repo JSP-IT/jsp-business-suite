@@ -9,10 +9,8 @@
 // BROWSER_CHANNEL=chrome for Google Chrome); --modules looks for playwright-core in other folders too.
 //
 // Use a test installation with every app running: the script changes it. For each language it adds the example
-// data again (written in that language), so the apps show the same example records in English and in Finnish, and
-// then waits until the dashboard has forgotten the apps' notifications it fetched before (SUMMARY_CACHE_SECONDS,
-// 30 by default), so that the bell and the notification panel show the texts of that language's example data.
-// Every picture of a language is taken after that. For the pictures it switches the organisation's app set (All apps, Retail and shops on the layout editor) and
+// data again (written in that language), so the apps show the same example records in English and in Finnish.
+// For the pictures it switches the organisation's app set (All apps, Retail and shops on the layout editor) and
 // puts it back at the end, shows a warning message to everyone for a moment and deletes it, and creates a
 // calendar subscription if the administrator has none, stopping it again at the end. The calendar address is
 // replaced by a made-up one in the picture. The download pages are taken as from a Windows computer. In the apps it
@@ -49,8 +47,6 @@ const email = process.env.SUITE_ADMIN_EMAIL;
 const password = process.env.SUITE_ADMIN_PASSWORD;
 if (!email || !password) throw new Error('Set SUITE_ADMIN_EMAIL and SUITE_ADMIN_PASSWORD, for example from .env');
 const root = fileURLToPath(new URL('../docs/screenshots/', import.meta.url));
-// How long the dashboard keeps the apps' answers, as in its own settings.
-const cacheSeconds = Number(process.env.SUMMARY_CACHE_SECONDS ?? 30);
 
 // The browser's language and the search on the quotation in each language, and the message shown in the banners.
 // Both searches find the same three rows of the office cleaning price list (the results are sorted by the translated
@@ -204,10 +200,6 @@ async function run(lang) {
 
   // The example data in this language, then the page with its numbers.
   await Promise.all([page.waitForLoadState('load'), page.click('form[action="/demo"] button[value=add]')]);
-  // The notifications the dashboard fetched before (at the sign-in, from the earlier example data) are kept for a
-  // while: wait until they are gone, so that no picture of this language shows the other language's texts.
-  console.log(`[${lang}] example data added, waiting ${cacheSeconds + 2} s for the notifications`);
-  await page.waitForTimeout((cacheSeconds + 2) * 1000);
   await go(page, '/demo');
   if (wanted('example-data.png')) await shot(page, out, 'example-data.png', 1216, true);
 
