@@ -6,6 +6,10 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Fixed
+
+- Adding or removing the example data now also clears the kept notifications and subscribed calendars, so the bell panel no longer shows the old data's notifications (for example in the other language) for up to `SUMMARY_CACHE_SECONDS` afterwards, and a calendar subscription gets the new example data at its next refresh.
+
 ## [0.15.1] - 2026-12-14
 
 ### Changed

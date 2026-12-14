@@ -7,8 +7,10 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/JSP-IT/jsp-business-suite/internal/demo"
+	"github.com/JSP-IT/jsp-business-suite/internal/notify"
 )
 
 func TestDemoPage(t *testing.T) {
@@ -98,6 +100,49 @@ func TestDemoPage(t *testing.T) {
 	e.demos.errs["http://contracts:8080"] = demo.ErrForbidden
 	if _, page = b.get("/demo"); !strings.Contains(page, "Et ole tämän sovelluksen ylläpitäjä.") {
 		t.Error("forbidden app not shown")
+	}
+}
+
+// Adding or removing the example data drops the kept notifications and calendars, not only the numbers and the day.
+func TestDemoForgetsNoticesAndCalendars(t *testing.T) {
+	e := newTestEnv(t)
+	e.demos.byURL["http://contracts:8080"] = &demo.Status{}
+	n := e.notices()
+	e.srv.noticeCache = &ttlCache[noticeSet]{ttl: time.Minute}
+	now := time.Now()
+	n.byURL["http://contracts:8080"] = contractNotices(now)
+	e.oidc.tokens.Roles["suite-portal"] = []string{"admin"}
+	e.chooseAppSet("all")
+	b := e.browser()
+	b.signIn("/")
+	if unread, _ := b.unread(); unread != 3 {
+		t.Fatalf("unread before: %d", unread)
+	}
+	e.srv.calendars.put("sub-1", []byte("hash"), []byte("old calendar"), now, time.Hour)
+
+	// The example data changes: the app now has one notification.
+	n.byURL["http://contracts:8080"] = &notify.Answer{Contract: 1, App: "contract-reminder",
+		Items: []notify.Item{{ID: "reminder:9", Kind: "deadline_reminder", Severity: notify.Info, Title: "Uusi", Time: now}}}
+	for _, action := range []string{"add", "remove"} {
+		_, page := b.get("/demo")
+		if resp, _ := b.post("/demo", url.Values{"csrf": {csrfOf(t, page)}, "action": {action}}); resp.StatusCode != http.StatusSeeOther {
+			t.Fatalf("%s: %d", action, resp.StatusCode)
+		}
+		n.asked()
+		if unread, _ := b.unread(); unread != 1 {
+			t.Errorf("after %s, unread %d: the old notifications were kept", action, unread)
+		}
+		if asked := n.asked(); !slices.Contains(asked, "http://contracts:8080") {
+			t.Errorf("after %s, the app was not asked: %v", action, asked)
+		}
+		if _, ok := e.srv.calendars.get("sub-1", []byte("hash"), now); ok {
+			t.Errorf("after %s, the built calendar was kept", action)
+		}
+		// Kept again for the next round.
+		n.byURL["http://contracts:8080"] = contractNotices(now)
+		b.unread()
+		n.byURL["http://contracts:8080"].Items = n.byURL["http://contracts:8080"].Items[:1]
+		e.srv.calendars.put("sub-1", []byte("hash"), []byte("old calendar"), now, time.Hour)
 	}
 }
 
