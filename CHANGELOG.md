@@ -6,9 +6,16 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.15.2] - 2026-12-14
+
 ### Fixed
 
 - Adding or removing the example data now also clears the kept notifications and subscribed calendars, so the bell panel no longer shows the old data's notifications (for example in the other language) for up to `SUMMARY_CACHE_SECONDS` afterwards, and a calendar subscription gets the new example data at its next refresh.
+- The README's dashboard and notification screenshots are retaken: the dashboard shows the whole Today section, and the English and Finnish notification screenshots each show only their own language.
+
+### Changed
+
+- The app fixes released today come with the images the suite already uses: Meeting Minutes 0.10.1 (the English sample data is English throughout), Handover Log 0.4.2 (the example handovers vary, so nobody has the same follow-up open twice, and the Finnish day shift is "Päivävuoro") and Cashflow Planner 0.5.1 (the Finnish example data shows the categories in Finnish on the dashboard).
 
 ## [0.15.1] - 2026-12-14
 
@@ -313,7 +320,8 @@ First release.
 - Container image for `linux/amd64` and `linux/arm64` on GitHub Container Registry
   (`ghcr.io/jsp-it/jsp-business-suite`) and an installation bundle in every release.
 
-[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.15.1...HEAD
+[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.15.2...HEAD
+[0.15.2]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.15.1...v0.15.2
 [0.15.1]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.15.0...v0.15.1
 [0.15.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.13.0...v0.14.0
