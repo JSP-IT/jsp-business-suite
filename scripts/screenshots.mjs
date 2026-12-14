@@ -9,8 +9,10 @@
 // BROWSER_CHANNEL=chrome for Google Chrome); --modules looks for playwright-core in other folders too.
 //
 // Use a test installation with every app running: the script changes it. For each language it adds the example
-// data again (written in that language), so the apps show the same example records in English and in Finnish.
-// For the pictures it switches the organisation's app set (All apps, Retail and shops on the layout editor) and
+// data again (written in that language), so the apps show the same example records in English and in Finnish, and
+// then waits until the dashboard has forgotten the apps' notifications it fetched before (SUMMARY_CACHE_SECONDS,
+// 30 by default), so that the bell and the notification panel show the texts of that language's example data.
+// Every picture of a language is taken after that. For the pictures it switches the organisation's app set (All apps, Retail and shops on the layout editor) and
 // puts it back at the end, shows a warning message to everyone for a moment and deletes it, and creates a
 // calendar subscription if the administrator has none, stopping it again at the end. The calendar address is
 // replaced by a made-up one in the picture. The download pages are taken as from a Windows computer. In the apps it
@@ -47,6 +49,8 @@ const email = process.env.SUITE_ADMIN_EMAIL;
 const password = process.env.SUITE_ADMIN_PASSWORD;
 if (!email || !password) throw new Error('Set SUITE_ADMIN_EMAIL and SUITE_ADMIN_PASSWORD, for example from .env');
 const root = fileURLToPath(new URL('../docs/screenshots/', import.meta.url));
+// How long the dashboard keeps the apps' answers, as in its own settings.
+const cacheSeconds = Number(process.env.SUMMARY_CACHE_SECONDS ?? 30);
 
 // The browser's language and the search on the quotation in each language, and the message shown in the banners.
 // Both searches find the same three rows of the office cleaning price list (the results are sorted by the translated
@@ -88,6 +92,14 @@ async function shot(page, out, name, height, fullPage = false) {
   await page.waitForTimeout(400);
   await page.screenshot({ path: join(out, name), fullPage });
   console.log('saved', join(out, name));
+}
+
+// A screenshot of the page from the top down to the given bottom edge, so that it ends at a natural boundary.
+async function shotTo(page, out, name, bottom) {
+  await page.waitForTimeout(400);
+  const height = Math.ceil(bottom);
+  await page.screenshot({ path: join(out, name), fullPage: true, clip: { x: 0, y: 0, width: 1280, height } });
+  console.log('saved', join(out, name), `(1280x${height})`);
 }
 
 async function signIn(page) {
@@ -192,13 +204,21 @@ async function run(lang) {
 
   // The example data in this language, then the page with its numbers.
   await Promise.all([page.waitForLoadState('load'), page.click('form[action="/demo"] button[value=add]')]);
+  // The notifications the dashboard fetched before (at the sign-in, from the earlier example data) are kept for a
+  // while: wait until they are gone, so that no picture of this language shows the other language's texts.
+  console.log(`[${lang}] example data added, waiting ${cacheSeconds + 2} s for the notifications`);
+  await page.waitForTimeout((cacheSeconds + 2) * 1000);
   await go(page, '/demo');
   if (wanted('example-data.png')) await shot(page, out, 'example-data.png', 1216, true);
 
   await setAppSet(page, 'all');
   if (wanted('dashboard.png')) {
+    // The whole Today section, down to the middle of the space below it.
     await go(page, '/');
-    await shot(page, out, 'dashboard.png', 1240);
+    await page.setViewportSize({ width: 1280, height: 1240 });
+    await settle(page);
+    const bottom = await page.locator('section.today').evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY);
+    await shotTo(page, out, 'dashboard.png', bottom + 20);
   }
   if (wanted('dashboard-apps.png')) {
     await go(page, '/');
@@ -208,8 +228,17 @@ async function run(lang) {
     console.log('saved', join(out, 'dashboard-apps.png'));
   }
   if (wanted('bell-panel.png')) {
+    // The notifications that fit in 1824 pixels, ending in the space below the last whole one.
     await go(page, '/notifications');
-    await shot(page, out, 'bell-panel.png', 1824);
+    await page.setViewportSize({ width: 1280, height: 1824 });
+    await settle(page);
+    const boxes = await page.locator('li.notice-item').evaluateAll((els) => els.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { top: r.top + window.scrollY, bottom: r.bottom + window.scrollY };
+    }));
+    const ends = boxes.map((b, i) => (i + 1 < boxes.length ? (b.bottom + boxes[i + 1].top) / 2 : b.bottom + 24));
+    const end = Math.max(...ends.filter((e) => e <= 1824));
+    await shotTo(page, out, 'bell-panel.png', Number.isFinite(end) ? end : 1824);
   }
   if (wanted('calendar-subscription.png')) {
     await go(page, '/calendar');

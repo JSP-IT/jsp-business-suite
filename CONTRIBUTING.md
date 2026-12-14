@@ -51,8 +51,10 @@ node scripts/screenshots.mjs http://localhost:8480
 ```
 
 `--lang fi` takes only one language and `--only dashboard.png,bell-panel.png` only some pictures. The script adds the
-example data again in each language and changes the installation for a moment (the app set, a message to everyone, a
-calendar subscription); its header comment tells what it puts back. Keep only the pictures that really changed.
+example data again in each language, waits until the dashboard has fetched the notifications again
+(`SUMMARY_CACHE_SECONDS`, 30 by default) and then takes every picture of that language. It changes the installation
+for a moment (the app set, a message to everyone, a calendar subscription); its header comment tells what it puts
+back. Keep only the pictures that really changed.
 
 ## Guidelines
 
