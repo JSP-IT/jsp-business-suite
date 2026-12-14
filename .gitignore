@@ -3,3 +3,4 @@
 /suite-portal.exe
 /dist/
 __pycache__/
+/node_modules/
