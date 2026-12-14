@@ -38,6 +38,22 @@ go run ./scripts/checklicenses      # after dependency changes: go run ./scripts
 python3 scripts/e2e_signin.py --app documents -- http://localhost:8480 admin@example.com '<password>' '<new password>'
 ```
 
+## Screenshots
+
+The README pictures are in `docs/screenshots/`, and their Finnish versions with the same file names in
+`docs/screenshots/fi/`. After changes to the dashboard, take them again from a test installation with every app
+running (`docker compose up -d --wait`), signed in once as the administrator. One run takes both languages:
+
+```bash
+npm install --no-save playwright-core
+set -a; . ./.env; set +a
+node scripts/screenshots.mjs http://localhost:8480
+```
+
+`--lang fi` takes only one language and `--only dashboard.png,bell-panel.png` only some pictures. The script adds the
+example data again in each language and changes the installation for a moment (the app set, a message to everyone, a
+calendar subscription); its header comment tells what it puts back. Keep only the pictures that really changed.
+
 ## Guidelines
 
 - **The integration contract** ([docs/integration.md](docs/integration.md)) is shared with every app. Changes to it
