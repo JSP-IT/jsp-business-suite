@@ -302,8 +302,9 @@ internet for that. Add `--language en` for English as the default language.
 
 - **Keycloak** sends password reset and verification emails. Set the server under **Realm settings → Email** in
   the Keycloak console, then turn on **Forgot password** under **Realm settings → Login**.
-- **The apps** send their own reminders (contracts, documents, checklists, onboarding, equipment loans, handovers).
-  Cashflow Planner sends no email. Add each app's email settings (such as `SMTP_*`) to its service in
+- **The apps** send their own email: reminders of contracts, documents, equipment loans and handovers, and Office
+  Booking's booking confirmations. Business Checklists, Meeting Minutes, Employee Onboarding, Quotation Calculator
+  and the browser apps send no email. Add each app's email settings (such as `SMTP_*`) to its service in
   `compose.yaml`; see each app's README.
 
 ### Settings in `.env`
@@ -581,7 +582,10 @@ endpoints for moving installations and a published container image. Then it gets
 `keycloak/upgrade.sh`, a service in `compose.yaml`, a block in `Caddyfile` and an entry in
 [`internal/modules`](internal/modules/modules.go). In the same change the
 [industry app sets](#the-apps-for-your-field) are rebuilt: the new app goes into the sets of the fields it fits,
-in [`internal/modules/sets.go`](internal/modules/sets.go), or into a new set for a new field.
+in [`internal/modules/sets.go`](internal/modules/sets.go), or into a new set for a new field. The app also follows
+the [operating modes](docs/integration.md#operating-modes): a browser app starts in local mode and proves that
+nothing leaves the browser, an app with a server can be isolated with `ISOLATED_MODE=true`, and its README says
+whether a command-line tool is worth it.
 
 ## Development
 

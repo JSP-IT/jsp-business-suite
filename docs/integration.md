@@ -45,6 +45,7 @@ The names are the same in every app, whatever its framework.
 | `OIDC_PROVIDER_NAME` | Optional name on the sign-in button, e.g. `JSP-IT Business Suite`. Default: a translated "single sign-on". |
 | `AUTH_LOCAL_LOGIN` | `true` (default) or `false`. With `false`, and single sign-on on, the app has no password sign-in, no first-run setup page and no password management: people are managed in Keycloak. An app that has no password sign-in at all ignores it. |
 | `SUITE_URL` | Optional URL of the suite dashboard. When set, the app shows a link back to it, and with single sign-on its [suite bar](#suite-bar) (the bell and the administrators' messages). |
+| `ISOLATED_MODE` | `true` or `false` (default). With `true` the app makes no outbound connections at all and ignores the settings above that would make one; see [isolated mode](#isolated-mode). |
 
 Each app also has a setting for its own public base URL (its existing one, such as `APP_URL` or `BASE_URL`). The
 redirect URIs are built from it:
@@ -1764,6 +1765,189 @@ change; it is always in `all`.
   its endpoints, the dashboard's summary endpoint for it and direct links to it keep working, and example data and
   the export and import cover it like any app. A change of the set keeps every person's `shown` and `hidden`.
 
+## Operating modes
+
+An app works in the mode that fits where it runs. There are three:
+
+- **Local:** a browser app keeps everything in the person's own browser. There is no server and no account, and
+  nothing leaves the browser.
+- **Isolated:** an app with a server makes no outbound connections at all, for an installation without internet or
+  one that is kept apart from every other system. One setting, `ISOLATED_MODE=true`, turns it on, and the app then
+  works fully on its own with its own accounts.
+- **Headless:** an app's calculation or conversion runs as a command-line tool without the user interface, where
+  that saves the user a real step.
+
+Local and isolated mode are guarantees, so each is backed by a test, not only by settings that happen to be empty.
+Both are about connections; what people may see and do inside the app is decided by its roles as always.
+
+### Local mode
+
+Local mode is for the browser apps: Business Calendar, Price List Builder and Cashflow Planner.
+
+- **Local is the default.** A plain static web server, or the app's own container without `OIDC_ISSUER`, gives
+  local mode. Server mode is turned on only by configuration.
+- **Only the app's own origin.** In local mode the page loads its own files and asks `api/config` for its mode
+  (the build has a file of its own there), and nothing else. It sends no data anywhere: what the person enters stays
+  in the browser's storage and leaves it only as a file that the person saves.
+- **The Content Security Policy** limits `connect-src` to `'self'`, and the other fetch directives (`default-src`,
+  `script-src`, `style-src`, `font-src`, `img-src`, `worker-src`, `manifest-src`) to `'self'`, plus `data:` and
+  `blob:` for images where the app needs them. Every way the app is served sends the same policy: the container's
+  web server configuration (`nginx.conf`), the app's own server, and a `<meta http-equiv="Content-Security-Policy">`
+  element in `index.html`, so that the policy holds also on a static host that sends no headers. A meta element
+  cannot carry `frame-ancestors`; the headers keep it.
+- **Nothing from other sites:** no web fonts, CDNs, analytics, map tiles or update checks. A link to another site
+  is opened only when the person follows it.
+
+The tests:
+
+- The policies in `nginx.conf`, in the server and in `index.html` are checked to be the same (apart from
+  `frame-ancestors`), and `connect-src` is exactly `'self'`.
+- A real-browser test (Playwright) serves the production build from a plain static web server and goes through the
+  main work: the example data, adding and changing things, importing a file, exporting a PDF or CSV and a backup,
+  the settings and both languages. It records every request of the page and fails on a request to another origin,
+  on any method other than `GET`, and on any request to `/api/` other than the mode check. Requests to other origins
+  are also blocked in the test, and the app must work the same.
+
+### Isolated mode
+
+Isolated mode is for every app with a server: Business Checklists, Meeting Minutes, Office Booking, Contract
+Reminder, Document Expiry Tracker, Employee Onboarding, Quotation Calculator, Equipment Checkout and Handover Log.
+The servers of Business Calendar, Price List Builder and Cashflow Planner follow the same rules, with the exception
+below.
+
+**The setting.** `ISOLATED_MODE` is `true` or `false` (the default). Like the other [settings](#settings) of this
+contract, the name is the same in every app, whatever its framework:
+
+| Stack | Apps | Where the setting is read |
+| --- | --- | --- |
+| Node.js | Business Checklists, Meeting Minutes, and the servers of Business Calendar, Price List Builder and Cashflow Planner | `server/src/config.ts`, from the environment, with the same yes/no parsing as `TRUST_PROXY` |
+| ASP.NET Core | Office Booking, Quotation Calculator, Handover Log | the configuration key `ISOLATED_MODE` (an environment variable or `appsettings.json`), read in `Suite/SuiteSettings.cs` beside `OIDC_ISSUER`; not a `Section__Key` name, so that it is the same as in the other apps |
+| Laravel | Contract Reminder, Employee Onboarding | `env('ISOLATED_MODE', false)` once in a configuration file (beside `config/oidc.php`), and `config()` everywhere else, so that it works with a cached configuration |
+| Go | Document Expiry Tracker, Equipment Checkout | the configuration loader in `cmd/<app>/main.go`, beside `OIDC_ISSUER` |
+| Desktop and Android | Expense Calculator, CSV Excel Toolbox, Stock Counter | no setting: these apps make no connections, or only the one that the person sets up in the app (Stock Counter's connection to Equipment Checkout) |
+
+A value that is not a yes or no stops the app at start with an error, so that a typing error never leaves an
+installation connecting out.
+
+**What is off.** With `ISOLATED_MODE=true` the app opens no outbound connection of any kind:
+
+- **single sign-on:** no discovery, key set, token, refresh, user info or sign-out request to the provider. People
+  sign in with the app's own accounts, as when `OIDC_ISSUER` is empty;
+- **the suite:** no calls to the dashboard (the [suite bar](#suite-bar)) and no [calls to other
+  apps](#calls-between-apps) (`SUITE_AGENDA_URLS`, `SUITE_CATALOG_URL`, `SUITE_CONTRACT_URL`, `SUITE_DIRECTORY_URL`,
+  `SUITE_TASK_URLS`, `SUITE_BOOKING_URL`, `SUITE_EQUIPMENT_URL`, `SUITE_DOCUMENTS_URL`, `SUITE_CASHFLOW_URLS`);
+- **email:** no connection to a mail server or a mail service. Reminders and notices are still shown in the app;
+- **webhooks** and any other delivery to an address that an administrator has entered;
+- **anything else:** update or release checks, telemetry, logging to another server (such as Laravel's Slack or
+  Papertrail log channels), and pictures, fonts or files fetched from another server, also by a client that the
+  app adds later.
+
+**One switch wins.** `ISOLATED_MODE=true` overrides every setting that would make a connection: the `OIDC_*`
+settings, `SUITE_URL`, `SUITE_INTERNAL_URL`, the `SUITE_*_URL` and `SUITE_*_URLS` settings, the email settings and
+the webhook settings are ignored, and the app logs once at start which settings it ignores, by name and never by
+value. `AUTH_LOCAL_LOGIN=false` is ignored too, as password sign-in is then the only way in. One change isolates an
+installation, and setting it back to `false` brings back every configured connection without other changes.
+
+The exception is the browser apps' server mode, which signs people in only with single sign-on and so cannot work
+without the provider. There `ISOLATED_MODE=true` together with `OIDC_ISSUER` stops the server at start with an error
+that points to local mode; quietly falling back to local mode would hide the organisation's shared data. Without
+`OIDC_ISSUER` the server serves local mode, which is isolated already.
+
+**What still works.**
+
+- Everything the app does on its own, for the people with the app's own accounts. A person who has so far signed
+  in only with single sign-on has no password in the app; an administrator gives one as to a new local user. When
+  no administrator can sign in with a password, the app's own way to create the first administrator (its setup
+  page, or settings such as `ADMIN_EMAIL` and `ADMIN_PASSWORD`) works for one.
+- The app's own database, also a PostgreSQL or other database server set up for the app, the app's requests to
+  itself (such as the container health check on `127.0.0.1`), and the requests that come to the app through its
+  reverse proxy. They are not outbound connections of the app.
+- Inbound requests that do not depend on the provider, such as an integration API with the app's own API keys.
+- Records that link to another app (a task, a booking, a contract draft, a reported problem) stay with their links;
+  their status is not refreshed while the mode is on.
+
+**The suite endpoints.** The endpoints of this contract are inbound, but they accept only the provider's access
+tokens, and checking a token needs the provider's keys: an outbound request. An isolated app therefore answers them
+as an app without single sign-on does (`404`), and the dashboard and the other apps show it as not reachable. The
+rule is strict and simple: an isolated app neither calls the suite nor is called through it, and its data stays in
+it.
+
+**Nothing waits for later.** An email or a webhook delivery that would be made while the mode is on is not queued,
+so turning the mode off does not send a backlog of old reminders. Deliveries that were already waiting in an outbox
+before the mode was turned on stay there and continue after it is turned off.
+
+**One gate in the code.** Every outbound connection of the app goes through one place that knows the mode, so that
+a client added later cannot forget it:
+
+| Stack | The gate |
+| --- | --- |
+| Node.js | One `fetch` function that is given to `openid-client` (its `customFetch`) and to the suite calls, and that throws in isolated mode. No other code calls the global `fetch`. |
+| ASP.NET Core | `ConfigureHttpClientDefaults` adds a handler that refuses every request of every `IHttpClientFactory` client. The OpenID Connect handler is not registered, and the `IEmailTransport` is one that refuses. |
+| Laravel | A global request middleware of the `Http` client that refuses every request, a mailer that refuses (not `log`, which would write the messages into the log), and log channels only to files or `stderr`. |
+| Go | One `http.RoundTripper` for every outbound `http.Client` and one mail sender, both returning an error in isolated mode. |
+
+**In the user interface.**
+
+- The administration or settings page shows a clear notice, such as *Isolated mode: this app makes no outbound
+  connections. Single sign-on, the suite features and email are off.*, naming only what the app has. Administrators
+  also see a small *Isolated* badge on every page, for example next to the app's name. Both are text, not only a
+  colour or an icon, in Finnish and English, readable in the light and the dark theme and by a screen reader.
+- Features that would connect out are hidden, or shown turned off with the reason where an administrator would look
+  for them (an email test button, the webhook page). The sign-in page has no single sign-on button.
+
+The tests:
+
+- With `ISOLATED_MODE=true` and every outbound setting also given (provider, dashboard, other apps, email,
+  webhooks): the app starts, a person signs in with a password, and the features that connect out are hidden.
+- The gate refuses a request without opening a connection (a local test server receives nothing), and no OpenID
+  Connect client, mail transport or webhook sender that could connect is created or called, also by scheduled work
+  (reminders, webhook deliveries, refreshing the status of linked records).
+- The suite endpoints answer `404`, and an inbound API of the app's own keeps working.
+- The notice and the badge are shown in both languages, and the ignored settings are logged by name.
+- An invalid value stops the start, and with `false` or without the setting the app behaves as before.
+
+### The dashboard and Keycloak
+
+The dashboard and Keycloak are the suite itself, so they have no isolated mode: the dashboard shows nothing without
+Keycloak and the apps. A suite in a closed network without internet is a different thing from isolated apps: the
+apps still sign in through the suite's Keycloak and call each other inside that network. For such an installation:
+
+- `SUITE_RELEASE_CHECK=false` stops the dashboard's only request outside the suite (GitHub's API for the
+  [download page](../README.md#desktop-and-mobile-apps)).
+- With `https` addresses Caddy gets its certificates from Let's Encrypt, which needs the internet; a closed network
+  gives the proxy certificates of its own.
+- The apps' email, and Keycloak's, goes to a mail server inside the network, or is left unset.
+
+Use `ISOLATED_MODE` for an app that must not talk to anything, not even to the rest of the suite.
+
+### Headless
+
+An app offers a command-line tool only where it saves the user a real step, never just to have one. That is where
+the same work is done again and again on new files, for example running a saved preset of CSV Excel Toolbox on next
+month's files, or making Price List Builder's PDF price list from another system's CSV export. The rules:
+
+- **One implementation.** The calculation or conversion lives in a module without the user interface, which the
+  app itself uses. The tool never has rules of its own.
+- **Files in, files out.** The tool reads and writes files only: no network, no account, no server and no
+  telemetry. It reads and writes the app's own formats (presets, backups, CSV, Excel, PDF) with the same checks and
+  limits as the app, and refuses what the app would refuse.
+- **For scripts.** Exit code 0 when it worked, 1 for input that the checks refuse (with the file, line or field on
+  standard error), 2 for wrong usage. Messages in Finnish and English like the app (`--lang`), `--help` with
+  examples.
+- **Part of the app.** It comes in the app's own release, with the same version and licence notices, and the app's
+  README shows how to use it.
+- **Tests** run the tool on the app's sample files and compare the result with what the app makes from the same
+  input, and check the exit codes. The tool's project has no HTTP or mail dependency.
+
+### Checklist for a new app
+
+- A browser app starts in local mode, sends the same Content Security Policy with `connect-src 'self'` in every way
+  it is served (also as a meta element), and has the real-browser test of [local mode](#local-mode).
+- An app with a server reads `ISOLATED_MODE`, sends every outbound connection through one gate, shows the notice and
+  the badge, and has the tests of [isolated mode](#isolated-mode).
+- A desktop or mobile app makes no connections until the person sets one up, and says so in its README.
+- The README says whether a [headless](#headless) tool is worth it for the app, and why.
+
 ## Container image
 
 Each release publishes a multi-arch (`linux/amd64`, `linux/arm64`) image to GitHub Container Registry:
@@ -1810,7 +1994,9 @@ Each app tests at least:
 - that `AUTH_LOCAL_LOGIN=false` turns off password sign-in and the setup page,
 - going straight to single sign-on: the redirect keeps the wanted page in `next`, and the sign-in page is shown
   with a message, after sign-out (with the notice) and with the loop-guard cookie,
-- that the app behaves as before when `OIDC_ISSUER` is empty.
+- that the app behaves as before when `OIDC_ISSUER` is empty,
+- local mode, if the app is a browser app: the policy check and the real-browser test of [local mode](#local-mode),
+- isolated mode, if the app has a server: the tests of [isolated mode](#isolated-mode).
 
 The suite's own check, `scripts/e2e_signin.py`, signs in to every app from the dashboard's link and by opening a
 deep page of the app directly, and checks that every app answers the Today feed. It skips the administrator's first-run step if it is shown, and
