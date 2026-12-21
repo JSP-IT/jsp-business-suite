@@ -67,6 +67,9 @@ calendar subscription); its header comment tells what it puts back. Keep only th
   `internal/modules/sets_test.go` (`TestEveryAppIsInAnIndustrySet` fails until the app is in a set), and the sets
   tables in the README and in [docs/integration.md](docs/integration.md#industry-app-sets). The set of all apps
   includes every app by itself.
+- **Operating modes:** an app that joins the suite follows the [operating
+  modes](docs/integration.md#operating-modes): local mode for a browser app, `ISOLATED_MODE` for an app with a
+  server, and a command-line tool only where it saves the user a real step.
 - **Texts:** add every new text to both languages in `internal/i18n`. Tests check that the keys match.
 - **No inline styles or scripts:** the Content Security Policy blocks them. Use classes in
   `internal/web/static/app.css` and `app.js`. The dashboard must keep working without JavaScript.

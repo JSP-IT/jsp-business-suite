@@ -6,6 +6,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+
+- The integration contract describes the apps' operating modes: local mode for the browser apps (a Content Security Policy with `connect-src 'self'` and a test that nothing leaves the browser), isolated mode for the apps with a server (`ISOLATED_MODE=true` turns off every outbound connection: single sign-on, the suite calls, email and webhooks, with a notice in the app), and when an app's calculation or conversion is worth a command-line tool. New apps follow them too.
+
+### Fixed
+
+- The README's email section now names the apps that send email: Business Checklists and Employee Onboarding send none, and Office Booking sends booking confirmations.
+
 ## [0.15.2] - 2026-12-14
 
 ### Fixed
