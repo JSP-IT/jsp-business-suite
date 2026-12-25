@@ -523,7 +523,7 @@ func TestSignInFailures(t *testing.T) {
 	}
 
 	// Open redirect attempts end at the dashboard.
-	for _, next := range []string{"//evil.example", "https://evil.example", "/\\evil", "x"} {
+	for _, next := range []string{"//evil.example", "https://evil.example", "/\\evil", "/\t/evil.example", "x"} {
 		b := e.browser()
 		if resp := b.signIn(next); resp.Header.Get("Location") != "/" {
 			t.Errorf("next %q redirects to %q", next, resp.Header.Get("Location"))
@@ -549,6 +549,9 @@ func TestLanguageSwitch(t *testing.T) {
 	}
 	if resp, _ := b.get("/language?lang=sv&next=https://evil.example"); resp.Header.Get("Location") != "/" {
 		t.Errorf("bad switch: %q", resp.Header.Get("Location"))
+	}
+	if resp, _ := b.get("/language?lang=en&next=/%09/evil.example"); resp.Header.Get("Location") != "/" {
+		t.Errorf("address with a tab: %q", resp.Header.Get("Location"))
 	}
 }
 
