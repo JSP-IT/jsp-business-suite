@@ -39,6 +39,8 @@ services:
       EQUIPMENT_URL: ${EQUIPMENT_URL}
       HANDOVERS_URL: ${HANDOVERS_URL}
       CASHFLOW_URL: ${CASHFLOW_URL}
+      STAFF_URL: ${STAFF_URL}
+      TIMESHEET_URL: ${TIMESHEET_URL}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - proxy-data:/data
@@ -62,6 +64,8 @@ services:
           - equipment.${SUITE_DOMAIN}
           - handovers.${SUITE_DOMAIN}
           - cashflow.${SUITE_DOMAIN}
+          - staff.${SUITE_DOMAIN}
+          - timesheet.${SUITE_DOMAIN}
 
   keycloak-db:
     image: postgres:18.7-alpine
@@ -124,6 +128,10 @@ services:
       HANDOVERS_CLIENT_SECRET: ${HANDOVERS_CLIENT_SECRET}
       CASHFLOW_URL: ${CASHFLOW_URL}
       CASHFLOW_CLIENT_SECRET: ${CASHFLOW_CLIENT_SECRET}
+      STAFF_URL: ${STAFF_URL}
+      STAFF_CLIENT_SECRET: ${STAFF_CLIENT_SECRET}
+      TIMESHEET_URL: ${TIMESHEET_URL}
+      TIMESHEET_CLIENT_SECRET: ${TIMESHEET_CLIENT_SECRET}
     volumes:
       - ./keycloak:/opt/keycloak/data/import:ro
     networks: [suite]
@@ -175,6 +183,10 @@ services:
       HANDOVERS_INTERNAL_URL: http://handovers:8080
       CASHFLOW_URL: ${CASHFLOW_URL}
       CASHFLOW_INTERNAL_URL: http://cashflow:8080
+      STAFF_URL: ${STAFF_URL}
+      STAFF_INTERNAL_URL: http://staff:3000
+      TIMESHEET_URL: ${TIMESHEET_URL}
+      TIMESHEET_INTERNAL_URL: http://timesheet:8080
     volumes:
       - portal-data:/data
 
@@ -220,7 +232,7 @@ services:
       # Meeting rooms for meetings ("Book a room").
       SUITE_BOOKING_URL: http://booking:8080
       # Apps whose upcoming items can become agenda topics ("Add from other apps").
-      SUITE_AGENDA_URLS: http://checklists:3000,http://booking:8080,http://contracts:8080,http://documents:8080,http://onboarding:8080,http://quotes:8080,http://pricelists:8080,http://equipment:8080,http://handovers:8080,http://cashflow:8080,http://calendar:8080
+      SUITE_AGENDA_URLS: http://checklists:3000,http://booking:8080,http://contracts:8080,http://documents:8080,http://onboarding:8080,http://quotes:8080,http://pricelists:8080,http://equipment:8080,http://handovers:8080,http://cashflow:8080,http://staff:3000,http://calendar:8080
       COOKIE_SECURE: ${SUITE_HTTPS:-false}
       TRUST_PROXY: "true"
       TZ: ${SUITE_TIME_ZONE:-Europe/Helsinki}
@@ -343,7 +355,7 @@ services:
       OIDC_CLIENT_SECRET: ${CALENDAR_CLIENT_SECRET}
       PUBLIC_URL: ${CALENDAR_URL}
       # Apps whose deadlines the calendar shows as a layer.
-      SUITE_AGENDA_URLS: http://checklists:3000,http://meetings:3000,http://booking:8080,http://contracts:8080,http://documents:8080,http://onboarding:8080,http://quotes:8080,http://pricelists:8080,http://equipment:8080,http://handovers:8080,http://cashflow:8080
+      SUITE_AGENDA_URLS: http://checklists:3000,http://meetings:3000,http://booking:8080,http://contracts:8080,http://documents:8080,http://onboarding:8080,http://quotes:8080,http://pricelists:8080,http://equipment:8080,http://handovers:8080,http://cashflow:8080,http://staff:3000
       # Apps that take activities as tasks ("Send as a task") and report their status.
       SUITE_TASK_URLS: http://checklists:3000,http://onboarding:8080
       COOKIE_SECURE: ${SUITE_HTTPS:-false}
@@ -417,6 +429,57 @@ services:
     volumes:
       - cashflow-data:/data
 
+  staff-db:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: staffmanager
+      POSTGRES_USER: staffmanager
+      POSTGRES_PASSWORD: ${STAFF_DB_PASSWORD}
+    volumes:
+      - staff-db:/var/lib/postgresql
+    networks: [suite]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "staffmanager", "-d", "staffmanager"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  staff:
+    <<: *app
+    image: ghcr.io/jsp-it/staff-manager:0.1
+    environment:
+      <<: *oidc
+      OIDC_CLIENT_ID: staff-manager
+      OIDC_CLIENT_SECRET: ${STAFF_CLIENT_SECRET}
+      PUBLIC_URL: ${STAFF_URL}
+      DATABASE_URL: postgres://staffmanager:${STAFF_DB_PASSWORD}@staff-db:5432/staffmanager
+      COOKIE_SECURE: ${SUITE_HTTPS:-false}
+      TRUST_PROXY: "true"
+      TIME_ZONE: ${SUITE_TIME_ZONE:-Europe/Helsinki}
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      staff-db:
+        condition: service_healthy
+
+  timesheet:
+    <<: *app
+    image: ghcr.io/jsp-it/timesheet:0.1
+    environment:
+      <<: *oidc
+      OIDC_CLIENT_ID: timesheet
+      OIDC_CLIENT_SECRET: ${TIMESHEET_CLIENT_SECRET}
+      PUBLIC_URL: ${TIMESHEET_URL}
+      App__DefaultLanguage: ${SUITE_LANGUAGE}
+      Security__SecureCookies: ${SUITE_HTTPS:-false}
+      # Only the proxy and the dashboard reach the app inside the suite network.
+      Security__TrustedNetworks: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      # Customers for projects, from Quotation Calculator.
+      SUITE_DIRECTORY_URL: http://quotes:8080
+    volumes:
+      - timesheet-data:/data
+
 networks:
   suite:
 
@@ -437,3 +500,5 @@ volumes:
   equipment-data:
   handovers-data:
   cashflow-data:
+  staff-db:
+  timesheet-data:

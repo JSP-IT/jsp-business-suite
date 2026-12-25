@@ -804,7 +804,7 @@ func TestCountsText(t *testing.T) {
 		t.Errorf("blocking: %q", d)
 	}
 
-	// Every key of the twelve server apps has a name in both languages.
+	// Every key of the fourteen server apps has a name in both languages.
 	keys := map[string][]string{
 		"cashflow-planner":        {"actuals", "categories", "items", "scenarios"},
 		"equipment-checkout":      {"auditEvents", "borrowers", "categories", "equipment", "loans", "reminderDeliveries"},
@@ -818,6 +818,8 @@ func TestCountsText(t *testing.T) {
 		"quotation-calculator":    {"customers", "quotations"},
 		"business-calendar":       {"activities", "categories", "persons", "templates"},
 		"price-list-builder":      {"priceLists", "templates"},
+		"staff-manager":           {"absenceTypes", "absences", "balanceEntries", "employees", "employments", "teams"},
+		"timesheet":               {"customers", "entries", "projects", "teams", "weeks"},
 	}
 	for _, m := range modules.All {
 		if _, ok := keys[m.Repo]; m.IsServer() && !ok {

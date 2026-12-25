@@ -10,6 +10,13 @@ All notable changes to this project are documented in this file. The format is b
 
 - The integration contract describes the apps' operating modes: local mode for the browser apps (a Content Security Policy with `connect-src 'self'` and a test that nothing leaves the browser), isolated mode for the apps with a server (`ISOLATED_MODE=true` turns off every outbound connection: single sign-on, the suite calls, email and webhooks, with a notice in the app), and when an app's calculation or conversion is worth a command-line tool. New apps follow them too.
 
+- **JSP-StaffManager** (`staff.<domain>`, image `ghcr.io/jsp-it/staff-manager:0.1`): people, teams and employments, absences with approvals, and leave balances. Its numbers, Today items, agenda and notifications are on the dashboard and in the calendar subscription, without the types of absences or what people have written about them. The groups get the roles employee (Staff), supervisor (Managers) and admin (Administrators). It keeps its data in its own PostgreSQL database (`staff-db`).
+- **JSP-Timesheet** (`timesheet.<domain>`, image `ghcr.io/jsp-it/timesheet:0.1`): working time by project, weekly approval and reports, with the same roles as JSP-StaffManager. A project's customer is found among the customers of Quotation Calculator.
+
+### Upgrading
+
+- The new apps need `STAFF_URL`, `STAFF_CLIENT_SECRET`, `STAFF_DB_PASSWORD`, `TIMESHEET_URL` and `TIMESHEET_CLIENT_SECRET` in `.env` (`suite-portal env-update`) and clients in Keycloak (`keycloak/upgrade.sh`), as [the README](README.md#backup-restore-and-upgrades) tells.
+
 ### Fixed
 
 - The monograms of Business Calendar and Office Booking are easier to read in the dark theme (WCAG AA).

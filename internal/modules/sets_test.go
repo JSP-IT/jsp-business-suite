@@ -9,12 +9,12 @@ import (
 // The sets as decided: a change to a set is a change here too.
 func TestSetsTable(t *testing.T) {
 	want := map[string][]string{
-		"office":      {"meetings", "booking", "contracts", "documents", "onboarding", "quotes", "pricelists", "calendar", "expenses", "cashflow", "csvtoolbox"},
-		"trades":      {"quotes", "pricelists", "contracts", "checklists", "documents", "equipment", "stock", "calendar", "expenses", "cashflow"},
-		"retail":      {"stock", "pricelists", "checklists", "handovers", "calendar", "contracts", "onboarding", "expenses", "cashflow", "csvtoolbox"},
-		"hospitality": {"handovers", "checklists", "stock", "documents", "onboarding", "calendar", "contracts", "expenses", "cashflow"},
-		"care":        {"handovers", "checklists", "documents", "onboarding", "equipment", "meetings", "calendar", "contracts", "expenses"},
-		"operations":  {"handovers", "checklists", "equipment", "stock", "documents", "onboarding", "meetings", "calendar", "contracts"},
+		"office":      {"meetings", "booking", "contracts", "documents", "onboarding", "staff", "timesheet", "quotes", "pricelists", "calendar", "expenses", "cashflow", "csvtoolbox"},
+		"trades":      {"quotes", "pricelists", "contracts", "checklists", "documents", "staff", "timesheet", "equipment", "stock", "calendar", "expenses", "cashflow"},
+		"retail":      {"stock", "pricelists", "checklists", "handovers", "calendar", "contracts", "onboarding", "staff", "timesheet", "expenses", "cashflow", "csvtoolbox"},
+		"hospitality": {"handovers", "checklists", "stock", "documents", "onboarding", "staff", "timesheet", "calendar", "contracts", "expenses", "cashflow"},
+		"care":        {"handovers", "checklists", "documents", "onboarding", "staff", "timesheet", "equipment", "meetings", "calendar", "contracts", "expenses"},
+		"operations":  {"handovers", "checklists", "equipment", "stock", "documents", "onboarding", "staff", "timesheet", "meetings", "calendar", "contracts"},
 		"events":      {"equipment", "quotes", "pricelists", "calendar", "booking", "checklists", "contracts", "expenses", "cashflow"},
 		AllSet:        nil,
 	}

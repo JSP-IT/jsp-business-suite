@@ -55,7 +55,8 @@ func TestLocalDefaults(t *testing.T) {
 		"OIDC_ISSUER":   "http://auth.localhost:8480/realms/jsp-suite",
 		"CONTRACTS_URL": "http://contracts.localhost:8480", "PRICELISTS_URL": "http://pricelists.localhost:8480",
 		"EQUIPMENT_URL": "http://equipment.localhost:8480", "HANDOVERS_URL": "http://handovers.localhost:8480",
-		"CASHFLOW_URL":      "http://cashflow.localhost:8480",
+		"CASHFLOW_URL": "http://cashflow.localhost:8480", "STAFF_URL": "http://staff.localhost:8480",
+		"TIMESHEET_URL":     "http://timesheet.localhost:8480",
 		"SUITE_ADMIN_EMAIL": "admin@example.com", "SUITE_TIME_ZONE": "Europe/Helsinki",
 	}
 	for k, v := range want {
@@ -66,7 +67,8 @@ func TestLocalDefaults(t *testing.T) {
 	secrets := []string{"SUITE_ADMIN_PASSWORD", "KEYCLOAK_ADMIN_PASSWORD", "KEYCLOAK_DB_PASSWORD", "PORTAL_CLIENT_SECRET",
 		"CHECKLISTS_CLIENT_SECRET", "MEETINGS_CLIENT_SECRET", "BOOKING_CLIENT_SECRET", "CONTRACTS_CLIENT_SECRET",
 		"DOCUMENTS_CLIENT_SECRET", "ONBOARDING_CLIENT_SECRET", "QUOTES_CLIENT_SECRET", "CALENDAR_CLIENT_SECRET",
-		"PRICELISTS_CLIENT_SECRET", "EQUIPMENT_CLIENT_SECRET", "HANDOVERS_CLIENT_SECRET", "CASHFLOW_CLIENT_SECRET"}
+		"PRICELISTS_CLIENT_SECRET", "EQUIPMENT_CLIENT_SECRET", "HANDOVERS_CLIENT_SECRET", "CASHFLOW_CLIENT_SECRET",
+		"STAFF_CLIENT_SECRET", "STAFF_DB_PASSWORD", "TIMESHEET_CLIENT_SECRET"}
 	seen := map[string]bool{}
 	for _, k := range secrets {
 		if len(m[k]) < 40 || seen[m[k]] {
@@ -77,8 +79,8 @@ func TestLocalDefaults(t *testing.T) {
 	if _, ok := m["EXPENSES_URL"]; ok {
 		t.Error("download modules get no URL")
 	}
-	if n := strings.Count(b.String(), "_CLIENT_SECRET="); n != 13 {
-		t.Errorf("%d client secrets, want the dashboard's and 12 server apps'", n)
+	if n := strings.Count(b.String(), "_CLIENT_SECRET="); n != 15 {
+		t.Errorf("%d client secrets, want the dashboard's and 14 server apps'", n)
 	}
 
 	// The portal's own settings load from the generated file.
@@ -87,7 +89,7 @@ func TestLocalDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(c.Modules) != 12 {
+	if len(c.Modules) != 14 {
 		t.Errorf("modules from the generated file: %d", len(c.Modules))
 	}
 }

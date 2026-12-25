@@ -79,3 +79,13 @@
 	import common
 	reverse_proxy cashflow:8080
 }
+
+{$STAFF_URL} {
+	import common
+	reverse_proxy staff:3000
+}
+
+{$TIMESHEET_URL} {
+	import common
+	reverse_proxy timesheet:8080
+}

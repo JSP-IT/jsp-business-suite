@@ -184,10 +184,16 @@ add_client handover-log "Handover Log" "${HANDOVERS_URL:-}" "${HANDOVERS_CLIENT_
 # Since 0.8.0 Cashflow Planner (in the suite since 0.6.0 as a browser app) runs in server mode with sign-in.
 add_client cashflow-planner "Cashflow Planner" "${CASHFLOW_URL:-}" "${CASHFLOW_CLIENT_SECRET:-}" \
   "viewer editor admin" admin editor viewer
+# Apps that joined in 0.16.0.
+add_client staff-manager "JSP-StaffManager" "${STAFF_URL:-}" "${STAFF_CLIENT_SECRET:-}" \
+  "employee supervisor admin" admin supervisor employee
+add_client timesheet "JSP-Timesheet" "${TIMESHEET_URL:-}" "${TIMESHEET_CLIENT_SECRET:-}" \
+  "employee supervisor admin" admin supervisor employee
 
 # Since 0.15.3 the bell inside an app also counts the app's own notifications.
 for cid in business-checklists meeting-minutes office-booking contract-reminder document-expiry-tracker employee-onboarding \
-  quotation-calculator business-calendar price-list-builder equipment-checkout handover-log cashflow-planner; do
+  quotation-calculator business-calendar price-list-builder equipment-checkout handover-log cashflow-planner \
+  staff-manager timesheet; do
   own_audience "$cid"
 done
 
