@@ -192,7 +192,8 @@ add_client timesheet "JSP-Timesheet" "${TIMESHEET_URL:-}" "${TIMESHEET_CLIENT_SE
 
 # Since 0.15.3 the bell inside an app also counts the app's own notifications.
 for cid in business-checklists meeting-minutes office-booking contract-reminder document-expiry-tracker employee-onboarding \
-  quotation-calculator business-calendar price-list-builder equipment-checkout handover-log cashflow-planner; do
+  quotation-calculator business-calendar price-list-builder equipment-checkout handover-log cashflow-planner \
+  staff-manager timesheet; do
   own_audience "$cid"
 done
 

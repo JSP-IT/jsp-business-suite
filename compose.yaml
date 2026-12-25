@@ -232,7 +232,7 @@ services:
       # Meeting rooms for meetings ("Book a room").
       SUITE_BOOKING_URL: http://booking:8080
       # Apps whose upcoming items can become agenda topics ("Add from other apps").
-      SUITE_AGENDA_URLS: http://checklists:3000,http://booking:8080,http://contracts:8080,http://documents:8080,http://onboarding:8080,http://quotes:8080,http://pricelists:8080,http://equipment:8080,http://handovers:8080,http://cashflow:8080,http://staff:3000,http://timesheet:8080,http://calendar:8080
+      SUITE_AGENDA_URLS: http://checklists:3000,http://booking:8080,http://contracts:8080,http://documents:8080,http://onboarding:8080,http://quotes:8080,http://pricelists:8080,http://equipment:8080,http://handovers:8080,http://cashflow:8080,http://staff:3000,http://calendar:8080
       COOKIE_SECURE: ${SUITE_HTTPS:-false}
       TRUST_PROXY: "true"
       TZ: ${SUITE_TIME_ZONE:-Europe/Helsinki}
@@ -355,7 +355,7 @@ services:
       OIDC_CLIENT_SECRET: ${CALENDAR_CLIENT_SECRET}
       PUBLIC_URL: ${CALENDAR_URL}
       # Apps whose deadlines the calendar shows as a layer.
-      SUITE_AGENDA_URLS: http://checklists:3000,http://meetings:3000,http://booking:8080,http://contracts:8080,http://documents:8080,http://onboarding:8080,http://quotes:8080,http://pricelists:8080,http://equipment:8080,http://handovers:8080,http://cashflow:8080,http://staff:3000,http://timesheet:8080
+      SUITE_AGENDA_URLS: http://checklists:3000,http://meetings:3000,http://booking:8080,http://contracts:8080,http://documents:8080,http://onboarding:8080,http://quotes:8080,http://pricelists:8080,http://equipment:8080,http://handovers:8080,http://cashflow:8080,http://staff:3000
       # Apps that take activities as tasks ("Send as a task") and report their status.
       SUITE_TASK_URLS: http://checklists:3000,http://onboarding:8080
       COOKIE_SECURE: ${SUITE_HTTPS:-false}
