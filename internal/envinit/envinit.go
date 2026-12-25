@@ -169,6 +169,11 @@ func Write(w io.Writer, o Options, now time.Time) error {
 		}
 	}
 	line("")
+	line("# Database of JSP-StaffManager")
+	if err := secret("STAFF_DB_PASSWORD"); err != nil {
+		return err
+	}
+	line("")
 	line("# Client secrets shared by Keycloak and each app")
 	if err := secret("PORTAL_CLIENT_SECRET"); err != nil {
 		return err

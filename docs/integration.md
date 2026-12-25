@@ -27,6 +27,8 @@ The suite serves every module on its own host name under one base domain (`SUITE
 | `equipment.SUITE_DOMAIN` | equipment-checkout |
 | `handovers.SUITE_DOMAIN` | handover-log |
 | `cashflow.SUITE_DOMAIN` | cashflow-planner |
+| `staff.SUITE_DOMAIN` | staff-manager |
+| `timesheet.SUITE_DOMAIN` | timesheet |
 
 Apps always run at the root of their host, so no app needs sub-path support. Each app keeps its own cookies.
 
@@ -125,6 +127,8 @@ know are ignored.
 | equipment-checkout | `user`, `admin` |
 | handover-log | `employee`, `supervisor`, `admin` |
 | cashflow-planner | `viewer`, `editor`, `admin` |
+| staff-manager | `employee`, `supervisor`, `admin` |
+| timesheet | `employee`, `supervisor`, `admin` |
 
 With single sign-on on, Keycloak decides each person's role. An app that lets admins edit roles says next to the
 role that it is managed in Keycloak, and the next sign-in overwrites a local change.
@@ -1735,12 +1739,12 @@ the set or not.
 
 | Id | Set | Apps (module ids) |
 | --- | --- | --- |
-| `office` | Office and professional services (consulting, accounting, IT, agencies) | `meetings`, `booking`, `contracts`, `documents`, `onboarding`, `quotes`, `pricelists`, `calendar`, `expenses`, `cashflow`, `csvtoolbox` |
-| `trades` | Construction, installation and trades | `quotes`, `pricelists`, `contracts`, `checklists`, `documents`, `equipment`, `stock`, `calendar`, `expenses`, `cashflow` |
-| `retail` | Retail and shops | `stock`, `pricelists`, `checklists`, `handovers`, `calendar`, `contracts`, `onboarding`, `expenses`, `cashflow`, `csvtoolbox` |
-| `hospitality` | Restaurants, cafés and accommodation | `handovers`, `checklists`, `stock`, `documents`, `onboarding`, `calendar`, `contracts`, `expenses`, `cashflow` |
-| `care` | Care, health and wellbeing (clinics, care homes, beauty and therapy) | `handovers`, `checklists`, `documents`, `onboarding`, `equipment`, `meetings`, `calendar`, `contracts`, `expenses` |
-| `operations` | Maintenance, manufacturing and logistics | `handovers`, `checklists`, `equipment`, `stock`, `documents`, `onboarding`, `meetings`, `calendar`, `contracts` |
+| `office` | Office and professional services (consulting, accounting, IT, agencies) | `meetings`, `booking`, `contracts`, `documents`, `onboarding`, `staff`, `timesheet`, `quotes`, `pricelists`, `calendar`, `expenses`, `cashflow`, `csvtoolbox` |
+| `trades` | Construction, installation and trades | `quotes`, `pricelists`, `contracts`, `checklists`, `documents`, `staff`, `timesheet`, `equipment`, `stock`, `calendar`, `expenses`, `cashflow` |
+| `retail` | Retail and shops | `stock`, `pricelists`, `checklists`, `handovers`, `calendar`, `contracts`, `onboarding`, `staff`, `timesheet`, `expenses`, `cashflow`, `csvtoolbox` |
+| `hospitality` | Restaurants, cafés and accommodation | `handovers`, `checklists`, `stock`, `documents`, `onboarding`, `staff`, `timesheet`, `calendar`, `contracts`, `expenses`, `cashflow` |
+| `care` | Care, health and wellbeing (clinics, care homes, beauty and therapy) | `handovers`, `checklists`, `documents`, `onboarding`, `staff`, `timesheet`, `equipment`, `meetings`, `calendar`, `contracts`, `expenses` |
+| `operations` | Maintenance, manufacturing and logistics | `handovers`, `checklists`, `equipment`, `stock`, `documents`, `onboarding`, `staff`, `timesheet`, `meetings`, `calendar`, `contracts` |
 | `events` | Events, media and rental | `equipment`, `quotes`, `pricelists`, `calendar`, `booking`, `checklists`, `contracts`, `expenses`, `cashflow` |
 | `all` | All apps | every app |
 
@@ -1812,8 +1816,8 @@ The tests:
 ### Isolated mode
 
 Isolated mode is for every app with a server: Business Checklists, Meeting Minutes, Office Booking, Contract
-Reminder, Document Expiry Tracker, Employee Onboarding, Quotation Calculator, Equipment Checkout and Handover Log.
-The servers of Business Calendar, Price List Builder and Cashflow Planner follow the same rules, with the exception
+Reminder, Document Expiry Tracker, Employee Onboarding, Quotation Calculator, Equipment Checkout, Handover Log,
+JSP-StaffManager and JSP-Timesheet. The servers of Business Calendar, Price List Builder and Cashflow Planner follow the same rules, with the exception
 below.
 
 **The setting.** `ISOLATED_MODE` is `true` or `false` (the default). Like the other [settings](#settings) of this
@@ -1821,8 +1825,8 @@ contract, the name is the same in every app, whatever its framework:
 
 | Stack | Apps | Where the setting is read |
 | --- | --- | --- |
-| Node.js | Business Checklists, Meeting Minutes, and the servers of Business Calendar, Price List Builder and Cashflow Planner | `server/src/config.ts`, from the environment, with the same yes/no parsing as `TRUST_PROXY` |
-| ASP.NET Core | Office Booking, Quotation Calculator, Handover Log | the configuration key `ISOLATED_MODE` (an environment variable or `appsettings.json`), read in `Suite/SuiteSettings.cs` beside `OIDC_ISSUER`; not a `Section__Key` name, so that it is the same as in the other apps |
+| Node.js | Business Checklists, Meeting Minutes, JSP-StaffManager, and the servers of Business Calendar, Price List Builder and Cashflow Planner | `server/src/config.ts`, from the environment, with the same yes/no parsing as `TRUST_PROXY` |
+| ASP.NET Core | Office Booking, Quotation Calculator, Handover Log, JSP-Timesheet | the configuration key `ISOLATED_MODE` (an environment variable or `appsettings.json`), read in `Suite/SuiteSettings.cs` beside `OIDC_ISSUER`; not a `Section__Key` name, so that it is the same as in the other apps |
 | Laravel | Contract Reminder, Employee Onboarding | `env('ISOLATED_MODE', false)` once in a configuration file (beside `config/oidc.php`), and `config()` everywhere else, so that it works with a cached configuration |
 | Go | Document Expiry Tracker, Equipment Checkout | the configuration loader in `cmd/<app>/main.go`, beside `OIDC_ISSUER` |
 | Desktop and Android | Expense Calculator, CSV Excel Toolbox, Stock Counter | no setting: these apps make no connections, or only the one that the person sets up in the app (Stock Counter's connection to Equipment Checkout) |

@@ -7,7 +7,7 @@
 ![Keycloak](https://img.shields.io/badge/Keycloak-26-4d4d4d)
 ![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ed)
 
-**JSP-IT Business Suite** brings twelve JSP-IT business apps together into **one self-hosted suite** for a small or
+**JSP-IT Business Suite** brings fourteen JSP-IT business apps together into **one self-hosted suite** for a small or
 medium-sized organization: one sign-in for every app, one dashboard that shows what needs attention in each of them,
 and one Docker Compose setup that runs them all on your own server, behind a reverse proxy with automatic HTTPS.
 Three desktop and mobile apps are installed from the dashboard. Finnish and English, light and dark theme.
@@ -71,6 +71,8 @@ Three desktop and mobile apps are installed from the dashboard. Finnish and Engl
 | [Equipment&nbsp;Checkout](https://github.com/JSP-IT/equipment-checkout) | <code>equipment.&#8288;&lt;domain&gt;</code> | Lending of shared equipment: checkouts, returns, due dates, reminders and inventory counts. |
 | [Handover&nbsp;Log](https://github.com/JSP-IT/handover-log) | <code>handovers.&#8288;&lt;domain&gt;</code> | Written shift handovers with acknowledgements, amendments and follow-ups. |
 | [Cashflow&nbsp;Planner](https://github.com/JSP-IT/cashflow-planner) | <code>cashflow.&#8288;&lt;domain&gt;</code> | The organisation's cash flow forecast with planned and actual payments and scenarios. |
+| [JSP&#8209;StaffManager](https://github.com/JSP-IT/staff-manager) | <code>staff.&#8288;&lt;domain&gt;</code> | People, teams and employments, absences with approvals, and leave balances. |
+| [JSP&#8209;Timesheet](https://github.com/JSP-IT/timesheet) | <code>timesheet.&#8288;&lt;domain&gt;</code> | Working time by project, with weekly approval and reports. |
 | Sign&#8209;in&nbsp;(Keycloak) | <code>auth.&#8288;&lt;domain&gt;</code> | Single sign-on, users, groups and passwords. |
 
 People install these themselves from the dashboard's [download page](#desktop-and-mobile-apps):
@@ -152,12 +154,12 @@ which set is in use.
 ![The layout editor with the App set selector above the app tiles](docs/screenshots/customize-app-set.png)
 | Set | Apps |
 | --- | --- |
-| **Office and professional services** (consulting, accounting, IT, agencies) | Meeting Minutes, Office Booking, Contract Reminder, Document Expiry Tracker, Employee Onboarding, Quotation Calculator, Price List Builder, Business Calendar, Expense Calculator, Cashflow Planner, CSV Excel Toolbox |
-| **Construction, installation and trades** | Quotation Calculator, Price List Builder, Contract Reminder, Business Checklists, Document Expiry Tracker, Equipment Checkout, Stock Counter, Business Calendar, Expense Calculator, Cashflow Planner |
-| **Retail and shops** | Stock Counter, Price List Builder, Business Checklists, Handover Log, Business Calendar, Contract Reminder, Employee Onboarding, Expense Calculator, Cashflow Planner, CSV Excel Toolbox |
-| **Restaurants, cafés and accommodation** | Handover Log, Business Checklists, Stock Counter, Document Expiry Tracker, Employee Onboarding, Business Calendar, Contract Reminder, Expense Calculator, Cashflow Planner |
-| **Care, health and wellbeing** (clinics, care homes, beauty and therapy) | Handover Log, Business Checklists, Document Expiry Tracker, Employee Onboarding, Equipment Checkout, Meeting Minutes, Business Calendar, Contract Reminder, Expense Calculator |
-| **Maintenance, manufacturing and logistics** | Handover Log, Business Checklists, Equipment Checkout, Stock Counter, Document Expiry Tracker, Employee Onboarding, Meeting Minutes, Business Calendar, Contract Reminder |
+| **Office and professional services** (consulting, accounting, IT, agencies) | Meeting Minutes, Office Booking, Contract Reminder, Document Expiry Tracker, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, Quotation Calculator, Price List Builder, Business Calendar, Expense Calculator, Cashflow Planner, CSV Excel Toolbox |
+| **Construction, installation and trades** | Quotation Calculator, Price List Builder, Contract Reminder, Business Checklists, Document Expiry Tracker, JSP-StaffManager, JSP-Timesheet, Equipment Checkout, Stock Counter, Business Calendar, Expense Calculator, Cashflow Planner |
+| **Retail and shops** | Stock Counter, Price List Builder, Business Checklists, Handover Log, Business Calendar, Contract Reminder, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, Expense Calculator, Cashflow Planner, CSV Excel Toolbox |
+| **Restaurants, cafés and accommodation** | Handover Log, Business Checklists, Stock Counter, Document Expiry Tracker, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, Business Calendar, Contract Reminder, Expense Calculator, Cashflow Planner |
+| **Care, health and wellbeing** (clinics, care homes, beauty and therapy) | Handover Log, Business Checklists, Document Expiry Tracker, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, Equipment Checkout, Meeting Minutes, Business Calendar, Contract Reminder, Expense Calculator |
+| **Maintenance, manufacturing and logistics** | Handover Log, Business Checklists, Equipment Checkout, Stock Counter, Document Expiry Tracker, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, Meeting Minutes, Business Calendar, Contract Reminder |
 | **Events, media and rental** | Equipment Checkout, Quotation Calculator, Price List Builder, Business Calendar, Office Booking, Business Checklists, Contract Reminder, Expense Calculator, Cashflow Planner |
 | **All apps** | Every app (the default) |
 
@@ -186,6 +188,7 @@ The set only chooses what the dashboard shows. To leave an app out of the instal
 | Quotation Calculator | Price List Builder | Products and prices are added from the price lists, and the quotation tells when a price has changed. |
 | Quotation Calculator | Contract Reminder | An accepted quotation becomes a contract draft. Both apps fill in a new customer or partner from each other's. |
 | Contract Reminder, Employee Onboarding | Document Expiry Tracker | Documents that expire, such as a contract's insurance certificate or a newcomer's work permit, are added to the tracker, and the app shows how they are doing. |
+| JSP-Timesheet | Quotation Calculator | The customer of a project is found among the customers of the quotations. |
 | Handover Log | Equipment Checkout | Broken or missing equipment of a handover is reported to Equipment Checkout. |
 | Cashflow Planner | Quotation Calculator, Contract Reminder | The forecast shows the money that sent and accepted quotations and the contracts are expected to bring in or take out. |
 | Cashflow Planner | Expense Calculator (desktop) | A scenario's running costs, exported as CSV in Expense Calculator, are imported as planned payments. A newer file updates the payments it created earlier and lists the costs no longer in it; payments entered by hand are never touched. |
@@ -341,11 +344,11 @@ To add a person:
    sign-in.
 3. **Groups → Join group.** Choose one of the groups below.
 
-| Group | Dashboard | Checklists | Meetings | Booking | Contracts | Documents | Onboarding | Quotes | Calendar | Price lists | Equipment | Handovers | Cashflow |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Staff** | user | employee | editor | employee | viewer | viewer | employee | user | viewer | viewer | user | employee | viewer |
-| **Managers** | user | manager | editor | employee | editor | editor | supervisor | user | editor | editor | user | supervisor | editor |
-| **Administrators** | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin |
+| Group | Dashboard | Checklists | Meetings | Booking | Contracts | Documents | Onboarding | Quotes | Calendar | Price lists | Equipment | Handovers | Cashflow | Staff | Timesheet |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Staff** | user | employee | editor | employee | viewer | viewer | employee | user | viewer | viewer | user | employee | viewer | employee | employee |
+| **Managers** | user | manager | editor | employee | editor | editor | supervisor | user | editor | editor | user | supervisor | editor | supervisor | supervisor |
+| **Administrators** | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin |
 
 For anything else, give a person client roles directly: **Users → (person) → Role mapping → Assign role → Filter
 by clients**. Each app's roles are listed under its client, for example `contract-reminder` has `viewer`, `editor`
@@ -368,7 +371,7 @@ Remove the app's address also from the other apps' integration settings, or they
 - `SUITE_TASK_URLS` of Meeting Minutes, Contract Reminder, Document Expiry Tracker, the calendar and Handover Log;
 - `SUITE_BOOKING_URL` of Meeting Minutes and Employee Onboarding;
 - `SUITE_CATALOG_URL`, `SUITE_CONTRACT_URL` and `SUITE_DIRECTORY_URL` of Quotation Calculator;
-- `SUITE_DIRECTORY_URL` of Contract Reminder;
+- `SUITE_DIRECTORY_URL` of Contract Reminder and JSP-Timesheet;
 - `SUITE_EQUIPMENT_URL` of Handover Log;
 - `SUITE_DOCUMENTS_URL` of Contract Reminder and Employee Onboarding;
 - `SUITE_CASHFLOW_URLS` of Cashflow Planner.
@@ -383,6 +386,7 @@ layouts and calendar subscriptions (`portal-data`) and the proxy's certificates.
 secrets.
 
 - **Keycloak:** `docker compose exec keycloak-db pg_dump -U keycloak keycloak > keycloak.sql`
+- **JSP-StaffManager:** `docker compose exec staff-db pg_dump -U staffmanager staffmanager > staff.sql`
 - **The apps:** each app's README describes its backup. The SQLite apps can be copied while stopped:
   `docker compose stop` and copy the volumes, for example with
   `docker run --rm -v jsp-business-suite_documents-data:/data -v "$PWD":/backup alpine tar czf /backup/documents.tgz -C /data .`
@@ -511,7 +515,7 @@ The dashboard (`ghcr.io/jsp-it/jsp-business-suite`) reads environment variables;
 | --- | --- | --- |
 | `PORTAL_URL` | – | The dashboard's public address. |
 | `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` (or `_FILE`) | –, `suite-portal`, – | Keycloak realm and the dashboard's client. The secret also seals the calendar subscriptions in the database: after changing it, people create their subscription addresses again. |
-| `<APP>_URL` | – | Public address of an app; the app is shown only when this is set. `<APP>` is `CHECKLISTS`, `MEETINGS`, `BOOKING`, `CONTRACTS`, `DOCUMENTS`, `ONBOARDING`, `QUOTES`, `CALENDAR`, `PRICELISTS`, `EQUIPMENT`, `HANDOVERS` or `CASHFLOW`. |
+| `<APP>_URL` | – | Public address of an app; the app is shown only when this is set. `<APP>` is `CHECKLISTS`, `MEETINGS`, `BOOKING`, `CONTRACTS`, `DOCUMENTS`, `ONBOARDING`, `QUOTES`, `CALENDAR`, `PRICELISTS`, `EQUIPMENT`, `HANDOVERS`, `CASHFLOW`, `STAFF` or `TIMESHEET`. |
 | `<APP>_INTERNAL_URL` | `<APP>_URL` | Where the dashboard asks a server app for its numbers, its Today items and the calendar subscriptions' agenda (inside the Compose network). |
 | `SUITE_LANGUAGE` | `fi` | Default language when the browser does not ask for Finnish or English. |
 | `SUITE_ORGANIZATION` | – | Organization name in the header. |

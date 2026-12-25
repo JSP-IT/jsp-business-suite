@@ -395,6 +395,8 @@ button.button { font: inherit; cursor: pointer; }
 .m-equipment { --hue: 312; }
 .m-handovers { --hue: 55; --hue-l: 30%; }
 .m-cashflow { --hue: 170; --hue-l: 31%; }
+.m-staff { --hue: 245; }
+.m-timesheet { --hue: 200; --hue-l: 35%; }
 .m-expenses { --hue: 0; }
 .m-csvtoolbox { --hue: 125; --hue-l: 32%; }
 .m-stock { --hue: 290; }

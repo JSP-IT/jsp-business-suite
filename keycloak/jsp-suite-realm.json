@@ -161,6 +161,28 @@
           "name": "admin"
         }
       ],
+      "staff-manager": [
+        {
+          "name": "employee"
+        },
+        {
+          "name": "supervisor"
+        },
+        {
+          "name": "admin"
+        }
+      ],
+      "timesheet": [
+        {
+          "name": "employee"
+        },
+        {
+          "name": "supervisor"
+        },
+        {
+          "name": "admin"
+        }
+      ],
       "cashflow-planner": [
         {
           "name": "viewer"
@@ -215,6 +237,12 @@
         "handover-log": [
           "admin"
         ],
+        "staff-manager": [
+          "admin"
+        ],
+        "timesheet": [
+          "admin"
+        ],
         "cashflow-planner": [
           "admin"
         ]
@@ -261,6 +289,12 @@
         "handover-log": [
           "supervisor"
         ],
+        "staff-manager": [
+          "supervisor"
+        ],
+        "timesheet": [
+          "supervisor"
+        ],
         "cashflow-planner": [
           "editor"
         ]
@@ -305,6 +339,12 @@
           "user"
         ],
         "handover-log": [
+          "employee"
+        ],
+        "staff-manager": [
+          "employee"
+        ],
+        "timesheet": [
           "employee"
         ],
         "cashflow-planner": [
@@ -1108,6 +1148,110 @@
             "included.client.audience": "handover-log",
             "id.token.claim": "false",
             "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ],
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "basic",
+        "profile",
+        "roles",
+        "email"
+      ],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "staff-manager",
+      "name": "JSP-StaffManager",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${STAFF_CLIENT_SECRET}",
+      "rootUrl": "${STAFF_URL}",
+      "baseUrl": "/",
+      "redirectUris": [
+        "${STAFF_URL}/auth/oidc/callback"
+      ],
+      "webOrigins": [],
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": false,
+      "fullScopeAllowed": true,
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${STAFF_URL}/"
+      },
+      "protocolMappers": [
+        {
+          "name": "client roles in tokens",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "staff-manager",
+            "claim.name": "resource_access.staff-manager.roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "false",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ],
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "basic",
+        "profile",
+        "roles",
+        "email"
+      ],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "timesheet",
+      "name": "JSP-Timesheet",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${TIMESHEET_CLIENT_SECRET}",
+      "rootUrl": "${TIMESHEET_URL}",
+      "baseUrl": "/",
+      "redirectUris": [
+        "${TIMESHEET_URL}/auth/oidc/callback"
+      ],
+      "webOrigins": [],
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": false,
+      "fullScopeAllowed": true,
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${TIMESHEET_URL}/"
+      },
+      "protocolMappers": [
+        {
+          "name": "client roles in tokens",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "timesheet",
+            "claim.name": "resource_access.timesheet.roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "false",
+            "userinfo.token.claim": "true",
             "introspection.token.claim": "true"
           }
         }
