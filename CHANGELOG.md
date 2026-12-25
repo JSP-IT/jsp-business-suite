@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-25
+
 ### Added
 
 - Three app sets for more kinds of organisations: **Cleaning and property maintenance**, **Education and training** and **Associations and clubs**. The administrator chooses the set under **Customize**; nothing changes until then.
@@ -13,6 +15,7 @@ All notable changes to this project are documented in this file. The format is b
 ### Changed
 
 - The app set **Events, media and rental** has JSP-StaffManager and JSP-Timesheet too. Everyone whose organisation uses that set, and who has a role in the apps, sees them on the dashboard after the update.
+- The app fixes released today come with the images the suite already uses: Meeting Minutes 0.10.2, Business Calendar 0.7.4, Cashflow Planner 0.5.3, Contract Reminder 0.11.2, Document Expiry Tracker 0.8.3 and Quotation Calculator 0.11.1 show JSP-StaffManager and JSP-Timesheet by their names, and not by their ids.
 
 ## [0.16.0] - 2026-12-25
 
@@ -352,7 +355,9 @@ First release.
 - Container image for `linux/amd64` and `linux/arm64` on GitHub Container Registry
   (`ghcr.io/jsp-it/jsp-business-suite`) and an installation bundle in every release.
 
-[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.15.2...HEAD
+[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.17.0...HEAD
+[0.17.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.16.0...v0.17.0
+[0.16.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.15.2...v0.16.0
 [0.15.2]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.15.1...v0.15.2
 [0.15.1]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.15.0...v0.15.1
 [0.15.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.14.0...v0.15.0
