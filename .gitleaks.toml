@@ -1,0 +1,21 @@
+# Secret scanning configuration (gitleaks), used by .github/workflows/security.yml.
+# The default rules, with exceptions only for exact made-up values in the named files.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The characters of temporary passwords, not a password"
+condition = "AND"
+paths = ['''^internal/transfer/keycloak\.go$''']
+regexes = [
+  '''^abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789$''',
+]
+
+[[allowlists]]
+description = "The address of the Keycloak database, without a password"
+condition = "AND"
+paths = ['''^compose\.yaml$''']
+regexTarget = "line"
+regexes = [
+  '''KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak\s*$''',
+]
