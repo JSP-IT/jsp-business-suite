@@ -315,7 +315,7 @@ async function run(lang) {
   if (wanted('customize-app-set.png')) {
     await setAppSet(page, 'retail');
     await go(page, '/customize');
-    await shot(page, out, 'customize-app-set.png', 1614);
+    await shot(page, out, 'customize-app-set.png', 1893);
   }
 }
 

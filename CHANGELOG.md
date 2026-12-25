@@ -6,6 +6,10 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+
+- Three app sets for more kinds of organisations: **Cleaning and property maintenance**, **Education and training** and **Associations and clubs**. The administrator chooses the set under **Customize**; nothing changes until then.
+
 ### Changed
 
 - The app set **Events, media and rental** has JSP-StaffManager and JSP-Timesheet too. Everyone whose organisation uses that set, and who has a role in the apps, sees them on the dashboard after the update.

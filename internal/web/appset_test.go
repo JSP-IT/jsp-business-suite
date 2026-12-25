@@ -9,6 +9,7 @@ import (
 
 	"github.com/JSP-IT/jsp-business-suite/internal/config"
 	"github.com/JSP-IT/jsp-business-suite/internal/demo"
+	"github.com/JSP-IT/jsp-business-suite/internal/modules"
 )
 
 // allTiles are the tiles of the test person when every app is on: the server apps they have a role in and the
@@ -73,7 +74,7 @@ func TestFirstRunStep(t *testing.T) {
 			t.Errorf("setup lacks %q", want)
 		}
 	}
-	if n := strings.Count(page, `type="radio" name="set"`); n != 8 {
+	if n := strings.Count(page, `type="radio" name="set"`); n != len(modules.Sets) {
 		t.Errorf("%d choices", n)
 	}
 	if _, en := admin.get("/setup", "Accept-Language", "en"); !strings.Contains(en, "What does your business do?") {

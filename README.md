@@ -153,15 +153,19 @@ which set is in use.
 ![The first-run step "What does your business do?" with the industry app sets and All apps](docs/screenshots/first-run-app-set.png)
 
 ![The layout editor with the App set selector above the app tiles](docs/screenshots/customize-app-set.png)
+
 | Set | Apps |
 | --- | --- |
 | **Office and professional services** (consulting, accounting, IT, agencies) | Meeting Minutes, Office Booking, Contract Reminder, Document Expiry Tracker, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, JSP-MileageTracker, Quotation Calculator, Price List Builder, Business Calendar, Expense Calculator, Cashflow Planner, CSV Excel Toolbox |
 | **Construction, installation and trades** | Quotation Calculator, Price List Builder, Contract Reminder, Business Checklists, Document Expiry Tracker, JSP-StaffManager, JSP-Timesheet, JSP-MileageTracker, Equipment Checkout, Stock Counter, Business Calendar, Expense Calculator, Cashflow Planner |
+| **Cleaning and property maintenance** (cleaning companies, property maintenance) | Business Checklists, Handover Log, Quotation Calculator, Price List Builder, Contract Reminder, Equipment Checkout, Document Expiry Tracker, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, JSP-MileageTracker, Business Calendar |
 | **Retail and shops** | Stock Counter, Price List Builder, Business Checklists, Handover Log, Business Calendar, Contract Reminder, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, Expense Calculator, Cashflow Planner, CSV Excel Toolbox |
 | **Restaurants, cafés and accommodation** | Handover Log, Business Checklists, Stock Counter, Document Expiry Tracker, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, Business Calendar, Contract Reminder, Expense Calculator, Cashflow Planner |
 | **Care, health and wellbeing** (clinics, care homes, beauty and therapy) | Handover Log, Business Checklists, Document Expiry Tracker, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, JSP-MileageTracker, Equipment Checkout, Meeting Minutes, Business Calendar, Contract Reminder, Expense Calculator |
+| **Education and training** (training companies, courses, coaches) | Office Booking, Business Calendar, Meeting Minutes, Equipment Checkout, Document Expiry Tracker, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, Quotation Calculator, Contract Reminder |
 | **Maintenance, manufacturing and logistics** | Handover Log, Business Checklists, Equipment Checkout, Stock Counter, Document Expiry Tracker, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, JSP-MileageTracker, Meeting Minutes, Business Calendar, Contract Reminder |
 | **Events, media and rental** | Equipment Checkout, Quotation Calculator, Price List Builder, Business Calendar, Office Booking, Business Checklists, Contract Reminder, JSP-StaffManager, JSP-Timesheet, JSP-MileageTracker, Expense Calculator, Cashflow Planner |
+| **Associations and clubs** (associations, sports clubs, volunteers) | Meeting Minutes, Business Calendar, Office Booking, Equipment Checkout, Business Checklists, Contract Reminder, Document Expiry Tracker, Cashflow Planner, JSP-MileageTracker, CSV Excel Toolbox |
 | **All apps** | Every app (the default) |
 
 - **A default, not a lock.** The set decides which apps' tiles, Today items and calendar subscription events are on

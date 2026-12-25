@@ -9,14 +9,17 @@ import (
 // The sets as decided: a change to a set is a change here too.
 func TestSetsTable(t *testing.T) {
 	want := map[string][]string{
-		"office":      {"meetings", "booking", "contracts", "documents", "onboarding", "staff", "timesheet", "mileage", "quotes", "pricelists", "calendar", "expenses", "cashflow", "csvtoolbox"},
-		"trades":      {"quotes", "pricelists", "contracts", "checklists", "documents", "staff", "timesheet", "mileage", "equipment", "stock", "calendar", "expenses", "cashflow"},
-		"retail":      {"stock", "pricelists", "checklists", "handovers", "calendar", "contracts", "onboarding", "staff", "timesheet", "expenses", "cashflow", "csvtoolbox"},
-		"hospitality": {"handovers", "checklists", "stock", "documents", "onboarding", "staff", "timesheet", "calendar", "contracts", "expenses", "cashflow"},
-		"care":        {"handovers", "checklists", "documents", "onboarding", "staff", "timesheet", "mileage", "equipment", "meetings", "calendar", "contracts", "expenses"},
-		"operations":  {"handovers", "checklists", "equipment", "stock", "documents", "onboarding", "staff", "timesheet", "mileage", "meetings", "calendar", "contracts"},
-		"events":      {"equipment", "quotes", "pricelists", "calendar", "booking", "checklists", "contracts", "staff", "timesheet", "mileage", "expenses", "cashflow"},
-		AllSet:        nil,
+		"office":       {"meetings", "booking", "contracts", "documents", "onboarding", "staff", "timesheet", "mileage", "quotes", "pricelists", "calendar", "expenses", "cashflow", "csvtoolbox"},
+		"trades":       {"quotes", "pricelists", "contracts", "checklists", "documents", "staff", "timesheet", "mileage", "equipment", "stock", "calendar", "expenses", "cashflow"},
+		"cleaning":     {"checklists", "handovers", "quotes", "pricelists", "contracts", "equipment", "documents", "onboarding", "staff", "timesheet", "mileage", "calendar"},
+		"retail":       {"stock", "pricelists", "checklists", "handovers", "calendar", "contracts", "onboarding", "staff", "timesheet", "expenses", "cashflow", "csvtoolbox"},
+		"hospitality":  {"handovers", "checklists", "stock", "documents", "onboarding", "staff", "timesheet", "calendar", "contracts", "expenses", "cashflow"},
+		"care":         {"handovers", "checklists", "documents", "onboarding", "staff", "timesheet", "mileage", "equipment", "meetings", "calendar", "contracts", "expenses"},
+		"education":    {"booking", "calendar", "meetings", "equipment", "documents", "onboarding", "staff", "timesheet", "quotes", "contracts"},
+		"operations":   {"handovers", "checklists", "equipment", "stock", "documents", "onboarding", "staff", "timesheet", "mileage", "meetings", "calendar", "contracts"},
+		"events":       {"equipment", "quotes", "pricelists", "calendar", "booking", "checklists", "contracts", "staff", "timesheet", "mileage", "expenses", "cashflow"},
+		"associations": {"meetings", "calendar", "booking", "equipment", "checklists", "contracts", "documents", "cashflow", "mileage", "csvtoolbox"},
+		AllSet:         nil,
 	}
 	if len(Sets) != len(want) {
 		t.Fatalf("%d sets, want %d", len(Sets), len(want))
