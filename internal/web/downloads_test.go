@@ -51,6 +51,10 @@ func newFakeReleases(t *testing.T) *fakeReleases {
 			"csv-excel-toolbox-v0.1.1-win-x64.zip", "SHA256SUMS"),
 		"/repos/JSP-IT/stock-counter/releases/latest": ghRelease("stock-counter", "v0.1.1", "2026-12-12T08:24:49Z",
 			"SHA256SUMS", "stock-counter-0.1.1-test-signed.apk"),
+		"/repos/JSP-IT/mileage-tracker/releases/latest": ghRelease("mileage-tracker", "v0.1.0", "2026-12-25T17:15:00Z",
+			"JSP-MileageTracker-0.1.0-android.apk", "JSP-MileageTracker-0.1.0-linux-x64.tar.gz", "JSP-MileageTracker-0.1.0-macos-arm64.dmg",
+			"JSP-MileageTracker-0.1.0-macos-arm64.zip", "JSP-MileageTracker-0.1.0-windows-x64.zip", "mileage-tracker_0.1.0_linux-x64.deb",
+			"SHA256SUMS"),
 	}
 	f := &fakeReleases{calls: map[string]int{}}
 	f.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -171,6 +175,20 @@ func TestDownloadPage(t *testing.T) {
 	if !strings.Contains(page, `<h2 id="for-device">For this device</h2>`) || strings.Contains(page, `class="qr"`) ||
 		!strings.Contains(page, "install unknown apps") || strings.Contains(page, "There is no version for this device") {
 		t.Error("stock page on the phone")
+	}
+	// An app for computers and phones: the computer's package first, and a QR code for the phone. It never had a
+	// test-signed APK, so the page does not ask about one.
+	_, page = b.get("/downloads/mileage", "User-Agent", uaWindows, "Accept-Language", "en")
+	for _, want := range []string{"<h1>Download JSP-MileageTracker</h1>", `<h2 id="for-device">For this device</h2>`, `class="qr"`,
+		`href="https://github.com/JSP-IT/mileage-tracker/releases/download/v0.1.0/JSP-MileageTracker-0.1.0-windows-x64.zip"`,
+		`href="https://github.com/JSP-IT/mileage-tracker/releases/download/v0.1.0/JSP-MileageTracker-0.1.0-android.apk"`,
+		"sudo apt install ./mileage-tracker_0.1.0_linux-x64.deb"} {
+		if !strings.Contains(page, want) {
+			t.Errorf("mileage page lacks %q", want)
+		}
+	}
+	if strings.Contains(page, "test-signed") || strings.Contains(page, "There is no version for this device") {
+		t.Error("mileage page at a computer")
 	}
 	// A desktop app on the phone.
 	if _, page = b.get("/downloads/expenses", "User-Agent", uaAndroid, "Accept-Language", "en"); !strings.Contains(page,

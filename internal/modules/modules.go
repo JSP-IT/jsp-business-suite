@@ -19,6 +19,8 @@ type Module struct {
 	Monogram  string // two letters for the tile
 	Kind      Kind
 	Platforms string // for downloads, e.g. "Windows, macOS, Linux"
+	// TestSigned tells that an earlier release had an APK signed with a test key, which later ones cannot replace.
+	TestSigned bool
 }
 
 // IsServer tells whether the module signs people in through Keycloak and answers the suite endpoints.
@@ -59,7 +61,8 @@ var All = []Module{
 	{ID: "timesheet", Repo: "timesheet", Name: "JSP-Timesheet", Monogram: "TS", Kind: Server},
 	{ID: "expenses", Repo: "expense-calculator", Name: "Expense Calculator", Monogram: "EC", Kind: Download, Platforms: "Windows, macOS, Linux"},
 	{ID: "csvtoolbox", Repo: "csv-excel-toolbox", Name: "CSV Excel Toolbox", Monogram: "CX", Kind: Download, Platforms: "Windows, macOS, Linux"},
-	{ID: "stock", Repo: "stock-counter", Name: "Stock Counter", Monogram: "SC", Kind: Download, Platforms: "Android"},
+	{ID: "stock", Repo: "stock-counter", Name: "Stock Counter", Monogram: "SC", Kind: Download, Platforms: "Android", TestSigned: true},
+	{ID: "mileage", Repo: "mileage-tracker", Name: "JSP-MileageTracker", Monogram: "MT", Kind: Download, Platforms: "Windows, macOS, Linux, Android"},
 }
 
 // ByID finds a module.

@@ -6,12 +6,19 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-25
+
 ### Added
 
 - The integration contract describes the apps' operating modes: local mode for the browser apps (a Content Security Policy with `connect-src 'self'` and a test that nothing leaves the browser), isolated mode for the apps with a server (`ISOLATED_MODE=true` turns off every outbound connection: single sign-on, the suite calls, email and webhooks, with a notice in the app), and when an app's calculation or conversion is worth a command-line tool. New apps follow them too.
-
 - **JSP-StaffManager** (`staff.<domain>`, image `ghcr.io/jsp-it/staff-manager:0.1`): people, teams and employments, absences with approvals, and leave balances. Its numbers, Today items, agenda and notifications are on the dashboard and in the calendar subscription, without the types of absences or what people have written about them. The groups get the roles employee (Staff), supervisor (Managers) and admin (Administrators). It keeps its data in its own PostgreSQL database (`staff-db`).
 - **JSP-Timesheet** (`timesheet.<domain>`, image `ghcr.io/jsp-it/timesheet:0.1`): working time by project, weekly approval and reports, with the same roles as JSP-StaffManager. A project's customer is found among the customers of Quotation Calculator.
+- **JSP-MileageTracker** on the download page: a mileage log for Windows, macOS, Linux and Android that people install themselves. It works on its own and sends nothing to the suite.
+
+### Changed
+
+- The download page no longer asks about an earlier test-signed APK of an app that never had one.
+- The README screenshots show the new apps.
 
 ### Upgrading
 

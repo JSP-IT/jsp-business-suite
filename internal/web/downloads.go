@@ -194,9 +194,10 @@ func downloadSystemOf(lang string, m modules.Module, p releases.Platform, pkgs [
 		step("download.step.android_start", m.Name)
 		note("download.note.unknown_apps")
 		if len(pkgs) > 0 {
-			if pkgs[0].TestSigned {
+			switch {
+			case pkgs[0].TestSigned:
 				note("download.note.test_signed")
-			} else {
+			case m.TestSigned:
 				note("download.note.replace_test_signed")
 			}
 		}

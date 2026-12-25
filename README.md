@@ -29,7 +29,7 @@ Three desktop and mobile apps are installed from the dashboard. Finnish and Engl
   licence, and every app is also a standalone product: start with one app and add the suite later, or the other way
   round.
 
-> **Status: v0.15.2.** See the [changelog](CHANGELOG.md).
+> **Status: v0.16.0.** See the [changelog](CHANGELOG.md).
 
 ![The dashboard: Today gathers deadlines, meetings, bookings and tasks from every app](docs/screenshots/dashboard.png)
 
@@ -82,6 +82,7 @@ People install these themselves from the dashboard's [download page](#desktop-an
 | [Expense&nbsp;Calculator](https://github.com/JSP-IT/expense-calculator) | Windows, macOS, Linux | Operating costs, break-even and target profit, and alternative plans compared. |
 | [CSV&nbsp;Excel&nbsp;Toolbox](https://github.com/JSP-IT/csv-excel-toolbox) | Windows, macOS, Linux | Cleaning, merging, converting and splitting CSV files and Excel workbooks on your own computer. |
 | [Stock&nbsp;Counter](https://github.com/JSP-IT/stock-counter) | Android | Counts Equipment Checkout's items by their QR labels. |
+| [JSP&#8209;MileageTracker](https://github.com/JSP-IT/mileage-tracker) | Windows, macOS, Linux, Android | A mileage log: journeys, odometer readings and compensation by your own rates. |
 
 Every app is also a standalone open-source product. The suite runs their published container images unchanged.
 
@@ -92,8 +93,8 @@ You need Docker with Compose. Nothing else: no DNS changes and no certificates, 
 
 ```bash
 # Download the installation bundle (jsp-business-suite-vX.Y.Z.tar.gz) of the latest release, then:
-tar xzf jsp-business-suite-v0.15.2.tar.gz && cd jsp-business-suite-v0.15.2
-docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.15 init > .env
+tar xzf jsp-business-suite-v0.16.0.tar.gz && cd jsp-business-suite-v0.16.0
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.16 init > .env
 docker compose up -d
 ```
 
@@ -107,7 +108,7 @@ Keycloak asks you to choose a new password. The dashboard then asks once what yo
 On Windows PowerShell 5, `>` writes UTF-16, which Docker Compose cannot read. Let `cmd` write the file instead:
 
 ```powershell
-cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.15 init > .env"
+cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.16 init > .env"
 ```
 
 To stop: `docker compose down`. Your data stays in the Docker volumes. To start over from nothing:
@@ -154,13 +155,13 @@ which set is in use.
 ![The layout editor with the App set selector above the app tiles](docs/screenshots/customize-app-set.png)
 | Set | Apps |
 | --- | --- |
-| **Office and professional services** (consulting, accounting, IT, agencies) | Meeting Minutes, Office Booking, Contract Reminder, Document Expiry Tracker, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, Quotation Calculator, Price List Builder, Business Calendar, Expense Calculator, Cashflow Planner, CSV Excel Toolbox |
-| **Construction, installation and trades** | Quotation Calculator, Price List Builder, Contract Reminder, Business Checklists, Document Expiry Tracker, JSP-StaffManager, JSP-Timesheet, Equipment Checkout, Stock Counter, Business Calendar, Expense Calculator, Cashflow Planner |
+| **Office and professional services** (consulting, accounting, IT, agencies) | Meeting Minutes, Office Booking, Contract Reminder, Document Expiry Tracker, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, JSP-MileageTracker, Quotation Calculator, Price List Builder, Business Calendar, Expense Calculator, Cashflow Planner, CSV Excel Toolbox |
+| **Construction, installation and trades** | Quotation Calculator, Price List Builder, Contract Reminder, Business Checklists, Document Expiry Tracker, JSP-StaffManager, JSP-Timesheet, JSP-MileageTracker, Equipment Checkout, Stock Counter, Business Calendar, Expense Calculator, Cashflow Planner |
 | **Retail and shops** | Stock Counter, Price List Builder, Business Checklists, Handover Log, Business Calendar, Contract Reminder, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, Expense Calculator, Cashflow Planner, CSV Excel Toolbox |
 | **Restaurants, cafés and accommodation** | Handover Log, Business Checklists, Stock Counter, Document Expiry Tracker, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, Business Calendar, Contract Reminder, Expense Calculator, Cashflow Planner |
-| **Care, health and wellbeing** (clinics, care homes, beauty and therapy) | Handover Log, Business Checklists, Document Expiry Tracker, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, Equipment Checkout, Meeting Minutes, Business Calendar, Contract Reminder, Expense Calculator |
-| **Maintenance, manufacturing and logistics** | Handover Log, Business Checklists, Equipment Checkout, Stock Counter, Document Expiry Tracker, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, Meeting Minutes, Business Calendar, Contract Reminder |
-| **Events, media and rental** | Equipment Checkout, Quotation Calculator, Price List Builder, Business Calendar, Office Booking, Business Checklists, Contract Reminder, Expense Calculator, Cashflow Planner |
+| **Care, health and wellbeing** (clinics, care homes, beauty and therapy) | Handover Log, Business Checklists, Document Expiry Tracker, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, JSP-MileageTracker, Equipment Checkout, Meeting Minutes, Business Calendar, Contract Reminder, Expense Calculator |
+| **Maintenance, manufacturing and logistics** | Handover Log, Business Checklists, Equipment Checkout, Stock Counter, Document Expiry Tracker, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, JSP-MileageTracker, Meeting Minutes, Business Calendar, Contract Reminder |
+| **Events, media and rental** | Equipment Checkout, Quotation Calculator, Price List Builder, Business Calendar, Office Booking, Business Checklists, Contract Reminder, JSP-MileageTracker, Expense Calculator, Cashflow Planner |
 | **All apps** | Every app (the default) |
 
 - **A default, not a lock.** The set decides which apps' tiles, Today items and calendar subscription events are on
@@ -249,8 +250,9 @@ fetches it again every 30 minutes or so (Google Calendar less often).
 
 ### Desktop and mobile apps
 
-Expense Calculator and CSV Excel Toolbox (Windows, macOS and Linux) and Stock Counter (Android) are installed on
-people's own computers and phones. They work on their own and need nothing from the suite; Stock Counter can also
+Expense Calculator and CSV Excel Toolbox (Windows, macOS and Linux), Stock Counter (Android) and JSP-MileageTracker
+(all four) are installed on people's own computers and phones. They work on their own and need nothing from the suite;
+Stock Counter can also
 sign in with the suite's single sign-on to [count Equipment Checkout's
 items](docs/integration.md#inventory-counts-from-stock-counter), and Cashflow Planner imports Expense Calculator's
 costs from a CSV file. Their tiles open the dashboard's download page for the app instead of GitHub, where a person
@@ -264,7 +266,7 @@ would have to pick the right file among archives and checksums:
   macOS Gatekeeper warns about a package that is not code-signed yet, and Android's permission to install unknown
   apps. For Stock Counter the page also says what to do about an earlier test-signed APK, which a later version
   cannot be installed over.
-- **A QR code for Stock Counter**: at a computer, scan it with the phone to download the APK straight to the phone.
+- **A QR code for the Android apps**: at a computer, scan it with the phone to download the APK straight to the phone.
   The dashboard draws the code itself; no outside service sees the link.
 - **The version and release date**, and links to the release notes, `SHA256SUMS` and the app's full installation
   instructions.
@@ -293,7 +295,7 @@ apps.example.com.     A     203.0.113.10
 Then:
 
 ```bash
-docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.15 init \
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.16 init \
   --domain apps.example.com --https --admin-email it@example.com --organization "Example Oy" > .env
 docker compose up -d
 ```
@@ -404,7 +406,7 @@ suite's folder:
 
 ```bash
 # Appends the missing settings, with fresh client secrets, to .env
-docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.15 env-update < .env >> .env
+docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.16 env-update < .env >> .env
 docker compose pull && docker compose up -d
 # Adds the missing clients and their roles to Keycloak; clients that exist are left as they are
 docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh
@@ -420,7 +422,7 @@ gives `suite-portal` the optional client scope `kc-admin-api`, without which the
 Keycloak's admin API: the page then tells you to run this script.
 
 On Windows PowerShell, run the first command through `cmd`:
-`cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.15 env-update < .env >> .env"`. The script signs in
+`cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.16 env-update < .env >> .env"`. The script signs in
 as Keycloak's own administrator (`KEYCLOAK_ADMIN_USER` and `KEYCLOAK_ADMIN_PASSWORD` in `.env`); if you have
 changed that password in Keycloak, pass the new one with `docker compose exec -e KC_ADMIN_PASSWORD=... keycloak ...`.
 
@@ -597,7 +599,7 @@ whether a command-line tool is worth it.
 go test ./...                      # unit tests
 go run ./scripts/checklicenses     # dependency licences
 go run ./cmd/suite-portal init --port 8480 > .env
-docker build -t ghcr.io/jsp-it/jsp-business-suite:0.15 .
+docker build -t ghcr.io/jsp-it/jsp-business-suite:0.16 .
 docker compose up -d proxy keycloak portal
 python3 scripts/e2e_signin.py -- http://localhost:8480 admin@example.com '<SUITE_ADMIN_PASSWORD>' '<new password>'
 ```
