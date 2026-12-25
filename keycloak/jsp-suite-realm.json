@@ -317,9 +317,6 @@
         "office-booking": [
           "employee"
         ],
-        "contract-reminder": [
-          "viewer"
-        ],
         "document-expiry-tracker": [
           "viewer"
         ],
@@ -346,9 +343,47 @@
         ],
         "timesheet": [
           "employee"
+        ]
+      },
+      "subGroups": []
+    },
+    {
+      "name": "Finance",
+      "path": "/Finance",
+      "clientRoles": {
+        "suite-portal": [
+          "user"
+        ],
+        "contract-reminder": [
+          "editor"
+        ],
+        "quotation-calculator": [
+          "user"
+        ],
+        "price-list-builder": [
+          "editor"
         ],
         "cashflow-planner": [
-          "viewer"
+          "editor"
+        ]
+      },
+      "subGroups": []
+    },
+    {
+      "name": "HR",
+      "path": "/HR",
+      "clientRoles": {
+        "suite-portal": [
+          "user"
+        ],
+        "employee-onboarding": [
+          "admin"
+        ],
+        "document-expiry-tracker": [
+          "editor"
+        ],
+        "staff-manager": [
+          "admin"
         ]
       },
       "subGroups": []
