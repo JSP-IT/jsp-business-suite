@@ -13,8 +13,9 @@ set -euo pipefail
 
 kc=/opt/keycloak/bin/kcadm.sh
 realm=jsp-suite
-export KC_CLI_CONFIG=/tmp/suite-upgrade-kcadm.config
-trap 'rm -f "$KC_CLI_CONFIG"' EXIT
+tmp=$(mktemp -d)
+export KC_CLI_CONFIG=$tmp/kcadm.config
+trap 'rm -rf "$tmp"' EXIT
 
 "$kc" config credentials --config "$KC_CLI_CONFIG" --server http://localhost:8080 --realm master \
   --user "$KC_BOOTSTRAP_ADMIN_USERNAME" --password "${KC_ADMIN_PASSWORD:-$KC_BOOTSTRAP_ADMIN_PASSWORD}" >/dev/null
@@ -106,7 +107,7 @@ own_audience() {
     grep -x "own audience" >/dev/null; then
     return
   fi
-  "$kc" create "clients/$id/protocol-mappers/models" --config "$KC_CLI_CONFIG" -r "$realm" -f - >/dev/null <<JSON
+  "$kc" create "clients/$id/protocol-mappers/models" --config "$KC_CLI_CONFIG" -r "$realm" -i -f - >/dev/null <<JSON
 {
   "name": "own audience",
   "protocol": "openid-connect",

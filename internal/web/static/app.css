@@ -121,10 +121,11 @@ h3 a:hover { text-decoration: underline; }
 .tiles.compact { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
 
 /* A module's colour. In the light theme a module can darken it with --hue-l, so that the white monogram keeps a
-   contrast of at least 4.5:1 (WCAG AA) also with the lighter hues; the dark theme uses one lightness for all. */
+   contrast of at least 4.5:1 (WCAG AA) also with the lighter hues; in the dark theme it can lighten it with --hue-d, for
+   the dark monogram. */
 .tile, .feed-item, .row, .notice-item, .notify-app, .download-head { --tile: hsl(var(--hue, 220) var(--tile-s) var(--hue-l, var(--tile-l))); }
 @media (prefers-color-scheme: dark) {
-  .tile, .feed-item, .row, .notice-item, .notify-app, .download-head { --tile: hsl(var(--hue, 220) var(--tile-s) var(--tile-l)); }
+  .tile, .feed-item, .row, .notice-item, .notify-app, .download-head { --tile: hsl(var(--hue, 220) var(--tile-s) var(--hue-d, var(--tile-l))); }
 }
 
 .tile {
@@ -380,15 +381,16 @@ button.button { font: inherit; cursor: pointer; }
 .foot { display: flex; gap: 1.5rem; padding-block: 1.5rem; color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); }
 .foot a { color: var(--muted); }
 
-/* Module colours (--hue-l: lightness in the light theme where the default 42% is too light for white text) */
+/* Module colours (--hue-l: lightness in the light theme where the default 42% is too light for white text,
+   --hue-d: in the dark theme where the default 62% is too dark for black text) */
 .m-checklists { --hue: 152; --hue-l: 32%; }
 .m-meetings { --hue: 210; }
-.m-booking { --hue: 265; }
+.m-booking { --hue: 265; --hue-d: 70%; }
 .m-contracts { --hue: 18; }
 .m-documents { --hue: 340; }
 .m-onboarding { --hue: 185; --hue-l: 33%; }
 .m-quotes { --hue: 40; --hue-l: 36%; }
-.m-calendar { --hue: 230; }
+.m-calendar { --hue: 230; --hue-d: 70%; }
 .m-pricelists { --hue: 95; --hue-l: 31%; }
 .m-equipment { --hue: 312; }
 .m-handovers { --hue: 55; --hue-l: 30%; }
