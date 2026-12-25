@@ -14,6 +14,7 @@ import (
 	"net/url"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/JSP-IT/jsp-business-suite/internal/auth"
 	"github.com/JSP-IT/jsp-business-suite/internal/config"
@@ -267,11 +268,17 @@ func (s *Server) setCookie(w http.ResponseWriter, name, value string, maxAge int
 
 // localPath accepts only a path on this site.
 func localPath(next string) string {
-	if next == "" || !strings.HasPrefix(next, "/") || strings.HasPrefix(next, "//") || strings.HasPrefix(next, "/\\") ||
-		strings.ContainsAny(next, "\r\n\\") {
-		return "/"
+	if isLocalURL(next) {
+		return next
 	}
-	return next
+	return "/"
+}
+
+// isLocalURL tells whether next is a path on this server. Browsers read a backslash as a slash and leave tabs and line
+// breaks out of an address, so "/\host" and "/\t/host" would both mean "//host".
+func isLocalURL(next string) bool {
+	return strings.HasPrefix(next, "/") && !strings.HasPrefix(next, "//") && !strings.Contains(next, "\\") &&
+		!strings.ContainsFunc(next, unicode.IsControl)
 }
 
 func (s *Server) login(w http.ResponseWriter, r *http.Request) {
