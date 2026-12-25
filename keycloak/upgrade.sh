@@ -143,6 +143,26 @@ JSON
   echo "$cid: its access tokens now include itself, for the bell's count."
 }
 
+# app_audiences <client id> <client id of an app it calls>...: an app calls the others with the person's token. Keycloak puts
+# only the apps where the person has a role into its audience, so an app without a role answered "sign in again". With
+# these mappers it can tell that the person has no role there, and the calling app leaves it out.
+app_audiences() {
+  local cid=$1 id have app models=
+  shift
+  id=$(client_id "$cid")
+  if [ -z "$id" ]; then return; fi
+  have=$("$kc" get "clients/$id/protocol-mappers/models" --config "$KC_CLI_CONFIG" -r "$realm" --fields name --format csv --noquotes)
+  for app in "$@"; do
+    if grep -qx "$app audience" <<<"$have"; then continue; fi
+    models="$models${models:+,}{\"name\":\"$app audience\",\"protocol\":\"openid-connect\",\"protocolMapper\":\"oidc-audience-mapper\",
+      \"consentRequired\":false,\"config\":{\"included.client.audience\":\"$app\",\"id.token.claim\":\"false\",
+      \"access.token.claim\":\"true\",\"introspection.token.claim\":\"true\"}}"
+  done
+  if [ -z "$models" ]; then return; fi
+  "$kc" create "clients/$id/protocol-mappers/add-models" --config "$KC_CLI_CONFIG" -r "$realm" -f - >/dev/null <<<"[$models]"
+  echo "$cid: the apps it calls can tell when a person has no role in them."
+}
+
 # The suite's name since 0.3.0, on the sign-in pages and the dashboard's client. A name you have changed is kept.
 old_name="JSP Business Suite" new_name="JSP-IT Business Suite"
 if [ "$("$kc" get "realms/$realm" --config "$KC_CLI_CONFIG" --fields displayName --format csv --noquotes)" = "$old_name" ]; then
@@ -219,6 +239,17 @@ for cid in business-checklists meeting-minutes office-booking contract-reminder 
   staff-manager timesheet; do
   own_audience "$cid"
 done
+
+# Since 0.18.0: the apps that each app calls, as in compose.yaml.
+app_audiences document-expiry-tracker business-checklists employee-onboarding
+app_audiences meeting-minutes business-checklists employee-onboarding office-booking contract-reminder document-expiry-tracker quotation-calculator price-list-builder equipment-checkout handover-log cashflow-planner staff-manager business-calendar
+app_audiences contract-reminder quotation-calculator business-checklists employee-onboarding document-expiry-tracker
+app_audiences employee-onboarding office-booking document-expiry-tracker
+app_audiences quotation-calculator price-list-builder contract-reminder
+app_audiences business-calendar business-checklists meeting-minutes office-booking contract-reminder document-expiry-tracker employee-onboarding quotation-calculator price-list-builder equipment-checkout handover-log cashflow-planner staff-manager
+app_audiences handover-log equipment-checkout business-checklists employee-onboarding
+app_audiences cashflow-planner quotation-calculator contract-reminder
+app_audiences timesheet quotation-calculator
 
 # Since 0.15.0 the phone app Stock Counter counts Equipment Checkout's items with the person's own token: a public
 # client with PKCE, whose access tokens carry Equipment Checkout's audience and the person's roles there.
