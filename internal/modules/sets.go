@@ -65,7 +65,7 @@ var Sets = []Set{
 	{ID: "events",
 		Name:        Text{FI: "Tapahtumat, media ja vuokraus", EN: "Events, media and rental"},
 		Description: Text{FI: "Tapahtumajärjestäjät, tuotantoyhtiöt ja vuokraamot.", EN: "Event organisers, production companies and rental businesses."},
-		Apps:        []string{"equipment", "quotes", "pricelists", "calendar", "booking", "checklists", "contracts", "mileage", "expenses", "cashflow"}},
+		Apps:        []string{"equipment", "quotes", "pricelists", "calendar", "booking", "checklists", "contracts", "staff", "timesheet", "mileage", "expenses", "cashflow"}},
 	{ID: AllSet,
 		Name:        Text{FI: "Kaikki sovellukset", EN: "All apps"},
 		Description: Text{FI: "Jokainen suiten sovellus. Valitse tämä, jos mikään ala ei sovi tai haluat nähdä kaiken.", EN: "Every app of the suite. Choose this if no field fits or you want to see everything."}},
