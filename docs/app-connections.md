@@ -16,7 +16,7 @@ The app in the row uses the app in the column.
 
 | | Checklists | Onboarding | Booking | Documents | Contracts | Quotations | Price lists | Equipment |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| **Meeting Minutes** | task | task | room | topic | topic | topic | topic | topic |
+| **Meeting Minutes** | task, topic | task, topic | room, topic | topic | topic | topic | topic | topic |
 | **Business Calendar** | task, day | task, day | day | day | day | day | day | day |
 | **Contract Reminder** | task | task | | certificate | – | customer | | |
 | **Document Expiry Tracker** | task | task | | – | | | | |
