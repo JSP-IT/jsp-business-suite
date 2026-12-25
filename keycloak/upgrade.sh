@@ -96,6 +96,33 @@ JSON
   done
 }
 
+# The suite bar: an app asks the dashboard for the bell's count with its own access token, and the dashboard asks every
+# app with the same token. Keycloak leaves the client that got the token out of its audience, so without this mapper the
+# app refuses the token and its own notifications are missing from the count.
+own_audience() {
+  local cid=$1 id
+  id=$(client_id "$cid")
+  if [ -z "$id" ] || "$kc" get "clients/$id/protocol-mappers/models" --config "$KC_CLI_CONFIG" -r "$realm" --fields name --format csv --noquotes |
+    grep -x "own audience" >/dev/null; then
+    return
+  fi
+  "$kc" create "clients/$id/protocol-mappers/models" --config "$KC_CLI_CONFIG" -r "$realm" -f - >/dev/null <<JSON
+{
+  "name": "own audience",
+  "protocol": "openid-connect",
+  "protocolMapper": "oidc-audience-mapper",
+  "consentRequired": false,
+  "config": {
+    "included.client.audience": "$cid",
+    "id.token.claim": "false",
+    "access.token.claim": "true",
+    "introspection.token.claim": "true"
+  }
+}
+JSON
+  echo "$cid: its access tokens now include itself, for the bell's count."
+}
+
 # The suite's name since 0.3.0, on the sign-in pages and the dashboard's client. A name you have changed is kept.
 old_name="JSP Business Suite" new_name="JSP-IT Business Suite"
 if [ "$("$kc" get "realms/$realm" --config "$KC_CLI_CONFIG" --fields displayName --format csv --noquotes)" = "$old_name" ]; then
@@ -156,6 +183,12 @@ add_client handover-log "Handover Log" "${HANDOVERS_URL:-}" "${HANDOVERS_CLIENT_
 # Since 0.8.0 Cashflow Planner (in the suite since 0.6.0 as a browser app) runs in server mode with sign-in.
 add_client cashflow-planner "Cashflow Planner" "${CASHFLOW_URL:-}" "${CASHFLOW_CLIENT_SECRET:-}" \
   "viewer editor admin" admin editor viewer
+
+# Since 0.15.3 the bell inside an app also counts the app's own notifications.
+for cid in business-checklists meeting-minutes office-booking contract-reminder document-expiry-tracker employee-onboarding \
+  quotation-calculator business-calendar price-list-builder equipment-checkout handover-log cashflow-planner; do
+  own_audience "$cid"
+done
 
 # Since 0.15.0 the phone app Stock Counter counts Equipment Checkout's items with the person's own token: a public
 # client with PKCE, whose access tokens carry Equipment Checkout's audience and the person's roles there.
