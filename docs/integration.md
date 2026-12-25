@@ -381,8 +381,9 @@ Accept-Language: fi
 
 - The token is the person's own access token in the app. Its `aud` contains `suite-portal` because the person has
   a role in the dashboard (Keycloak's `roles` client scope), so the dashboard accepts it. The dashboard checks the
-  signature, issuer, expiry, audience and that it is an access token, and asks the other apps for the person's
-  notifications with the same token.
+  signature, issuer, expiry, audience and that it is an access token, and asks every app for the person's
+  notifications with the same token, also the app that sent it. Keycloak leaves the client that got a token out of its
+  `aud`, so each app's client has an audience mapper (`own audience`) that adds it.
 - Errors in the interoperability standard's form, `{"error": "...", "message": "..."}`: 401 (`unauthorized` without
   a token, `invalid_token` with `WWW-Authenticate: Bearer` for a token it does not accept), 403 `forbidden` without a
   role in the dashboard, 503 `unavailable` when the sign-in service cannot be reached.

@@ -12,6 +12,8 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Fixed
 
+- The monograms of Business Calendar and Office Booking are easier to read in the dark theme (WCAG AA).
+- The bell inside an app left out that app's own notifications, so its count was smaller than on the dashboard. Keycloak's access tokens now include the app itself in their audience. Existing installations get the setting by running `keycloak/upgrade.sh`, and people get it when they sign in to the app again.
 - The README's email section now names the apps that send email: Business Checklists and Employee Onboarding send none, and Office Booking sends booking confirmations.
 
 ## [0.15.2] - 2026-12-14
