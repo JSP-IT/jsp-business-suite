@@ -173,7 +173,7 @@ func TestCashflowPlannerIsAServerApp(t *testing.T) {
 	b := e.browser()
 	b.signIn("/")
 	_, body := b.get("/")
-	if got := tileOrder(body); !slices.Equal(got, []string{"expenses", "csvtoolbox", "stock"}) {
+	if got := tileOrder(body); !slices.Equal(got, []string{"expenses", "csvtoolbox", "stock", "mileage"}) {
 		t.Fatalf("tiles of a person without app roles: %v", got)
 	}
 	if resp, _ := b.get("/summary/cashflow"); resp.StatusCode != http.StatusNotFound {

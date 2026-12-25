@@ -1739,13 +1739,13 @@ the set or not.
 
 | Id | Set | Apps (module ids) |
 | --- | --- | --- |
-| `office` | Office and professional services (consulting, accounting, IT, agencies) | `meetings`, `booking`, `contracts`, `documents`, `onboarding`, `staff`, `timesheet`, `quotes`, `pricelists`, `calendar`, `expenses`, `cashflow`, `csvtoolbox` |
-| `trades` | Construction, installation and trades | `quotes`, `pricelists`, `contracts`, `checklists`, `documents`, `staff`, `timesheet`, `equipment`, `stock`, `calendar`, `expenses`, `cashflow` |
+| `office` | Office and professional services (consulting, accounting, IT, agencies) | `meetings`, `booking`, `contracts`, `documents`, `onboarding`, `staff`, `timesheet`, `mileage`, `quotes`, `pricelists`, `calendar`, `expenses`, `cashflow`, `csvtoolbox` |
+| `trades` | Construction, installation and trades | `quotes`, `pricelists`, `contracts`, `checklists`, `documents`, `staff`, `timesheet`, `mileage`, `equipment`, `stock`, `calendar`, `expenses`, `cashflow` |
 | `retail` | Retail and shops | `stock`, `pricelists`, `checklists`, `handovers`, `calendar`, `contracts`, `onboarding`, `staff`, `timesheet`, `expenses`, `cashflow`, `csvtoolbox` |
 | `hospitality` | Restaurants, cafés and accommodation | `handovers`, `checklists`, `stock`, `documents`, `onboarding`, `staff`, `timesheet`, `calendar`, `contracts`, `expenses`, `cashflow` |
-| `care` | Care, health and wellbeing (clinics, care homes, beauty and therapy) | `handovers`, `checklists`, `documents`, `onboarding`, `staff`, `timesheet`, `equipment`, `meetings`, `calendar`, `contracts`, `expenses` |
-| `operations` | Maintenance, manufacturing and logistics | `handovers`, `checklists`, `equipment`, `stock`, `documents`, `onboarding`, `staff`, `timesheet`, `meetings`, `calendar`, `contracts` |
-| `events` | Events, media and rental | `equipment`, `quotes`, `pricelists`, `calendar`, `booking`, `checklists`, `contracts`, `expenses`, `cashflow` |
+| `care` | Care, health and wellbeing (clinics, care homes, beauty and therapy) | `handovers`, `checklists`, `documents`, `onboarding`, `staff`, `timesheet`, `mileage`, `equipment`, `meetings`, `calendar`, `contracts`, `expenses` |
+| `operations` | Maintenance, manufacturing and logistics | `handovers`, `checklists`, `equipment`, `stock`, `documents`, `onboarding`, `staff`, `timesheet`, `mileage`, `meetings`, `calendar`, `contracts` |
+| `events` | Events, media and rental | `equipment`, `quotes`, `pricelists`, `calendar`, `booking`, `checklists`, `contracts`, `mileage`, `expenses`, `cashflow` |
 | `all` | All apps | every app |
 
 The table lives in [`internal/modules/sets.go`](../internal/modules/sets.go), with the Finnish and English names and
@@ -1829,7 +1829,7 @@ contract, the name is the same in every app, whatever its framework:
 | ASP.NET Core | Office Booking, Quotation Calculator, Handover Log, JSP-Timesheet | the configuration key `ISOLATED_MODE` (an environment variable or `appsettings.json`), read in `Suite/SuiteSettings.cs` beside `OIDC_ISSUER`; not a `Section__Key` name, so that it is the same as in the other apps |
 | Laravel | Contract Reminder, Employee Onboarding | `env('ISOLATED_MODE', false)` once in a configuration file (beside `config/oidc.php`), and `config()` everywhere else, so that it works with a cached configuration |
 | Go | Document Expiry Tracker, Equipment Checkout | the configuration loader in `cmd/<app>/main.go`, beside `OIDC_ISSUER` |
-| Desktop and Android | Expense Calculator, CSV Excel Toolbox, Stock Counter | no setting: these apps make no connections, or only the one that the person sets up in the app (Stock Counter's connection to Equipment Checkout) |
+| Desktop and Android | Expense Calculator, CSV Excel Toolbox, Stock Counter, JSP-MileageTracker | no setting: these apps make no connections, or only the one that the person sets up in the app (Stock Counter's connection to Equipment Checkout) |
 
 A value that is not a yes or no stops the app at start with an error, so that a typing error never leaves an
 installation connecting out.

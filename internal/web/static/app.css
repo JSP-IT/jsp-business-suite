@@ -400,6 +400,7 @@ button.button { font: inherit; cursor: pointer; }
 .m-expenses { --hue: 0; }
 .m-csvtoolbox { --hue: 125; --hue-l: 32%; }
 .m-stock { --hue: 290; }
+.m-mileage { --hue: 75; --hue-l: 30%; }
 
 @media (prefers-reduced-motion: no-preference) {
   .button, .tile { transition: filter .15s ease, box-shadow .15s ease; }
