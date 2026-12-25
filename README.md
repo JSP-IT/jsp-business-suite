@@ -161,7 +161,7 @@ which set is in use.
 | **Restaurants, cafés and accommodation** | Handover Log, Business Checklists, Stock Counter, Document Expiry Tracker, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, Business Calendar, Contract Reminder, Expense Calculator, Cashflow Planner |
 | **Care, health and wellbeing** (clinics, care homes, beauty and therapy) | Handover Log, Business Checklists, Document Expiry Tracker, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, JSP-MileageTracker, Equipment Checkout, Meeting Minutes, Business Calendar, Contract Reminder, Expense Calculator |
 | **Maintenance, manufacturing and logistics** | Handover Log, Business Checklists, Equipment Checkout, Stock Counter, Document Expiry Tracker, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, JSP-MileageTracker, Meeting Minutes, Business Calendar, Contract Reminder |
-| **Events, media and rental** | Equipment Checkout, Quotation Calculator, Price List Builder, Business Calendar, Office Booking, Business Checklists, Contract Reminder, JSP-MileageTracker, Expense Calculator, Cashflow Planner |
+| **Events, media and rental** | Equipment Checkout, Quotation Calculator, Price List Builder, Business Calendar, Office Booking, Business Checklists, Contract Reminder, JSP-StaffManager, JSP-Timesheet, JSP-MileageTracker, Expense Calculator, Cashflow Planner |
 | **All apps** | Every app (the default) |
 
 - **A default, not a lock.** The set decides which apps' tiles, Today items and calendar subscription events are on

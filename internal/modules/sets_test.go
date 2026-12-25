@@ -15,7 +15,7 @@ func TestSetsTable(t *testing.T) {
 		"hospitality": {"handovers", "checklists", "stock", "documents", "onboarding", "staff", "timesheet", "calendar", "contracts", "expenses", "cashflow"},
 		"care":        {"handovers", "checklists", "documents", "onboarding", "staff", "timesheet", "mileage", "equipment", "meetings", "calendar", "contracts", "expenses"},
 		"operations":  {"handovers", "checklists", "equipment", "stock", "documents", "onboarding", "staff", "timesheet", "mileage", "meetings", "calendar", "contracts"},
-		"events":      {"equipment", "quotes", "pricelists", "calendar", "booking", "checklists", "contracts", "mileage", "expenses", "cashflow"},
+		"events":      {"equipment", "quotes", "pricelists", "calendar", "booking", "checklists", "contracts", "staff", "timesheet", "mileage", "expenses", "cashflow"},
 		AllSet:        nil,
 	}
 	if len(Sets) != len(want) {

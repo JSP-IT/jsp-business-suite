@@ -6,6 +6,10 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Changed
+
+- The app set **Events, media and rental** has JSP-StaffManager and JSP-Timesheet too. Everyone whose organisation uses that set, and who has a role in the apps, sees them on the dashboard after the update.
+
 ## [0.16.0] - 2026-12-25
 
 ### Added

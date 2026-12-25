@@ -1745,7 +1745,7 @@ the set or not.
 | `hospitality` | Restaurants, cafés and accommodation | `handovers`, `checklists`, `stock`, `documents`, `onboarding`, `staff`, `timesheet`, `calendar`, `contracts`, `expenses`, `cashflow` |
 | `care` | Care, health and wellbeing (clinics, care homes, beauty and therapy) | `handovers`, `checklists`, `documents`, `onboarding`, `staff`, `timesheet`, `mileage`, `equipment`, `meetings`, `calendar`, `contracts`, `expenses` |
 | `operations` | Maintenance, manufacturing and logistics | `handovers`, `checklists`, `equipment`, `stock`, `documents`, `onboarding`, `staff`, `timesheet`, `mileage`, `meetings`, `calendar`, `contracts` |
-| `events` | Events, media and rental | `equipment`, `quotes`, `pricelists`, `calendar`, `booking`, `checklists`, `contracts`, `mileage`, `expenses`, `cashflow` |
+| `events` | Events, media and rental | `equipment`, `quotes`, `pricelists`, `calendar`, `booking`, `checklists`, `contracts`, `staff`, `timesheet`, `mileage`, `expenses`, `cashflow` |
 | `all` | All apps | every app |
 
 The table lives in [`internal/modules/sets.go`](../internal/modules/sets.go), with the Finnish and English names and
