@@ -1,0 +1,1061 @@
+// The journeys of scripts/journeys.sh, which finds Playwright and reads the settings. See its --help.
+//
+// Each journey is one person's task that goes through several apps. It uses the same links and buttons as people do
+// and checks what they would see: the right page, the right record, and no "sign in again" on the way. The texts are
+// looked up in Finnish and English, because the apps remember each person's own language.
+import { createHash, randomBytes } from 'node:crypto';
+import { mkdir, mkdtemp } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const names = [];
+let modules = process.cwd();
+let pictures = null;
+let write = false;
+let headed = false;
+let list = false;
+const args = process.argv.slice(2);
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === '--modules') modules = args[++i];
+  else if (args[i] === '--pictures') pictures = args[++i] ?? stop('--pictures needs a folder');
+  else if (args[i] === '--write') write = true;
+  else if (args[i] === '--headed') headed = true;
+  else if (args[i] === '--list') list = true;
+  else if (args[i].startsWith('-')) stop(`Unknown option: ${args[i]}`);
+  else names.push(args[i]);
+}
+
+function stop(message) {
+  console.error(message);
+  process.exit(2);
+}
+
+const base = (process.env.PORTAL_URL || 'http://localhost:8480').replace(/\/+$/, '');
+const roles = ['supervisor', 'employee', 'finance', 'hr', 'admin'];
+const people = Object.fromEntries(roles.map((role) => {
+  const name = `JOURNEY_${role.toUpperCase()}`;
+  return [role, { role, email: process.env[name], password: process.env[`${name}_PASSWORD`] || process.env.JOURNEY_PASSWORD }];
+}));
+
+const signInAgain = /kirjaudu uudelleen|sign in again|kirjautumisesi .* (päättynyt|vanhentunut)|your sign-in .* (ended|expired)/i;
+const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+class Failure extends Error {}
+function check(ok, message) {
+  if (!ok) throw new Failure(message);
+}
+
+// One person's browser. The sign-in is done once and shared by the journeys of the same person.
+class Person {
+  constructor(context, page, journey) {
+    Object.assign(this, { context, page, journey });
+    // The browser's own question, such as before cancelling, is answered yes.
+    page.on('dialog', (dialog) => dialog.accept());
+  }
+
+  async settle(page = this.page) {
+    await page.waitForLoadState('load');
+    await page.waitForLoadState('networkidle', { timeout: 4000 }).catch(() => {});
+  }
+
+  async dashboard() {
+    await this.page.goto(`${base}/`);
+    await this.settle();
+  }
+
+  // The apps on the dashboard: the name and the sign-in link of each tile, as the person sees them.
+  async tiles() {
+    return this.page.locator('li.tile h3 a[href*="/auth/oidc/login"]').evaluateAll((links) =>
+      links.map((a) => ({ name: a.textContent.trim(), href: a.href, id: a.closest('li').className.match(/\bm-([a-z-]+)/)?.[1] })));
+  }
+
+  // The address of an app from its tile. The person may have hidden the app or lack the role for it.
+  async app(id) {
+    this.apps ??= (await this.dashboard(), Object.fromEntries((await this.tiles()).map((t) => [t.id, t])));
+    check(this.apps[id], `The dashboard shows no app "${id}" to this person (has ${Object.keys(this.apps).join(', ')})`);
+    return new URL(this.apps[id].href).origin;
+  }
+
+  // Opens a page of an app through its sign-in, as the dashboard's links do.
+  async open(id, path = '/') {
+    const origin = await this.app(id);
+    await this.visit(`${origin}/auth/oidc/login?next=${encodeURIComponent(path)}`, origin);
+  }
+
+  async visit(url, origin = new URL(url).origin, page = this.page) {
+    const response = await page.goto(url);
+    await this.settle(page);
+    await this.arrived(origin, response, page);
+  }
+
+  // The page is the app's own: no error page, no sign-in form and no notice to sign in again.
+  async arrived(origin, response, page = this.page) {
+    const at = new URL(page.url());
+    check(!response || response.status() < 400, `${at.origin}${at.pathname} answered ${response?.status()}`);
+    check(at.origin === origin, `Expected a page of ${origin}, got ${at.origin}${at.pathname}`);
+    check(!(await page.locator('#kc-login, input[type=password]').count()), `${at.origin}${at.pathname} asks to sign in`);
+    const text = await page.locator('body').innerText();
+    check(text.trim().length > 40, `${at.origin}${at.pathname} is empty`);
+    const notice = text.split('\n').find((line) => signInAgain.test(line));
+    check(!notice, `${at.origin}${at.pathname} says: ${notice}`);
+  }
+
+  // Follows a link that opens a new tab and returns the tab.
+  async newTab(link, opener = this.page) {
+    const [tab] = await Promise.all([this.context.waitForEvent('page', { predicate: (p) => p !== opener, timeout: 10_000 }), link.click()]);
+    await this.settle(tab);
+    return tab;
+  }
+
+  async see(locator, what, timeout = 12_000) {
+    await locator.first().waitFor({ state: 'visible', timeout }).catch(() => {
+      throw new Failure(`Did not find ${what} on ${locator.page().url()}`);
+    });
+    return locator.first();
+  }
+
+  button(name) {
+    return this.page.getByRole('button', { name });
+  }
+
+  async step(text) {
+    this.journey.steps.push(text);
+    if (pictures) await this.picture(`${this.journey.name}-${this.journey.steps.length}`);
+  }
+
+  async picture(name, page = this.page) {
+    const file = join(pictures ?? (pictures = await mkdtemp(join(tmpdir(), 'suite-journeys-'))), `${name}.png`);
+    await page.screenshot({ path: file }).catch(() => {});
+    return file;
+  }
+
+  // A picture of each open page of this person.
+  async pictures(name) {
+    const files = [];
+    for (const [i, page] of this.context.pages().entries()) files.push(await this.picture(`${name}-${i + 1}`, page));
+    return files;
+  }
+
+  note(text) {
+    this.journey.notes.push(text);
+  }
+}
+
+// Does the work and tidies up after it in any case. When both fail, the failure of the work is the one that is told.
+async function tidily(person, work, tidy, left) {
+  try {
+    await work();
+  } catch (e) {
+    // The picture is of what failed, not of the tidying after it.
+    e.pictures = await person.pictures(`${person.journey.name}-failed`);
+    await tidy().catch(() => person.note(left));
+    throw e;
+  }
+  await tidy();
+}
+
+// The money amounts of the apps are written in the person's language: 5 661,05 € or €5,661.05.
+function amount(text) {
+  const digits = text.match(/\d[\d\s\u00a0\u202f.,]*[.,]\d{2}(?!\d)/)?.[0].replace(/\D/g, '');
+  return digits ? Number(digits) / 100 : null;
+}
+
+const journeys = {
+  access: {
+    each: ['supervisor', 'employee', 'finance', 'hr', 'admin'],
+    async run({ person }) {
+      await person.dashboard();
+      const tiles = await person.tiles();
+      check(tiles.length > 0, 'The dashboard shows no apps');
+      const broken = [];
+      for (const tile of tiles) {
+        try {
+          await person.visit(tile.href, new URL(tile.href).origin);
+        } catch (e) {
+          broken.push(`${tile.name}: ${e.message.split('\n')[0]}`);
+        }
+      }
+      check(!broken.length, broken.join('; '));
+      await person.step(`${tiles.length} apps opened: ${tiles.map((t) => t.id).join(', ')}`);
+    },
+  },
+
+  morning: {
+    who: ['supervisor'],
+    async run({ supervisor: person }) {
+      await person.dashboard();
+      const links = await person.page.locator('section.today a[href*="/auth/oidc/login"]').evaluateAll((all) =>
+        all.map((a) => ({ title: a.textContent.trim(), href: a.href, app: new URL(a.href).host })));
+      check(links.length > 0, "Today's list is empty: is the example data added?");
+      const first = [...new Map(links.reverse().map((l) => [l.app, l])).values()];
+      check(first.length > 1, `Today's list has items of one app only: ${first[0].app}`);
+      await person.step(`Today has ${links.length} items of ${first.length} apps`);
+      for (const link of first) {
+        await person.dashboard();
+        // Two items can have the same title, so the link is found by its address.
+        const target = person.page.locator(`section.today a[href="${link.href}"]`).first();
+        await Promise.all([person.page.waitForURL((u) => u.host === link.app), target.click()]);
+        await person.settle();
+        await person.arrived(new URL(link.href).origin, null);
+        const back = person.page.locator(`a[href^="${base}"]`);
+        check(await back.count(), `${link.app} has no link back to the suite`);
+      }
+      await person.step(`Each app opened from its item: ${first.map((l) => l.app.split('.')[0]).join(', ')}`);
+      await person.visit(`${base}/notifications`);
+      await person.step('Notifications opened');
+    },
+  },
+
+  calendar: {
+    who: ['supervisor'],
+    async run({ supervisor: person }) {
+      await person.open('calendar', '/#/');
+      const { page } = person;
+      const layer = await person.see(page.locator('.layer-toggle input'), "the switch for the other apps' deadlines");
+      const wasOn = await layer.isChecked();
+      if (!wasOn) await layer.check();
+      try {
+        const marker = await person.see(page.locator('.wheel-layer-marker'), "the other apps' deadlines in the wheel");
+        await person.settle();
+        const notes = (await page.locator('.layer-notes').innerText()).trim();
+        check(!notes, `The calendar says: ${notes}`);
+        const labels = await page.locator('.wheel-layer-marker').evaluateAll((all) => all.map((m) => m.getAttribute('aria-label')));
+        const apps = new Set(labels.flatMap((l) => [...l.matchAll(/\(([^()]+)\)(?=;|$)/g)].map((m) => m[1])));
+        await person.step(`${labels.length} days with deadlines of ${[...apps].join(', ')}`);
+        await marker.focus();
+        await page.keyboard.press('Enter');
+        const link = await person.see(page.locator('.layer-detail a'), 'the link to the app in the opened item');
+        const target = new URL(await link.getAttribute('href'));
+        const tab = await person.newTab(link);
+        await person.arrived(target.origin, null, tab);
+        await tab.close();
+        await person.step(`An item opened in ${target.host}`);
+        await page.keyboard.press('Escape');
+      } finally {
+        if (!wasOn) await layer.uncheck({ timeout: 3000 }).catch(() => {});
+      }
+    },
+  },
+
+  meeting: {
+    who: ['supervisor'],
+    async run({ supervisor: person }) {
+      const { page } = person;
+      await person.open('meetings', '/meetings?status=planned');
+      const origin = new URL(page.url()).origin;
+      await person.see(page.locator('a[href^="/meetings/"]'), 'a planned meeting');
+      const paths = [...new Set(await page.locator('a[href^="/meetings/"]').evaluateAll((all) =>
+        all.map((a) => a.getAttribute('href')).filter((h) => /^\/meetings\/\d+$/.test(h))))];
+      // The first planned meeting that has a time and no room yet.
+      let found = false;
+      for (const path of paths.slice(0, 12)) {
+        await person.visit(origin + path);
+        found = await person.button(/^(Varaa huone|Book a room)$/).first().isEnabled({ timeout: 1000 }).catch(() => false);
+        if (found) break;
+      }
+      check(found, `None of the ${paths.length} planned meetings can take a room`);
+      const title = (await page.getByRole('heading', { level: 1 }).innerText()).trim();
+      await person.button(/^(Varaa huone|Book a room)$/).first().click();
+      const dialog = page.getByRole('dialog');
+      await person.see(dialog.getByRole('radio'), 'the rooms of Office Booking');
+      const rooms = await dialog.getByRole('radio').count();
+      const free = await dialog.locator('input[type=radio]:not([disabled])').count();
+      check(free > 0, `None of the ${rooms} rooms is free for "${title}"`);
+      await person.step(`"${title}": ${free} of ${rooms} rooms are free`);
+      await dialog.getByRole('button', { name: /^(Peruuta|Cancel)$/ }).last().click();
+      await page.getByRole('tab', { name: /^(Esityslista|Agenda)/ }).click();
+      await (await person.see(person.button(/Lisää muista sovelluksista|Add from other apps/), 'the button for topics')).click();
+      const topics = page.getByRole('dialog').getByRole('checkbox');
+      await person.see(topics, 'topics from the other apps');
+      check(!signInAgain.test(await page.getByRole('dialog').innerText()), 'The topics ask to sign in again');
+      await person.step(`${await topics.count()} topics offered from the other apps`);
+      // Closed without saving: this journey changes nothing.
+      await page.keyboard.press('Escape');
+    },
+  },
+
+  money: {
+    who: ['finance'],
+    async run({ finance: person }) {
+      const { page } = person;
+      await person.open('cashflow', '/#/plan');
+      const linked = page.getByRole('region', { name: /^(Muista sovelluksista|From other apps)$/ });
+      const quotes = await person.app('quotes');
+      const contracts = await person.app('contracts');
+      const accepted = linked.getByRole('row', { name: /Hyväksytty|Accepted/ }).filter({ has: page.locator(`a[href^="${quotes}/"]`) });
+      await person.see(accepted, 'an accepted quotation in the linked payments');
+      const expected = amount((await accepted.first().getByRole('cell').allInnerTexts()).at(-2));
+      const link = accepted.first().getByRole('link').first();
+      const number = (await link.innerText()).match(/[A-Z][A-Z0-9-]*\d/)?.[0];
+      await person.step(`The forecast has the accepted quotation ${number}, ${expected} €`);
+
+      const quote = await person.newTab(link);
+      await person.arrived(quotes, null, quote);
+      const summary = quote.getByRole('complementary', { name: /^(Yhteenveto|Summary)$/ });
+      const summaryText = await summary.innerText();
+      const totals = summaryText.split('\n').map(amount);
+      check(totals.includes(expected), `The forecast has ${expected} € for ${number}, but the quotation's summary has ${totals.filter(Boolean).join(', ')}`);
+      const panel = quote.getByRole('region', { name: /^(Sopimus|Contract)$/ });
+      check(await panel.count(), `The accepted quotation ${number} offers no contract`);
+      const quoteTitle = await quote.getByRole('textbox', { name: /^(Otsikko|Title)$/ }).inputValue();
+      const made = await panel.locator(`a[href^="${contracts}/"]`).count();
+      await person.step(`The quotation has the same total and ${made ? 'links to its contract' : 'offers to make the contract'}`);
+      await quote.close();
+
+      const contractLink = linked.locator(`a[href^="${contracts}/"]`).first();
+      await person.see(contractLink, 'a contract in the linked payments');
+      const contractName = (await contractLink.innerText()).replace(/\s*\(.*$/, '').trim();
+      const contract = await person.newTab(contractLink);
+      await person.arrived(contracts, null, contract);
+      const heading = (await contract.getByRole('heading', { level: 1 }).innerText()).trim();
+      check(contractName.includes(heading), `The forecast's "${contractName}" opened the contract "${heading}"`);
+      await contract.close();
+      await person.step(`The contract "${heading}" opened from the forecast`);
+
+      // The example data of the apps should tell the same story.
+      if (!made && quoteTitle) {
+        await person.open('contracts', `/contracts?q=${encodeURIComponent(quoteTitle)}`);
+        const twin = page.getByRole('link', { name: new RegExp(`^${escape(quoteTitle)}`) });
+        if (await twin.count()) {
+          person.note(`Contract Reminder has a contract "${quoteTitle}", but the quotation ${number} does not know it`);
+        }
+      }
+    },
+  },
+
+  hr: {
+    who: ['hr'],
+    async run({ hr: person }) {
+      const { page } = person;
+      await person.open('onboarding', '/plans?status=active');
+      const plan = await person.see(page.locator('table a[href*="/plans/"]'), 'an active plan');
+      const newcomer = (await plan.innerText()).trim();
+      await plan.click();
+      await person.settle();
+      await person.see(page.getByRole('heading', { level: 2, name: /^(Voimassa pidettävät asiakirjat|Documents to keep valid)$/ }), 'the documents of the newcomer');
+      await person.see(page.getByRole('heading', { level: 2, name: /^(Työpiste ensimmäisiksi päiviksi|Workspace for the first days)$/ }), 'the workspace of the newcomer');
+      await person.arrived(await person.app('onboarding'), null);
+      const url = page.url().split('?')[0];
+      await person.button(/^(Näytä vapaat|Show free)$/).click();
+      await person.settle();
+      await person.see(page.locator('#workspace-results, [id*=workspace]').getByText(/\S/), 'the free desks of Office Booking');
+      await person.arrived(await person.app('onboarding'), null);
+      await person.step(`The plan of ${newcomer} shows the free desks of Office Booking`);
+      await person.visit(`${url}?document=add`);
+      const kinds = await page.getByRole('region', { name: /^(Voimassa pidettävät asiakirjat|Documents to keep valid)$/ }).getByRole('radio').count();
+      check(kinds > 0, 'The categories of Document Expiry Tracker are not offered');
+      await person.step(`${kinds} document categories of Document Expiry Tracker are offered`);
+      await person.open('staff', '/employees');
+      await person.see(page.getByRole('heading', { level: 1 }), 'the directory');
+      const known = await page.getByText(newcomer).count();
+      await person.step(`The directory of JSP-StaffManager opened`);
+      if (!known) person.note(`The newcomer ${newcomer} is not in the directory of JSP-StaffManager`);
+    },
+  },
+
+  handover: {
+    who: ['supervisor'],
+    async run({ supervisor: person }) {
+      const { page } = person;
+      await person.open('equipment', '/');
+      const equipment = new URL(page.url()).origin;
+      await person.visit(`${equipment}/equipment`);
+      const tag = (await page.locator('main').innerText()).match(/\b[A-ZÅÄÖ]{2,}(?:-[A-Z0-9ÅÄÖ]+)+\b/)?.[0];
+      check(tag, 'Equipment Checkout lists no equipment');
+      await person.open('handovers', '/history');
+      const links = await page.locator('main a[href*="/handovers/"]').evaluateAll((all) =>
+        all.map((a) => a.href).filter((h) => /\/handovers\/\d+$/.test(h)));
+      check(links.length > 0, 'The history has no handovers');
+      await person.visit(links[0]);
+      const title = (await page.getByRole('heading', { level: 1 }).innerText()).trim();
+      const search = await person.see(page.getByRole('searchbox', { name: /^(Hae väline|Find an item)$/ }), 'the search for equipment');
+      await search.fill(tag);
+      const card = page.getByRole('region', { name: /^(Välineongelmat|Equipment problems)$/ });
+      await card.getByRole('button', { name: /^(Hae|Search)$/ }).click();
+      await person.see(card.getByText(tag), `${tag} of Equipment Checkout`);
+      await person.step(`"${title}" found ${tag} of Equipment Checkout`);
+      // Not sent: a reported problem would stay in both apps.
+    },
+  },
+
+  links: {
+    who: ['supervisor'],
+    async run({ supervisor: person }) {
+      // A link in an email or a chat opens the app before it knows the person: after the sign-in the person must be on
+      // the page of the link and not on the front page. The links are pressed on a page of no site, as in a mail program.
+      const pages = {
+        checklists: '/history', meetings: '/actions', booking: '/bookings', contracts: '/contracts', documents: '/documents',
+        onboarding: '/plans', quotes: '/quotes', calendar: '/#/settings', pricelists: '/#/lists', equipment: '/equipment',
+        handovers: '/history', cashflow: '/#/plan', staff: '/absences', timesheet: '/account',
+      };
+      await person.app('checklists');
+      const lost = [];
+      const ids = Object.keys(person.apps).filter((id) => pages[id]);
+      for (const id of ids) {
+        const target = (await person.app(id)) + pages[id];
+        const mail = await person.context.newPage();
+        await mail.setContent(`<a href="${target}" target="_blank" rel="noopener noreferrer">link</a>`);
+        const tab = await person.newTab(mail.locator('a'), mail);
+        await tab.waitForURL((u) => u.href.startsWith(target), { timeout: 5000 }).catch(() => {});
+        if (!tab.url().startsWith(target)) lost.push(`${id}: ${pages[id]} opened ${tab.url().slice(0, 90)}`);
+        await tab.close();
+        await mail.close();
+      }
+      check(!lost.length, `The page of the link was lost in the sign-in. ${lost.join('; ')}`);
+      await person.step(`A link from outside opened its page in ${ids.length} apps`);
+    },
+  },
+
+  pages: {
+    who: ['supervisor'],
+    async run({ supervisor: person }) {
+      const { page } = person;
+      for (const path of ['/today', '/customize', '/calendar', '/notifications', '/notifications/settings']) await person.visit(base + path);
+      await person.step("The dashboard's own pages opened");
+      await person.dashboard();
+      const downloads = await page.locator('a[href^="/downloads/"]').evaluateAll((all) => [...new Set(all.map((a) => a.href))]);
+      for (const url of downloads) await person.visit(url);
+      await person.step(`${downloads.length} download pages opened`);
+      const greeting = async () => (await page.getByRole('heading', { level: 1 }).innerText()).trim();
+      await person.dashboard();
+      const before = await greeting();
+      // The language link of the other language and back again.
+      await Promise.all([page.waitForLoadState('load'), page.locator('a[href^="/language"]').click()]);
+      await person.settle();
+      const other = await greeting();
+      await Promise.all([page.waitForLoadState('load'), page.locator('a[href^="/language"]').click()]);
+      await person.settle();
+      check(other !== before && (await greeting()) === before, `The language did not change: "${before}", "${other}"`);
+      await person.step(`The language changed: "${before}" and "${other}"`);
+    },
+  },
+
+  roles: {
+    who: ['employee'],
+    async run({ employee: person }) {
+      const { page } = person;
+      await person.dashboard();
+      const tiles = await person.tiles();
+      const [first] = tiles;
+      check(first, 'The dashboard shows no apps');
+      for (const path of ['/demo', '/transfer', '/messages', '/setup']) {
+        const response = await page.goto(base + path);
+        // A page either refuses or leads back to the dashboard.
+        check(response.status() >= 400 || new URL(page.url()).pathname === '/', `${path} opened to an employee`);
+      }
+      await person.step("The administrator's pages of the dashboard are closed");
+      // An app that is not on the person's dashboard must not let the person in by its address either.
+      const shown = tiles.map((t) => t.id);
+      const host = new URL(first.href);
+      const closed = [];
+      for (const id of ['contracts', 'cashflow'].filter((id) => !shown.includes(id))) {
+        const url = first.href.replace(host.host, host.host.replace(/^[^.]+/, id));
+        const response = await page.goto(url).catch(() => null);
+        await person.settle();
+        const text = await page.locator('body').innerText();
+        check(response && (response.status() >= 400 || /pääsy|oikeu|access|permission/i.test(text)), `${id} let the employee in`);
+        closed.push(id);
+      }
+      if (closed.length) await person.step(`Not on the dashboard and closed: ${closed.join(', ')}`);
+      const closedPages = { staff: '/approvals', timesheet: '/admin/projects' };
+      for (const [id, path] of Object.entries(closedPages).filter(([id]) => shown.includes(id))) {
+        await page.goto((await person.app(id)) + '/auth/oidc/login?next=%2F');
+        await person.settle();
+        await page.goto((await person.app(id)) + path);
+        await person.settle();
+        const actions = await page.locator('main').getByRole('button', { name: /^(Hyväksy|Approve|Tallenna|Save)/ }).count();
+        check(!actions, `${id}${path} offers actions to an employee`);
+      }
+      await person.step("The supervisor's and the administrator's pages of the apps offer nothing");
+    },
+  },
+
+  signout: {
+    who: ['employee'],
+    fresh: true,
+    async run({ employee: person }) {
+      const { page } = person;
+      const other = await person.app('checklists');
+      await person.dashboard();
+      await person.button(/^(Kirjaudu ulos|Sign out)$/).click();
+      await person.settle();
+      await page.goto(`${base}/`);
+      await person.settle();
+      check(!(await page.locator('li.tile').count()), 'The dashboard still shows the apps after signing out');
+      await page.goto(`${other}/checklists`);
+      await person.settle();
+      await person.see(page.locator('#username, #kc-login').or(page.getByRole('link', { name: /kirjaudu|sign in/i })).or(page.getByRole('button', { name: /kirjaudu|sign in/i })), 'the sign-in after signing out');
+      await person.step('After signing out the dashboard and the apps ask to sign in');
+    },
+  },
+
+  tasks: {
+    who: ['supervisor'],
+    async run({ supervisor: person }) {
+      const { page } = person;
+      const send = /tehtäväksi|as a task/i;
+      // Each app opens its own list of places the task can go to; nothing is sent.
+      const targets = async (from) => {
+        const radio = page.getByRole('group', { name: 'Business Checklists' }).getByRole('radio');
+        await person.see(radio, `Business Checklists as a place for a task of ${from}`);
+        await person.step(`${from} can send a task to Business Checklists`);
+      };
+      const firstWith = async (from, links, action) => {
+        for (const link of links.slice(0, 15)) {
+          await person.visit(link);
+          if (await action().first().waitFor({ timeout: 2000 }).then(() => true, () => false)) return action().first().click();
+        }
+        throw new Failure(`Found nothing to send as a task in ${from}`);
+      };
+      const hrefs = (pattern) => page.locator('main a').evaluateAll((all, source) =>
+        [...new Set(all.map((a) => a.href))].filter((h) => new RegExp(source).test(h)), pattern.source);
+
+      await person.open('meetings', '/actions');
+      await person.see(page.locator('main a[href*="/meetings/"]'), 'an action item');
+      const action = () => page.getByRole('button', { name: send });
+      await firstWith('Meeting Minutes', await hrefs(/\/meetings\/\d+\?tab=actions$/), action);
+      await targets('Meeting Minutes');
+
+      await person.open('contracts', '/contracts');
+      await firstWith('Contract Reminder', await hrefs(/\/contracts\/\d+$/), () => page.getByRole('link', { name: send }));
+      await targets('Contract Reminder');
+
+      await person.open('documents', '/documents');
+      await firstWith('Document Expiry Tracker', await hrefs(/\/documents\/\d+$/), action);
+      await targets('Document Expiry Tracker');
+
+      await person.open('handovers', '/history');
+      await firstWith('Handover Log', await hrefs(/\/handovers\/\d+$/), action);
+      await targets('Handover Log');
+
+      await person.open('calendar', '/#/');
+      await page.getByRole('tab', { name: /^(Kuukausi|Month)$/ }).click();
+      await (await person.see(page.locator('.occurrence-main'), 'an activity of the month')).click();
+      await (await person.see(page.getByRole('dialog').getByRole('button', { name: send }), 'the button to send the activity')).click();
+      await targets('Business Calendar');
+    },
+  },
+
+  customers: {
+    who: ['finance'],
+    async run({ finance: person }) {
+      const { page } = person;
+      await person.open('quotes', '/customers');
+      const name = (await (await person.see(page.getByRole('rowheader'), 'a customer')).innerText()).split('\n')[0].trim();
+      await person.open('contracts', '/partners');
+      const partners = page.locator('main table a[href*="/partners/"], main li a[href*="/partners/"]').filter({ hasText: /\S/, hasNotText: name });
+      const partner = (await (await person.see(partners, 'a partner')).innerText()).trim();
+
+      const lookup = /Hae toisesta sovelluksesta|Look up in another app|Find in another app/;
+      await person.open('contracts', '/partners/create');
+      let search = page.getByRole('search', { name: lookup });
+      await person.see(search, 'the search in the other app');
+      await search.getByRole('searchbox').fill(name);
+      await search.getByRole('button').click();
+      await person.settle();
+      const use = await person.see(page.getByRole('link', { name: new RegExp(escape(name)) }), `the customer ${name} of Quotation Calculator`);
+      await use.click();
+      await person.settle();
+      check((await page.locator('input[name=name]').inputValue()) === name, 'The form was not filled in with the customer');
+      await person.step(`A new partner is filled in with the customer ${name} of Quotation Calculator`);
+
+      await person.open('quotes', '/customers');
+      await page.waitForTimeout(1000);
+      await person.button(/^(Uusi asiakas|New customer)$/).click();
+      search = page.getByRole('search', { name: lookup });
+      await person.see(search, 'the search in the other app');
+      await search.getByRole('searchbox').fill(partner);
+      await search.getByRole('button').click();
+      await person.see(page.getByRole('region', { name: lookup }).getByRole('button', { name: new RegExp(escape(partner)) }), `the partner ${partner} of Contract Reminder`);
+      await person.step(`A new customer finds the partner ${partner} of Contract Reminder`);
+    },
+  },
+
+  projects: {
+    who: ['admin'],
+    async run({ admin: person }) {
+      const { page } = person;
+      await person.open('quotes', '/customers');
+      const name = (await (await person.see(page.getByRole('rowheader'), 'a customer')).innerText()).split('\n')[0].trim();
+      await person.open('timesheet', '/admin/projects');
+      await page.waitForTimeout(1500);
+      await page.getByRole('searchbox').fill(name);
+      await person.button(/^(Hae|Search)$/).click();
+      await person.see(person.button(new RegExp(`^${escape(name)}`)), `the customer ${name} of Quotation Calculator`);
+      await person.step(`A project of JSP-Timesheet finds the customer ${name} of Quotation Calculator`);
+    },
+  },
+
+  prices: {
+    who: ['finance'],
+    async run({ finance: person }) {
+      const { page } = person;
+      const lists = await person.app('pricelists');
+      await person.open('quotes', '/quotes/new');
+      await page.waitForTimeout(1000);
+      await (await person.see(person.button(/Lisää hinnastosta|Add from price list/), 'the button for the price lists')).click();
+      const dialog = page.getByRole('dialog');
+      const options = dialog.getByRole('option');
+      await person.see(options, 'the products of Price List Builder');
+      await person.step(`${await options.count()} products of the price lists are offered to a quotation`);
+      const link = dialog.locator(`a[href^="${lists}/"]`).first();
+      const tab = await person.newTab(link);
+      await person.arrived(lists, null, tab);
+      await person.step('Its price list opened in Price List Builder');
+      await tab.close();
+    },
+  },
+
+  certificates: {
+    who: ['finance'],
+    async run({ finance: person }) {
+      const { page } = person;
+      await person.open('contracts', '/contracts');
+      const links = await page.locator('main table a').evaluateAll((all) => [...new Set(all.map((a) => a.href))].filter((h) => /\/contracts\/\d+$/.test(h)));
+      check(links.length > 0, 'There are no contracts');
+      await person.visit(`${links[0]}?document=add`);
+      const card = page.getByRole('region', { name: /^(Voimassa pidettävät asiakirjat|Documents to keep valid)$/ });
+      await person.see(card, 'the documents of the contract');
+      const categories = await card.getByRole('radio').count();
+      if (!categories) person.note('This person cannot add documents to Document Expiry Tracker, so its categories are not offered');
+      await person.step(`A contract offers ${categories} document categories of Document Expiry Tracker`);
+    },
+  },
+
+  room: {
+    who: ['supervisor'],
+    writes: true,
+    async run({ supervisor: person }) {
+      const { page } = person;
+      const book = /^(Varaa huone|Book a room)$/;
+      await person.open('meetings', '/meetings?status=planned');
+      const origin = new URL(page.url()).origin;
+      await person.see(page.locator('a[href^="/meetings/"]'), 'a planned meeting');
+      const paths = [...new Set(await page.locator('a[href^="/meetings/"]').evaluateAll((all) =>
+        all.map((a) => a.getAttribute('href')).filter((h) => /^\/meetings\/\d+$/.test(h))))].reverse();
+      const dialog = page.getByRole('dialog');
+      const free = dialog.locator('input[type=radio]:not([disabled])');
+      let found = false;
+      for (const path of paths.slice(0, 12)) {
+        await person.visit(origin + path);
+        await page.waitForTimeout(500);
+        // A meeting without a time shows the button but cannot take a room.
+        if (!(await person.button(book).first().isEnabled({ timeout: 1500 }).catch(() => false))) continue;
+        await person.button(book).first().click();
+        await person.see(dialog.getByRole('radio'), 'the rooms of Office Booking');
+        found = (await free.count()) > 0;
+        if (found) break;
+      }
+      check(found, 'No planned meeting can take a room');
+      const title = (await page.getByRole('heading', { level: 1, includeHidden: true }).innerText()).trim();
+      await free.first().check();
+      await dialog.getByRole('button', { name: /^(Varaa|Book)$/ }).click();
+      const cancel = person.button(/^(Peru varaus|Cancel the booking|Cancel booking)$/);
+      await person.see(cancel, 'the booked room');
+      await person.step(`"${title}" got a room`);
+      const meeting = page.url();
+      await tidily(person, async () => {
+        await person.open('booking', '/bookings');
+        await person.see(page.getByText(title), `the booking of "${title}" in Office Booking`);
+        await person.step('Office Booking shows the booking');
+      }, async () => {
+        await person.visit(meeting);
+        await cancel.click();
+        await person.see(person.button(book), 'the meeting without a room after cancelling');
+      }, `The room of "${title}" is still booked: cancel it in the meeting`);
+      await person.open('booking', '/bookings');
+      check(!(await page.getByText(title).count()), 'The cancelled booking is still in Office Booking');
+      await person.step('The room was given up again in both apps');
+    },
+  },
+
+  task: {
+    who: ['supervisor'],
+    writes: true,
+    async run({ supervisor: person }) {
+      const { page } = person;
+      const mark = `Journey ${Date.now().toString(36)}`;
+      const send = /tehtäväksi|as a task/i;
+      await person.open('meetings', '/meetings?status=planned');
+      const origin = new URL(page.url()).origin;
+      await person.see(page.locator('a[href^="/meetings/"]'), 'a planned meeting');
+      const [first] = await page.locator('main a').evaluateAll((all) => all.map((a) => a.pathname).filter((path) => /^\/meetings\/\d+$/.test(path)));
+      check(first, 'There is no planned meeting');
+      await person.visit(`${origin}${first}?tab=actions`);
+      const meeting = page.url();
+      const add = page.getByRole('region', { name: /^(Lisää toimenpide|Add an action item|Add action item)$/ });
+      await person.see(add, 'the form for an action item');
+      await add.getByRole('textbox').first().fill(mark);
+      const due = add.locator('input[type=date]');
+      if (await due.count()) await due.first().fill(new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10));
+      await add.getByRole('button', { name: /^(Lisää|Add)/ }).click();
+      const item = page.getByRole('listitem').filter({ hasText: mark });
+      await person.see(item, 'the new action item');
+      await person.step('An action item was added to a meeting');
+      await tidily(person, async () => {
+        await item.getByRole('button', { name: send }).click();
+        const dialog = page.getByRole('dialog');
+        await (await person.see(dialog.getByRole('group', { name: 'Business Checklists' }).getByRole('radio'), 'Business Checklists as a target')).check();
+        await dialog.getByRole('button', { name: /^(Lähetä|Send)$/ }).click();
+        const link = await person.see(item.locator('a[href*="/checklists/"]'), 'the link to the sent task');
+        const sent = Date.now();
+        await person.step('It was sent to Business Checklists');
+        const checklist = await person.newTab(link);
+        await person.arrived(new URL(checklist.url()).origin, null, checklist);
+        const opened = (await (await person.see(checklist.getByRole('heading', { level: 1 }), 'the task in Business Checklists')).innerText()).trim();
+        check(opened.includes(mark), `The new action item "${mark}" was linked to another task: "${opened}"`);
+        // The person does the task there.
+        const done = checklist.locator('main').getByRole('checkbox').or(checklist.locator('main').getByRole('button', { name: /^(OK|Tehty|Done|Kunnossa|Merkitse tehdyksi|Mark as done)/ }));
+        await (await person.see(done, 'the item to tick')).click();
+        await person.settle(checklist);
+        const complete = checklist.getByRole('button', { name: /^(Kuittaa valmiiksi|Complete checklist)$/ });
+        await complete.click();
+        await person.see(checklist.getByText(/Valmistui|Completed|kuitattu/), 'the completed checklist');
+        await checklist.close();
+        await person.step('The task was done in Business Checklists');
+        // Meeting Minutes asks for the status of a task at most once a minute.
+        await page.waitForTimeout(Math.max(0, 62_000 - (Date.now() - sent)));
+        await person.visit(meeting);
+        await person.see(item.filter({ hasText: /(Tehty|Done)( on)? \d/ }), 'the task as done in Meeting Minutes');
+        await person.step('Meeting Minutes shows that it is done');
+      }, async () => {
+        await person.visit(meeting).catch(() => {});
+        await item.getByRole('button', { name: /^(Poista|Delete)/ }).click({ timeout: 5000 });
+        const sure = page.getByRole('dialog').getByRole('button', { name: /^(Poista|Delete)/ });
+        if (await sure.waitFor({ timeout: 1500 }).then(() => true, () => false)) await sure.click();
+        await item.waitFor({ state: 'detached', timeout: 8000 });
+      }, `The action item "${mark}" is left in Meeting Minutes: delete it there`);
+      await person.step('The action item was deleted. The completed checklist stays in the history of Business Checklists');
+    },
+  },
+
+  sale: {
+    who: ['finance'],
+    writes: true,
+    async run({ finance: person }) {
+      const { page } = person;
+      const mark = `Journey ${Date.now().toString(36)}`;
+      await person.open('quotes', '/quotes/new');
+      await page.waitForTimeout(1500);
+      await page.getByRole('textbox', { name: /^(Otsikko|Title)$/ }).fill(mark);
+      await page.getByRole('combobox', { name: /^(Asiakas|Customer)$/ }).selectOption({ index: 1 });
+      await person.button(/Lisää hinnastosta|Add from price list/).click();
+      const dialog = page.getByRole('dialog');
+      await (await person.see(dialog.getByRole('option'), 'the products of Price List Builder')).click();
+      await page.keyboard.press('Escape');
+      // A new quotation starts with an empty row, which would stop the saving.
+      await person.button(/^(Poista rivi 1|Delete row 1|Remove row 1|Delete line 1|Remove line 1)$/).click();
+      const status = page.getByRole('combobox', { name: /^(Tila|Status)$/ });
+      await status.selectOption((await status.locator('option').filter({ hasText: /^(Hyväksytty|Accepted)$/ }).getAttribute('value')));
+      await person.button(/^(Tallenna|Save)$/).click();
+      await page.waitForURL(/\/quotes\/\d+/, { timeout: 12_000 }).catch(() => { throw new Failure('The quotation was not saved'); });
+      const quote = page.url();
+      await person.step('A quotation was made of a product in the price lists and marked accepted');
+      let contract = null;
+      await tidily(person, async () => {
+        const panel = page.getByRole('region', { name: /^(Sopimus|Contract)$/ });
+        await person.visit(quote);
+        await page.waitForTimeout(1500);
+        await (await person.see(panel.getByRole('button', { name: /^(Tee sopimusluonnos|Make a contract draft|Create a contract draft|Create contract draft)$/ }), 'the button for the contract draft')).click();
+        const link = await person.see(panel.locator('a[href*="/contracts/"]'), 'the link to the contract draft');
+        contract = await link.getAttribute('href');
+        await person.step('A contract draft was made of it');
+        await person.open('cashflow', '/#/plan');
+        const linked = page.getByRole('region', { name: /^(Muista sovelluksista|From other apps)$/ });
+        // The forecast may still show what it asked a moment ago.
+        await (await person.see(linked.getByRole('button', { name: /^(Päivitä|Refresh)$/ }), 'the payments from the other apps')).click();
+        await person.see(linked.getByText(mark), 'the quotation in the cash flow forecast');
+        await person.step('The cash flow forecast has its payment');
+        await person.open('contracts', new URL(contract).pathname);
+        await person.see(page.getByRole('heading', { level: 1, name: mark }), 'the contract draft');
+        await person.step('Contract Reminder has the draft');
+      }, async () => {
+        if (contract) {
+          await person.open('contracts', new URL(contract).pathname);
+          // Only an administrator deletes contracts; others put them in the archive.
+          const remove = person.button(/^(Poista sopimus|Delete contract|Delete the contract)$/);
+          await ((await remove.count()) ? remove : person.button(/^(Arkistoi|Archive)$/)).click({ timeout: 6000 });
+          await person.settle();
+        }
+        await person.visit(quote);
+        await page.waitForTimeout(1500);
+        const remove = person.button(/^(Poista|Delete)$/);
+        await remove.first().click({ timeout: 6000 });
+        // The question opens below the buttons, with a button of the same name.
+        await remove.nth(1).click({ timeout: 6000 });
+        await page.waitForURL((u) => !/\/quotes\/\d+/.test(u.pathname), { timeout: 8000 });
+      }, `The quotation "${mark}" or its contract draft is left: delete them in their apps`);
+      await person.step('The quotation was deleted and its contract draft is out of the way');
+    },
+  },
+
+  desk: {
+    who: ['employee'],
+    writes: true,
+    async run({ employee: person }) {
+      const { page } = person;
+      const day = new Date(Date.now() + 20 * 86_400_000);
+      while ([0, 6].includes(day.getUTCDay())) day.setUTCDate(day.getUTCDate() + 1);
+      const date = day.toISOString().slice(0, 10);
+      await person.open('booking', `/?date=${date}`);
+      await page.waitForTimeout(1500);
+      await page.locator('main input[type=date]').first().fill(date);
+      await page.waitForTimeout(1200);
+      const desk = page.getByRole('article').filter({ hasText: /Työpiste|Desk/ }).filter({ has: page.getByRole('button', { name: /^(Varaa|Book) / }) }).first();
+      await person.see(desk, 'a free desk');
+      const name = (await desk.getByRole('heading').innerText()).trim();
+      await desk.getByRole('button', { name: /^(Varaa|Book) / }).click();
+      const sure = page.getByRole('dialog').getByRole('button', { name: /^(Varaa|Book|Vahvista|Confirm)/ });
+      if (await sure.waitFor({ timeout: 2500 }).then(() => true, () => false)) await sure.click();
+      await page.waitForTimeout(1200);
+      await person.open('booking', '/bookings');
+      const mine = page.locator('main li, main article, main tr').filter({ hasText: name });
+      await person.see(mine, `the booking of ${name}`);
+      await person.step(`${name} was booked for ${date}`);
+      await page.waitForTimeout(1000);
+      const cancel = page.getByRole('dialog').getByRole('button', { name: /^(Peru varaus|Cancel booking|Cancel the booking)$/ });
+      await mine.last().getByRole('button', { name: /^(Muokkaa|Edit)/ }).first().click();
+      await (await person.see(cancel, 'the button to cancel the booking')).click();
+      // The same button asks once more.
+      await page.waitForTimeout(500);
+      await cancel.click();
+      await mine.first().waitFor({ state: 'detached', timeout: 8000 }).catch(() => { throw new Failure(`The booking of ${name} on ${date} was not cancelled`); });
+      await person.step('The booking was cancelled');
+    },
+  },
+
+  phone: {
+    who: ['supervisor'],
+    async run({ supervisor: person, write: mayWrite }) {
+      // Signs in and calls Equipment Checkout as Stock Counter does on an Android phone: the same public client, the
+      // same redirect address and the same requests. The app's own screens are tested in its repository.
+      const http = person.context.request;
+      const equipment = await person.app('equipment');
+      const signIn = await http.get(`${equipment}/auth/oidc/login?next=%2F`, { maxRedirects: 0 });
+      const issuer = signIn.headers().location?.match(/^(.*\/realms\/[^/]+)\//)?.[1];
+      check(issuer, 'The address of the sign-in was not found');
+      const discovery = await (await http.get(`${issuer}/.well-known/openid-configuration`)).json();
+      check(discovery.issuer === issuer, `The sign-in calls itself ${discovery.issuer}, not ${issuer}`);
+      const redirect = 'fi.jspit.stockcounter:/oauth2redirect';
+      const verifier = randomBytes(32).toString('base64url');
+      const state = randomBytes(16).toString('base64url');
+      const authorize = await http.get(discovery.authorization_endpoint, {
+        maxRedirects: 0,
+        params: {
+          response_type: 'code', client_id: 'stock-counter', redirect_uri: redirect, scope: 'openid profile email', state,
+          code_challenge: createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256',
+        },
+      });
+      const answer = authorize.headers().location ?? '';
+      check(answer.startsWith(`${redirect}?`), `The sign-in did not return to the phone app (${authorize.status()})`);
+      const back = new URL(answer);
+      check(back.searchParams.get('state') === state && back.searchParams.get('code'), `The sign-in was refused: ${back.searchParams.get('error')}`);
+      const tokens = await http.post(discovery.token_endpoint, {
+        form: { grant_type: 'authorization_code', client_id: 'stock-counter', redirect_uri: redirect, code: back.searchParams.get('code'), code_verifier: verifier },
+      });
+      check(tokens.ok(), `The phone app got no access (${tokens.status()})`);
+      const headers = { Authorization: `Bearer ${(await tokens.json()).access_token}`, 'Accept-Language': 'fi' };
+      await person.step('Stock Counter signed in with the suite account');
+
+      const response = await http.get(`${equipment}/api/v1/inventory/items?limit=500`, { headers });
+      check(response.ok(), `Equipment Checkout did not list the items to the phone (${response.status()})`);
+      const { items } = await response.json();
+      check(items.length > 0 && items.every((i) => i.codes.length > 0), 'Equipment Checkout has no items with codes to scan');
+      await person.step(`${items.length} items to count, each with a code to scan`);
+
+      const elsewhere = await http.get(`${await person.app('documents')}/api/suite/summary`, { headers });
+      check([401, 403].includes(elsewhere.status()), `The phone's access opens Document Expiry Tracker too (${elsewhere.status()})`);
+      await person.step("The phone's access opens Equipment Checkout only");
+
+      if (!mayWrite) return;
+      // Items that are at their place and not marked missing, so that the count changes none of them.
+      const found = items.filter((i) => !i.onLoan && !i.missing).slice(0, 3).map((i) => i.id);
+      check(found.length > 0, 'No item is at its place');
+      const count = {
+        headers: { ...headers, 'Idempotency-Key': `journey-${randomBytes(8).toString('hex')}` },
+        data: { countedAt: new Date().toISOString(), app: 'stock-counter', found, missing: [], onLoan: [], unknown: [], note: 'Journey' },
+      };
+      const sent = await http.post(`${equipment}/api/v1/inventory/counts`, count);
+      check(sent.status() === 201, `The count was not taken (${sent.status()})`);
+      const record = await sent.json();
+      const again = await (await http.post(`${equipment}/api/v1/inventory/counts`, count)).json();
+      check(again.id === record.id, 'Sending the same count again made a second one');
+      await person.visit(record.url);
+      await person.step(`A count of ${found.length} items is in Equipment Checkout, once. It stays in the list of counts`);
+    },
+  },
+
+  absence: {
+    who: ['employee', 'supervisor'],
+    writes: true,
+    async run({ employee, supervisor }) {
+      // A working day about ten months ahead, so that it meets no real absence and no reminder. Not always the same
+      // day, so that an absence left by a failed run does not stop the next one.
+      const day = new Date(Date.now() + (280 + Math.floor(Math.random() * 60)) * 86_400_000);
+      while ([0, 6].includes(day.getUTCDay())) day.setUTCDate(day.getUTCDate() + 1);
+      const date = day.toISOString().slice(0, 10);
+      const shown = `${day.getUTCDate()}.${day.getUTCMonth() + 1}.${day.getUTCFullYear()}`;
+      const mark = `Journey ${Date.now().toString(36)}`;
+
+      const { page } = employee;
+      await employee.open('staff', '/absences');
+      await (await employee.see(employee.button(/^(Hae poissaoloa|Request absence)$/), 'the button to request an absence')).click();
+      const form = page.getByRole('form', { name: /^(Hae poissaoloa|Request absence)$/ });
+      await form.locator('input[type=date]').first().fill(date);
+      // The last type is a free day that does not use the holiday balance.
+      const type = form.locator('select');
+      await type.selectOption({ index: (await type.locator('option').count()) - 1 });
+      await form.locator('input[type=text], textarea').last().fill(mark);
+      await form.getByRole('button', { name: /^(Lähetä hakemus|Send request)$/ }).click();
+      const own = page.getByRole('listitem').filter({ hasText: mark });
+      await employee.see(own, 'the sent request');
+      await employee.step(`Requested a free day on ${date}`);
+
+      const cancelled = async () => {
+        const cancel = own.getByRole('button', { name: /^(Peru poissaolo|Cancel the absence)$/ });
+        await cancel.click({ timeout: 5000 });
+        await cancel.waitFor({ state: 'detached', timeout: 8000 });
+      };
+      await tidily(supervisor, async () => {
+        await supervisor.open('staff', '/approvals');
+        const request = supervisor.page.getByRole('region').filter({ hasText: mark });
+        await supervisor.see(request, "the request in the supervisor's approvals (is this person the employee's supervisor in JSP-StaffManager?)");
+        await request.getByRole('button', { name: /^(Hyväksy|Approve)/ }).click();
+        await request.waitFor({ state: 'detached', timeout: 8000 }).catch(() => { throw new Failure('The approved request is still waiting'); });
+        await supervisor.step('The supervisor approved it');
+
+        await supervisor.open('calendar', '/#/');
+        const { page: plan } = supervisor;
+        const layer = await supervisor.see(plan.locator('.layer-toggle input'), "the switch for the other apps' deadlines");
+        const wasOn = await layer.isChecked();
+        if (!wasOn) await layer.check();
+        const nextYear = plan.getByRole('button', { name: /^(Seuraava|Next)$/ });
+        for (let year = new Date().getFullYear(); year < day.getUTCFullYear(); year++) await nextYear.click();
+        const marker = plan.locator(`.wheel-layer-marker[aria-label*="${shown}"], .wheel-layer-marker[aria-label*="${date}"]`)
+          .or(plan.locator('.wheel-layer-marker').filter({ hasText: shown }));
+        await supervisor.see(marker, `the absence of ${shown} in Business Calendar`);
+        await supervisor.step("Business Calendar shows it among the other apps' deadlines");
+        if (!wasOn) await layer.uncheck();
+
+        await page.reload();
+        await employee.settle();
+        await employee.see(own.filter({ hasText: /Hyväksytty|Approved/ }), 'the approved absence');
+        await employee.step('The employee sees the approval');
+      }, cancelled, `The absence "${mark}" of ${date} is left in JSP-StaffManager: cancel it there`);
+      await employee.step('The employee cancelled it again');
+    },
+  },
+
+  hours: {
+    who: ['employee'],
+    writes: true,
+    async run({ employee: person }) {
+      const { page } = person;
+      const mark = `Journey ${Date.now().toString(36)}`;
+      await person.open('timesheet', '/');
+      // The page is interactive only when its connection is up, so what is typed before that is lost.
+      await page.waitForTimeout(1500);
+      const save = await person.see(person.button(/^(Tallenna|Save)$/), 'the form for an entry (is the week already sent?)');
+      await page.getByLabel(/^(tai pelkkä kesto|or only the duration|or just the duration)$/i).fill('0:15');
+      await page.getByLabel(/^(Kuvaus|Description)$/).last().fill(mark);
+      await save.click();
+      const row = page.getByRole('row').or(page.getByRole('listitem')).filter({ hasText: mark });
+      await person.see(row, 'the saved entry');
+      await person.step('A quarter of an hour was added');
+      await row.last().getByRole('button', { name: /^(Poista|Delete)/ }).click();
+      await row.first().waitFor({ state: 'detached', timeout: 8000 }).catch(() => {
+        throw new Failure(`The entry "${mark}" was not deleted`);
+      });
+      await person.step('The entry was deleted');
+    },
+  },
+};
+
+if (list) {
+  console.log(Object.keys(journeys).join('\n'));
+  process.exit(0);
+}
+const unknown = names.filter((n) => !journeys[n]);
+if (unknown.length) stop(`No such journey: ${unknown.join(', ')}. There are ${Object.keys(journeys).join(', ')}.`);
+if (!roles.some((r) => people[r].email)) stop('Set at least one person, for example JOURNEY_SUPERVISOR and JOURNEY_PASSWORD. See --help.');
+for (const r of roles) if (people[r].email && !people[r].password) stop(`${people[r].email} has no password: set JOURNEY_PASSWORD`);
+if (pictures) await mkdir(pictures, { recursive: true });
+
+// One run for each person of the journey access, one for each of the others.
+const runs = Object.entries(journeys)
+  .filter(([name]) => !names.length || names.includes(name))
+  .flatMap(([name, j]) => (j.each
+    ? j.each.map((role) => ({ name: `${name} ${role}`, who: { person: role }, run: j.run }))
+    : [{ name, who: Object.fromEntries(j.who.map((r) => [r, r])), run: j.run, writes: j.writes, fresh: j.fresh }]));
+
+const { chromium } = createRequire(join(modules, 'package.json'))('playwright-core');
+const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome', headless: !headed, args: ['--disable-dev-shm-usage'] })
+  .catch((e) => stop(`Could not start the browser: ${e.message.split('\n')[0]}`));
+
+// Signs in once for each person and keeps the session for the person's other journeys.
+const sessions = {};
+const session = (role) => (sessions[role] ??= signIn(role));
+async function signIn(role) {
+  const context = await browser.newContext({ locale: 'fi-FI', viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  await page.goto(`${base}/auth/login`);
+  await page.fill('#username', people[role].email);
+  await page.fill('#password', people[role].password);
+  await page.click('#kc-login');
+  await page.waitForURL((u) => u.origin === new URL(base).origin && !u.pathname.startsWith('/auth/'), { timeout: 20_000 })
+    .catch(() => { throw new Failure(`${people[role].email} could not sign in (wrong password, or a new one is asked)`); });
+  const state = await context.storageState();
+  await context.close();
+  return state;
+}
+
+async function travel({ name, who, run, writes, fresh }) {
+  const journey = { name: name.replace(' ', '-'), steps: [], notes: [] };
+  const started = Date.now();
+  const missing = Object.values(who).filter((role) => !people[role].email);
+  if (missing.length) return { name, skipped: `no ${missing.map((r) => `JOURNEY_${r.toUpperCase()}`).join(', ')}` };
+  if (writes && !write) return { name, skipped: 'writes to the apps: add --write' };
+  const travellers = {};
+  let error = null;
+  const files = [];
+  try {
+    for (const [as, role] of Object.entries(who)) {
+      const context = await browser.newContext({ locale: 'fi-FI', viewport: { width: 1280, height: 900 }, storageState: await (fresh ? signIn(role) : session(role)) });
+      context.setDefaultTimeout(15_000);
+      travellers[as] = new Person(context, await context.newPage(), journey);
+    }
+    await run({ ...travellers, write });
+  } catch (e) {
+    error = e instanceof Failure ? e.message : `${e.message.split('\n')[0]}`;
+    if (e.pictures) files.push(...e.pictures);
+    else for (const [as, t] of Object.entries(travellers)) files.push(...await t.pictures(`${journey.name}-failed-${as}`));
+  }
+  for (const t of Object.values(travellers)) await t.context.close();
+  return { error, files, ...journey, name, seconds: Math.round((Date.now() - started) / 1000) };
+}
+
+function report(r) {
+  if (r.skipped) return console.log(`SKIP  ${r.name}: ${r.skipped}`);
+  console.log(`${r.error ? 'FAIL' : 'OK  '}  ${r.name} (${r.seconds} s)`);
+  for (const s of r.steps) console.log(`        ${s}`);
+  if (r.error) console.log(`      ! ${r.error}`);
+  for (const f of r.files) console.log(`        picture: ${f}`);
+  for (const n of r.notes) console.log(`      * ${n}`);
+}
+
+// Three at a time: the journeys wait for the apps most of the time, and a small server still answers quickly.
+const results = [];
+const queue = [...runs];
+await Promise.all(Array.from({ length: 3 }, async () => {
+  while (queue.length) {
+    const result = await travel(queue.shift());
+    results.push(result);
+    report(result);
+  }
+}));
+await browser.close();
+const failed = results.filter((r) => r.error);
+const skipped = results.filter((r) => r.skipped);
+console.log(`\n${results.length - failed.length - skipped.length} ok, ${failed.length} failed, ${skipped.length} skipped`);
+process.exit(failed.length ? 1 : 0);

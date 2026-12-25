@@ -199,6 +199,8 @@ The set only chooses what the dashboard shows. To leave an app out of the instal
 | Cashflow Planner | Expense Calculator (desktop) | A scenario's running costs, exported as CSV in Expense Calculator, are imported as planned payments. A newer file updates the payments it created earlier and lists the costs no longer in it; payments entered by hand are never touched. |
 | Stock Counter (Android) | Equipment Checkout | Stock Counter counts the items by their QR labels and sends the result back; the items not found are marked missing for follow-up. |
 
+[How the apps work together](docs/app-connections.md) shows the same as a table of who uses whom.
+
 The apps ask each other on the server with the person's own access token, so each app still decides what the
 person may see and do. Stock Counter, on a phone, signs in with the suite's single sign-on the same way. Every app
 also works on its own: the integrations are settings in `compose.yaml`, and the
@@ -607,6 +609,30 @@ docker build -t ghcr.io/jsp-it/jsp-business-suite:0.17 .
 docker compose up -d proxy keycloak portal
 python3 scripts/e2e_signin.py -- http://localhost:8480 admin@example.com '<SUITE_ADMIN_PASSWORD>' '<new password>'
 ```
+
+### Journeys through the suite
+
+`scripts/journeys.sh` walks through a running suite in a real browser the way people use it: from the dashboard to an
+app, from there to another app and back. It needs Node.js 20 or newer, Google Chrome or Microsoft Edge, the example
+data and one person of each role (see `scripts/journeys.sh --help`).
+
+```bash
+cat > journeys.env <<'EOF'
+PORTAL_URL=http://localhost:8480
+JOURNEY_SUPERVISOR=supervisor@example.com
+JOURNEY_EMPLOYEE=employee@example.com
+JOURNEY_FINANCE=finance@example.com
+JOURNEY_HR=hr@example.com
+JOURNEY_ADMIN=admin@example.com
+JOURNEY_PASSWORD=<their password>
+EOF
+scripts/journeys.sh --env journeys.env                 # every journey that only looks
+scripts/journeys.sh --env journeys.env money meeting   # some of them
+scripts/journeys.sh --env journeys.env --write         # also the ones that add, approve and delete
+```
+
+A failed journey tells what it did not find and saves a picture of the page. Lines with `*` are not failures but
+things to improve, such as example data that does not match between two apps.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
 
