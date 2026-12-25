@@ -1741,11 +1741,14 @@ the set or not.
 | --- | --- | --- |
 | `office` | Office and professional services (consulting, accounting, IT, agencies) | `meetings`, `booking`, `contracts`, `documents`, `onboarding`, `staff`, `timesheet`, `mileage`, `quotes`, `pricelists`, `calendar`, `expenses`, `cashflow`, `csvtoolbox` |
 | `trades` | Construction, installation and trades | `quotes`, `pricelists`, `contracts`, `checklists`, `documents`, `staff`, `timesheet`, `mileage`, `equipment`, `stock`, `calendar`, `expenses`, `cashflow` |
+| `cleaning` | Cleaning and property maintenance (cleaning companies, property maintenance) | `checklists`, `handovers`, `quotes`, `pricelists`, `contracts`, `equipment`, `documents`, `onboarding`, `staff`, `timesheet`, `mileage`, `calendar` |
 | `retail` | Retail and shops | `stock`, `pricelists`, `checklists`, `handovers`, `calendar`, `contracts`, `onboarding`, `staff`, `timesheet`, `expenses`, `cashflow`, `csvtoolbox` |
 | `hospitality` | Restaurants, cafés and accommodation | `handovers`, `checklists`, `stock`, `documents`, `onboarding`, `staff`, `timesheet`, `calendar`, `contracts`, `expenses`, `cashflow` |
 | `care` | Care, health and wellbeing (clinics, care homes, beauty and therapy) | `handovers`, `checklists`, `documents`, `onboarding`, `staff`, `timesheet`, `mileage`, `equipment`, `meetings`, `calendar`, `contracts`, `expenses` |
+| `education` | Education and training (training companies, courses, coaches) | `booking`, `calendar`, `meetings`, `equipment`, `documents`, `onboarding`, `staff`, `timesheet`, `quotes`, `contracts` |
 | `operations` | Maintenance, manufacturing and logistics | `handovers`, `checklists`, `equipment`, `stock`, `documents`, `onboarding`, `staff`, `timesheet`, `mileage`, `meetings`, `calendar`, `contracts` |
 | `events` | Events, media and rental | `equipment`, `quotes`, `pricelists`, `calendar`, `booking`, `checklists`, `contracts`, `staff`, `timesheet`, `mileage`, `expenses`, `cashflow` |
+| `associations` | Associations and clubs (associations, sports clubs, volunteers) | `meetings`, `calendar`, `booking`, `equipment`, `checklists`, `contracts`, `documents`, `cashflow`, `mileage`, `csvtoolbox` |
 | `all` | All apps | every app |
 
 The table lives in [`internal/modules/sets.go`](../internal/modules/sets.go), with the Finnish and English names and
