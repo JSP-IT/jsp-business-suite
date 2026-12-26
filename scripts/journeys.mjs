@@ -162,8 +162,8 @@ function amount(text) {
 }
 
 // The numbers on the apps' tiles that count open matters, and the rows of Today that must agree with them: `late` are the
-// open items before today, `day` those of today that are not done. `least`: Today may have more, such as an inspection
-// beside the late loans, or a decision that came today and is not late.
+// open items before today, `day` those of today that are not done. `least`: Today may have more, such as an unread handover
+// beside those to acknowledge, or a decision that came today and is not late.
 const counted = [
   { app: 'checklists', numbers: ['overdue'], rows: ['late'] },
   { app: 'checklists', numbers: ['due_today'], rows: ['day'] },
@@ -173,8 +173,8 @@ const counted = [
   { app: 'onboarding', numbers: ['overdue_tasks'], rows: ['late'], or: ['my_overdue_tasks'] },
   { app: 'calendar', numbers: ['overdue'], rows: ['late'] },
   { app: 'calendar', numbers: ['due_today'], rows: ['day'] },
-  { app: 'equipment', numbers: ['overdue'], rows: ['late'], least: true },
-  { app: 'equipment', numbers: ['due_today'], rows: ['day'], least: true },
+  { app: 'equipment', numbers: ['overdue'], rows: ['late'] },
+  { app: 'equipment', numbers: ['due_today'], rows: ['day'] },
   { app: 'handovers', numbers: ['to_acknowledge', 'overdue_followups'], rows: ['late', 'day'], least: true },
   { app: 'staff', numbers: ['absences_to_decide'], rows: ['late', 'day'], least: true },
   { app: 'timesheet', numbers: ['weeks_to_approve', 'weeks_to_submit'], rows: ['late', 'day'], least: true },
