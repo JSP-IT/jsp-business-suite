@@ -25,6 +25,7 @@ client_id() {
 }
 
 # add_client <client id> <name> <public URL> <client secret> <roles> <role of Administrators> <of Managers> <of Staff>
+# "-" is no role.
 add_client() {
   local cid=$1 name=$2 url=$3 secret=$4 roles=$5 id
   local groups="Administrators:$6 Managers:$7 Staff:$8"
@@ -91,10 +92,28 @@ JSON
   done
   # The default groups get the same roles as in a new installation. Groups that were renamed or removed are skipped.
   for pair in $groups; do
+    if [ "${pair##*:}" = - ]; then continue; fi
     if "$kc" add-roles --config "$KC_CLI_CONFIG" -r "$realm" --gname "${pair%%:*}" --cclientid "$cid" --rolename "${pair##*:}" >/dev/null 2>&1; then
       echo "$cid: group ${pair%%:*} has the role ${pair##*:}."
     fi
   done
+}
+
+# add_group <name> <client id>:<role>...: a new group. One that exists is left as it is.
+add_group() {
+  local name=$1 pair
+  shift
+  if "$kc" get groups --config "$KC_CLI_CONFIG" -r "$realm" -q search="$name" -q exact=true --fields name --format csv --noquotes |
+    grep -x "$name" >/dev/null; then
+    echo "group $name: exists; left as it is."
+    return
+  fi
+  "$kc" create groups --config "$KC_CLI_CONFIG" -r "$realm" -s name="$name" >/dev/null
+  for pair in "$@"; do
+    "$kc" add-roles --config "$KC_CLI_CONFIG" -r "$realm" --gname "$name" --cclientid "${pair%%:*}" --rolename "${pair##*:}" >/dev/null 2>&1 ||
+      echo "group $name: ${pair%%:*} is not in the suite; left out."
+  done
+  echo "group $name: added."
 }
 
 # The suite bar: an app asks the dashboard for the bell's count with its own access token, and the dashboard asks every
@@ -122,6 +141,26 @@ own_audience() {
 }
 JSON
   echo "$cid: its access tokens now include itself, for the bell's count."
+}
+
+# app_audiences <client id> <client id of an app it calls>...: an app calls the others with the person's token. Keycloak puts
+# only the apps where the person has a role into its audience, so an app without a role answered "sign in again". With
+# these mappers it can tell that the person has no role there, and the calling app leaves it out.
+app_audiences() {
+  local cid=$1 id have app models=
+  shift
+  id=$(client_id "$cid")
+  if [ -z "$id" ]; then return; fi
+  have=$("$kc" get "clients/$id/protocol-mappers/models" --config "$KC_CLI_CONFIG" -r "$realm" --fields name --format csv --noquotes)
+  for app in "$@"; do
+    if grep -qx "$app audience" <<<"$have"; then continue; fi
+    models="$models${models:+,}{\"name\":\"$app audience\",\"protocol\":\"openid-connect\",\"protocolMapper\":\"oidc-audience-mapper\",
+      \"consentRequired\":false,\"config\":{\"included.client.audience\":\"$app\",\"id.token.claim\":\"false\",
+      \"access.token.claim\":\"true\",\"introspection.token.claim\":\"true\"}}"
+  done
+  if [ -z "$models" ]; then return; fi
+  "$kc" create "clients/$id/protocol-mappers/add-models" --config "$KC_CLI_CONFIG" -r "$realm" -f - >/dev/null <<<"[$models]"
+  echo "$cid: the apps it calls can tell when a person has no role in them."
 }
 
 # The suite's name since 0.3.0, on the sign-in pages and the dashboard's client. A name you have changed is kept.
@@ -183,12 +222,16 @@ add_client handover-log "Handover Log" "${HANDOVERS_URL:-}" "${HANDOVERS_CLIENT_
   "employee supervisor admin" admin supervisor employee
 # Since 0.8.0 Cashflow Planner (in the suite since 0.6.0 as a browser app) runs in server mode with sign-in.
 add_client cashflow-planner "Cashflow Planner" "${CASHFLOW_URL:-}" "${CASHFLOW_CLIENT_SECRET:-}" \
-  "viewer editor admin" admin editor viewer
+  "viewer editor admin" admin editor -
 # Apps that joined in 0.16.0.
 add_client staff-manager "JSP-StaffManager" "${STAFF_URL:-}" "${STAFF_CLIENT_SECRET:-}" \
   "employee supervisor admin" admin supervisor employee
 add_client timesheet "JSP-Timesheet" "${TIMESHEET_URL:-}" "${TIMESHEET_CLIENT_SECRET:-}" \
   "employee supervisor admin" admin supervisor employee
+
+# Groups that joined in 0.18.0, for a person who takes care of the finances or the staff.
+add_group Finance suite-portal:user contract-reminder:editor quotation-calculator:user price-list-builder:editor cashflow-planner:editor
+add_group HR suite-portal:user employee-onboarding:admin document-expiry-tracker:editor staff-manager:admin
 
 # Since 0.16.0 the bell inside an app also counts the app's own notifications.
 for cid in business-checklists meeting-minutes office-booking contract-reminder document-expiry-tracker employee-onboarding \
@@ -196,6 +239,17 @@ for cid in business-checklists meeting-minutes office-booking contract-reminder 
   staff-manager timesheet; do
   own_audience "$cid"
 done
+
+# Since 0.18.0: the apps that each app calls, as in compose.yaml.
+app_audiences document-expiry-tracker business-checklists employee-onboarding
+app_audiences meeting-minutes business-checklists employee-onboarding office-booking contract-reminder document-expiry-tracker quotation-calculator price-list-builder equipment-checkout handover-log cashflow-planner staff-manager business-calendar
+app_audiences contract-reminder quotation-calculator business-checklists employee-onboarding document-expiry-tracker
+app_audiences employee-onboarding office-booking document-expiry-tracker
+app_audiences quotation-calculator price-list-builder contract-reminder
+app_audiences business-calendar business-checklists meeting-minutes office-booking contract-reminder document-expiry-tracker employee-onboarding quotation-calculator price-list-builder equipment-checkout handover-log cashflow-planner staff-manager
+app_audiences handover-log equipment-checkout business-checklists employee-onboarding
+app_audiences cashflow-planner quotation-calculator contract-reminder
+app_audiences timesheet quotation-calculator
 
 # Since 0.15.0 the phone app Stock Counter counts Equipment Checkout's items with the person's own token: a public
 # client with PKCE, whose access tokens carry Equipment Checkout's audience and the person's roles there.

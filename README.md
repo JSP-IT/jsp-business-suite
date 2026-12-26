@@ -12,7 +12,7 @@ medium-sized organization: one sign-in for every app, one dashboard that shows w
 and one Docker Compose setup that runs them all on your own server, behind a reverse proxy with automatic HTTPS.
 Three desktop and mobile apps are installed from the dashboard. Finnish and English, light and dark theme.
 
-- **Sign in once.** Keycloak signs people in to every app. Groups such as Administrators, Managers and Staff give
+- **Sign in once.** Keycloak signs people in to every app. Groups such as Administrators, Managers, Staff, Finance and HR give
   each person the right role in each app, and nobody needs a password per app.
 - **See your day.** The dashboard shows each app's key numbers and a **Today** list of the person's deadlines,
   meetings, bookings and tasks from every app, always with the person's own permissions. The same items come to
@@ -122,6 +122,10 @@ checklists, meetings, bookings, onboarding plans, quotations, price lists, busin
 handovers and cash flow plan, with dates around today. The same page removes it again. Example data is marked in
 every app, so removing it never touches your own data, and no app sends email about it. You need the administrator
 role in each app, which the `Administrators` group gives.
+
+The example team of JSP-Timesheet and JSP-StaffManager goes under your own supervisors, so that they have hours and an
+absence to approve. The apps know a supervisor once the person has signed in to them, and JSP-StaffManager also needs them
+under **People** with their account. Add the example data again after that.
 
 ![The Example data page with the number of example records in each app](docs/screenshots/example-data.png)
 
@@ -348,13 +352,22 @@ To add a person:
    email links the person to a user that may already exist in an app with the same address.
 2. **Credentials → Set password.** Give a temporary password: Keycloak asks the person for a new one at the first
    sign-in.
-3. **Groups → Join group.** Choose one of the groups below.
+3. **Groups → Join group.** Choose Staff, Managers or Administrators, and Finance or HR too when they fit.
 
 | Group | Dashboard | Checklists | Meetings | Booking | Contracts | Documents | Onboarding | Quotes | Calendar | Price lists | Equipment | Handovers | Cashflow | Staff | Timesheet |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Staff** | user | employee | editor | employee | viewer | viewer | employee | user | viewer | viewer | user | employee | viewer | employee | employee |
+| **Staff** | user | employee | editor | employee | – | viewer | employee | user | viewer | viewer | user | employee | – | employee | employee |
 | **Managers** | user | manager | editor | employee | editor | editor | supervisor | user | editor | editor | user | supervisor | editor | supervisor | supervisor |
 | **Administrators** | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin |
+| **Finance** | user | – | – | – | editor | – | – | user | – | editor | – | – | editor | – | – |
+| **HR** | user | – | – | – | – | editor | admin | – | – | – | – | – | – | admin | – |
+
+Staff, Managers and Administrators are the basic groups: everyone belongs to one of them. **Finance** and **HR** come on
+top of it, for a person who takes care of the company's money or its people without being an administrator of everything.
+
+In an installation from before 0.18, everyone in Staff can read the contracts and the cash flow plan. The upgrade script
+adds the new groups but takes no roles away. To take these away, open **Groups → Staff → Role mapping** in Keycloak,
+choose `contract-reminder` `viewer` and `cashflow-planner` `viewer`, and **Unassign**.
 
 For anything else, give a person client roles directly: **Users → (person) → Role mapping → Assign role → Filter
 by clients**. Each app's roles are listed under its client, for example `contract-reminder` has `viewer`, `editor`

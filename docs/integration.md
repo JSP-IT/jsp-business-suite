@@ -747,6 +747,10 @@ from a server.
   `roles` client scope puts every client the person has a role in into the token's `aud`, so the other app accepts
   the token and applies the person's own role and permissions there. There are no service accounts or shared
   secrets between apps.
+- The client of a calling app also has an audience mapper for every app it calls (`<client id> audience`). Without it an
+  app where the person has no role would refuse the token with 401, and the page would ask the person to sign in again
+  for nothing. With it the app answers 403, and the calling app leaves it out. A new call between apps needs its mapper
+  in the realm and in `keycloak/upgrade.sh`.
 - The calling app keeps the person's access token, refresh token and expiry on its server (in the server-side
   session, encrypted, or in memory), never in the browser and never in logs, and discards them at sign-out. It
   refreshes a token that expires within 30 seconds with `grant_type=refresh_token`, one refresh per session at a

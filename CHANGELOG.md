@@ -6,9 +6,22 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Fixed
+
+- Someone without a role in an app, such as Staff in Cashflow Planner, no longer sees *sign in again* and *not reachable* about that app in Business Calendar, Meeting Minutes and the other apps that use its data. An existing installation gets this from `upgrade.sh`.
+
 ### Security
 
 - A sign-in or language link whose return address had a tab after the first slash could send the person to another site, because browsers leave the tab out. Return addresses with control characters now lead to the start page.
+
+### Added
+
+- Two groups that come on top of the basic one: **Finance** (contracts, quotations, price lists and cash flow) and **HR** (staff, onboarding and documents). `upgrade.sh` adds them to an existing installation.
+
+### Changed
+
+- In a new installation the group **Staff** no longer sees the company's contracts and cash flow plan. An existing installation keeps its roles; the README tells how to take these away.
+- The page **Example data** tells how your supervisors get the example team of JSP-Timesheet and JSP-StaffManager to approve. It needs the next versions of the two apps.
 
 ## [0.17.0] - 2026-12-25
 
