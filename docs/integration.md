@@ -1821,7 +1821,9 @@ change; it is always in `all`.
 
 ## Operating modes
 
-An app works in the mode that fits where it runs. There are three:
+What the modes mean for those who install and use the apps, and what each app supports, is in
+[Operating modes and deployment options](operating-modes.md). This section has the rules for the code of the three
+modes that need them:
 
 - **Local:** a browser app keeps everything in the person's own browser. There is no server and no account, and
   nothing leaves the browser.
@@ -1830,6 +1832,11 @@ An app works in the mode that fits where it runs. There are three:
   works fully on its own with its own accounts.
 - **Headless:** an app's calculation or conversion runs as a command-line tool without the user interface, where
   that saves the user a real step.
+
+Of the others: **standalone** is required of every app, so nothing of this contract may be needed for an app's own work.
+**Server** mode means that the app's server owns the records and checks every change; a client keeps no editable copy. **Offline** is for
+desktop and phone apps whose data is on the device. Business Calendar and Price List Builder are not made to start offline, and
+a service worker is not added for local mode's sake.
 
 Local and isolated mode are guarantees, so each is backed by a test, not only by settings that happen to be empty.
 Both are about connections; what people may see and do inside the app is decided by its roles as always.
@@ -1922,9 +1929,9 @@ that points to local mode; quietly falling back to local mode would hide the org
 
 **The suite endpoints.** The endpoints of this contract are inbound, but they accept only the provider's access
 tokens, and checking a token needs the provider's keys: an outbound request. An isolated app therefore answers them
-as an app without single sign-on does (`404`), and the dashboard and the other apps show it as not reachable. The
-rule is strict and simple: an isolated app neither calls the suite nor is called through it, and its data stays in
-it.
+as an app without single sign-on does (`404`). The dashboard shows it as not reachable; the other apps, for which
+a `404` means an app without that feature, leave it out or say that it is not reachable. The rule is
+strict and simple: an isolated app neither calls the suite nor is called through it, and its data stays in it.
 
 **Nothing waits for later.** An email or a webhook delivery that would be made while the mode is on is not queued,
 so turning the mode off does not send a backlog of old reminders. Deliveries that were already waiting in an outbox
@@ -1994,6 +2001,8 @@ month's files, or making Price List Builder's PDF price list from another system
   input, and check the exit codes. The tool's project has no HTTP or mail dependency.
 
 ### Checklist for a new app
+
+The whole checklist, with data ownership and integrations, is [its own page](new-app-checklist.md). For the modes:
 
 - A browser app starts in local mode, sends the same Content Security Policy with `connect-src 'self'` in every way
   it is served (also as a meta element), and has the real-browser test of [local mode](#local-mode).
