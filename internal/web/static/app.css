@@ -123,9 +123,9 @@ h3 a:hover { text-decoration: underline; }
 /* A module's colour. In the light theme a module can darken it with --hue-l, so that the white monogram keeps a
    contrast of at least 4.5:1 (WCAG AA) also with the lighter hues; in the dark theme it can lighten it with --hue-d, for
    the dark monogram. */
-.tile, .feed-item, .row, .notice-item, .notify-app, .download-head { --tile: hsl(var(--hue, 220) var(--tile-s) var(--hue-l, var(--tile-l))); }
+.tile, .feed-item, .row, .notice-item, .notify-app, .about, .download-head { --tile: hsl(var(--hue, 220) var(--tile-s) var(--hue-l, var(--tile-l))); }
 @media (prefers-color-scheme: dark) {
-  .tile, .feed-item, .row, .notice-item, .notify-app, .download-head { --tile: hsl(var(--hue, 220) var(--tile-s) var(--hue-d, var(--tile-l))); }
+  .tile, .feed-item, .row, .notice-item, .notify-app, .about, .download-head { --tile: hsl(var(--hue, 220) var(--tile-s) var(--hue-d, var(--tile-l))); }
 }
 
 .tile {
@@ -194,6 +194,18 @@ h3 a:hover { text-decoration: underline; }
   border: 1px solid var(--line); border-left: 4px solid var(--tile); border-radius: var(--radius); padding: .6rem .9rem;
 }
 .row.is-hidden { opacity: .7; }
+.about { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin: .5rem 0 0; }
+.about > summary { display: flex; align-items: center; gap: .85rem; padding: .7rem .9rem; cursor: pointer; }
+.about > summary::after { content: "▾"; margin-left: auto; color: var(--muted); }
+.about[open] > summary::after { content: "▴"; }
+.about > :not(summary) { margin-left: .9rem; margin-right: .9rem; }
+.about > p { margin-bottom: .9rem; }
+.about .mono { width: 2.2rem; height: 2.2rem; }
+.about-name { font-weight: 600; }
+.about-name .desc { display: block; font-weight: 400; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .75rem 1.5rem; margin: .5rem 0 0; }
+.facts dt { color: var(--muted); font-size: .9rem; }
+.facts dd { margin: 0; }
 .row .mono { width: 2.2rem; height: 2.2rem; }
 .row-name { flex: 1 1 12rem; font-weight: 600; }
 .row-actions { display: flex; gap: .4rem; flex-wrap: wrap; margin: 0; }

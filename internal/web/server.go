@@ -186,6 +186,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /notifications/settings", s.notifySettingsPage)
 	mux.HandleFunc("POST /notifications/settings", s.notifySettingsPost)
 	mux.HandleFunc("GET /downloads/{module}", s.downloadPage)
+	mux.HandleFunc("GET /apps", s.appsPage)
 	mux.HandleFunc("GET /messages", s.messagesPage)
 	mux.HandleFunc("POST /messages", s.messagesPost)
 	mux.HandleFunc("POST /messages/{id}/dismiss", s.messageDismiss)

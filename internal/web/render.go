@@ -13,7 +13,7 @@ import (
 )
 
 var pageNames = []string{"welcome", "home", "error", "customize", "setup", "today", "demo", "calendar", "transfer", "transfer_check",
-	"transfer_result", "notifications", "notify_settings", "messages", "downloads"}
+	"transfer_result", "notifications", "notify_settings", "messages", "downloads", "apps"}
 
 func (s *Server) parseTemplates() error {
 	funcs := template.FuncMap{
@@ -44,9 +44,9 @@ func (s *Server) parseTemplates() error {
 	s.pages = map[string]*template.Template{}
 	for _, name := range pageNames {
 		// Every page can show the feed (the "today" page does) and the choice of the app set (the first-run step and
-		// the layout editor do).
+		// the layout editor do), and the facts about an app (the page about the apps and the download page do).
 		t, err := template.New("layout.html").Funcs(funcs).ParseFS(templateFS, "templates/layout.html", "templates/"+name+".html",
-			"templates/feed.html", "templates/appset.html")
+			"templates/feed.html", "templates/appset.html", "templates/appfacts.html")
 		if err != nil {
 			return fmt.Errorf("template %s: %w", name, err)
 		}

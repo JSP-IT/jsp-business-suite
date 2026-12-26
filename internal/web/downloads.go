@@ -238,6 +238,11 @@ func (s *Server) downloadPage(w http.ResponseWriter, r *http.Request) {
 		"Lang": lang, "Session": sess, "App": m, "Description": i18n.T(lang, "desc."+m.ID),
 		"ReleasesURL": m.ReleasesURL(), "AllURL": m.RepoURL() + "/releases", "ReadmeURL": m.RepoURL() + "#installation",
 	}
+	if reg, err := modules.Load(); err != nil {
+		s.log.Error("app registry", "err", err)
+	} else if p, ok := reg.App(m.ID); ok {
+		data["About"] = aboutApp(lang, reg, p)
+	}
 	if rel != nil {
 		data["Release"] = rel
 		if rel.Published.IsZero() {

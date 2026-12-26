@@ -38,6 +38,13 @@
 </section>
 {{end}}
 
+{{with .About}}
+<section class="download-section" aria-labelledby="about-app">
+  <h2 id="about-app">{{t $.Lang "download.about"}}</h2>
+  {{template "app-facts" (dict "Lang" $.Lang "App" .)}}
+</section>
+{{end}}
+
 <div class="download-foot">
   {{if .Release}}<p class="muted">{{t .Lang "download.verify"}}</p>{{end}}
   <p class="muted"><a href="{{.ReadmeURL}}">{{t .Lang "download.readme"}}</a> · <a href="{{.AllURL}}">{{t .Lang "download.all"}}</a></p>

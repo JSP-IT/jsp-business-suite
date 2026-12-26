@@ -75,5 +75,6 @@
 {{end}}
 {{end}}
 
+<p class="muted hidden-note"><a href="/apps">{{t .Lang "home.about_apps"}}</a></p>
 {{if or .Hidden .Outside}}<p class="muted hidden-note">{{if .Outside}}{{t .Lang "home.outside" .AppSetName .Outside}} {{end}}{{if .Hidden}}{{t .Lang "home.hidden" .Hidden}} {{end}}<a href="/customize">{{t .Lang "home.customize"}}</a></p>{{end}}
 {{end}}
