@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-26
+
 ### Fixed
 
 - Someone without a role in an app, such as Staff in Cashflow Planner, no longer sees *sign in again* and *not reachable* about that app in Business Calendar, Meeting Minutes and the other apps that use its data. An existing installation gets this from `upgrade.sh`.
@@ -373,7 +375,8 @@ First release.
 - Container image for `linux/amd64` and `linux/arm64` on GitHub Container Registry
   (`ghcr.io/jsp-it/jsp-business-suite`) and an installation bundle in every release.
 
-[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.17.0...HEAD
+[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.18.0...HEAD
+[0.18.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.15.2...v0.16.0
 [0.15.2]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.15.1...v0.15.2
