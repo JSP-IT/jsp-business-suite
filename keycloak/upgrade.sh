@@ -250,7 +250,7 @@ sign_out_url() {
     grep -q '"backchannel.logout.url" *: *"[^"]'; then return; fi
   "$kc" update "clients/$id" --config "$KC_CLI_CONFIG" -r "$realm" -s "attributes.\"backchannel.logout.url\"=$url" \
     -s 'attributes."backchannel.logout.session.required"="true"' \
-    -s 'attributes."backchannel.logout.revoke.offline.tokens"="false"'
+    -s 'attributes."backchannel.logout.revoke.offline.tokens"="false"' >/dev/null
   echo "$cid: is told when a person signs out anywhere in the suite."
 }
 sign_out_url suite-portal portal:8080
