@@ -239,23 +239,23 @@ const journeys = {
       check(!wrong.length, wrong.join('; '));
       await person.step(`${compared} numbers of the tiles agree with the ${rows.length} rows of Today`);
 
-      // Only mine: a part of the same rows, remembered on the next visit, and everything comes back.
+      // Only my tasks: a part of the same rows, remembered on the next visit, and everything comes back.
       const reload = page.waitForResponse((r) => new URL(r.url()).pathname === '/feed');
       await box.check();
       await reload;
       const mine = await read();
       const all = new Set(rows.map((r) => `${r.app} ${r.title}`));
       const strange = mine.find((r) => !all.has(`${r.app} ${r.title}`));
-      check(!strange, `Only mine shows "${strange?.title}", which is not among all the items`);
+      check(!strange, `Only my tasks shows "${strange?.title}", which is not among all the items`);
       const untold = await page.locator('section.today').innerText().then((t) => t.match(/(?:mikä on omaasi|what is yours): (.*)/)?.[1]);
       check(!untold, `These apps do not tell what is the person's own: ${untold}`);
       await person.dashboard();
-      check(await box.isChecked(), 'Only mine is not remembered');
-      check((await read()).length === mine.length, 'Only mine shows other items after a reload');
+      check(await box.isChecked(), 'Only my tasks is not remembered');
+      check((await read()).length === mine.length, 'Only my tasks shows other items after a reload');
       await box.uncheck();
       await person.dashboard();
       check((await read()).length === rows.length, 'All the items do not come back');
-      await person.step(`Only mine shows ${mine.length} of them, and is remembered`);
+      await person.step(`Only my tasks shows ${mine.length} of them, and is remembered`);
     },
   },
 

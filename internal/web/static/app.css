@@ -177,6 +177,9 @@ h3 a:hover { text-decoration: underline; }
   padding: .35rem .5rem; border-radius: 8px;
 }
 .feed-item.no-time { grid-template-columns: 1.9rem minmax(0, 1fr); }
+.feed-group:not([data-group="timed"]) .feed-item:not(.no-time) { grid-template-columns: 3.2rem 1.9rem minmax(0, 1fr); }
+.feed-group:not([data-group="timed"]) .when { white-space: normal; }
+.feed-item .what { overflow-wrap: anywhere; hyphens: auto; }
 .feed-item.tone-neutral { background: transparent; }
 .feed-item .when { font-variant-numeric: tabular-nums; white-space: nowrap; color: inherit; opacity: .85; font-size: .92rem; padding-top: .1rem; }
 .feed-item .chip {

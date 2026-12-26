@@ -245,7 +245,7 @@ Response:
 - `url`: absolute URL of the item's page in the app, built from the app's public base URL.
 - `mine` (boolean): `true` when the item is the person's own: they are responsible for it, it is assigned to them, they
   borrowed or booked it, they take part in it, they asked for it, or it waits for their answer. `false` for the rest: a
-  team's or another person's matter that the person can see. **Only mine** in Today shows the items with `true`. Compare
+  team's or another person's matter that the person can see. **Only my tasks** in Today shows the items with `true`. Compare
   the person by the app's own user, or by email address where the record has only an address, never by name. An app
   that leaves `mine` out is named beside the choice, because its items cannot be told apart.
 

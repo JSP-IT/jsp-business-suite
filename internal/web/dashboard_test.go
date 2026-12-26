@@ -56,7 +56,7 @@ func TestFeed(t *testing.T) {
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("feed: %d", resp.StatusCode)
 	}
-	for _, want := range []string{"Koko päivä", "Aikataulu", "Tänään tapahtunut", "Irtisanomisaika päättyy: Siivous", "10.00", "11.00",
+	for _, want := range []string{"<h3>Tänään</h3>", "Päivän aikataulu", "Tänään tapahtunut", "Irtisanomisaika päättyy: Siivous", "10.00", "11.00",
 		"&lt;b&gt;Palaveri&lt;/b&gt;", "Neuvotteluhuone", `href="https://contracts.example.test/auth/oidc/login?next=%2Fcontracts%2F1"`,
 		"Näistä ei saatu tietoja juuri nyt: Document Expiry Tracker", "(vaatii huomiota)"} {
 		if !strings.Contains(frag, want) {

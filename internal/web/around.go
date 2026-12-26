@@ -125,6 +125,6 @@ func (v feedView) show(mine bool) feedView {
 		v.AllDay, v.Timed, v.Activity = own(v.AllDay), own(v.Timed), own(v.Activity)
 		v.Count = len(v.AllDay) + len(v.Timed) + len(v.Activity)
 	}
-	v.Overdue, v.Coming = groupOf(late), groupOf(next)
+	v.Overdue, v.Coming, v.Happened = groupOf(late), groupOf(next), groupOf(v.Activity)
 	return v
 }

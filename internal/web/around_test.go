@@ -160,3 +160,30 @@ func TestTodayMeansTheSameAsTheCard(t *testing.T) {
 		}
 	}
 }
+
+// TestLongGroupsOpenFromALine: nothing is left out of a long group; the rows after the first ones open from a line.
+func TestLongGroupsOpenFromALine(t *testing.T) {
+	e := newTestEnv(t)
+	now := time.Now()
+	start := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	var day []feed.Item
+	for i := range 12 {
+		day = append(day, feed.Item{ID: fmt.Sprint("due:", i), Kind: feed.Agenda, AllDay: true, Time: start, Title: fmt.Sprintf("Erääntyy %d.", i)},
+			feed.Item{ID: fmt.Sprint("done:", i), Kind: feed.Activity, Time: start.Add(time.Duration(i) * time.Second), Title: fmt.Sprintf("Tapahtui %d.", i)})
+	}
+	e.feeds.byURL["http://contracts:8080"] = &feed.Feed{Contract: 1, Items: day}
+	b := e.browser()
+	b.signIn("/")
+	_, page := b.get("/feed")
+	open, more, found := strings.Cut(page, "Näytä loput 4")
+	if !found {
+		t.Fatalf("no line for the rest: %s", page)
+	}
+	// What is due today is always in sight; only what has happened is shortened.
+	if n := strings.Count(open, "Erääntyy "); n != 12 {
+		t.Errorf("%d of 12 due items are in sight", n)
+	}
+	if a, b := strings.Count(open, "Tapahtui "), strings.Count(more, "Tapahtui "); a != 8 || b != 4 {
+		t.Errorf("happened: %d in sight and %d behind the line", a, b)
+	}
+}

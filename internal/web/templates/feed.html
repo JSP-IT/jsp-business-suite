@@ -11,10 +11,7 @@
   <ul class="feed-list" role="list">{{range .Timed}}{{template "feeditem" (dict "Lang" $.Lang "Row" .)}}{{end}}</ul>
 </div>{{end}}
 {{if .Coming.Count}}{{template "feedgroup" (dict "Lang" $.Lang "ID" "coming" "Title" "feed.coming" "Group" .Coming)}}{{end}}
-{{if .Activity}}<div class="feed-group" data-group="activity">
-  <h3>{{t $.Lang "feed.activity"}}</h3>
-  <ul class="feed-list" role="list">{{range .Activity}}{{template "feeditem" (dict "Lang" $.Lang "Row" .)}}{{end}}</ul>
-</div>{{end}}
+{{if .Happened.Count}}{{template "feedgroup" (dict "Lang" $.Lang "ID" "activity" "Title" "feed.activity" "Group" .Happened)}}{{end}}
 </div>
 {{else}}<p class="muted">{{t $.Lang "feed.empty"}}</p>{{end}}
 {{with .Untold}}<p class="muted small">{{t $.Lang "feed.untold" (join . ", ")}}</p>{{end}}
@@ -22,7 +19,7 @@
 {{end}}{{with .Message}}<p class="muted">{{t $.Lang .}}</p>{{end}}{{end}}
 
 {{define "feedgroup"}}<div class="feed-group" data-group="{{.ID}}">
-  <h3>{{t .Lang .Title .Group.Count}}</h3>
+  <h3>{{if eq .ID "activity"}}{{t .Lang .Title}}{{else}}{{t .Lang .Title .Group.Count}}{{end}}</h3>
   <ul class="feed-list" role="list">{{range .Group.Rows}}{{template "feeditem" (dict "Lang" $.Lang "Row" .)}}{{end}}</ul>
   {{with .Group.More}}<details class="feed-more"><summary>{{t $.Lang "feed.more" (len .)}}</summary>
   <ul class="feed-list" role="list">{{range .}}{{template "feeditem" (dict "Lang" $.Lang "Row" .)}}{{end}}</ul></details>{{end}}

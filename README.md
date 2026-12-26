@@ -253,7 +253,7 @@ The dashboard shows a tile for each app the person can use, with the app's key n
 deadlines, expiring documents and more. Above the tiles, **Today** gathers the matters of every app: what is overdue or waits
 for the person, the deadlines, meetings, bookings and tasks of today, what comes in the next seven days, and what has
 happened today, such as completed checklists. They are the same matters that the apps themselves show and count for the
-person. **Only mine** leaves out what belongs to others, which helps those who also see their team's matters. Each app
+person. **Only my tasks** leaves out what belongs to others, which helps those who also see their team's matters. Each app
 answers with the person's own access token, so people see only what they may see in the app.
 
 ![Tiles for the apps, each server app with its key numbers](docs/screenshots/dashboard-apps.png)
