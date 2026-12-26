@@ -141,15 +141,16 @@ the row:
 | [Handover Log](https://github.com/JSP-IT/handover-log) | Business Checklists, Employee Onboarding, Equipment Checkout | Meeting Minutes, Business Calendar | exports handovers as PDF and CSV and follow-ups as CSV; exports a person's data as JSON; exports and imports the suite's export document (JSON) through the dashboard | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Cashflow Planner](https://github.com/JSP-IT/cashflow-planner) | Quotation Calculator, Contract Reminder, Expense Calculator | Meeting Minutes, Business Calendar | in and out: CSV of planned payments; in: CSV of actual payments, for example a bank statement; out: CSV of the forecast; in: Expense Calculator CSV and Quotation Calculator JSON; out: Expense Calculator CSV; in and out: JSON backup (cashflow-planner-backup version 1); out: printed report, PDF through the browser's print dialog | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [JSP-StaffManager](https://github.com/JSP-IT/staff-manager) | – | Meeting Minutes, Business Calendar | People and approved absences as CSV, out; Everything about a person as JSON, out; Suite export and import document (JSON), both ways | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
-| [JSP-Timesheet](https://github.com/JSP-IT/timesheet) | Quotation Calculator, Contract Reminder | – | A week as CSV and PDF, out; Everything about a person as JSON, out; Suite export and import document (JSON), both ways | shared sign-in, figures, today, notifications, bell in the app, example data, moving to another server |
+| [JSP-Timesheet](https://github.com/JSP-IT/timesheet) | Quotation Calculator, Contract Reminder | – | A week as CSV and PDF, out; Everything about a person as JSON, out; Suite export and import document (JSON), both ways | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Expense Calculator](https://github.com/JSP-IT/expense-calculator) | – | Cashflow Planner | Expenses as CSV, both ways; Scenario and comparison summaries as PDF, out | download page |
 | [CSV Excel Toolbox](https://github.com/JSP-IT/csv-excel-toolbox) | – | – | Reads CSV, TSV, TXT, XLSX and XLSM; Writes CSV and XLSX; Imports and exports presets as JSON | download page |
 | [Stock Counter](https://github.com/JSP-IT/stock-counter) | Equipment Checkout | – | Product lists as CSV, in; Discrepancy report as CSV, out | download page, shared sign-in |
 | [JSP-MileageTracker](https://github.com/JSP-IT/mileage-tracker) | – | – | Journeys of a month or a year as CSV, out only | download page |
 <!-- /appdocs:all-apps -->
 
-JSP-Timesheet has no dates for the calendar, and Price List Builder has neither dates nor notifications: a price list's
-period of validity is a text on the document. **Expense Calculator, CSV Excel Toolbox and JSP-MileageTracker** are in the suite
+JSP-Timesheet gives a person's own weeks that are not submitted yet, for Today and the person's calendar subscription; they
+are not offered to Business Calendar or Meeting Minutes. Price List Builder has neither dates nor notifications: a price
+list's period of validity is a text on the document. **Expense Calculator, CSV Excel Toolbox and JSP-MileageTracker** are in the suite
 as downloads only.
 
 ## How the connections work
