@@ -9,6 +9,7 @@ Usage: scripts/journeys.sh [options] [journey ...]
 
 Journeys (all of them without a name):
   access        everyone    every app on the person's dashboard opens signed in
+  today         everyone    Today has the same overdue, waiting and due items as the apps' own numbers; Only mine
   morning       supervisor  today's list leads to the right page in each app and back
   links         supervisor  a link from an email opens its page in every app, also when the sign-in comes in between
   pages         supervisor  the dashboard's own pages, the downloads and the language

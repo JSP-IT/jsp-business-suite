@@ -161,6 +161,25 @@ function amount(text) {
   return digits ? Number(digits) / 100 : null;
 }
 
+// The numbers on the apps' tiles that count open matters, and the rows of Today that must agree with them: `late` are the
+// open items before today, `day` those of today that are not done. `least`: Today may have more, such as an inspection
+// beside the late loans, or a decision that came today and is not late.
+const counted = [
+  { app: 'checklists', numbers: ['overdue'], rows: ['late'] },
+  { app: 'checklists', numbers: ['due_today'], rows: ['day'] },
+  { app: 'meetings', numbers: ['overdue_actions'], rows: ['late'] },
+  { app: 'contracts', numbers: ['overdue'], rows: ['late'] },
+  { app: 'documents', numbers: ['expired'], rows: ['late'] },
+  { app: 'onboarding', numbers: ['overdue_tasks'], rows: ['late'], or: ['my_overdue_tasks'] },
+  { app: 'calendar', numbers: ['overdue'], rows: ['late'] },
+  { app: 'calendar', numbers: ['due_today'], rows: ['day'] },
+  { app: 'equipment', numbers: ['overdue'], rows: ['late'], least: true },
+  { app: 'equipment', numbers: ['due_today'], rows: ['day'], least: true },
+  { app: 'handovers', numbers: ['to_acknowledge', 'overdue_followups'], rows: ['late', 'day'], least: true },
+  { app: 'staff', numbers: ['absences_to_decide'], rows: ['late', 'day'], least: true },
+  { app: 'timesheet', numbers: ['weeks_to_approve', 'weeks_to_submit'], rows: ['late', 'day'], least: true },
+];
+
 const journeys = {
   access: {
     each: ['supervisor', 'employee', 'finance', 'hr', 'admin'],
@@ -178,6 +197,65 @@ const journeys = {
       }
       check(!broken.length, broken.join('; '));
       await person.step(`${tiles.length} apps opened: ${tiles.map((t) => t.id).join(', ')}`);
+    },
+  },
+
+  today: {
+    each: ['supervisor', 'employee', 'finance', 'hr', 'admin'],
+    async run({ person }) {
+      const { page } = person;
+      const box = page.locator('[data-only-mine]');
+      const read = async () => {
+        await person.see(page.locator('section.today .feed-group, section.today .feed > p'), 'the items of Today');
+        await person.settle();
+        return page.locator('section.today .feed-item').evaluateAll((all) => all.map((li) => ({
+          app: li.className.match(/\bm-([a-z-]+)/)?.[1],
+          when: { overdue: 'late', allday: 'day' }[li.closest('.feed-group').dataset.group] ?? li.closest('.feed-group').dataset.group,
+          done: li.classList.contains('tone-good'),
+          title: li.querySelector('.what').textContent.replace(/\s+/g, ' ').trim(),
+        })));
+      };
+      await person.dashboard();
+      if (await box.isChecked()) {
+        await box.uncheck();
+        await person.dashboard();
+      }
+      const rows = await read();
+      const numbers = await page.locator('li.tile [data-number]').evaluateAll((all) => all.map((li) => ({
+        app: li.closest('li.tile').className.match(/\bm-([a-z-]+)/)?.[1], id: li.dataset.number, value: Number(li.dataset.value),
+      })));
+      check(numbers.length > 0, 'The tiles show no numbers');
+      const wrong = [];
+      let compared = 0;
+      for (const c of counted) {
+        const values = (ids) => numbers.filter((n) => n.app === c.app && ids.includes(n.id));
+        const of = values(c.numbers).length ? values(c.numbers) : values(c.or ?? []);
+        if (!of.length) continue; // the person does not have the app, or not this number
+        compared++;
+        const number = of.reduce((sum, n) => sum + n.value, 0);
+        const found = rows.filter((r) => r.app === c.app && c.rows.includes(r.when) && !r.done).length;
+        if (c.least ? found < number : found !== number) wrong.push(`${c.app} says ${of.map((n) => `${n.id} ${n.value}`).join(' + ')}, Today has ${found}`);
+      }
+      check(!wrong.length, wrong.join('; '));
+      await person.step(`${compared} numbers of the tiles agree with the ${rows.length} rows of Today`);
+
+      // Only mine: a part of the same rows, remembered on the next visit, and everything comes back.
+      const reload = page.waitForResponse((r) => new URL(r.url()).pathname === '/feed');
+      await box.check();
+      await reload;
+      const mine = await read();
+      const all = new Set(rows.map((r) => `${r.app} ${r.title}`));
+      const strange = mine.find((r) => !all.has(`${r.app} ${r.title}`));
+      check(!strange, `Only mine shows "${strange?.title}", which is not among all the items`);
+      const untold = await page.locator('section.today').innerText().then((t) => t.match(/(?:mikä on omaasi|what is yours): (.*)/)?.[1]);
+      check(!untold, `These apps do not tell what is the person's own: ${untold}`);
+      await person.dashboard();
+      check(await box.isChecked(), 'Only mine is not remembered');
+      check((await read()).length === mine.length, 'Only mine shows other items after a reload');
+      await box.uncheck();
+      await person.dashboard();
+      check((await read()).length === rows.length, 'All the items do not come back');
+      await person.step(`Only mine shows ${mine.length} of them, and is remembered`);
     },
   },
 
