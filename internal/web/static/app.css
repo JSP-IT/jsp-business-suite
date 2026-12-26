@@ -117,8 +117,8 @@ h3 a:hover { text-decoration: underline; }
 .button.secondary { background: transparent; color: var(--accent); }
 .button.small { padding: .4rem .9rem; font-size: .95rem; }
 
-.tiles { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
-.tiles.compact { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.tiles { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
+.tiles.compact { grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
 
 /* A module's colour. In the light theme a module can darken it with --hue-l, so that the white monogram keeps a
    contrast of at least 4.5:1 (WCAG AA) also with the lighter hues; in the dark theme it can lighten it with --hue-d, for
@@ -231,7 +231,7 @@ button.button { font: inherit; cursor: pointer; }
 .appset-current { margin: .5rem 0 0; }
 .appset { border: 0; padding: 0; margin: 1.25rem 0 0; min-width: 0; }
 .appset legend { font-weight: 650; font-size: 1.05rem; padding: 0; margin-bottom: .6rem; }
-.choices { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+.choices { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); }
 .choice {
   position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .7rem; align-items: start; align-content: start;
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem;
