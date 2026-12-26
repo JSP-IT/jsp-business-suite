@@ -176,7 +176,7 @@ The suite runs without the internet when these are taken care of:
 | What | In a closed network |
 | --- | --- |
 | Names | Your own DNS gives every host name of the suite (`SUITE_DOMAIN` and its [subdomains](integration.md#host-names)) the address of the server. |
-| Certificates | Caddy gets certificates from Let's Encrypt, which needs the internet. Give the proxy your own instead with a [`tls` line](https://caddyserver.com/docs/caddyfile/directives/tls) in `Caddyfile`. A certificate of your own authority must also be trusted by the browsers **and by the app containers**, because the apps call Keycloak and each other at the same `https` addresses. |
+| Certificates | Caddy gets certificates from Let's Encrypt, which needs the internet. Give the proxy your own instead with a [`tls` line](https://caddyserver.com/docs/caddyfile/directives/tls) in `Caddyfile`. A certificate of your own authority must also be trusted by the browsers **and by the app containers**, because the dashboard and the apps call Keycloak at its `https` address. [How to do it](#certificates-of-your-own). |
 | Sign-in | The suite's own Keycloak. Do not connect it to an outside provider. |
 | The dashboard's release check | `SUITE_RELEASE_CHECK=false` in `.env`. It is the only request that the dashboard makes to the internet. |
 | Desktop and phone apps | The download page then links to GitHub. Bring the packages in with their `SHA256SUMS`, and share them from a folder or a web server of your own. |
@@ -189,9 +189,70 @@ Do **not** turn on `ISOLATED_MODE` in the apps of such a suite: it would cut the
 between the apps. It is for an app that must not talk even to the rest of the suite. The two can be combined by isolating
 one app and leaving it out of the dashboard.
 
-What has been checked: that the dashboard's own request stops with the setting is tested automatically, and every app's
-connections were read from its code. **A whole installation without the internet, with certificates of its own, has not been
-run by us.** Try it before relying on it, and tell us what you find.
+### Certificates of your own
+
+Make a folder `certs` next to `compose.yaml` with three files in PEM format: `suite.crt` (the certificate, with the names
+`SUITE_DOMAIN` and `*.SUITE_DOMAIN`, and any intermediate certificates after it), its key `suite.key`, and `ca.crt` (the
+certificate of your authority). Then:
+
+1. Create `.env` as the [README](../README.md) tells, with the options `-https -domain suite.factory.example` of `init`,
+   and add the line `SUITE_RELEASE_CHECK=false`.
+2. In `Caddyfile`, add this as the first line inside `(common) { … }`, which every address uses:
+
+   ```
+   tls /certs/suite.crt /certs/suite.key
+   ```
+
+3. Save this as `compose.override.yaml`. Docker Compose reads it by itself.
+
+   ```yaml
+   x-trust: &trust
+     volumes: ["./certs/ca.crt:/etc/ssl/certs/ca-certificates.crt:ro"]
+   x-trust-node: &trust-node
+     volumes: ["./certs/ca.crt:/etc/ssl/certs/ca-certificates.crt:ro"]
+     environment: { NODE_EXTRA_CA_CERTS: /etc/ssl/certs/ca-certificates.crt }
+
+   services:
+     proxy:
+       volumes:
+         - ./certs/suite.crt:/certs/suite.crt:ro
+         - ./certs/suite.key:/certs/suite.key:ro
+     portal: *trust
+     documents: *trust
+     booking: *trust
+     contracts: *trust
+     contracts-scheduler: *trust
+     onboarding: *trust
+     onboarding-scheduler: *trust
+     quotes: *trust
+     equipment: *trust
+     handovers: *trust
+     timesheet: *trust
+     checklists: *trust-node
+     meetings: *trust-node
+     calendar: *trust-node
+     pricelists: *trust-node
+     cashflow: *trust-node
+     staff: *trust-node
+   ```
+
+The file takes the place of the public authorities in the containers, which such a suite does not need. If an app must
+also trust others, for example a mail server's certificate, put them in the same file. `ca.crt` must be readable by
+everyone. If an app answers that the sign-in service cannot be reached, its container does not trust the authority: the
+Node.js apps need the setting `NODE_EXTRA_CA_CERTS` too, not only the file.
+
+### What has been tried
+
+On 26 December 2026 the released suite 0.19.0 was installed this way and used without the internet: on one Linux computer
+with Docker, the images loaded from a file, the containers in a network with no way out, and the names and the
+certificates of our own. The start, the sign-in to all 14 apps, the example data and all 36 journeys of
+`scripts/journeys.sh` from app to app worked in Chrome. One of them stopped once at a page that did not load in time, and
+passed when it was repeated. No page asked for anything outside the suite, and no app logged a failed connection to the
+outside.
+
+Not tried: a DNS server of your own (the names were given to the browser directly), the certificate in the computers' own
+lists of trusted authorities, a mail server, an upgrade from one version to the next, and moving the file to another
+computer. The automatic tests also check that the dashboard's own request stops with the setting.
 
 ## Turning on isolated mode
 
