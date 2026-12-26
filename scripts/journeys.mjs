@@ -328,6 +328,45 @@ const journeys = {
     },
   },
 
+  widths: {
+    who: ['admin'],
+    async run({ admin: person }) {
+      await person.dashboard();
+      const queue = [{ id: 'dashboard', href: `${base}/` }, ...(await person.tiles())];
+      const count = queue.length - 1;
+      const wrong = [];
+      let pages = 0;
+      // Three apps at a time, each in a tab of its own.
+      await Promise.all([0, 1, 2].map(async () => {
+        const page = await person.context.newPage();
+        for (let app = queue.shift(); app; app = queue.shift()) {
+          const { origin } = new URL(app.href);
+          await person.visit(app.href, origin, page);
+          // The pages of the menus; not what signs out, changes the language or downloads a file.
+          const menu = await page.locator('header a[href], nav a[href], aside a[href]').evaluateAll((links, own) =>
+            links.map((a) => a.href).filter((h) => h.startsWith(`${own}/`) && !/logout|language|lang=|locale|\/auth\/|\.(csv|pdf|json|ics)\b|#(?!\/)/i.test(h)), origin);
+          for (const href of [...new Set([`${origin}/`, ...menu])].slice(0, 20)) {
+            const response = await page.goto(href, { waitUntil: 'load' });
+            pages++;
+            const path = href.slice(origin.length);
+            if (response && response.status() >= 400) wrong.push(`${app.id} ${path} answered ${response.status()}`);
+            await page.waitForTimeout(400);
+            for (const width of [1024, 768, 390, 320]) {
+              await page.setViewportSize({ width, height: 800 });
+              await page.waitForTimeout(100);
+              const wide = await page.evaluate(() => (document.documentElement.scrollWidth > innerWidth + 1 ? document.documentElement.scrollWidth : 0));
+              if (wide) wrong.push(`${app.id} ${path} is ${wide} px wide on a screen of ${width} px`);
+            }
+            await page.setViewportSize({ width: 1280, height: 900 });
+          }
+        }
+        await page.close();
+      }));
+      check(!wrong.length, wrong.join('; '));
+      await person.step(`${pages} pages in the menus of ${count} apps and the dashboard fit a phone, a tablet and a small laptop`);
+    },
+  },
+
   morning: {
     who: ['supervisor'],
     async run({ supervisor: person }) {
