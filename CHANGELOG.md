@@ -6,6 +6,16 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+
+- The page **About the apps**, linked under the apps of the dashboard, tells what each app needs, where its data is, whether it works without a connection and which apps it can work with. The same facts are on the download page of the desktop and mobile apps.
+- The example records of the apps open each other: for example the contract draft of the club room renovation opens its quotation. It needs the next versions of the apps; add the example data again after updating.
+- The README tells in which ways each app can be used, alone, on a server, offline, isolated or in a closed network, and what the apps do together. The details are in [operating modes](docs/operating-modes.md), [data ownership](docs/data-ownership.md) and [how the apps work together](docs/app-connections.md).
+
+### Changed
+
+- Every new app and connection between apps is assessed before it joins the suite; the [checklist](docs/new-app-checklist.md) is also for AI coding agents.
+
 ## [0.18.0] - 2026-12-26
 
 ### Fixed
