@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -81,6 +82,9 @@ type provider struct {
 	key *rsa.PrivateKey
 	id  map[string]any
 	at  map[string]any
+	// keyFetches counts the fetches of the keys; noKeys makes them fail.
+	keyFetches atomic.Int64
+	noKeys     atomic.Bool
 
 	mu      sync.Mutex
 	revoked []string // token and client of each revocation
@@ -100,6 +104,11 @@ func newProvider(t *testing.T) *provider {
 			"id_token_signing_alg_values_supported": []string{"RS256"}})
 	})
 	mux.HandleFunc("GET /jwks", func(w http.ResponseWriter, _ *http.Request) {
+		p.keyFetches.Add(1)
+		if p.noKeys.Load() {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			return
+		}
 		_ = json.NewEncoder(w).Encode(jose.JSONWebKeySet{Keys: []jose.JSONWebKey{{Key: &key.PublicKey, KeyID: "k", Algorithm: "RS256", Use: "sig"}}})
 	})
 	mux.HandleFunc("POST /token", func(w http.ResponseWriter, r *http.Request) {
@@ -325,6 +334,18 @@ func TestVerifyLogout(t *testing.T) {
 	other.URL = p.URL
 	if _, err := prov.VerifyLogout(ctx, other.sign(t, with(nil))); !errors.Is(err, ErrInvalidToken) {
 		t.Errorf("another key: %v", err)
+	}
+	// Made-up tokens must not make the dashboard ask Keycloak for its keys over and over.
+	for range 20 {
+		_, _ = prov.VerifyLogout(ctx, other.sign(t, with(nil)))
+	}
+	if n := p.keyFetches.Load(); n > 1 {
+		t.Errorf("the keys were fetched %d times", n)
+	}
+	// Without the keys nothing can be said about the token, so Keycloak gets another answer than for a wrong one.
+	p.noKeys.Store(true)
+	if _, err := (&Provider{Issuer: p.URL, ClientID: "suite-portal"}).VerifyLogout(ctx, p.sign(t, with(nil))); !errors.Is(err, ErrNoProvider) {
+		t.Errorf("without the keys: %v", err)
 	}
 	if _, err := (&Provider{Issuer: "http://127.0.0.1:1", ClientID: "x"}).VerifyLogout(ctx, "x"); !errors.Is(err, ErrNoProvider) {
 		t.Errorf("without a provider: %v", err)

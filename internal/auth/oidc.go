@@ -62,6 +62,7 @@ type Provider struct {
 
 	mu         sync.Mutex
 	provider   *oidc.Provider
+	keys       *keyTransport
 	endSession string
 	revocation string
 }
@@ -86,9 +87,15 @@ func (p *Provider) discover(ctx context.Context) (*oidc.Provider, error) {
 	if p.provider != nil {
 		return p.provider, nil
 	}
-	ctx, cancel := context.WithTimeout(p.ctx(ctx), 10*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
-	prov, err := oidc.NewProvider(ctx, p.Issuer)
+	base := http.DefaultTransport
+	if p.HTTPClient != nil && p.HTTPClient.Transport != nil {
+		base = p.HTTPClient.Transport
+	}
+	keys := &keyTransport{base: base}
+	// The provider keeps this client for fetching its keys.
+	prov, err := oidc.NewProvider(oidc.ClientContext(ctx, &http.Client{Transport: keys, Timeout: 10 * time.Second}), p.Issuer)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %v", ErrNoProvider, err)
 	}
@@ -99,7 +106,7 @@ func (p *Provider) discover(ctx context.Context) (*oidc.Provider, error) {
 	if err := prov.Claims(&extra); err != nil {
 		return nil, fmt.Errorf("%w: %v", ErrNoProvider, err)
 	}
-	p.provider, p.endSession, p.revocation = prov, extra.EndSession, extra.Revocation
+	p.provider, p.keys, p.endSession, p.revocation = prov, keys, extra.EndSession, extra.Revocation
 	return prov, nil
 }
 
@@ -307,9 +314,10 @@ func (p *Provider) VerifyLogout(ctx context.Context, raw string) (*SignedOut, er
 	if err != nil {
 		return nil, err
 	}
+	failures := p.keys.failures.Load()
 	tok, err := prov.Verifier(&oidc.Config{ClientID: p.ClientID}).Verify(p.ctx(ctx), raw)
 	if err != nil {
-		if strings.Contains(err.Error(), "fetching keys") {
+		if p.keys.failures.Load() != failures {
 			return nil, fmt.Errorf("%w: %v", ErrNoProvider, err)
 		}
 		return nil, fmt.Errorf("%w: %v", ErrInvalidToken, err)
