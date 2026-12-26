@@ -400,8 +400,8 @@ next pull. The dashboard has no such receiver yet; the pull above is the contrac
 
 ## Suite bar
 
-An app shows a few things from the dashboard at the top of its pages when `SUITE_URL` is set: the link back to the
-dashboard (already there), a bell with the person's number of unread notifications that opens the dashboard's
+An app shows a few things from the dashboard at the top of its pages when `SUITE_URL` is set: the
+[link back to the dashboard](#link-back-to-the-dashboard), a bell with the person's number of unread notifications that opens the dashboard's
 notification panel, and the administrators' messages as a banner. The dashboard has one small endpoint for this.
 
 ```
@@ -480,6 +480,19 @@ What each app adds to its suite bar:
   `POST /suite-bar/messages/{id}/dismiss` with the app's own CSRF protection, which always answers 204. The
   browser never gets the token.
 - Without `SUITE_URL`, or without single sign-on, there is no bell and no banner, and the app works alone.
+
+### Link back to the dashboard
+
+The link is in the same place in every app, so people find it without looking:
+
+- It is the first item of the header, at its left edge, before the app's icon and name. Only a menu button may be
+  before it. An app with a sidebar has it first in the sidebar, and in the top bar on a narrow screen. It is visible at
+  every width without opening a menu.
+- Its text is `← JSP-IT Business Suite`, and `← Suite` where the header would not fit, such as on a phone. The
+  accessible name is always "JSP-IT Business Suite".
+- The header fits at every width from 320 px up, with the longest texts and the menu of an administrator: nothing is cut
+  or on top of something else, and the page does not scroll sideways. A menu that does not fit goes behind a button.
+- It goes to `<SUITE_URL>/`. Without `SUITE_URL`, and in isolated mode, there is no link.
 
 ## Example data endpoint
 

@@ -10,6 +10,7 @@ Usage: scripts/journeys.sh [options] [journey ...]
 Journeys (all of them without a name):
   access        everyone    every app on the person's dashboard opens signed in
   today         everyone    Today has the same overdue, waiting and due items as the apps' own numbers; Only my tasks
+  header        admin       every app's header fits from a phone to a wide screen, the link back first
   morning       supervisor  today's list leads to the right page in each app and back
   links         supervisor  a link from an email opens its page in every app, also when the sign-in comes in between
   pages         supervisor  the dashboard's own pages, the downloads and the language
@@ -50,7 +51,7 @@ Settings, from the environment or --env FILE:
                              JSP-StaffManager
   JOURNEY_FINANCE            email of a person who sees contracts, quotations and cash flow
   JOURNEY_HR                 email of a person who sees onboarding
-  JOURNEY_ADMIN              email of an administrator, for the journeys access and projects
+  JOURNEY_ADMIN              email of an administrator, for the journeys access, header and projects
   JOURNEY_PASSWORD           their password, or JOURNEY_<ROLE>_PASSWORD for each
   BROWSER_CHANNEL            chrome (default) or msedge: the locally installed browser
 A journey whose person is not set is skipped. The people must have signed in once and chosen their own password.

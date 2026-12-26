@@ -180,6 +180,46 @@ const counted = [
   { app: 'timesheet', numbers: ['weeks_to_approve', 'weeks_to_submit'], rows: ['late', 'day'], least: true },
 ];
 
+// Runs in the page: what is wrong with its header at this width, or null. `home` is the dashboard's address, whose link
+// must come first in an app's header.
+function headerProblem({ home }) {
+  const at = (e) => e.getBoundingClientRect();
+  const name = (e) => (e.innerText || e.getAttribute('aria-label') || e.tagName).trim().replace(/\s+/g, ' ').slice(0, 24);
+  const visible = (e) => {
+    const r = at(e);
+    if (e.closest('details:not([open])') && !e.closest('summary')) return false;
+    return r.width > 2 && r.height > 2 && r.top < 200 && r.bottom > 0
+      && e.checkVisibility({ contentVisibilityAuto: true, opacityProperty: true, visibilityProperty: true });
+  };
+  const all = [...document.querySelectorAll('header, aside, nav')].filter(visible);
+  const parts = new Set();
+  for (const root of all) {
+    for (const e of root.querySelectorAll('a, button, select, summary, span, strong, small')) {
+      const control = e.matches('a, button, select, summary');
+      const text = !e.closest('a, button, select, summary') && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim());
+      if ((control || text) && visible(e) && !/bell/.test(`${e.className} ${e.parentElement.className}`)) parts.add(e);
+    }
+  }
+  const items = [...parts];
+  if (!items.length) return 'no header';
+  for (const [i, a] of items.entries()) {
+    const x = at(a);
+    if (x.right > innerWidth + 2 || (x.left < -2 && x.right > 2)) return `"${name(a)}" is outside the screen`;
+    for (const b of items.slice(i + 1)) {
+      const y = at(b);
+      const over = Math.min(x.right, y.right) - Math.max(x.left, y.left) > 4 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 8;
+      if (over && !a.contains(b) && !b.contains(a)) return `"${name(a)}" and "${name(b)}" are on top of each other`;
+    }
+  }
+  if (document.documentElement.scrollWidth > innerWidth + 1) return `the page is ${document.documentElement.scrollWidth} px wide`;
+  if (!home) return null;
+  const link = [...document.querySelectorAll('a[href]')].find((a) => a.href.replace(/\/$/, '') === home && visible(a));
+  if (!link) return 'no link back to the dashboard';
+  if (!(innerWidth < 640 ? /Suite$/ : /JSP-IT Business Suite$/).test(link.innerText.trim())) return `the link back says "${link.innerText.trim()}"`;
+  const before = items.find((e) => e.matches('a') && e !== link && at(e).bottom <= at(link).bottom + 8 && at(e).left < at(link).left);
+  return before ? `"${name(before)}" is before the link back` : null;
+}
+
 const journeys = {
   access: {
     each: ['supervisor', 'employee', 'finance', 'hr', 'admin'],
@@ -256,6 +296,33 @@ const journeys = {
       await person.dashboard();
       check((await read()).length === rows.length, 'All the items do not come back');
       await person.step(`Only my tasks shows ${mine.length} of them, and is remembered`);
+    },
+  },
+
+  header: {
+    who: ['admin'],
+    async run({ admin: person }) {
+      const { page } = person;
+      const usual = page.viewportSize();
+      await person.dashboard();
+      const tiles = [{ id: 'dashboard', href: `${base}/`, own: true }, ...(await person.tiles())];
+      const wrong = [];
+      for (const tile of tiles) {
+        await person.visit(tile.href, new URL(tile.href).origin);
+        for (const width of [1920, 1366, 1200, 1024, 768, 390, 320]) {
+          await page.setViewportSize({ width, height: 800 });
+          // The browser apps draw their header after the page has loaded, and a menu may slide away first.
+          let found = await page.evaluate(headerProblem, { home: tile.own ? null : base });
+          for (let i = 0; found && i < 10; i++) {
+            await page.waitForTimeout(150);
+            found = await page.evaluate(headerProblem, { home: tile.own ? null : base });
+          }
+          if (found) wrong.push(`${tile.id} at ${width} px: ${found}`);
+        }
+        await page.setViewportSize(usual);
+      }
+      check(!wrong.length, wrong.join('; '));
+      await person.step(`The headers of ${tiles.length - 1} apps and the dashboard fit from a phone to a wide screen, with the link back first`);
     },
   },
 
