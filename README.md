@@ -121,7 +121,8 @@ administrators) and add example data to every app with one button: a small compa
 checklists, meetings, bookings, onboarding plans, quotations, price lists, business year, equipment loans, shift
 handovers and cash flow plan, with dates around today. The same page removes it again. Example data is marked in
 every app, so removing it never touches your own data, and no app sends email about it. You need the administrator
-role in each app, which the `Administrators` group gives.
+role in each app, which the `Administrators` group gives. The apps tell of [one example company](docs/example-company.md)
+with the same people, rooms and customers.
 
 The example team of JSP-Timesheet and JSP-StaffManager goes under your own supervisors, so that they have hours and an
 absence to approve. The apps know a supervisor once the person has signed in to them, and JSP-StaffManager also needs them
