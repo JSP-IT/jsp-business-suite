@@ -210,6 +210,19 @@ type fakeDemos struct {
 	tz    string
 	byURL map[string]*demo.Status
 	errs  map[string]error
+	links map[string]map[string]string // what each app was told, by base URL
+	// records are the example records that an app gives after adding.
+	records map[string]map[string]string
+}
+
+func (f *fakeDemos) Link(_ context.Context, baseURL, _ string, links map[string]string) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.links == nil {
+		f.links = map[string]map[string]string{}
+	}
+	f.links[baseURL] = links
+	return nil
 }
 
 func (f *fakeDemos) Do(_ context.Context, method, baseURL, token, lang, tz string) (demo.Status, error) {
@@ -226,7 +239,7 @@ func (f *fakeDemos) Do(_ context.Context, method, baseURL, token, lang, tz strin
 	}
 	switch method {
 	case demo.Add:
-		*st = demo.Status{Present: true, Items: 12}
+		*st = demo.Status{Present: true, Items: 12, Records: f.records[baseURL]}
 	case demo.Remove:
 		*st = demo.Status{}
 	}

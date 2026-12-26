@@ -66,11 +66,13 @@ Tracker and his employment in JSP-StaffManager.
 
 **Oskari Heikkinen's leave** starts today in JSP-StaffManager; his hours in JSP-Timesheet end yesterday.
 
-## What is not joined
+## Links between the records
 
-The example records are not links: an app does not know the other apps' addresses when it adds them, so for example the
-draft in Contract Reminder names its quotation but does not open it. Links come from using the apps, as in
-[the connections between the apps](app-connections.md).
+After adding the example data to every app, the dashboard tells the apps each other's addresses, so that for example the
+draft in Contract Reminder opens the quotation it was made from. The keys are in the
+[integration contract](integration.md#links-between-the-example-records). A name without a link comes from an app that is
+not installed, or from a version older than the links. The records are examples also in this: the apps do not ask each
+other how the linked record is doing, as they do with [real connections](app-connections.md).
 
 The page's own example in Cashflow Planner, and the sample data that an app loads without the suite, are for trying one
 app alone and have companies of their own.

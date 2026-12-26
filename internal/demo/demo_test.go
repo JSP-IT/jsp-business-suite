@@ -3,6 +3,7 @@ package demo
 import (
 	"context"
 	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -50,5 +51,33 @@ func TestDo(t *testing.T) {
 	}
 	if _, err := c.Do(ctx, Get, "http://127.0.0.1:1", "admin", "en", "UTC"); !errors.Is(err, ErrUnavailable) {
 		t.Errorf("unreachable: %v", err)
+	}
+}
+
+func TestLink(t *testing.T) {
+	var got *http.Request
+	var body string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = r.Clone(context.Background())
+		b, _ := io.ReadAll(r.Body)
+		body = string(b)
+		if r.Header.Get("Authorization") == "Bearer old" {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		_, _ = w.Write([]byte(`{"contract":1,"app":"x","demo":{"present":true,"items":42}}`))
+	}))
+	defer srv.Close()
+	c := &Client{}
+	links := map[string]string{"quotation-clubroom": "https://quotes.example.test/quotes/4"}
+	if err := c.Link(context.Background(), srv.URL, "admin", links); err != nil {
+		t.Fatal(err)
+	}
+	if got.Method != http.MethodPut || got.URL.Path != "/api/suite/demo/links" || got.Header.Get("Content-Type") != "application/json" ||
+		body != `{"links":{"quotation-clubroom":"https://quotes.example.test/quotes/4"}}` {
+		t.Errorf("request: %s %s %v %s", got.Method, got.URL, got.Header, body)
+	}
+	if err := c.Link(context.Background(), srv.URL, "old", links); !errors.Is(err, ErrNotSupported) {
+		t.Errorf("an app without links: %v", err)
 	}
 }

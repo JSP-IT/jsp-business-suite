@@ -490,6 +490,48 @@ Response, for every method:
 
 - `items`: the number of rows of example data, 0 when there are none.
 
+### Links between the example records
+
+An app does not know the other apps' addresses when it adds its example data, so the dashboard joins the records
+afterwards. Both parts are optional.
+
+An app whose example records are named in other apps gives their public addresses in the answer of `GET` and `POST`, by
+fixed keys. A record that is gone is left out, and so is `records` when the app does not know its own public address:
+
+```json
+"demo": { "present": true, "items": 42, "records": { "quotation-clubroom": "https://quotes.example.com/quotes/4" } }
+```
+
+After adding the example data to every app, the dashboard gives each of them all the addresses it got:
+
+```
+PUT /api/suite/demo/links
+Authorization: Bearer <access token>
+Content-Type: application/json
+
+{ "links": { "quotation-clubroom": "https://quotes.example.com/quotes/4" } }
+```
+
+- Authentication, the `admin` role and errors as for `POST`; the answer is that of `GET`. An app without the endpoint
+  answers `404`, and the dashboard goes on without its links.
+- The app sets the links on **its example rows only**, for the keys it knows, and ignores the others. Repeating the
+  request changes nothing. A body of another shape, more than 100 links or an address that is not `http` or `https` or
+  is longer than 2000 characters is a `400`.
+- The dashboard passes on only addresses in the app that gave them.
+- The link is only for opening the page: the status of a linked example record is never asked.
+
+| Key | Record | Given by | Shown by |
+| --- | --- | --- | --- |
+| `quotation-clubroom` | the accepted quotation of the club room renovation | quotation-calculator | contract-reminder |
+| `contract-clubroom` | the contract draft made from it | contract-reminder | document-expiry-tracker |
+| `contract-maintenance` | the maintenance contract of Koivurinne | contract-reminder | meeting-minutes |
+| `document-clubroom-insurance` | the liability insurance certificate | document-expiry-tracker | contract-reminder |
+| `document-safety-card` | Antti Laine's occupational safety card | document-expiry-tracker | employee-onboarding |
+| `onboarding-antti` | Antti Laine's onboarding | employee-onboarding | document-expiry-tracker |
+| `task-contract-deadline` | the task sent from Contract Reminder | business-checklists | contract-reminder |
+| `task-document-renewal` | the task sent from Document Expiry Tracker | business-checklists | document-expiry-tracker |
+| `handover-evening` | the evening shift's handover | handover-log | equipment-checkout |
+
 ## Export and import endpoints
 
 The suite's administrator moves everything from one suite installation to another, for example from a hosted suite

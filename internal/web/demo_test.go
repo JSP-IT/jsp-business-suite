@@ -2,6 +2,7 @@ package web
 
 import (
 	"errors"
+	"maps"
 	"net/http"
 	"net/url"
 	"slices"
@@ -143,6 +144,44 @@ func TestDemoForgetsNoticesAndCalendars(t *testing.T) {
 		b.unread()
 		n.byURL["http://contracts:8080"].Items = n.byURL["http://contracts:8080"].Items[:1]
 		e.srv.calendars.put("sub-1", []byte("hash"), []byte("old calendar"), now, time.Hour)
+	}
+}
+
+// After adding, every app is told the addresses of the others' example records.
+func TestDemoLinksTheRecords(t *testing.T) {
+	e := newTestEnv(t)
+	e.demos.byURL["http://contracts:8080"] = &demo.Status{}
+	e.demos.byURL["https://documents.example.test"] = &demo.Status{}
+	e.demos.records = map[string]map[string]string{
+		"http://contracts:8080": {
+			"contract-clubroom": "https://contracts.example.test/contracts/7",
+			"elsewhere":         "https://evil.example/contracts/7", // not a page of the app
+			"Not a key":         "https://contracts.example.test/contracts/8",
+		},
+		"https://documents.example.test": {"document-safety-card": "https://documents.example.test/documents/3"},
+	}
+	e.oidc.tokens.Roles["suite-portal"] = []string{"admin"}
+	e.chooseAppSet("all")
+	b := e.browser()
+	b.signIn("/")
+	_, page := b.get("/demo")
+	csrf := csrfOf(t, page)
+	b.post("/demo", url.Values{"csrf": {csrf}, "action": {"add"}})
+	want := map[string]string{"contract-clubroom": "https://contracts.example.test/contracts/7", "document-safety-card": "https://documents.example.test/documents/3"}
+	for _, app := range []string{"http://contracts:8080", "https://documents.example.test"} {
+		if !maps.Equal(e.demos.links[app], want) {
+			t.Errorf("%s was told %v", app, e.demos.links[app])
+		}
+	}
+	if len(e.demos.links) != 2 {
+		t.Errorf("told %v", e.demos.links)
+	}
+
+	// Removing tells nobody anything.
+	e.demos.links = nil
+	b.post("/demo", url.Values{"csrf": {csrf}, "action": {"remove"}})
+	if e.demos.links != nil {
+		t.Errorf("after removing, told %v", e.demos.links)
 	}
 }
 
