@@ -243,6 +243,11 @@ Response:
   "Notice period ends: Cleaning contract". `detail` (optional): translated plain text, at most 200 characters.
 - `tone`: as in the summary. Use `warning` or `danger` for a deadline that is today, `good` for something done.
 - `url`: absolute URL of the item's page in the app, built from the app's public base URL.
+- `mine` (boolean): `true` when the item is the person's own: they are responsible for it, it is assigned to them, they
+  borrowed or booked it, they take part in it, they asked for it, or it waits for their answer. `false` for the rest: a
+  team's or another person's matter that the person can see. **Only mine** in Today shows the items with `true`. Compare
+  the person by the app's own user, or by email address where the record has only an address, never by name. An app
+  that leaves `mine` out is named beside the choice, because its items cannot be told apart.
 
 ## Agenda endpoint
 
@@ -261,6 +266,24 @@ Accept-Language: fi
 - The response is the feed's, with `from` and `to` in place of `date`, and only `agenda` items: the ones the
   feed would show on each day of the range, with the same `id`s. An item that repeats has one item per day, so
   its `id` includes the day (e.g. `schedule:7:2026-12-08`).
+- **An open item stays on its day when the day has passed.** A task, a deadline, a loan or a document that still waits for
+  someone is in the agenda of its due date with the tone `danger`, until it is done. Today shows these under **Overdue or
+  waiting**. What was done is `good` or left out, and what is simply over, such as a meeting that was held or a reminder
+  that was sent, is `neutral` or left out.
+- `scope` (optional): `all` gives everything that the app's own lists and numbers count for this person, also the
+  matters of others that they can see, such as a supervisor's team. Without it the agenda keeps to what concerns the
+  person, as in a personal calendar. The dashboard's Today asks with `scope=all`, and the
+  [feed endpoint](#feed-endpoint) always gives the day's items like that. The calendar subscription, Business Calendar and
+  Meeting Minutes ask without it. An unknown value is ignored.
+- With `scope=all`, what waits for the person's own answer without a due date (an absence or a week to approve, a handover
+  to acknowledge) is an all-day item on the day it came, with the tone `warning` and `mine` `true`, until it is answered.
+- **The same logic as in the app.** With `scope=all`, the number of open items before today equals the overdue number of
+  the [summary endpoint](#summary-endpoint), and the items of today equal its number due today, for the same person at
+  the same moment. Use the same query or rule for both, so that they cannot drift apart. Tests that every app has:
+  1. an open item whose date has passed is in the agenda, and is gone or `good` when it is done;
+  2. for each role, the overdue and due today numbers equal the items of `scope=all`;
+  3. `mine` is `true` for the person's own item and `false` for another's;
+  4. without `scope` a person gets no items of others that they did not get before.
 - At most 500 items, sorted by `time`; the nearest ones are kept.
 - A date is in the agenda of one app only, the app that owns it. Equipment Checkout's inspection, calibration and
   warranty dates of items are in its own agenda (ids `inspection:<item id>`, `calibration:<item id>` and
@@ -271,6 +294,10 @@ Accept-Language: fi
   apps](#calls-between-apps), and keeps the app's id, the item's `id`, its title and its `url` (only under the app's
   own address), so keep `id`s stable: the same item is never added to a meeting twice, and a changed `id` is a new
   item. It leaves out its own agenda (`app` `meeting-minutes`) when its address is in the list.
+
+The dashboard's **Today** asks for 92 days with `scope=all`, from 84 days back to 7 days ahead, and shows the open
+earlier items under **Overdue or waiting** and the later ones under **Coming in the next 7 days**, a repeating item once.
+The day itself comes from the [feed endpoint](#feed-endpoint).
 
 The suite dashboard uses the agenda endpoint for each person's **calendar subscription**, an iCalendar address that
 the person adds to Outlook, Google Calendar or Apple Calendar:
