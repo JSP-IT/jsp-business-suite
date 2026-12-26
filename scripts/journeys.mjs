@@ -215,7 +215,9 @@ function headerProblem({ home }) {
   if (!home) return null;
   const link = [...document.querySelectorAll('a[href]')].find((a) => a.href.replace(/\/$/, '') === home && visible(a));
   if (!link) return 'no link back to the dashboard';
-  if (!(innerWidth < 640 ? /Suite$/ : /JSP-IT Business Suite$/).test(link.innerText.trim())) return `the link back says "${link.innerText.trim()}"`;
+  // The short text is for where the whole one does not fit, so not on a usual laptop.
+  const says = link.innerText.replace(/\s+/g, ' ').trim();
+  if (!(innerWidth < 1366 ? /Suite$/ : /JSP-IT Business Suite$/).test(says)) return `the link back says "${says}"`;
   const before = items.find((e) => e.matches('a') && e !== link && at(e).bottom <= at(link).bottom + 8 && at(e).left < at(link).left);
   return before ? `"${name(before)}" is before the link back` : null;
 }
