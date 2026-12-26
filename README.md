@@ -463,7 +463,9 @@ and `admin`. A person with several roles in one app gets the most privileged one
 does not see it on the dashboard and cannot sign in to it.
 
 Roles take effect at the person's next sign-in to the app. To take someone's access away, disable the user in
-Keycloak (**Enabled** off); their sessions in the apps end when they expire (at most a working day).
+Keycloak (**Enabled** off) and end their sessions there (**Sessions → Sign out** on the user's page): Keycloak then signs
+them out of the dashboard and every app. Disabling alone leaves the apps' own sessions open until they expire, which can
+take up to a week.
 
 The first administrator comes from `.env` (`SUITE_ADMIN_EMAIL`, `SUITE_ADMIN_PASSWORD`) and is in the
 Administrators group. Their account can also manage users in Keycloak.
@@ -517,7 +519,8 @@ docker compose pull && docker compose up -d
 docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh
 ```
 
-`upgrade.sh` also brings the realm's other settings up to date and can be run again at any time. For the
+`upgrade.sh` also brings the realm's other settings up to date and can be run again at any time. It tells Keycloak where to
+tell each app that a person has signed out; without it, signing out leaves the other apps open. For the
 [calendar subscription](#calendar-subscription) it gives the dashboard's client (`suite-portal`) the optional client
 scope `offline_access`, and gives the first administrator the realm's default roles, which include the
 `offline_access` role (people added in the console have them already). Without these, creating a subscription
@@ -641,6 +644,9 @@ The image also has `suite-portal init` (writes `.env`; `--help` lists its option
 
 - **Sign-in** is OpenID Connect's authorization code flow with PKCE, `state` and `nonce`, in the dashboard and in
   every app. ID and access tokens are checked for signature, issuer, audience and expiry.
+- **Signing out** of the dashboard or of any app signs the person out everywhere in that browser: Keycloak tells the
+  dashboard and every app with a signed message inside the suite's network
+  ([contract](docs/integration.md#sign-out-from-keycloak)). Other browsers and calendar subscriptions stay.
 - **Keycloak** locks an account for a while after repeated failed sign-ins, requires passwords of at least 12
   characters and has self-registration turned off. The first administrator's password is temporary.
 - **Numbers on the dashboard** come from each app with the person's own access token, whose audience must include

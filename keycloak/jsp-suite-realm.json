@@ -413,6 +413,9 @@
       "fullScopeAllowed": true,
       "attributes": {
         "pkce.code.challenge.method": "S256",
+        "backchannel.logout.url": "http://portal:8080/auth/oidc/backchannel-logout",
+        "backchannel.logout.session.required": "true",
+        "backchannel.logout.revoke.offline.tokens": "false",
         "post.logout.redirect.uris": "${PORTAL_URL}/"
       },
       "protocolMappers": [
@@ -468,6 +471,9 @@
       "fullScopeAllowed": true,
       "attributes": {
         "pkce.code.challenge.method": "S256",
+        "backchannel.logout.url": "http://quotes:8080/auth/oidc/backchannel-logout",
+        "backchannel.logout.session.required": "true",
+        "backchannel.logout.revoke.offline.tokens": "false",
         "post.logout.redirect.uris": "${QUOTES_URL}/"
       },
       "protocolMappers": [
@@ -556,6 +562,9 @@
       "fullScopeAllowed": true,
       "attributes": {
         "pkce.code.challenge.method": "S256",
+        "backchannel.logout.url": "http://checklists:3000/auth/oidc/backchannel-logout",
+        "backchannel.logout.session.required": "true",
+        "backchannel.logout.revoke.offline.tokens": "false",
         "post.logout.redirect.uris": "${CHECKLISTS_URL}/"
       },
       "protocolMappers": [
@@ -620,6 +629,9 @@
       "fullScopeAllowed": true,
       "attributes": {
         "pkce.code.challenge.method": "S256",
+        "backchannel.logout.url": "http://meetings:3000/auth/oidc/backchannel-logout",
+        "backchannel.logout.session.required": "true",
+        "backchannel.logout.revoke.offline.tokens": "false",
         "post.logout.redirect.uris": "${MEETINGS_URL}/"
       },
       "protocolMappers": [
@@ -828,6 +840,9 @@
       "fullScopeAllowed": true,
       "attributes": {
         "pkce.code.challenge.method": "S256",
+        "backchannel.logout.url": "http://booking:8080/auth/oidc/backchannel-logout",
+        "backchannel.logout.session.required": "true",
+        "backchannel.logout.revoke.offline.tokens": "false",
         "post.logout.redirect.uris": "${BOOKING_URL}/"
       },
       "protocolMappers": [
@@ -892,6 +907,9 @@
       "fullScopeAllowed": true,
       "attributes": {
         "pkce.code.challenge.method": "S256",
+        "backchannel.logout.url": "http://contracts:8080/auth/oidc/backchannel-logout",
+        "backchannel.logout.session.required": "true",
+        "backchannel.logout.revoke.offline.tokens": "false",
         "post.logout.redirect.uris": "${CONTRACTS_URL}/"
       },
       "protocolMappers": [
@@ -1004,6 +1022,9 @@
       "fullScopeAllowed": true,
       "attributes": {
         "pkce.code.challenge.method": "S256",
+        "backchannel.logout.url": "http://documents:8080/auth/oidc/backchannel-logout",
+        "backchannel.logout.session.required": "true",
+        "backchannel.logout.revoke.offline.tokens": "false",
         "post.logout.redirect.uris": "${DOCUMENTS_URL}/"
       },
       "protocolMappers": [
@@ -1092,6 +1113,9 @@
       "fullScopeAllowed": true,
       "attributes": {
         "pkce.code.challenge.method": "S256",
+        "backchannel.logout.url": "http://onboarding:8080/auth/oidc/backchannel-logout",
+        "backchannel.logout.session.required": "true",
+        "backchannel.logout.revoke.offline.tokens": "false",
         "post.logout.redirect.uris": "${ONBOARDING_URL}/"
       },
       "protocolMappers": [
@@ -1180,6 +1204,9 @@
       "fullScopeAllowed": true,
       "attributes": {
         "pkce.code.challenge.method": "S256",
+        "backchannel.logout.url": "http://calendar:8080/auth/oidc/backchannel-logout",
+        "backchannel.logout.session.required": "true",
+        "backchannel.logout.revoke.offline.tokens": "false",
         "post.logout.redirect.uris": "${CALENDAR_URL}/"
       },
       "protocolMappers": [
@@ -1388,6 +1415,9 @@
       "fullScopeAllowed": true,
       "attributes": {
         "pkce.code.challenge.method": "S256",
+        "backchannel.logout.url": "http://pricelists:8080/auth/oidc/backchannel-logout",
+        "backchannel.logout.session.required": "true",
+        "backchannel.logout.revoke.offline.tokens": "false",
         "post.logout.redirect.uris": "${PRICELISTS_URL}/"
       },
       "protocolMappers": [
@@ -1452,6 +1482,9 @@
       "fullScopeAllowed": true,
       "attributes": {
         "pkce.code.challenge.method": "S256",
+        "backchannel.logout.url": "http://equipment:8080/auth/oidc/backchannel-logout",
+        "backchannel.logout.session.required": "true",
+        "backchannel.logout.revoke.offline.tokens": "false",
         "post.logout.redirect.uris": "${EQUIPMENT_URL}/"
       },
       "protocolMappers": [
@@ -1563,6 +1596,9 @@
       "fullScopeAllowed": true,
       "attributes": {
         "pkce.code.challenge.method": "S256",
+        "backchannel.logout.url": "http://handovers:8080/auth/oidc/backchannel-logout",
+        "backchannel.logout.session.required": "true",
+        "backchannel.logout.revoke.offline.tokens": "false",
         "post.logout.redirect.uris": "${HANDOVERS_URL}/"
       },
       "protocolMappers": [
@@ -1663,6 +1699,9 @@
       "fullScopeAllowed": true,
       "attributes": {
         "pkce.code.challenge.method": "S256",
+        "backchannel.logout.url": "http://staff:3000/auth/oidc/backchannel-logout",
+        "backchannel.logout.session.required": "true",
+        "backchannel.logout.revoke.offline.tokens": "false",
         "post.logout.redirect.uris": "${STAFF_URL}/"
       },
       "protocolMappers": [
@@ -1727,6 +1766,9 @@
       "fullScopeAllowed": true,
       "attributes": {
         "pkce.code.challenge.method": "S256",
+        "backchannel.logout.url": "http://timesheet:8080/auth/oidc/backchannel-logout",
+        "backchannel.logout.session.required": "true",
+        "backchannel.logout.revoke.offline.tokens": "false",
         "post.logout.redirect.uris": "${TIMESHEET_URL}/"
       },
       "protocolMappers": [
@@ -1803,6 +1845,9 @@
       "fullScopeAllowed": true,
       "attributes": {
         "pkce.code.challenge.method": "S256",
+        "backchannel.logout.url": "http://cashflow:8080/auth/oidc/backchannel-logout",
+        "backchannel.logout.session.required": "true",
+        "backchannel.logout.revoke.offline.tokens": "false",
         "post.logout.redirect.uris": "${CASHFLOW_URL}/"
       },
       "protocolMappers": [

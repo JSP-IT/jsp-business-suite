@@ -6,6 +6,7 @@ import (
 	"context"
 	"crypto/subtle"
 	"embed"
+	"encoding/json"
 	"errors"
 	"html/template"
 	"io/fs"
@@ -41,6 +42,8 @@ type OIDC interface {
 	Refresh(ctx context.Context, refreshToken string) (*auth.Tokens, error)
 	Revoke(ctx context.Context, refreshToken string) error
 	LogoutURL(ctx context.Context, idToken, postLogout string) string
+	// VerifyLogout checks the logout token that the provider sends when a person signs out in any of the apps.
+	VerifyLogout(ctx context.Context, raw string) (*auth.SignedOut, error)
 	// VerifyAccess checks the person's access token that an app's suite bar sends.
 	VerifyAccess(ctx context.Context, raw string) (*auth.Tokens, error)
 }
@@ -161,6 +164,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /auth/login", s.login)
 	mux.HandleFunc("GET /auth/oidc/callback", s.callback)
 	mux.HandleFunc("POST /auth/logout", s.logout)
+	mux.HandleFunc("POST /auth/oidc/backchannel-logout", s.backchannelLogout)
 	mux.HandleFunc("GET /language", s.language)
 	mux.HandleFunc("GET /summary/{module}", s.summary)
 	mux.HandleFunc("GET /feed", s.feedFragment)
@@ -417,15 +421,54 @@ func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
 		idToken = t.IDToken
 	}
 	s.sessions.Delete(sess.ID)
-	s.pendingImports.drop(sess.ID)
-	s.cache.Forget(sess.ID + "|")
-	s.feedCache.forget(sess.ID + "|")
+	s.forget(sess.ID)
 	s.setCookie(w, s.cookieName(), "", -1, http.SameSiteLaxMode)
 	target := s.oidc.LogoutURL(r.Context(), idToken, s.cfg.PublicURL+"/")
 	if target == "" {
 		target = "/"
 	}
 	http.Redirect(w, r, target, http.StatusSeeOther)
+}
+
+// forget drops what the dashboard keeps for a session that has ended.
+func (s *Server) forget(session string) {
+	s.pendingImports.drop(session)
+	s.cache.Forget(session + "|")
+	s.feedCache.forget(session + "|")
+}
+
+// backchannelLogout ends the sessions of a person who signed out in one of the apps, or whom an administrator signed out
+// in Keycloak. Keycloak calls it, not the browser: the signed logout token is the authorization.
+func (s *Server) backchannelLogout(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
+	refuse := func(status int, code string) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(status)
+		_ = json.NewEncoder(w).Encode(map[string]string{"error": code})
+	}
+	raw := r.PostFormValue("logout_token")
+	if raw == "" {
+		refuse(http.StatusBadRequest, "invalid_request")
+		return
+	}
+	out, err := s.oidc.VerifyLogout(r.Context(), raw)
+	if errors.Is(err, auth.ErrNoProvider) {
+		s.log.Warn("sign-out from the provider: provider not reachable", "err", err)
+		refuse(http.StatusServiceUnavailable, "unavailable")
+		return
+	}
+	if err != nil {
+		s.log.Info("sign-out from the provider refused", "err", err)
+		refuse(http.StatusBadRequest, "invalid_request")
+		return
+	}
+	ended := s.sessions.End(*out)
+	for _, id := range ended {
+		s.forget(id)
+	}
+	s.log.Info("signed out by the provider", "subject", out.Subject, "sessions", len(ended))
+	w.WriteHeader(http.StatusOK)
 }
 
 func (s *Server) language(w http.ResponseWriter, r *http.Request) {

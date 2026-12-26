@@ -141,7 +141,45 @@ Sign-out ends the app session and then, if the session came from single sign-on,
 document's `end_session_endpoint` with `id_token_hint` and `post_logout_redirect_uri`. The app keeps the ID token
 (or at least what it needs for the hint) with its session.
 
-Signing out of one app ends the Keycloak session. Sessions that other apps already have run until they expire.
+Signing out of the dashboard or of one app signs the person out everywhere: Keycloak ends its session and tells every
+app that has a session from it, through the endpoint below.
+
+### Sign-out from Keycloak
+
+```
+POST /auth/oidc/backchannel-logout
+Content-Type: application/x-www-form-urlencoded
+
+logout_token=<signed JWT>
+```
+
+This is OpenID Connect Back-Channel Logout 1.0. Keycloak calls the app's **internal** address (the client's setting
+`backchannel.logout.url`, such as `http://contracts:8080/auth/oidc/backchannel-logout`) when the person signs out anywhere
+in the suite, and when an administrator ends the person's sessions in Keycloak. The app ends its own sessions that came
+from that Keycloak session, at once and also for pages that are open.
+
+- The app keeps the ID token's `sid` with each session that comes from single sign-on, where it can find the sessions by it.
+- The logout token is validated like an ID token, with the same keys: the signature (never `none`), `iss`, `aud` contains
+  the client id, `iat` and `exp` with the usual small leeway. In addition `events` is an object with the member
+  `http://schemas.openid.net/event/backchannel-logout`, there is a `sid` or a `sub`, and there is **no** `nonce`. An ID
+  token or an access token is therefore never accepted here.
+- With `sid` the app ends the sessions of that `sid` only: the person may be signed in with another browser too. Without
+  `sid` it ends all the sessions of `sub` that came from single sign-on. Password sessions are never touched.
+- Answers: 200 with an empty body when the token is valid, also when there is no such session; 400 with
+  `{"error": "invalid_request"}` when it is missing or not valid; 503 with `{"error": "unavailable"}` when the keys
+  cannot be fetched; 404 without single sign-on and in isolated mode. Always `Cache-Control: no-store`.
+- The endpoint takes no cookies and needs no CSRF token: the signature is the authorization. It reads at most 64 KB. The
+  token is never logged.
+- An app whose session is only a signed cookie keeps the ended `sid`s, until such cookies have expired, and refuses them.
+- After this a page that is open behaves as with an expired session: the next request leads to the sign-in.
+- Requests with an access token (`/api/suite/...`) and the calendar subscription's offline token are not sessions of the
+  app, and this does not touch them.
+- An app that does not answer keeps its session until it expires; Keycloak does not try again.
+
+Tests each app has: a valid token ends the session with that `sid`, and another browser's session of the same person and
+a password session stay; a token with a wrong signature, issuer, audience, an expired one, one without `events` and one with a
+`nonce` (such as the session's own ID token) are refused and end nothing; an unknown `sid` answers 200; a token with only
+`sub` ends all of the person's sessions from single sign-on; 404 without single sign-on.
 
 ## Summary endpoint
 

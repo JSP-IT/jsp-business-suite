@@ -15,7 +15,7 @@ Journeys (all of them without a name):
   links         supervisor  a link from an email opens its page in every app, also when the sign-in comes in between
   pages         supervisor  the dashboard's own pages, the downloads and the language
   roles         employee    what the person has no role for stays closed
-  signout       employee    after signing out the dashboard and the apps ask to sign in
+  signout       employee    signing out of the dashboard, or of one app, signs out everywhere
   calendar      supervisor  the other apps' deadlines show in Business Calendar and open in their app
   meeting       supervisor  a meeting finds free rooms and topics from the other apps
   tasks         supervisor  five apps can send a task to Business Checklists

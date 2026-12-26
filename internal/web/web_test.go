@@ -129,6 +129,22 @@ func (f *fakeOIDC) Revoke(_ context.Context, rt string) error {
 	return nil
 }
 
+// VerifyLogout takes "sid:<session>" and "sub:<subject>" for logout tokens.
+func (f *fakeOIDC) VerifyLogout(_ context.Context, raw string) (*auth.SignedOut, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.down {
+		return nil, auth.ErrNoProvider
+	}
+	if sid, ok := strings.CutPrefix(raw, "sid:"); ok {
+		return &auth.SignedOut{SessionID: sid, Subject: f.tokens.Subject}, nil
+	}
+	if sub, ok := strings.CutPrefix(raw, "sub:"); ok {
+		return &auth.SignedOut{Subject: sub}, nil
+	}
+	return nil, auth.ErrInvalidToken
+}
+
 func (f *fakeOIDC) LogoutURL(_ context.Context, idToken, post string) string {
 	return "https://auth.example.test/logout?id_token_hint=" + idToken + "&post_logout_redirect_uri=" + url.QueryEscape(post)
 }

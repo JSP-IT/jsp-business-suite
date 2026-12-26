@@ -4,6 +4,7 @@ package auth
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -24,6 +25,8 @@ type Tokens struct {
 	IDToken      string
 	Expiry       time.Time
 	Subject      string
+	// SessionID is the provider's session (the claim sid), by which the provider tells of a sign-out.
+	SessionID string
 	// Scope is the scope the provider granted, as the token response gives it.
 	Scope string
 	Name  string
@@ -229,6 +232,7 @@ func (p *Provider) VerifyAccess(ctx context.Context, raw string) (*Tokens, error
 type claims struct {
 	// Type is Keycloak's token type: Bearer for an access token, ID for an ID token.
 	Type              string `json:"typ"`
+	SessionID         string `json:"sid"`
 	Subject           string `json:"sub"`
 	Name              string `json:"name"`
 	PreferredUsername string `json:"preferred_username"`
@@ -256,6 +260,11 @@ func (p *Provider) check(ctx context.Context, prov *oidc.Provider, tok *oauth2.T
 			return nil, errors.New("ID token: nonce does not match")
 		}
 		out.IDToken = rawID
+		var c claims
+		if err := idt.Claims(&c); err != nil {
+			return nil, fmt.Errorf("ID token claims: %w", err)
+		}
+		out.SessionID = c.SessionID
 	}
 	// The access token came straight from the token endpoint, but checking it costs little and guards against
 	// a misconfigured provider.
@@ -279,6 +288,52 @@ func (p *Provider) check(ctx context.Context, prov *oidc.Provider, tok *oauth2.T
 		return nil, errors.New("access token has no subject")
 	}
 	return out, nil
+}
+
+// SignedOut is what a logout token tells: whose sessions have ended. With a SessionID only the sessions of that session
+// at the provider, otherwise all of the subject's.
+type SignedOut struct {
+	SessionID string
+	Subject   string
+}
+
+const logoutEvent = "http://schemas.openid.net/event/backchannel-logout"
+
+// VerifyLogout checks a logout token that the provider sends when a session ends (OpenID Connect Back-Channel Logout
+// 1.0): like an ID token, and besides it has the logout event, a session or a subject, and no nonce, so that an ID
+// token or an access token is never taken for one.
+func (p *Provider) VerifyLogout(ctx context.Context, raw string) (*SignedOut, error) {
+	prov, err := p.discover(ctx)
+	if err != nil {
+		return nil, err
+	}
+	tok, err := prov.Verifier(&oidc.Config{ClientID: p.ClientID}).Verify(p.ctx(ctx), raw)
+	if err != nil {
+		if strings.Contains(err.Error(), "fetching keys") {
+			return nil, fmt.Errorf("%w: %v", ErrNoProvider, err)
+		}
+		return nil, fmt.Errorf("%w: %v", ErrInvalidToken, err)
+	}
+	var c struct {
+		SessionID string                     `json:"sid"`
+		Nonce     *string                    `json:"nonce"`
+		Events    map[string]json.RawMessage `json:"events"`
+	}
+	if err := tok.Claims(&c); err != nil {
+		return nil, fmt.Errorf("%w: %v", ErrInvalidToken, err)
+	}
+	event, ok := c.Events[logoutEvent]
+	switch {
+	case !ok || !strings.HasPrefix(string(event), "{"):
+		return nil, fmt.Errorf("%w: no logout event", ErrInvalidToken)
+	case c.Nonce != nil:
+		return nil, fmt.Errorf("%w: it has a nonce", ErrInvalidToken)
+	case c.SessionID == "" && tok.Subject == "":
+		return nil, fmt.Errorf("%w: no session and no subject", ErrInvalidToken)
+	case tok.IssuedAt.After(time.Now().Add(5 * time.Minute)):
+		return nil, fmt.Errorf("%w: issued in the future", ErrInvalidToken)
+	}
+	return &SignedOut{SessionID: c.SessionID, Subject: tok.Subject}, nil
 }
 
 // LogoutURL is where the browser goes to end the provider session. It is empty if the provider has no end

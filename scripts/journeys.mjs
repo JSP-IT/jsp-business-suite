@@ -621,17 +621,56 @@ const journeys = {
     fresh: true,
     async run({ employee: person }) {
       const { page } = person;
-      const other = await person.app('checklists');
+      const form = page.locator('#username, #kc-login');
+      const signIn = form.or(page.getByRole('link', { name: /^(kirjaudu(?! ulos)|sign in)/i })).or(page.getByRole('button', { name: /^(kirjaudu(?! ulos)|sign in)/i }));
+      await person.dashboard();
+      const apps = await person.tiles();
+      // Every app gets a session of its own. Without it the apps would ask to sign in anyway.
+      const openAll = async () => {
+        for (const app of apps) await person.visit(app.href, new URL(app.href).origin);
+      };
+      const stillOpen = async (list) => {
+        const open = [];
+        for (const app of list) {
+          await page.goto(`${new URL(app.href).origin}/`);
+          await person.settle();
+          if (!(await signIn.first().waitFor({ timeout: 4000 }).then(() => true, () => false))) open.push(app.name);
+        }
+        return open;
+      };
+      const asksPassword = async () => {
+        await page.goto(`${base}/auth/login`);
+        await person.see(form, 'the password form after signing out');
+      };
+
+      await openAll();
       await person.dashboard();
       await person.button(/^(Kirjaudu ulos|Sign out)$/).click();
       await person.settle();
       await page.goto(`${base}/`);
       await person.settle();
       check(!(await page.locator('li.tile').count()), 'The dashboard still shows the apps after signing out');
-      await page.goto(`${other}/checklists`);
+      let open = await stillOpen(apps);
+      check(!open.length, `Still signed in after signing out of the dashboard: ${open.join(', ')}`);
+      await asksPassword();
+      await person.step(`Signing out of the dashboard signs out of all ${apps.length} apps, and the password is asked again`);
+
+      await page.fill('#username', people.employee.email);
+      await page.fill('#password', people.employee.password);
+      await page.click('#kc-login');
+      await person.see(page.locator('li.tile'), 'the dashboard after signing in again');
+      await openAll();
+      const first = apps.find((app) => app.id === 'meetings') ?? apps[0];
+      await page.goto(`${new URL(first.href).origin}/`);
+      await (await person.see(page.getByRole('button', { name: /^(kirjaudu ulos|sign out)/i }), `the sign-out of ${first.name}`)).click();
       await person.settle();
-      await person.see(page.locator('#username, #kc-login').or(page.getByRole('link', { name: /kirjaudu|sign in/i })).or(page.getByRole('button', { name: /kirjaudu|sign in/i })), 'the sign-in after signing out');
-      await person.step('After signing out the dashboard and the apps ask to sign in');
+      open = await stillOpen(apps);
+      check(!open.length, `Still signed in after signing out of ${first.name}: ${open.join(', ')}`);
+      await page.goto(`${base}/`);
+      await person.settle();
+      check(!(await page.locator('li.tile').count()), `The dashboard is still signed in after signing out of ${first.name}`);
+      await asksPassword();
+      await person.step(`Signing out of ${first.name} signs out of the dashboard and the other apps too`);
     },
   },
 
