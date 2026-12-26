@@ -12,7 +12,7 @@ not read this page or each other's example data: when example data changes in on
 Everyone is invented. Their address is `first.last@demo.invalid` without ä and ö, and nobody can sign in as them.
 The person who adds the example data gets a part of the work in their own name.
 
-| Person | Work | Team in JSP-StaffManager |
+| Person | Work | Team in Staff Manager |
 | --- | --- | --- |
 | Maija Virtanen | Finance manager | Office |
 | Laura Hämäläinen | HR specialist | Office |
@@ -59,12 +59,12 @@ projector.
 4. Meeting Minutes: the steering group with Anna Laine and its action items.
 
 **The maintenance of Koivurinne** (Kiinteistön huoltosopimus): the contract in Contract Reminder, the hours in
-JSP-Timesheet and the customer meeting about renewing it in Meeting Minutes.
+Timesheet and the customer meeting about renewing it in Meeting Minutes.
 
 **A newcomer, Antti Laine:** the onboarding in Employee Onboarding, his occupational safety card in Document Expiry
-Tracker and his employment in JSP-StaffManager.
+Tracker and his employment in Staff Manager.
 
-**Oskari Heikkinen's leave** starts today in JSP-StaffManager; his hours in JSP-Timesheet end yesterday.
+**Oskari Heikkinen's leave** starts today in Staff Manager; his hours in Timesheet end yesterday.
 
 ## Links between the records
 

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Adds to an existing installation the Keycloak clients of the apps that joined JSP-IT Business Suite after its realm
+# Adds to an existing installation the Keycloak clients of the apps that joined Business Suite after its realm
 # was first imported, with their roles and the roles of the default groups, and the settings that later releases need
 # (such as the optional client scope offline_access of the dashboard), and the public client of the phone app Stock
 # Counter. Clients that exist are left as they are, and running it again changes nothing.
@@ -163,16 +163,19 @@ app_audiences() {
   echo "$cid: the apps it calls can tell when a person has no role in them."
 }
 
-# The suite's name since 0.3.0, on the sign-in pages and the dashboard's client. A name you have changed is kept.
-old_name="JSP Business Suite" new_name="JSP-IT Business Suite"
-if [ "$("$kc" get "realms/$realm" --config "$KC_CLI_CONFIG" --fields displayName --format csv --noquotes)" = "$old_name" ]; then
-  "$kc" update "realms/$realm" --config "$KC_CLI_CONFIG" -s displayName="$new_name" -s displayNameHtml="$new_name"
-  echo "The sign-in pages now say $new_name."
-fi
+# The suite's name on the sign-in pages and of the dashboard's client: "Business Suite" since 0.19.0. A name you have
+# changed is kept.
+new_name="Business Suite"
 id=$(client_id suite-portal)
-if [ -n "$id" ] && [ "$("$kc" get "clients/$id" --config "$KC_CLI_CONFIG" -r "$realm" --fields name --format csv --noquotes)" = "$old_name" ]; then
-  "$kc" update "clients/$id" --config "$KC_CLI_CONFIG" -r "$realm" -s name="$new_name"
-fi
+for old_name in "JSP Business Suite" "JSP-IT Business Suite"; do
+  if [ "$("$kc" get "realms/$realm" --config "$KC_CLI_CONFIG" --fields displayName --format csv --noquotes)" = "$old_name" ]; then
+    "$kc" update "realms/$realm" --config "$KC_CLI_CONFIG" -s displayName="$new_name" -s displayNameHtml="$new_name"
+    echo "The sign-in pages now say $new_name."
+  fi
+  if [ -n "$id" ] && [ "$("$kc" get "clients/$id" --config "$KC_CLI_CONFIG" -r "$realm" --fields name --format csv --noquotes)" = "$old_name" ]; then
+    "$kc" update "clients/$id" --config "$KC_CLI_CONFIG" -r "$realm" -s name="$new_name"
+  fi
+done
 
 # optional_scope <client scope> <what needs it>: gives the dashboard's client an optional client scope.
 optional_scope() {
@@ -224,9 +227,9 @@ add_client handover-log "Handover Log" "${HANDOVERS_URL:-}" "${HANDOVERS_CLIENT_
 add_client cashflow-planner "Cashflow Planner" "${CASHFLOW_URL:-}" "${CASHFLOW_CLIENT_SECRET:-}" \
   "viewer editor admin" admin editor -
 # Apps that joined in 0.16.0.
-add_client staff-manager "JSP-StaffManager" "${STAFF_URL:-}" "${STAFF_CLIENT_SECRET:-}" \
+add_client staff-manager "Staff Manager" "${STAFF_URL:-}" "${STAFF_CLIENT_SECRET:-}" \
   "employee supervisor admin" admin supervisor employee
-add_client timesheet "JSP-Timesheet" "${TIMESHEET_URL:-}" "${TIMESHEET_CLIENT_SECRET:-}" \
+add_client timesheet "Timesheet" "${TIMESHEET_URL:-}" "${TIMESHEET_CLIENT_SECRET:-}" \
   "employee supervisor admin" admin supervisor employee
 
 # Groups that joined in 0.18.0, for a person who takes care of the finances or the staff.

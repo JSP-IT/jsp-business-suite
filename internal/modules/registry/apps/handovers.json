@@ -1,6 +1,6 @@
 {
   "id": "handovers",
-  "verified": "0.4.5",
+  "verified": "0.5.0",
   "checked_on": "2026-12-26",
   "stack": "C#, .NET 10, ASP.NET Core Blazor with interactive server rendering, Entity Framework Core",
   "platforms": "A server on Linux, Windows or macOS (self-contained packages) or a container for linux/amd64 and linux/arm64; used with a browser",

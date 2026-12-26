@@ -51,7 +51,7 @@ func (s *Server) aroundToday(ctx context.Context, mods []config.Enabled, token, 
 				if !errors.Is(err, feed.ErrForbidden) {
 					s.log.Warn("agenda failed", "module", m.ID, "err", err)
 				}
-				missing = append(missing, m.Name)
+				missing = append(missing, m.In(lang).Name)
 			}
 			continue
 		}
@@ -59,9 +59,9 @@ func (s *Server) aroundToday(ctx context.Context, mods []config.Enabled, token, 
 		items := slices.Clone(answers[i].Items)
 		slices.SortStableFunc(items, func(a, b feed.Item) int { return a.Time.Compare(b.Time) })
 		for _, it := range items {
-			r := feedRow{Entry: feed.Entry{Module: m.ID, Item: it}, Name: m.Name, Monogram: m.Monogram, Clock: i18n.ShortDate(lang, it.Time.In(now.Location()))}
+			r := feedRow{Entry: feed.Entry{Module: m.ID, Item: it}, Name: m.In(lang).Name, Monogram: m.Monogram, Clock: i18n.ShortDate(lang, it.Time.In(now.Location()))}
 			if it.URL != "" {
-				r.Link = m.SignInURL(it.URL)
+				r.Link = m.SignInURL(it.URL, lang)
 			}
 			switch {
 			case it.Time.Before(start) && (it.Tone == "warning" || it.Tone == "danger"):

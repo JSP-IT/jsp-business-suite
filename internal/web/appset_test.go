@@ -68,7 +68,7 @@ func TestFirstRunStep(t *testing.T) {
 		`<input type="radio" name="set" value="all" id="set-all" aria-describedby="set-all-desc" checked>`,
 		`<label for="set-retail">Kauppa ja myymälät</label>`, `id="set-retail-desc"`, "Kaupat, myymälät ja kioskit.",
 		// The apps of each set in this installation, in the suite's order.
-		"Sovellukset: Contract Reminder, Business Calendar, Cashflow Planner, Expense Calculator, CSV Excel Toolbox, Stock Counter.",
+		"Sovellukset: Sopimusmuistuttaja, Vuosikello, Kassavirtasuunnittelu, Kululaskuri, CSV- ja Excel-työkalut, Inventaariolaskuri.",
 		`name="action" value="skip"`, "Käytä tätä valikoimaa"} {
 		if !strings.Contains(page, want) {
 			t.Errorf("setup lacks %q", want)
@@ -77,7 +77,7 @@ func TestFirstRunStep(t *testing.T) {
 	if n := strings.Count(page, `type="radio" name="set"`); n != len(modules.Sets) {
 		t.Errorf("%d choices", n)
 	}
-	if _, en := admin.get("/setup", "Accept-Language", "en"); !strings.Contains(en, "What does your business do?") {
+	if _, en := admin.getIn("en", "/setup"); !strings.Contains(en, "What does your business do?") {
 		t.Error("no English step")
 	}
 
@@ -174,7 +174,7 @@ func TestAppSetSetting(t *testing.T) {
 // and survive a change of the set; apps outside it keep working.
 func TestAppSetDecidesDefaults(t *testing.T) {
 	e := newTestEnv(t)
-	// Events, media and rental: Document Expiry Tracker, CSV Excel Toolbox and Stock Counter are outside it.
+	// Events, media and rental: Document Expiry Tracker, CSV and Excel Toolbox and Stock Counter are outside it.
 	e.chooseAppSet("events")
 	b := e.browser()
 	b.signIn("/")
@@ -226,7 +226,7 @@ func TestAppSetDecidesDefaults(t *testing.T) {
 		t.Errorf("calendar sources after turning one on %v", got)
 	}
 
-	// Another set (Retail and shops: documents and mileage are outside it, Stock Counter and CSV Excel Toolbox inside): the
+	// Another set (Retail and shops: documents and mileage are outside it, Stock Counter and CSV and Excel Toolbox inside): the
 	// person's own choices stay.
 	e.chooseAppSet("retail")
 	_, body = b.get("/")
@@ -251,7 +251,7 @@ func TestAppSetAndExampleData(t *testing.T) {
 	b := e.browser()
 	b.signIn("/")
 	_, page := b.get("/demo")
-	if !strings.Contains(page, "Document Expiry Tracker") {
+	if !strings.Contains(page, "Asiakirjaseuranta") {
 		t.Error("the example data page leaves out an app outside the set")
 	}
 	b.post("/demo", url.Values{"csrf": {csrfOf(t, page)}, "action": {"add"}})

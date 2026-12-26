@@ -1,6 +1,6 @@
 {
   "id": "mileage",
-  "verified": "0.1.0",
+  "verified": "0.1.1",
   "checked_on": "2026-12-26",
   "stack": "Kotlin Multiplatform, Compose Multiplatform, SQLite",
   "platforms": "Android 8.0 or later, Windows 10 and 11, macOS on Apple Silicon, Linux x64",

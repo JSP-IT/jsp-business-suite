@@ -1,6 +1,6 @@
 {
   "id": "meetings",
-  "verified": "0.10.3",
+  "verified": "0.11.0",
   "checked_on": "2026-12-26",
   "stack": "Node.js 24 (TypeScript, Fastify), React web client, SQLite (node:sqlite)",
   "platforms": "Any server with Docker (linux/amd64, linux/arm64) or Node.js 24; used with a browser on a computer or phone",

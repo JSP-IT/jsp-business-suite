@@ -1,6 +1,6 @@
 {
   "id": "timesheet",
-  "verified": "0.1.1",
+  "verified": "0.2.0",
   "checked_on": "2026-12-26",
   "stack": "C#, ASP.NET Core and Blazor Server on .NET 10, SQLite or PostgreSQL",
   "platforms": "Any browser; the server on Linux with Docker (amd64, arm64), or packages for Linux, Windows and macOS on Apple silicon",
@@ -94,7 +94,7 @@
   ],
   "limits": [
     "No pay, overtime or flexitime calculation",
-    "No link to JSP-StaffManager: people, teams and absences are kept separately in both",
+    "No link to Staff Manager: people, teams and absences are kept separately in both",
     "No automatic deletion of old records",
     "Sends no email"
   ],

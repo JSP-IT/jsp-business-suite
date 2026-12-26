@@ -15,12 +15,22 @@ const (
 type Module struct {
 	ID        string // short id, also the host name prefix and the settings prefix (in upper case)
 	Repo      string // GitHub repository under JSP-IT, and the Keycloak client id of server modules
-	Name      string // product name, the same in every language
+	Name      string // the name in English, also in the documentation
+	NameFi    string // the name in Finnish, as the app calls itself
 	Monogram  string // two letters for the tile
 	Kind      Kind
 	Platforms string // for downloads, e.g. "Windows, macOS, Linux"
 	// TestSigned tells that an earlier release had an APK signed with a test key, which later ones cannot replace.
 	TestSigned bool
+}
+
+// In gives the module with its name in lang ("fi" or "en"). People see each app by one name: the one that the app calls
+// itself in the same language.
+func (m Module) In(lang string) Module {
+	if lang == "fi" && m.NameFi != "" {
+		m.Name = m.NameFi
+	}
+	return m
 }
 
 // IsServer tells whether the module signs people in through Keycloak and answers the suite endpoints.
@@ -45,24 +55,24 @@ func (m Module) EnvPrefix() string {
 
 // All lists every module in the order the dashboard shows them.
 var All = []Module{
-	{ID: "checklists", Repo: "business-checklists", Name: "Business Checklists", Monogram: "BC", Kind: Server},
-	{ID: "meetings", Repo: "meeting-minutes", Name: "Meeting Minutes", Monogram: "MM", Kind: Server},
-	{ID: "booking", Repo: "office-booking", Name: "Office Booking", Monogram: "OB", Kind: Server},
-	{ID: "contracts", Repo: "contract-reminder", Name: "Contract Reminder", Monogram: "CR", Kind: Server},
-	{ID: "documents", Repo: "document-expiry-tracker", Name: "Document Expiry Tracker", Monogram: "DE", Kind: Server},
-	{ID: "onboarding", Repo: "employee-onboarding", Name: "Employee Onboarding", Monogram: "EO", Kind: Server},
-	{ID: "quotes", Repo: "quotation-calculator", Name: "Quotation Calculator", Monogram: "QC", Kind: Server},
-	{ID: "calendar", Repo: "business-calendar", Name: "Business Calendar", Monogram: "CA", Kind: Server},
-	{ID: "pricelists", Repo: "price-list-builder", Name: "Price List Builder", Monogram: "PL", Kind: Server},
-	{ID: "equipment", Repo: "equipment-checkout", Name: "Equipment Checkout", Monogram: "EQ", Kind: Server},
-	{ID: "handovers", Repo: "handover-log", Name: "Handover Log", Monogram: "HL", Kind: Server},
-	{ID: "cashflow", Repo: "cashflow-planner", Name: "Cashflow Planner", Monogram: "CF", Kind: Server},
-	{ID: "staff", Repo: "staff-manager", Name: "JSP-StaffManager", Monogram: "SM", Kind: Server},
-	{ID: "timesheet", Repo: "timesheet", Name: "JSP-Timesheet", Monogram: "TS", Kind: Server},
-	{ID: "expenses", Repo: "expense-calculator", Name: "Expense Calculator", Monogram: "EC", Kind: Download, Platforms: "Windows, macOS, Linux"},
-	{ID: "csvtoolbox", Repo: "csv-excel-toolbox", Name: "CSV Excel Toolbox", Monogram: "CX", Kind: Download, Platforms: "Windows, macOS, Linux"},
-	{ID: "stock", Repo: "stock-counter", Name: "Stock Counter", Monogram: "SC", Kind: Download, Platforms: "Android", TestSigned: true},
-	{ID: "mileage", Repo: "mileage-tracker", Name: "JSP-MileageTracker", Monogram: "MT", Kind: Download, Platforms: "Windows, macOS, Linux, Android"},
+	{ID: "checklists", Repo: "business-checklists", Name: "Business Checklists", NameFi: "Tarkistuslistat", Monogram: "BC", Kind: Server},
+	{ID: "meetings", Repo: "meeting-minutes", Name: "Meeting Minutes", NameFi: "Kokousmuistio", Monogram: "MM", Kind: Server},
+	{ID: "booking", Repo: "office-booking", Name: "Office Booking", NameFi: "Tilavaraus", Monogram: "OB", Kind: Server},
+	{ID: "contracts", Repo: "contract-reminder", Name: "Contract Reminder", NameFi: "Sopimusmuistuttaja", Monogram: "CR", Kind: Server},
+	{ID: "documents", Repo: "document-expiry-tracker", Name: "Document Expiry Tracker", NameFi: "Asiakirjaseuranta", Monogram: "DE", Kind: Server},
+	{ID: "onboarding", Repo: "employee-onboarding", Name: "Employee Onboarding", NameFi: "Perehdytys", Monogram: "EO", Kind: Server},
+	{ID: "quotes", Repo: "quotation-calculator", Name: "Quotation Calculator", NameFi: "Tarjouslaskuri", Monogram: "QC", Kind: Server},
+	{ID: "calendar", Repo: "business-calendar", Name: "Business Calendar", NameFi: "Vuosikello", Monogram: "CA", Kind: Server},
+	{ID: "pricelists", Repo: "price-list-builder", Name: "Price List Builder", NameFi: "Hinnastotyökalu", Monogram: "PL", Kind: Server},
+	{ID: "equipment", Repo: "equipment-checkout", Name: "Equipment Checkout", NameFi: "Lainausrekisteri", Monogram: "EQ", Kind: Server},
+	{ID: "handovers", Repo: "handover-log", Name: "Handover Log", NameFi: "Vuoronvaihto", Monogram: "HL", Kind: Server},
+	{ID: "cashflow", Repo: "cashflow-planner", Name: "Cashflow Planner", NameFi: "Kassavirtasuunnittelu", Monogram: "CF", Kind: Server},
+	{ID: "staff", Repo: "staff-manager", Name: "Staff Manager", NameFi: "Henkilöstö", Monogram: "SM", Kind: Server},
+	{ID: "timesheet", Repo: "timesheet", Name: "Timesheet", NameFi: "Tuntikirjaus", Monogram: "TS", Kind: Server},
+	{ID: "expenses", Repo: "expense-calculator", Name: "Expense Calculator", NameFi: "Kululaskuri", Monogram: "EC", Kind: Download, Platforms: "Windows, macOS, Linux"},
+	{ID: "csvtoolbox", Repo: "csv-excel-toolbox", Name: "CSV and Excel Toolbox", NameFi: "CSV- ja Excel-työkalut", Monogram: "CX", Kind: Download, Platforms: "Windows, macOS, Linux"},
+	{ID: "stock", Repo: "stock-counter", Name: "Stock Counter", NameFi: "Inventaariolaskuri", Monogram: "SC", Kind: Download, Platforms: "Android", TestSigned: true},
+	{ID: "mileage", Repo: "mileage-tracker", Name: "Mileage Tracker", NameFi: "Ajopäiväkirja", Monogram: "MT", Kind: Download, Platforms: "Windows, macOS, Linux, Android"},
 }
 
 // ByID finds a module.

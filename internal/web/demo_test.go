@@ -78,7 +78,7 @@ func TestDemoPage(t *testing.T) {
 		t.Errorf("add calls %v", e.demos.calls)
 	}
 	_, page = b.get(resp.Header.Get("Location"))
-	for _, want := range []string{"Esimerkkiaineisto lisättiin.", "Näissä sovelluksissa toiminto ei onnistunut: Business Calendar", "Esimerkkiaineistoa: 12 tietuetta", `value="remove"`} {
+	for _, want := range []string{"Esimerkkiaineisto lisättiin.", "Näissä sovelluksissa toiminto ei onnistunut: Vuosikello", "Esimerkkiaineistoa: 12 tietuetta", `value="remove"`} {
 		if !strings.Contains(page, want) {
 			t.Errorf("after adding, page lacks %q", want)
 		}

@@ -139,8 +139,11 @@ func TestSignInURL(t *testing.T) {
 		"https://other.apps.example.com/contracts":            "/auth/oidc/login?next=%2F",
 		"": "/auth/oidc/login?next=%2F",
 	} {
-		if got := e.SignInURL(target); got != e.URL+want {
+		if got := e.SignInURL(target, ""); got != e.URL+want {
 			t.Errorf("SignInURL(%q) = %q", target, got)
+		}
+		if got := e.SignInURL(target, "fi"); got != e.URL+want+"&lang=fi" {
+			t.Errorf("SignInURL(%q) in Finnish = %q", target, got)
 		}
 	}
 }

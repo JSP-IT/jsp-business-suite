@@ -57,7 +57,7 @@ func TestCalendar(t *testing.T) {
 	hel, _ := time.LoadLocation("Europe/Helsinki")
 	long := strings.Repeat("Säännöllinen tarkastus ", 12) // multibyte text across several folds
 	c := Calendar{
-		ProdID: "-//JSP-IT//JSP-IT Business Suite//EN", Name: "JSP-IT Business Suite", TimeZone: "Europe/Helsinki",
+		ProdID: "-//JSP-IT//JSP-IT Business Suite//EN", Name: "Business Suite", TimeZone: "Europe/Helsinki",
 		Refresh: 30 * time.Minute, Stamp: time.Date(2026, 12, 8, 10, 0, 0, 0, hel),
 		Events: []Event{
 			{UID: "contract-reminder.deadline:42:notice@suite.example.test", Start: time.Date(2026, 12, 31, 0, 0, 0, 0, hel),
@@ -73,7 +73,7 @@ func TestCalendar(t *testing.T) {
 	text := "\n" + strings.Join(lines, "\n") + "\n"
 	for _, want := range []string{
 		"\nBEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//JSP-IT//JSP-IT Business Suite//EN\n",
-		"\nX-WR-CALNAME:JSP-IT Business Suite\n", "\nX-WR-TIMEZONE:Europe/Helsinki\n",
+		"\nX-WR-CALNAME:Business Suite\n", "\nX-WR-TIMEZONE:Europe/Helsinki\n",
 		"\nREFRESH-INTERVAL;VALUE=DURATION:PT30M\n", "\nX-PUBLISHED-TTL:PT30M\n",
 		// All-day: dates, the next day as the end, transparent.
 		"\nUID:contract-reminder.deadline:42:notice@suite.example.test\nDTSTAMP:20261208T080000Z\nDTSTART;VALUE=DATE:20261231\nDTEND;VALUE=DATE:20270101\n",

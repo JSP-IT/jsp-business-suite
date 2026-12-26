@@ -12,6 +12,7 @@ Journeys (all of them without a name):
   today         everyone    Today has the same overdue, waiting and due items as the apps' own numbers; Only my tasks
   header        admin       every app's header fits from a phone to a wide screen, the link back first
   widths        admin       every page in the apps' menus fits a phone, no button or field is cut away
+  language      supervisor  every app follows the dashboard's language, and the dashboard the switch in an app (2 minutes)
   morning       supervisor  today's list leads to the right page in each app and back
   links         supervisor  a link from an email opens its page in every app, also when the sign-in comes in between
   pages         supervisor  the dashboard's own pages, the downloads and the language
@@ -24,7 +25,7 @@ Journeys (all of them without a name):
   customers     finance     Quotation Calculator and Contract Reminder find each other's customers and partners
   prices        finance     a quotation finds the products of Price List Builder
   certificates  finance     a contract offers the documents of Document Expiry Tracker
-  projects      admin       a project of JSP-Timesheet finds the customers of Quotation Calculator
+  projects      admin       a project of Timesheet finds the customers of Quotation Calculator
   hr            hr          a newcomer's plan shows free desks and offers the documents
   handover      supervisor  a handover finds equipment to report a problem of
   phone         supervisor  Stock Counter's sign-in and requests work as from an Android phone (a count with --write)
@@ -35,6 +36,7 @@ Journeys (all of them without a name):
   room          supervisor  a meeting gets a room in Office Booking and gives it up
   task          supervisor  an action item is sent, done in Business Checklists and shown as done (over a minute)
   sale          finance     from the price list to a quotation, a contract draft and the cash flow forecast
+  example       admin       example data is removed from every app and added again (the organisation's own data stays)
 
 Options:
   --write            also run the journeys that write. They clean up after themselves, but the history of the apps
@@ -49,10 +51,11 @@ Settings, from the environment or --env FILE:
   PORTAL_URL                 address of the suite, default http://localhost:8480
   JOURNEY_SUPERVISOR         email of a person in the group Managers
   JOURNEY_EMPLOYEE           email of a person in the group Staff, whose supervisor the one above is in
-                             JSP-StaffManager
+                             Staff Manager
   JOURNEY_FINANCE            email of a person who sees contracts, quotations and cash flow
   JOURNEY_HR                 email of a person who sees onboarding
-  JOURNEY_ADMIN              email of an administrator, for the journeys access, header, widths and projects
+  JOURNEY_ADMIN              email of an administrator, for the journeys access, header, widths, projects
+                             and example
   JOURNEY_PASSWORD           their password, or JOURNEY_<ROLE>_PASSWORD for each
   BROWSER_CHANNEL            chrome (default) or msedge: the locally installed browser
 A journey whose person is not set is skipped. The people must have signed in once and chosen their own password.

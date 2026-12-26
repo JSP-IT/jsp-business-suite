@@ -156,7 +156,7 @@ func (s *Server) collectNotices(ctx context.Context, t *auth.Tokens, lang string
 		case a.err != nil:
 			s.log.Warn("notifications failed", "module", a.m.ID, "err", a.err)
 			v.State[a.m.ID] = "unavailable"
-			v.Missing = append(v.Missing, a.m.Name)
+			v.Missing = append(v.Missing, a.m.In(lang).Name)
 		default:
 			v.State[a.m.ID] = "ok"
 			v.Kinds[a.m.ID] = a.a.Kinds
@@ -216,7 +216,7 @@ func (s *Server) applyMarks(set noticeSet, prefs notify.Prefs, marks map[string]
 			continue
 		}
 		m, _ := s.cfg.Module(e.Module)
-		row := noticeRow{noticeEntry: e, Name: m.Name, Monogram: m.Monogram, Read: cur && !mk.ReadAt.IsZero(),
+		row := noticeRow{noticeEntry: e, Name: m.In(lang).Name, Monogram: m.Monogram, Read: cur && !mk.ReadAt.IsZero(),
 			When: i18n.DateTime(lang, e.Time.In(s.cfg.TimeZone)), Tone: toneOf(e.Severity)}
 		if e.URL != "" {
 			row.Link = "/notifications/open?" + url.Values{"app": {e.Module}, "id": {e.ID}}.Encode()
@@ -383,7 +383,7 @@ func (s *Server) notificationOpen(w http.ResponseWriter, r *http.Request) {
 			if err := s.markNotices(ctx, t, set, map[string]bool{key: true}, false); err != nil {
 				s.log.Warn("saving a notification mark failed", "err", err)
 			}
-			http.Redirect(w, r, m.SignInURL(e.URL), http.StatusSeeOther)
+			http.Redirect(w, r, m.SignInURL(e.URL, s.lang(r)), http.StatusSeeOther)
 			return
 		}
 	}
@@ -448,7 +448,7 @@ func (s *Server) notifySettingsPage(w http.ResponseWriter, r *http.Request) {
 	set := s.collectNotices(ctx, t, lang, mods)
 	var apps []settingsApp
 	for _, m := range mods {
-		a := settingsApp{Enabled: m, On: prefs.AppOn(m.ID), State: set.State[m.ID]}
+		a := settingsApp{Enabled: m.In(lang), On: prefs.AppOn(m.ID), State: set.State[m.ID]}
 		for _, k := range set.Kinds[m.ID] {
 			a.Kinds = append(a.Kinds, settingsKind{ID: k.ID, Label: k.Label, On: prefs.KindOn(m.ID, k.ID)})
 		}
@@ -551,8 +551,8 @@ func (s *Server) cors(w http.ResponseWriter, r *http.Request) {
 	h.Add("Vary", "Origin")
 	if origin := s.barOrigin(r); origin != "" {
 		h.Set("Access-Control-Allow-Origin", origin)
-		h.Set("Access-Control-Allow-Methods", "GET, POST")
-		h.Set("Access-Control-Allow-Headers", "Authorization, Accept-Language")
+		h.Set("Access-Control-Allow-Methods", "GET, POST, PUT")
+		h.Set("Access-Control-Allow-Headers", "Authorization, Accept-Language, Content-Type")
 		h.Set("Access-Control-Max-Age", "600")
 	}
 }
@@ -628,10 +628,14 @@ func (s *Server) suiteBar(w http.ResponseWriter, r *http.Request) {
 		}
 		out = append(out, bm)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{
+	answer := map[string]any{
 		"contract": 1, "unread": v.Unread, "unreadText": unreadText(lang, v.Unread), "complete": len(v.Missing) == 0,
 		"panelUrl": s.cfg.PublicURL + "/notifications", "messages": out,
-	})
+	}
+	if l := s.personLang(r, t.Subject); l != "" {
+		answer["language"] = l
+	}
+	writeJSON(w, http.StatusOK, answer)
 }
 
 // suiteBarDismiss records that the person dismissed a message in an app's suite bar.

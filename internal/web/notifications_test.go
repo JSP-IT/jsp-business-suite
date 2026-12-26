@@ -125,8 +125,8 @@ func TestNotificationsPanel(t *testing.T) {
 		t.Fatalf("panel: %d", resp.StatusCode)
 	}
 	for _, want := range []string{"<h1>Ilmoitukset</h1>", "Irtisanomisaika päättyy: &lt;b&gt;Siivous&lt;/b&gt;", "Example Oy", "Tärkeä", "Uusi",
-		`href="/notifications/open?app=contracts&amp;id=reminder%3A1"`, "Contract Reminder", "3 lukematonta", "Merkitse kaikki luetuiksi",
-		"Ei juuri nyt tavoitettavissa: Document Expiry Tracker.", `aria-label="Merkitse luetuksi: Sopimus uusittava"`, `aria-current="page"`} {
+		`href="/notifications/open?app=contracts&amp;id=reminder%3A1"`, "Sopimusmuistuttaja", "3 lukematonta", "Merkitse kaikki luetuiksi",
+		"Ei juuri nyt tavoitettavissa: Asiakirjaseuranta.", `aria-label="Merkitse luetuksi: Sopimus uusittava"`, `aria-current="page"`} {
 		if !strings.Contains(page, want) {
 			t.Errorf("panel lacks %q", want)
 		}
@@ -142,7 +142,7 @@ func TestNotificationsPanel(t *testing.T) {
 
 	// Opening marks it read and goes to the app through its single sign-on.
 	resp, _ = b.get("/notifications/open?app=contracts&id=reminder:1")
-	if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != "https://contracts.example.test/auth/oidc/login?next=%2Fcontracts%2F1" {
+	if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != "https://contracts.example.test/auth/oidc/login?next=%2Fcontracts%2F1&lang=fi" {
 		t.Errorf("open: %d %q", resp.StatusCode, resp.Header.Get("Location"))
 	}
 	if got, _ := b.unread(); got != 2 {
@@ -260,7 +260,7 @@ func TestNotificationSettings(t *testing.T) {
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("settings: %d", resp.StatusCode)
 	}
-	for _, want := range []string{"<h1>Ilmoitusasetukset</h1>", `name="app" value="contracts" checked`, "Ilmoitukset sovelluksesta Contract Reminder",
+	for _, want := range []string{"<h1>Ilmoitusasetukset</h1>", `name="app" value="contracts" checked`, "Ilmoitukset sovelluksesta Sopimusmuistuttaja",
 		`name="kind" value="contracts:deadline_reminder" checked`, "Määräaikamuistutus", "Sopimusta muutettiin",
 		`name="shown" value="contracts:contract_changed"`, "Tämä sovelluksen versio ei tarjoa ilmoituksia.", "Aiemmat valintasi säilyvät."} {
 		if !strings.Contains(page, want) {

@@ -272,7 +272,7 @@ func TestTransferExport(t *testing.T) {
 	if resp.StatusCode != http.StatusBadGateway || resp.Header.Get("Content-Disposition") != "" || !strings.HasPrefix(resp.Header.Get("Content-Type"), "text/html") {
 		t.Fatalf("failed export: %d %q", resp.StatusCode, resp.Header.Get("Content-Disposition"))
 	}
-	for _, want := range []string{"Vienti ei onnistunut, joten tiedostoa ei tehty", "Business Calendar", "Ei tavoitettavissa juuri nyt.",
+	for _, want := range []string{"Vienti ei onnistunut, joten tiedostoa ei tehty", "Vuosikello", "Ei tavoitettavissa juuri nyt.",
 		"Tässä sovellusversiossa ei ole vientiä ja tuontia", "Valmis: records 9", "Valmis: 2 käyttäjää"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("failed export page lacks %q", want)
@@ -412,7 +412,7 @@ func TestTransferImport(t *testing.T) {
 	if resp, body := b.upload(csrf, "wrong horse battery", file); resp.StatusCode != http.StatusBadRequest || !strings.Contains(body, "Tunnuslause ei avaa tiedostoa") {
 		t.Errorf("wrong passphrase: %d", resp.StatusCode)
 	}
-	if resp, body := b.upload(csrf, "correct horse battery", []byte("hello")); resp.StatusCode != http.StatusBadRequest || !strings.Contains(body, "ei ole JSP-IT Business Suiten vientitiedosto") {
+	if resp, body := b.upload(csrf, "correct horse battery", []byte("hello")); resp.StatusCode != http.StatusBadRequest || !strings.Contains(body, "ei ole Business Suiten vientitiedosto") {
 		t.Errorf("not an export: %d", resp.StatusCode)
 	}
 	if resp, body := b.upload(csrf, "correct horse battery", nil); resp.StatusCode != http.StatusBadRequest || !strings.Contains(body, "Valitse tuotava vientitiedosto") {
@@ -564,7 +564,7 @@ func TestTransferImportStopsAtAnError(t *testing.T) {
 	if resp.StatusCode != http.StatusBadGateway {
 		t.Fatalf("import: %d", resp.StatusCode)
 	}
-	for _, want := range []string{"Tuonti keskeytyi", "Tuonti pysähtyi sovellukseen Document Expiry Tracker", "Sovellus ei hyväksynyt tiedostossa olevia tietoja",
+	for _, want := range []string{"Tuonti keskeytyi", "Tuonti pysähtyi sovellukseen Asiakirjaseuranta", "Sovellus ei hyväksynyt tiedostossa olevia tietoja",
 		"&lt;b&gt;partner&lt;/b&gt;", "Ei yritetty", "Väliaikaiset salasanat"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("result page lacks %q", want)
@@ -749,7 +749,7 @@ func TestTransferAdminAPIRefused(t *testing.T) {
 	if resp.StatusCode != http.StatusOK || !strings.Contains(page, "keycloak/upgrade.sh") || !strings.Contains(page, "ei sallinut käyttäjien hallintaa") {
 		t.Errorf("refused page: %d", resp.StatusCode)
 	}
-	resp, page = b.get("/transfer?error=adminapi", "Accept-Language", "en")
+	resp, page = b.getIn("en", "/transfer?error=adminapi")
 	if !strings.Contains(page, "The sign-in service did not allow user management") {
 		t.Error("English message")
 	}

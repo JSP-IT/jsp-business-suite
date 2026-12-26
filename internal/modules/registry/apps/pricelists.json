@@ -1,6 +1,6 @@
 {
   "id": "pricelists",
-  "verified": "0.7.2",
+  "verified": "0.8.0",
   "checked_on": "2026-12-26",
   "stack": "React 19 in the browser; optional Node.js server (TypeScript, Fastify, SQLite through node:sqlite); PDF with pdf-lib",
   "platforms": "A modern browser on desktop or phone. Server: linux/amd64 and linux/arm64 image, or Node.js 24 or later.",
