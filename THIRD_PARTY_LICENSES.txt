@@ -1,4 +1,4 @@
-The JSP-IT Business Suite portal includes the following third-party software. Their licences follow.
+The Business Suite portal includes the following third-party software. Their licences follow.
 
 ==============================================================================
 filippo.io/age v1.4.0 (BSD-3-Clause)

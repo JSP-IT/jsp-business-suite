@@ -28,10 +28,10 @@ func TestModulesAreDistinct(t *testing.T) {
 
 func TestAppsOf060(t *testing.T) {
 	for id, want := range map[string]Module{
-		"equipment": {ID: "equipment", Repo: "equipment-checkout", Name: "Equipment Checkout", Monogram: "EQ", Kind: Server},
-		"handovers": {ID: "handovers", Repo: "handover-log", Name: "Handover Log", Monogram: "HL", Kind: Server},
+		"equipment": {ID: "equipment", Repo: "equipment-checkout", Name: "Equipment Checkout", NameFi: "Lainausrekisteri", Monogram: "EQ", Kind: Server},
+		"handovers": {ID: "handovers", Repo: "handover-log", Name: "Handover Log", NameFi: "Vuoronvaihto", Monogram: "HL", Kind: Server},
 		// A browser app in 0.6.0 and 0.7.0, a server app (server mode) since 0.8.0.
-		"cashflow": {ID: "cashflow", Repo: "cashflow-planner", Name: "Cashflow Planner", Monogram: "CF", Kind: Server},
+		"cashflow": {ID: "cashflow", Repo: "cashflow-planner", Name: "Cashflow Planner", NameFi: "Kassavirtasuunnittelu", Monogram: "CF", Kind: Server},
 	} {
 		if m, ok := ByID(id); !ok || m != want {
 			t.Errorf("%s: %+v", id, m)
@@ -39,5 +39,21 @@ func TestAppsOf060(t *testing.T) {
 	}
 	if m, _ := ByID("equipment"); m.EnvPrefix() != "EQUIPMENT" || m.RepoURL() != "https://github.com/JSP-IT/equipment-checkout" {
 		t.Errorf("equipment: %q %q", m.EnvPrefix(), m.RepoURL())
+	}
+}
+
+func TestNamesInBothLanguages(t *testing.T) {
+	seen := map[string]string{}
+	for _, m := range All {
+		fi, en := m.In("fi").Name, m.In("en").Name
+		if fi == "" || fi == en || en != m.Name {
+			t.Errorf("%s is %q in Finnish and %q in English", m.ID, fi, en)
+		}
+		for _, n := range []string{fi, en} {
+			if other := seen[n]; other != "" {
+				t.Errorf("%s and %s are both %q", other, m.ID, n)
+			}
+			seen[n] = m.ID
+		}
 	}
 }

@@ -224,7 +224,7 @@ func TestCalendarPage(t *testing.T) {
 	if err := e.store.BreakSubscription(context.Background(), "sub-1", sub.TokenHash); err != nil {
 		t.Fatal(err)
 	}
-	_, page = b.get("/calendar", "Accept-Language", "en")
+	_, page = b.getIn("en", "/calendar")
 	for _, want := range []string{"has stopped working", "Create my subscription address", "Stop the subscription"} {
 		if !strings.Contains(page, want) {
 			t.Errorf("broken page lacks %q", want)
@@ -343,13 +343,13 @@ func TestCalendarFeed(t *testing.T) {
 	}
 	unfolded := strings.ReplaceAll(body, "\r\n ", "")
 	for _, want := range []string{
-		"BEGIN:VCALENDAR\r\n", "PRODID:-//JSP-IT//JSP-IT Business Suite//EN\r\n", "X-WR-CALNAME:JSP-IT Business Suite\r\n",
+		"BEGIN:VCALENDAR\r\n", "PRODID:-//JSP-IT//JSP-IT Business Suite//EN\r\n", "X-WR-CALNAME:Business Suite\r\n",
 		"X-WR-TIMEZONE:UTC\r\n", "REFRESH-INTERVAL;VALUE=DURATION:PT30M\r\n", "X-PUBLISHED-TTL:PT30M\r\n",
 		"UID:contract-reminder.deadline:42:notice@suite.example.test\r\n", "DTSTART;VALUE=DATE:20261231\r\n",
-		"SUMMARY:Irtisanomisaika päättyy: Siivous\\, Oy\r\n", "DESCRIPTION:Ilmoitus\\; sähköpostilla\\nContract Reminder\r\n",
-		"URL:https://contracts.example.test/auth/oidc/login?next=%2Fcontracts%2F42\r\n", "CATEGORIES:Contract Reminder\r\n",
+		"SUMMARY:Irtisanomisaika päättyy: Siivous\\, Oy\r\n", "DESCRIPTION:Ilmoitus\\; sähköpostilla\\nSopimusmuistuttaja\r\n",
+		"URL:https://contracts.example.test/auth/oidc/login?next=%2Fcontracts%2F42\r\n", "CATEGORIES:Sopimusmuistuttaja\r\n",
 		"UID:contract-reminder.meeting:7@suite.example.test\r\n", "DTSTART:20261209T100000Z\r\nDTEND:20261209T113000Z\r\n",
-		"DESCRIPTION:Contract Reminder\r\n", "END:VCALENDAR\r\n",
+		"DESCRIPTION:Sopimusmuistuttaja\r\n", "END:VCALENDAR\r\n",
 	} {
 		if !strings.Contains(unfolded, want) {
 			t.Errorf("calendar lacks %q", want)

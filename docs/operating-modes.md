@@ -1,6 +1,6 @@
 # Operating modes and deployment options
 
-How each app of JSP-IT Business Suite can be installed and used, where its data is, and what it needs from the network.
+How each app of Business Suite can be installed and used, where its data is, and what it needs from the network.
 The [README](../README.md#operating-modes-and-deployment-options) has the short version. How the apps exchange
 information is a different matter: see [how the apps work together](app-connections.md). Who owns which records is in
 [data ownership](data-ownership.md), and the exact rules for the code in the
@@ -29,7 +29,7 @@ information is a different matter: see [how the apps work together](app-connecti
 
 ### Standalone
 
-The app is used without JSP-IT Business Suite. This is true of every app. A server app then has its own server, database
+The app is used without Business Suite. This is true of every app. A server app then has its own server, database
 and accounts; a browser app needs only a web server that gives the page; a desktop or phone app is installed as such.
 
 ### Server
@@ -76,7 +76,7 @@ no such work, and the table of each app says why.
 
 ### Suite
 
-The app has a place in JSP-IT Business Suite. How much varies: some are only installed from its download page, others have
+The app has a place in Business Suite. How much varies: some are only installed from its download page, others have
 the shared sign-in, figures on the dashboard and connections to other apps. Being in the suite does not mean a common
 database or a constant connection, and the app still works alone.
 
@@ -102,52 +102,52 @@ What the released versions do.
 <!-- appdocs:matrix -->
 | Application | Standalone | Server | Local | Offline | Isolated | Headless | Suite |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| [Business Checklists](https://github.com/JSP-IT/business-checklists) | ✅ | ✅ | – | – | 🔜 | – | ✅ |
-| [Meeting Minutes](https://github.com/JSP-IT/meeting-minutes) | ✅ | ✅ | – | – | 🔜 | – | ✅ |
-| [Office Booking](https://github.com/JSP-IT/office-booking) | ✅ | ✅ | – | – | 🔜 | – | ✅ |
-| [Contract Reminder](https://github.com/JSP-IT/contract-reminder) | ✅ | ✅ | – | – | 🔜 | – | ✅ |
-| [Document Expiry Tracker](https://github.com/JSP-IT/document-expiry-tracker) | ✅ | ✅ | – | – | 🔜 | – | ✅ |
-| [Employee Onboarding](https://github.com/JSP-IT/employee-onboarding) | ✅ | ✅ | – | – | 🔜 | – | ✅ |
-| [Quotation Calculator](https://github.com/JSP-IT/quotation-calculator) | ✅ | ✅ | – | – | 🔜 | – | ✅ |
-| [Business Calendar](https://github.com/JSP-IT/business-calendar) | ✅ | ✅ | ✅ | 🟡 | 🔜 | – | ✅ |
-| [Price List Builder](https://github.com/JSP-IT/price-list-builder) | ✅ | ✅ | ✅ | 🟡 | 🔜 | 🔜 | ✅ |
-| [Equipment Checkout](https://github.com/JSP-IT/equipment-checkout) | ✅ | ✅ | – | – | 🔜 | – | ✅ |
-| [Handover Log](https://github.com/JSP-IT/handover-log) | ✅ | ✅ | – | – | 🔜 | – | ✅ |
-| [Cashflow Planner](https://github.com/JSP-IT/cashflow-planner) | ✅ | ✅ | ✅ | ✅ | 🔜 | – | ✅ |
-| [JSP-StaffManager](https://github.com/JSP-IT/staff-manager) | ✅ | ✅ | – | – | ✅ | – | ✅ |
-| [JSP-Timesheet](https://github.com/JSP-IT/timesheet) | ✅ | ✅ | – | – | ✅ | – | ✅ |
+| [Business Checklists](https://github.com/JSP-IT/business-checklists) | ✅ | ✅ | – | – | ✅ | – | ✅ |
+| [Meeting Minutes](https://github.com/JSP-IT/meeting-minutes) | ✅ | ✅ | – | – | ✅ | – | ✅ |
+| [Office Booking](https://github.com/JSP-IT/office-booking) | ✅ | ✅ | – | – | ✅ | – | ✅ |
+| [Contract Reminder](https://github.com/JSP-IT/contract-reminder) | ✅ | ✅ | – | – | ✅ | – | ✅ |
+| [Document Expiry Tracker](https://github.com/JSP-IT/document-expiry-tracker) | ✅ | ✅ | – | – | ✅ | – | ✅ |
+| [Employee Onboarding](https://github.com/JSP-IT/employee-onboarding) | ✅ | ✅ | – | – | ✅ | – | ✅ |
+| [Quotation Calculator](https://github.com/JSP-IT/quotation-calculator) | ✅ | ✅ | – | – | ✅ | – | ✅ |
+| [Business Calendar](https://github.com/JSP-IT/business-calendar) | ✅ | ✅ | ✅ | 🟡 | 🟡 | – | ✅ |
+| [Price List Builder](https://github.com/JSP-IT/price-list-builder) | ✅ | ✅ | ✅ | 🟡 | 🟡 | ✅ | ✅ |
+| [Equipment Checkout](https://github.com/JSP-IT/equipment-checkout) | ✅ | ✅ | – | – | ✅ | – | ✅ |
+| [Handover Log](https://github.com/JSP-IT/handover-log) | ✅ | ✅ | – | – | ✅ | – | ✅ |
+| [Cashflow Planner](https://github.com/JSP-IT/cashflow-planner) | ✅ | ✅ | ✅ | ✅ | 🟡 | – | ✅ |
+| [Staff Manager](https://github.com/JSP-IT/staff-manager) | ✅ | ✅ | – | – | ✅ | – | ✅ |
+| [Timesheet](https://github.com/JSP-IT/timesheet) | ✅ | ✅ | – | – | ✅ | – | ✅ |
 | [Expense Calculator](https://github.com/JSP-IT/expense-calculator) | ✅ | – | n/a | ✅ | n/a | – | 🟡 |
-| [CSV Excel Toolbox](https://github.com/JSP-IT/csv-excel-toolbox) | ✅ | – | n/a | ✅ | n/a | 🔜 | 🟡 |
+| [CSV and Excel Toolbox](https://github.com/JSP-IT/csv-excel-toolbox) | ✅ | – | n/a | ✅ | n/a | ✅ | 🟡 |
 | [Stock Counter](https://github.com/JSP-IT/stock-counter) | ✅ | – | n/a | ✅ | n/a | – | ✅ |
-| [JSP-MileageTracker](https://github.com/JSP-IT/mileage-tracker) | ✅ | – | n/a | ✅ | n/a | – | 🟡 |
+| [Mileage Tracker](https://github.com/JSP-IT/mileage-tracker) | ✅ | – | n/a | ✅ | n/a | – | 🟡 |
 
-✅ supported · 🟡 partially supported · 🔜 in the next version · – not supported · n/a not applicable
+✅ supported · 🟡 partially supported · – not supported · n/a not applicable
 <!-- /appdocs:matrix -->
 
-"Not supported" is mostly a decision; the reason is in the app's own section below. 🔜 is made and tested, and comes with
-the version in this table:
+"Not supported" is mostly a decision; the reason is in the app's own section below. A mode that is made
+but not yet released is marked 🔜, and the last column tells the version it comes with. These versions were checked:
 
 <!-- appdocs:versions -->
 | Application | Checked version | Checked on | Comes with the next version |
 | --- | --- | --- | --- |
-| Business Checklists | [0.8.3](https://github.com/JSP-IT/business-checklists/releases/tag/v0.8.3) | 2026-12-26 | Isolated (0.9.0) |
-| Meeting Minutes | [0.10.3](https://github.com/JSP-IT/meeting-minutes/releases/tag/v0.10.3) | 2026-12-26 | Isolated (0.11.0) |
-| Office Booking | [0.7.3](https://github.com/JSP-IT/office-booking/releases/tag/v0.7.3) | 2026-12-26 | Isolated (0.8.0) |
-| Contract Reminder | [0.11.3](https://github.com/JSP-IT/contract-reminder/releases/tag/v0.11.3) | 2026-12-26 | Isolated (0.12.0) |
-| Document Expiry Tracker | [0.8.5](https://github.com/JSP-IT/document-expiry-tracker/releases/tag/v0.8.5) | 2026-12-26 | Isolated (0.9.0) |
-| Employee Onboarding | [0.9.2](https://github.com/JSP-IT/employee-onboarding/releases/tag/v0.9.2) | 2026-12-26 | Isolated (0.10.0) |
-| Quotation Calculator | [0.11.2](https://github.com/JSP-IT/quotation-calculator/releases/tag/v0.11.2) | 2026-12-26 | Isolated (0.12.0) |
-| Business Calendar | [0.7.5](https://github.com/JSP-IT/business-calendar/releases/tag/v0.7.5) | 2026-12-26 | Isolated (0.8.0) |
-| Price List Builder | [0.7.2](https://github.com/JSP-IT/price-list-builder/releases/tag/v0.7.2) | 2026-12-26 | Isolated (0.8.0), Headless (0.8.0) |
-| Equipment Checkout | [0.5.5](https://github.com/JSP-IT/equipment-checkout/releases/tag/v0.5.5) | 2026-12-26 | Isolated (0.6.0) |
-| Handover Log | [0.4.5](https://github.com/JSP-IT/handover-log/releases/tag/v0.4.5) | 2026-12-26 | Isolated (0.5.0) |
-| Cashflow Planner | [0.5.4](https://github.com/JSP-IT/cashflow-planner/releases/tag/v0.5.4) | 2026-12-26 | Isolated (0.6.0) |
-| JSP-StaffManager | [0.1.1](https://github.com/JSP-IT/staff-manager/releases/tag/v0.1.1) | 2026-12-26 |  |
-| JSP-Timesheet | [0.1.1](https://github.com/JSP-IT/timesheet/releases/tag/v0.1.1) | 2026-12-26 |  |
+| Business Checklists | [0.9.0](https://github.com/JSP-IT/business-checklists/releases/tag/v0.9.0) | 2026-12-26 |  |
+| Meeting Minutes | [0.11.0](https://github.com/JSP-IT/meeting-minutes/releases/tag/v0.11.0) | 2026-12-26 |  |
+| Office Booking | [0.8.0](https://github.com/JSP-IT/office-booking/releases/tag/v0.8.0) | 2026-12-26 |  |
+| Contract Reminder | [0.12.0](https://github.com/JSP-IT/contract-reminder/releases/tag/v0.12.0) | 2026-12-26 |  |
+| Document Expiry Tracker | [0.9.0](https://github.com/JSP-IT/document-expiry-tracker/releases/tag/v0.9.0) | 2026-12-26 |  |
+| Employee Onboarding | [0.10.0](https://github.com/JSP-IT/employee-onboarding/releases/tag/v0.10.0) | 2026-12-26 |  |
+| Quotation Calculator | [0.12.0](https://github.com/JSP-IT/quotation-calculator/releases/tag/v0.12.0) | 2026-12-26 |  |
+| Business Calendar | [0.8.0](https://github.com/JSP-IT/business-calendar/releases/tag/v0.8.0) | 2026-12-26 |  |
+| Price List Builder | [0.8.0](https://github.com/JSP-IT/price-list-builder/releases/tag/v0.8.0) | 2026-12-26 |  |
+| Equipment Checkout | [0.6.0](https://github.com/JSP-IT/equipment-checkout/releases/tag/v0.6.0) | 2026-12-26 |  |
+| Handover Log | [0.5.0](https://github.com/JSP-IT/handover-log/releases/tag/v0.5.0) | 2026-12-26 |  |
+| Cashflow Planner | [0.6.0](https://github.com/JSP-IT/cashflow-planner/releases/tag/v0.6.0) | 2026-12-26 |  |
+| Staff Manager | [0.2.0](https://github.com/JSP-IT/staff-manager/releases/tag/v0.2.0) | 2026-12-26 |  |
+| Timesheet | [0.2.0](https://github.com/JSP-IT/timesheet/releases/tag/v0.2.0) | 2026-12-26 |  |
 | Expense Calculator | [0.1.1](https://github.com/JSP-IT/expense-calculator/releases/tag/v0.1.1) | 2026-12-26 |  |
-| CSV Excel Toolbox | [0.1.2](https://github.com/JSP-IT/csv-excel-toolbox/releases/tag/v0.1.2) | 2026-12-26 | Headless (0.2.0) |
-| Stock Counter | [0.2.0](https://github.com/JSP-IT/stock-counter/releases/tag/v0.2.0) | 2026-12-26 |  |
-| JSP-MileageTracker | [0.1.0](https://github.com/JSP-IT/mileage-tracker/releases/tag/v0.1.0) | 2026-12-26 |  |
+| CSV and Excel Toolbox | [0.2.0](https://github.com/JSP-IT/csv-excel-toolbox/releases/tag/v0.2.0) | 2026-12-26 |  |
+| Stock Counter | [0.2.1](https://github.com/JSP-IT/stock-counter/releases/tag/v0.2.1) | 2026-12-26 |  |
+| Mileage Tracker | [0.1.1](https://github.com/JSP-IT/mileage-tracker/releases/tag/v0.1.1) | 2026-12-26 |  |
 <!-- /appdocs:versions -->
 
 The dashboard, Keycloak, the proxy and the databases are the suite itself and not apps, so they are not in the table.
@@ -162,10 +162,10 @@ A desktop or phone app is made for one of two models, and says which one it uses
 | Without a network | Works | Does not work |
 | Several devices | Each has its own data | The same data everywhere |
 | Backup | The person takes it | The server's backup |
-| Used by | Expense Calculator, CSV Excel Toolbox, Stock Counter, JSP-MileageTracker | None yet |
+| Used by | Expense Calculator, CSV and Excel Toolbox, Stock Counter, Mileage Tracker | None yet |
 
 There is no third model where both would have an original that is joined together later. A server for one of these apps
-would be a separate choice that leaves the use on the device as it is, and moving the data would be a deliberate step. JSP-MileageTracker
+would be a separate choice that leaves the use on the device as it is, and moving the data would be a deliberate step. Mileage Tracker
 may get one some day; that has not been decided. An app does not need a server of its own to use another app's
 interface: Stock Counter reads the equipment list from Equipment Checkout, counts offline and sends the result.
 
@@ -244,7 +244,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 <!-- appdocs:modes-by-app -->
 ### Business Checklists
 
-[JSP-IT/business-checklists](https://github.com/JSP-IT/business-checklists), checked in version 0.8.3. Made with: Node.js 24 (TypeScript, Fastify), React web client, SQLite (node:sqlite).
+[JSP-IT/business-checklists](https://github.com/JSP-IT/business-checklists), checked in version 0.9.0. Made with: Node.js 24 (TypeScript, Fastify), React web client, SQLite (node:sqlite).
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -252,7 +252,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | Server | ✅ Supported | The only way to run it: one server and its database, used with a browser by everyone. |
 | Local | – Not supported | The data is shared and stays on the server, never in the browser. |
 | Offline | – Not supported | By design: the records are shared, so the browser needs the app's server. The internet is not needed. |
-| Isolated | 🔜 In the next version (0.9.0) | ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts. |
+| Isolated | ✅ Supported | ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts. |
 | Headless | – Not supported | No command-line tool is needed. Routines are ticked off by people in the app. |
 | Suite | ✅ Supported | Single sign-on, summary, feed, agenda, notifications, suite bar, tasks from other apps, example data, export and import. |
 
@@ -267,7 +267,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | **Where the data is** | One SQLite file on the server: DATABASE_PATH, /data/business-checklists.db in the container (volume business-checklists-data) |
 | **Owns** | Checklist templates and their schedules; Checklists, their items and completion history |
 | **Refers to** | Tasks from other apps: the sender's app id, the title of the source record and its link; the source record stays in the sending app; People: name, email and role come from the identity provider when single sign-on is used |
-| **Connections out** | Identity provider: discovery, keys, token, refresh (OIDC_ISSUER); JSP-IT Business Suite dashboard: bell and messages (SUITE_URL, SUITE_INTERNAL_URL) |
+| **Connections out** | Identity provider: discovery, keys, token, refresh (OIDC_ISSUER); Business Suite dashboard: bell and messages (SUITE_URL, SUITE_INTERNAL_URL) |
 | **Synchronization** | None between installations or devices. All browsers use the same server. |
 | **Backup and restore** | Copy of the SQLite file (sqlite3 .backup or VACUUM INTO). In the suite also a JSON export and import into an empty app. |
 | **Optional connections** | [Follow-ups as tasks](app-connections.md#follow-ups-as-tasks), [Topics for a meeting](app-connections.md#topics-for-a-meeting), [Other apps' days on the calendar](app-connections.md#other-apps-days-on-the-calendar) |
@@ -287,7 +287,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Meeting Minutes
 
-[JSP-IT/meeting-minutes](https://github.com/JSP-IT/meeting-minutes), checked in version 0.10.3. Made with: Node.js 24 (TypeScript, Fastify), React web client, SQLite (node:sqlite).
+[JSP-IT/meeting-minutes](https://github.com/JSP-IT/meeting-minutes), checked in version 0.11.0. Made with: Node.js 24 (TypeScript, Fastify), React web client, SQLite (node:sqlite).
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -295,7 +295,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | Server | ✅ Supported | The only way to run it: one server and its database, used with a browser by everyone. |
 | Local | – Not supported | The data is shared and stays on the server, never in the browser. |
 | Offline | – Not supported | By design: the records are shared, so the browser needs the app's server. The internet is not needed. |
-| Isolated | 🔜 In the next version (0.11.0) | ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts. |
+| Isolated | ✅ Supported | ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts. |
 | Headless | – Not supported | No command-line tool is needed. Minutes are written by people in the app. |
 | Suite | ✅ Supported | Single sign-on, summary, feed, agenda, notifications, suite bar, tasks to other apps, room bookings, agenda topics from other apps, example data, export and import. |
 
@@ -330,7 +330,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Office Booking
 
-[JSP-IT/office-booking](https://github.com/JSP-IT/office-booking), checked in version 0.7.3. Made with: C#, .NET 10, ASP.NET Core Blazor with interactive server rendering, Entity Framework Core.
+[JSP-IT/office-booking](https://github.com/JSP-IT/office-booking), checked in version 0.8.0. Made with: C#, .NET 10, ASP.NET Core Blazor with interactive server rendering, Entity Framework Core.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -338,7 +338,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | Server | ✅ Supported | The only way to run it: one server and its database, used with a browser by everyone. |
 | Local | – Not supported | The data is shared and stays on the server, never in the browser. |
 | Offline | – Not supported | By design: the records are shared, so the browser needs the app's server. The internet is not needed. |
-| Isolated | 🔜 In the next version (0.8.0) | ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts. |
+| Isolated | ✅ Supported | ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts. |
 | Headless | – Not supported | No command-line tool is needed. Rooms are booked by people; the calendar comes out as an iCalendar feed. |
 | Suite | ✅ Supported | Single sign-on, dashboard endpoints and bookings from other apps. |
 
@@ -373,7 +373,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Contract Reminder
 
-[JSP-IT/contract-reminder](https://github.com/JSP-IT/contract-reminder), checked in version 0.11.3. Made with: Laravel 13, PHP 8.4+, Blade, Tailwind CSS 4, a little plain JavaScript.
+[JSP-IT/contract-reminder](https://github.com/JSP-IT/contract-reminder), checked in version 0.12.0. Made with: Laravel 13, PHP 8.4+, Blade, Tailwind CSS 4, a little plain JavaScript.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -381,7 +381,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | Server | ✅ Supported | The only way to run it: one server and its database, used with a browser by everyone. |
 | Local | – Not supported | The data is shared and stays on the server, never in the browser. |
 | Offline | – Not supported | By design: the records are shared, so the browser needs the app's server. The internet is not needed. |
-| Isolated | 🔜 In the next version (0.12.0) | ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts. |
+| Isolated | ✅ Supported | ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts. |
 | Headless | – Not supported | No command-line tool is needed. Contracts are kept up by people. The reminders are sent by the running server. |
 | Suite | ✅ Supported | Optional, turned on with OIDC_ISSUER, SUITE_URL and the SUITE_*_URL settings. |
 
@@ -416,7 +416,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Document Expiry Tracker
 
-[JSP-IT/document-expiry-tracker](https://github.com/JSP-IT/document-expiry-tracker), checked in version 0.8.5. Made with: Go 1.27, server-rendered HTML with htmx, embedded SQLite.
+[JSP-IT/document-expiry-tracker](https://github.com/JSP-IT/document-expiry-tracker), checked in version 0.9.0. Made with: Go 1.27, server-rendered HTML with htmx, embedded SQLite.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -424,7 +424,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | Server | ✅ Supported | The only way to run it: one server and its database, used with a browser by everyone. |
 | Local | – Not supported | The data is shared and stays on the server, never in the browser. |
 | Offline | – Not supported | By design: the records are shared, so the browser needs the app's server. The internet is not needed. |
-| Isolated | 🔜 In the next version (0.9.0) | ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts. |
+| Isolated | ✅ Supported | ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts. |
 | Headless | – Not supported | No command-line tool is needed. The commands backup, demo and healthcheck are for maintenance only; reminders are sent by the running server. |
 | Suite | ✅ Supported | Single sign-on, dashboard figures, Today, calendar, notifications, renewals as tasks, documents from other apps, export and import. |
 
@@ -458,7 +458,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Employee Onboarding
 
-[JSP-IT/employee-onboarding](https://github.com/JSP-IT/employee-onboarding), checked in version 0.9.2. Made with: Laravel 13, PHP 8.4+, Blade, Tailwind CSS 4, a little plain JavaScript.
+[JSP-IT/employee-onboarding](https://github.com/JSP-IT/employee-onboarding), checked in version 0.10.0. Made with: Laravel 13, PHP 8.4+, Blade, Tailwind CSS 4, a little plain JavaScript.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -466,7 +466,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | Server | ✅ Supported | The only way to run it: one server and its database, used with a browser by everyone. |
 | Local | – Not supported | The data is shared and stays on the server, never in the browser. |
 | Offline | – Not supported | By design: the records are shared, so the browser needs the app's server. The internet is not needed. |
-| Isolated | 🔜 In the next version (0.10.0) | ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts. |
+| Isolated | ✅ Supported | ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts. |
 | Headless | – Not supported | No command-line tool is needed. An onboarding is a series of tasks done by people. |
 | Suite | ✅ Supported | Optional, turned on with OIDC_ISSUER, SUITE_URL and the SUITE_*_URL settings. |
 
@@ -501,7 +501,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Quotation Calculator
 
-[JSP-IT/quotation-calculator](https://github.com/JSP-IT/quotation-calculator), checked in version 0.11.2. Made with: C#, .NET 10, ASP.NET Core Blazor with interactive server rendering, Entity Framework Core, SQLite, PDFsharp/MigraDoc.
+[JSP-IT/quotation-calculator](https://github.com/JSP-IT/quotation-calculator), checked in version 0.12.0. Made with: C#, .NET 10, ASP.NET Core Blazor with interactive server rendering, Entity Framework Core, SQLite, PDFsharp/MigraDoc.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -509,7 +509,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | Server | ✅ Supported | The only way to run it: one server and its database, used with a browser by everyone. |
 | Local | – Not supported | The data is shared and stays on the server, never in the browser. |
 | Offline | – Not supported | By design: the records are shared, so the browser needs the app's server. The internet is not needed. |
-| Isolated | 🔜 In the next version (0.12.0) | ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts. |
+| Isolated | ✅ Supported | ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts. |
 | Headless | – Not supported | No command-line tool is needed. A quotation is made together with the customer in the app, and there is no input elsewhere that a tool could turn into one. |
 | Suite | ✅ Supported | Single sign-on, dashboard endpoints, price lists, contract drafts, customers and expected income. |
 
@@ -544,7 +544,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Business Calendar
 
-[JSP-IT/business-calendar](https://github.com/JSP-IT/business-calendar), checked in version 0.7.5. Made with: Vue 3 in the browser; optional Node.js server (TypeScript, Fastify, SQLite through node:sqlite).
+[JSP-IT/business-calendar](https://github.com/JSP-IT/business-calendar), checked in version 0.8.0. Made with: Vue 3 in the browser; optional Node.js server (TypeScript, Fastify, SQLite through node:sqlite).
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -552,7 +552,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | Server | ✅ Supported | Optional: with OIDC_ISSUER the app's server keeps one shared set of data and signs people in with OpenID Connect, in the suite or without it. |
 | Local | ✅ Supported | The default: everything stays in the person's own browser, in its IndexedDB storage. |
 | Offline | 🟡 Partially supported | A page that is open goes on working and saving without a network in local mode, but it cannot be opened without one. |
-| Isolated | 🔜 In the next version (0.8.0) | Local mode is isolated as it is. The shared server mode needs an outside sign-in, so ISOLATED_MODE=true stops its start with advice to use local mode. |
+| Isolated | 🟡 Partially supported | Local mode is isolated as it is. The shared server mode needs an outside sign-in, so ISOLATED_MODE=true stops its start with advice to use local mode. |
 | Headless | – Not supported | No command-line tool is needed. The plan is made by hand, and it already comes out as PDF, iCalendar and JSON. |
 | Suite | ✅ Supported | Server mode with the suite's Keycloak; the suite's compose file sets everything. |
 
@@ -587,7 +587,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Price List Builder
 
-[JSP-IT/price-list-builder](https://github.com/JSP-IT/price-list-builder), checked in version 0.7.2. Made with: React 19 in the browser; optional Node.js server (TypeScript, Fastify, SQLite through node:sqlite); PDF with pdf-lib.
+[JSP-IT/price-list-builder](https://github.com/JSP-IT/price-list-builder), checked in version 0.8.0. Made with: React 19 in the browser; optional Node.js server (TypeScript, Fastify, SQLite through node:sqlite); PDF with pdf-lib.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -595,8 +595,8 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | Server | ✅ Supported | Optional: with OIDC_ISSUER the app's server keeps one shared set of data and signs people in with OpenID Connect, in the suite or without it. |
 | Local | ✅ Supported | The default: everything stays in the person's own browser, in its IndexedDB storage. |
 | Offline | 🟡 Partially supported | A page that is open goes on working and saving without a network in local mode, but it cannot be opened without one. |
-| Isolated | 🔜 In the next version (0.8.0) | Local mode is isolated as it is. The shared server mode needs an outside sign-in, so ISOLATED_MODE=true stops its start with advice to use local mode. |
-| Headless | 🔜 In the next version (0.8.0) | A command-line tool makes the PDF price list from a backup file and, if wanted, new prices from a CSV file, for organisations whose prices come from another system. |
+| Isolated | 🟡 Partially supported | Local mode is isolated as it is. The shared server mode needs an outside sign-in, so ISOLATED_MODE=true stops its start with advice to use local mode. |
+| Headless | ✅ Supported | A command-line tool makes the PDF price list from a backup file and, if wanted, new prices from a CSV file, for organisations whose prices come from another system. |
 | Suite | ✅ Supported | Server mode with the suite's Keycloak; the suite's compose file sets everything. |
 
 |  |  |
@@ -630,7 +630,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Equipment Checkout
 
-[JSP-IT/equipment-checkout](https://github.com/JSP-IT/equipment-checkout), checked in version 0.5.5. Made with: Go 1.27, server-rendered HTML with htmx, embedded SQLite, versioned JSON API.
+[JSP-IT/equipment-checkout](https://github.com/JSP-IT/equipment-checkout), checked in version 0.6.0. Made with: Go 1.27, server-rendered HTML with htmx, embedded SQLite, versioned JSON API.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -638,7 +638,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | Server | ✅ Supported | The only way to run it: one server and its database, used with a browser by everyone. |
 | Local | – Not supported | The data is shared and stays on the server, never in the browser. |
 | Offline | – Not supported | By design: the records are shared, so the browser needs the app's server. The internet is not needed. |
-| Isolated | 🔜 In the next version (0.6.0) | ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts. |
+| Isolated | ✅ Supported | ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts. |
 | Headless | – Not supported | No command-line tool is needed. Loans are made by people. Other programs use the API of the running server. |
 | Suite | ✅ Supported | Single sign-on, dashboard figures, Today, calendar, notifications, problem reports from Handover Log, export and import. |
 
@@ -673,7 +673,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Handover Log
 
-[JSP-IT/handover-log](https://github.com/JSP-IT/handover-log), checked in version 0.4.5. Made with: C#, .NET 10, ASP.NET Core Blazor with interactive server rendering, Entity Framework Core.
+[JSP-IT/handover-log](https://github.com/JSP-IT/handover-log), checked in version 0.5.0. Made with: C#, .NET 10, ASP.NET Core Blazor with interactive server rendering, Entity Framework Core.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -681,7 +681,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | Server | ✅ Supported | The only way to run it: one server and its database, used with a browser by everyone. |
 | Local | – Not supported | The data is shared and stays on the server, never in the browser. |
 | Offline | – Not supported | By design: the records are shared, so the browser needs the app's server. The internet is not needed. |
-| Isolated | 🔜 In the next version (0.5.0) | ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts. |
+| Isolated | ✅ Supported | ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts. |
 | Headless | – Not supported | No command-line tool is needed. Handovers are written by people. Other programs use the API of the running server. |
 | Suite | ✅ Supported | Single sign-on, dashboard endpoints, equipment problems and follow-ups as tasks. |
 
@@ -716,7 +716,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Cashflow Planner
 
-[JSP-IT/cashflow-planner](https://github.com/JSP-IT/cashflow-planner), checked in version 0.5.4. Made with: React 19 in the browser; optional Node.js server (TypeScript, Fastify, SQLite through node:sqlite).
+[JSP-IT/cashflow-planner](https://github.com/JSP-IT/cashflow-planner), checked in version 0.6.0. Made with: React 19 in the browser; optional Node.js server (TypeScript, Fastify, SQLite through node:sqlite).
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -724,7 +724,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | Server | ✅ Supported | Optional: with OIDC_ISSUER the app's server keeps one shared set of data and signs people in with OpenID Connect, in the suite or without it. |
 | Local | ✅ Supported | The default: everything stays in the person's own browser, in its IndexedDB storage. |
 | Offline | ✅ Supported | Local mode also starts without a network after the first visit, on an https address. Server mode needs the server. |
-| Isolated | 🔜 In the next version (0.6.0) | Local mode is isolated as it is. The shared server mode needs an outside sign-in, so ISOLATED_MODE=true stops its start with advice to use local mode. |
+| Isolated | 🟡 Partially supported | Local mode is isolated as it is. The shared server mode needs an outside sign-in, so ISOLATED_MODE=true stops its start with advice to use local mode. |
 | Headless | – Not supported | No command-line tool is needed. The plan is made by hand, and it already comes out as CSV, JSON and a printed report. |
 | Suite | ✅ Supported | Server mode with the suite's Keycloak; the suite's compose file sets everything. |
 
@@ -757,9 +757,9 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | Isolated mode is turned on | Local mode works as before, because it connects nowhere. Server mode does not start, because it needs the shared sign-in. |
 | A connection is turned off or lost | Local mode works fully, also after a reload. |
 
-### JSP-StaffManager
+### Staff Manager
 
-[JSP-IT/staff-manager](https://github.com/JSP-IT/staff-manager), checked in version 0.1.1. Made with: Node.js 24, TypeScript, Fastify, React 19, PostgreSQL 18.
+[JSP-IT/staff-manager](https://github.com/JSP-IT/staff-manager), checked in version 0.2.0. Made with: Node.js 24, TypeScript, Fastify, React 19, PostgreSQL 18.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -769,7 +769,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | Offline | – Not supported | By design: the records are shared, so the browser needs the app's server. The internet is not needed. |
 | Isolated | ✅ Supported | ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts. |
 | Headless | – Not supported | No command-line tool is needed. A tool would save no step. |
-| Suite | ✅ Supported | Single sign-on, figures, the day, agenda, notifications, example data, export and import, and the suite bar. JSP-IT Business Suite 0.16.0 or later. |
+| Suite | ✅ Supported | Single sign-on, figures, the day, agenda, notifications, example data, export and import, and the suite bar. Business Suite 0.16.0 or later. |
 
 |  |  |
 | --- | --- |
@@ -799,9 +799,9 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | Another app is away | Uses no other app. |
 | Isolated mode is turned on | The app works with its own accounts. The bell, the dashboard and the shared sign-in are off. |
 
-### JSP-Timesheet
+### Timesheet
 
-[JSP-IT/timesheet](https://github.com/JSP-IT/timesheet), checked in version 0.1.1. Made with: C#, ASP.NET Core and Blazor Server on .NET 10, SQLite or PostgreSQL.
+[JSP-IT/timesheet](https://github.com/JSP-IT/timesheet), checked in version 0.2.0. Made with: C#, ASP.NET Core and Blazor Server on .NET 10, SQLite or PostgreSQL.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -829,7 +829,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | **Backup and restore** | Copy the volume data (SQLite) or pg_dump (PostgreSQL), described in the README. In the suite also the suite's export and import. |
 | **Optional connections** | [Customer and partner details](app-connections.md#customer-and-partner-details) |
 | **Settings** | `ISOLATED_MODE`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_CLIENT_SECRET_FILE`, `OIDC_PROVIDER_NAME`, `PUBLIC_URL`, `AUTH_LOCAL_LOGIN`, `SUITE_URL`, `SUITE_INTERNAL_URL`, `SUITE_DIRECTORY_URL` |
-| **Limitations** | No pay, overtime or flexitime calculation; No link to JSP-StaffManager: people, teams and absences are kept separately in both; No automatic deletion of old records; Sends no email |
+| **Limitations** | No pay, overtime or flexitime calculation; No link to Staff Manager: people, teams and absences are kept separately in both; No automatic deletion of old records; Sends no email |
 | **Tests** | Standalone: [HttpTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/HttpTests.cs), [BrowserTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/BrowserTests.cs). Server: [HttpTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/HttpTests.cs). Isolated: [IsolatedModeTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/IsolatedModeTests.cs). Suite: [SuiteReadTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/SuiteReadTests.cs), [SuiteDataTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/SuiteDataTests.cs), [SuiteBarTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/SuiteBarTests.cs), [SingleSignOnTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/SingleSignOnTests.cs) |
 
 | When | What happens |
@@ -880,9 +880,9 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | The dashboard is away | No effect: only the download page is there. |
 | Another app is away | Cashflow Planner is not contacted. The CSV file waits until the person imports it. |
 
-### CSV Excel Toolbox
+### CSV and Excel Toolbox
 
-[JSP-IT/csv-excel-toolbox](https://github.com/JSP-IT/csv-excel-toolbox), checked in version 0.1.2. Made with: C#, .NET 10, Avalonia 12 (desktop).
+[JSP-IT/csv-excel-toolbox](https://github.com/JSP-IT/csv-excel-toolbox), checked in version 0.2.0. Made with: C#, .NET 10, Avalonia 12 (desktop).
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -891,7 +891,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | Local | n/a Not applicable | Local mode is for browser apps. This app keeps its data on the device; see Offline. |
 | Offline | ✅ Supported | Always offline: there is no network code. |
 | Isolated | n/a Not applicable | There is no server and no connection to turn off. |
-| Headless | 🔜 In the next version (0.2.0) | A command-line tool runs a saved preset on files, for example on next month's files or from a scheduled task. |
+| Headless | ✅ Supported | A command-line tool runs a saved preset on files, for example on next month's files or from a scheduled task. |
 | Suite | 🟡 Partially supported | Installed from the dashboard's download page. No shared sign-in and no data connection. |
 
 |  |  |
@@ -919,7 +919,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Stock Counter
 
-[JSP-IT/stock-counter](https://github.com/JSP-IT/stock-counter), checked in version 0.2.0. Made with: Kotlin, Jetpack Compose, Room (SQLite).
+[JSP-IT/stock-counter](https://github.com/JSP-IT/stock-counter), checked in version 0.2.1. Made with: Kotlin, Jetpack Compose, Room (SQLite).
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -947,7 +947,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | **Backup and restore** | No cloud backup and no backup file of the whole app. Each count can be exported as a CSV report, which is not a file that brings the count back. Moving straight to a new phone may bring the counts but never the sign-in. |
 | **Optional connections** | [Counting equipment with a phone](app-connections.md#counting-equipment-with-a-phone) |
 | **Settings** | `In the app: Settings, Set up equipment counting` |
-| **Limitations** | One equipment count at a time; In 0.2.0, sign in again and download a new list after changing the address: an unsent count could be sent to the old address with the new sign-in. The next version sends a count only to the address it was counted from; The equipment list is as old as its download; Product counts are never sent anywhere: only equipment counts go to Equipment Checkout; A lost phone means lost counts unless they were exported or sent; Uninstalling deletes the data |
+| **Limitations** | One equipment count at a time; An equipment count is only sent to the address it was counted from: changing the address in between means a new count; The equipment list is as old as its download; Product counts are never sent anywhere: only equipment counts go to Equipment Checkout; A lost phone means lost counts unless they were exported or sent; Uninstalling deletes the data |
 | **Tests** | Standalone: [CountingFlowTest.kt](https://github.com/JSP-IT/stock-counter/blob/main/app/src/test/java/fi/jspit/stockcounter/ui/CountingFlowTest.kt), [RepositoryTest.kt](https://github.com/JSP-IT/stock-counter/blob/main/app/src/test/java/fi/jspit/stockcounter/data/RepositoryTest.kt). Offline: [EquipmentFlowTest.kt](https://github.com/JSP-IT/stock-counter/blob/main/app/src/test/java/fi/jspit/stockcounter/ui/EquipmentFlowTest.kt), [EquipmentRepositoryTest.kt](https://github.com/JSP-IT/stock-counter/blob/main/app/src/test/java/fi/jspit/stockcounter/data/EquipmentRepositoryTest.kt). Suite: [SuiteClientTest.kt](https://github.com/JSP-IT/stock-counter/blob/main/app/src/test/java/fi/jspit/stockcounter/suite/SuiteClientTest.kt), [EquipmentFlowTest.kt](https://github.com/JSP-IT/stock-counter/blob/main/app/src/test/java/fi/jspit/stockcounter/ui/EquipmentFlowTest.kt) |
 
 | When | What happens |
@@ -958,9 +958,9 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | Another app is away | Without Equipment Checkout a new list cannot be downloaded. A finished count stays fixed on the phone, and Try sending again sends the same request. |
 | A connection is turned off or lost | Turn off equipment counting forgets the addresses, the sign-in and the equipment count on the phone, also an unsent one. Product counts stay. |
 
-### JSP-MileageTracker
+### Mileage Tracker
 
-[JSP-IT/mileage-tracker](https://github.com/JSP-IT/mileage-tracker), checked in version 0.1.0. Made with: Kotlin Multiplatform, Compose Multiplatform, SQLite.
+[JSP-IT/mileage-tracker](https://github.com/JSP-IT/mileage-tracker), checked in version 0.1.1. Made with: Kotlin Multiplatform, Compose Multiplatform, SQLite.
 
 | Mode | Support | In this app |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 # Instructions for GitHub Copilot and other AI agents
 
-JSP-IT Business Suite: the dashboard (Go, `cmd/`, `internal/`), the Docker Compose installation, Keycloak's realm and the common
+Business Suite: the dashboard (Go, `cmd/`, `internal/`), the Docker Compose installation, Keycloak's realm and the common
 rules of all the apps. Each app has its own repository under https://github.com/JSP-IT and works without this one.
 
 ## Before you start

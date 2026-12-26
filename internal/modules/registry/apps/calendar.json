@@ -1,6 +1,6 @@
 {
   "id": "calendar",
-  "verified": "0.7.5",
+  "verified": "0.8.0",
   "checked_on": "2026-12-26",
   "stack": "Vue 3 in the browser; optional Node.js server (TypeScript, Fastify, SQLite through node:sqlite)",
   "platforms": "A modern browser on desktop or phone. Server: linux/amd64 and linux/arm64 image, or Node.js 24 or later.",

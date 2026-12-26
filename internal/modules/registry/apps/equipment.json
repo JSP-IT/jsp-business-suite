@@ -1,6 +1,6 @@
 {
   "id": "equipment",
-  "verified": "0.5.5",
+  "verified": "0.6.0",
   "checked_on": "2026-12-26",
   "stack": "Go 1.27, server-rendered HTML with htmx, embedded SQLite, versioned JSON API",
   "platforms": "Docker image for linux/amd64 and linux/arm64; binaries for Linux x64 and Arm64, Windows x64 and macOS Apple silicon; used with a browser",

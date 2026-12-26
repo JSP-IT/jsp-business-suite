@@ -410,7 +410,7 @@ func (s *Server) transferExport(w http.ResponseWriter, r *http.Request) {
 	for i, m := range mods {
 		wg.Go(func() {
 			ex, err := s.transferApps.Export(ctx, m.InternalURL, m.Repo, t.AccessToken, lang)
-			row := exportRow{ID: m.ID, Name: m.Name, Monogram: m.Monogram, OK: err == nil}
+			row := exportRow{ID: m.ID, Name: m.In(lang).Name, Monogram: m.Monogram, OK: err == nil}
 			if err != nil {
 				s.log.Warn("export failed", "module", m.ID, "err", err)
 				row.Reason, row.Detail = appReason(lang, m.Repo, err)
@@ -731,7 +731,7 @@ func (s *Server) importCheck(ctx context.Context, sess *auth.Session, p *transfe
 	for id := range ids {
 		m, enabled := s.moduleOf(id)
 		_, inFile := p.Apps[id]
-		v.Rows = append(v.Rows, checkRow{ID: m.ID, AppID: id, Name: m.Name, Monogram: m.Monogram, Module: m, InFile: inFile,
+		v.Rows = append(v.Rows, checkRow{ID: m.ID, AppID: id, Name: m.In(lang).Name, Monogram: m.Monogram, Module: m, InFile: inFile,
 			Enabled: enabled, Counts: countsText(lang, id, p.Counts[id])})
 	}
 	order := func(r checkRow) int {

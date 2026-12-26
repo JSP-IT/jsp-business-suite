@@ -123,7 +123,7 @@ func Write(w io.Writer, o Options, now time.Time) error {
 		line("%s=%s", name, s)
 		return nil
 	}
-	line("# JSP-IT Business Suite settings, written by `suite-portal init` on %s.", now.UTC().Format("2006-01-02"))
+	line("# Business Suite settings, written by `suite-portal init` on %s.", now.UTC().Format("2006-01-02"))
 	line("# This file holds secrets: keep it private and out of version control.")
 	line("")
 	line("# Where the suite is served")
@@ -169,7 +169,7 @@ func Write(w io.Writer, o Options, now time.Time) error {
 		}
 	}
 	line("")
-	line("# Database of JSP-StaffManager")
+	line("# Database of Staff Manager")
 	if err := secret("STAFF_DB_PASSWORD"); err != nil {
 		return err
 	}

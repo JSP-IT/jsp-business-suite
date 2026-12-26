@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping to improve JSP-IT Business Suite. Bug reports, translations, documentation and code are all
+Thank you for helping to improve Business Suite. Bug reports, translations, documentation and code are all
 welcome.
 
 This repository holds the suite: the Docker Compose setup, the Keycloak realm, the proxy configuration and the
@@ -21,7 +21,7 @@ Requirements: [Go 1.27](https://go.dev/dl/), Docker with Compose and Python 3 (f
 
 ```bash
 go run ./cmd/suite-portal init --port 8480 > .env
-docker build -t ghcr.io/jsp-it/jsp-business-suite:0.18 .
+docker build -t ghcr.io/jsp-it/jsp-business-suite:0.19 .
 docker compose up -d --wait proxy keycloak portal
 ```
 

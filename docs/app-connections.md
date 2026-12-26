@@ -30,7 +30,7 @@ interfaces, [data ownership](data-ownership.md) the rules for records, and
 | Employee Onboarding | Office Booking | A newcomer's desk or the room of the first meeting is booked from the onboarding plan. | ✅ Supported |
 | Quotation Calculator | Price List Builder | Quotations take products and prices from the price lists, and tell when a price has changed since. | ✅ Supported |
 | Quotation Calculator | Contract Reminder | An accepted quotation becomes a contract draft without typing it again. | ✅ Supported |
-| Quotation Calculator, Contract Reminder, JSP-Timesheet | Quotation Calculator, Contract Reminder (each other) | A customer that is already in one app is filled in from there instead of typing it again. | ✅ Supported |
+| Quotation Calculator, Contract Reminder, Timesheet | Quotation Calculator, Contract Reminder (each other) | A customer that is already in one app is filled in from there instead of typing it again. | ✅ Supported |
 | Contract Reminder, Employee Onboarding | Document Expiry Tracker | A contract's insurance certificate or a newcomer's safety card is followed in one place, and the app it belongs to shows how it is. | ✅ Supported |
 | Handover Log | Equipment Checkout | Broken equipment noted at the end of a shift goes straight to those who look after the equipment. | ✅ Supported |
 | Cashflow Planner | Quotation Calculator, Contract Reminder | The cash flow forecast shows what quotations and contracts are expected to bring in or cost, without typing them. | ✅ Supported |
@@ -73,7 +73,7 @@ flowchart LR
 | Counting the equipment | A person downloads the list to the phone, counts without a network and sends the result. The equipment manager looks for what was not found. | Inventory count and the missing items in Equipment Checkout | `phone` |
 | Broken equipment at the end of a shift | The shift writes the handover and reports the equipment from it. | Handover in Handover Log; problem report in Equipment Checkout | `handover` |
 | Running costs → cash flow | The owner works out the costs in Expense Calculator, saves them as CSV and imports the file. | Cost scenario on the computer; planned payments in Cashflow Planner | – |
-| Absences on the calendar | An employee asks for leave and the supervisor approves it. The approved days show on the calendar of those who may see them. | Absence in JSP-StaffManager; the calendar stores nothing | `absence` |
+| Absences on the calendar | An employee asks for leave and the supervisor approves it. The approved days show on the calendar of those who may see them. | Absence in Staff Manager; the calendar stores nothing | `absence` |
 
 ## Who uses whom
 
@@ -91,7 +91,7 @@ the row:
 <!-- appdocs:who-uses-whom -->
 #### Tasks, meetings and time
 
-| Uses ↓ / is used → | Business Checklists | Employee Onboarding | Office Booking | Meeting Minutes | Business Calendar | JSP-StaffManager |
+| Uses ↓ / is used → | Business Checklists | Employee Onboarding | Office Booking | Meeting Minutes | Business Calendar | Staff Manager |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: |
 | **Meeting Minutes** | task ⇄<br>topic ← | task ⇄<br>topic ← | topic ←<br>room ⇄ |  | topic ← | topic ← |
 | **Contract Reminder** | task ⇄ | task ⇄ |  |  |  |  |
@@ -109,7 +109,7 @@ the row:
 | **Quotation Calculator** |  | contract draft →<br>customer ← | product ← |  |  |
 | **Business Calendar** | day ← | day ← |  | day ← |  |
 | **Cashflow Planner** | payment ←<br>file ← | payment ← |  |  | file ⇄ |
-| **JSP-Timesheet** | customer ← | customer ← |  |  |  |
+| **Timesheet** | customer ← | customer ← |  |  |  |
 
 #### Documents, equipment and shifts
 
@@ -129,28 +129,28 @@ the row:
 | Application | Uses | Is used by | Files | In the dashboard |
 | --- | --- | --- | --- | --- |
 | [Business Checklists](https://github.com/JSP-IT/business-checklists) | – | Meeting Minutes, Contract Reminder, Document Expiry Tracker, Business Calendar, Handover Log | PDF of a checklist (export); CSV of a checklist and of the filtered history (export); No file import in the app itself; the JSON document of the suite's export and import | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
-| [Meeting Minutes](https://github.com/JSP-IT/meeting-minutes) | Business Checklists, Employee Onboarding, Office Booking, Contract Reminder, Document Expiry Tracker, Quotation Calculator, Equipment Checkout, Handover Log, Cashflow Planner, JSP-StaffManager, Business Calendar | Business Calendar | PDF and Markdown of the minutes (export); No file import in the app itself; the JSON document of the suite's export and import | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
+| [Meeting Minutes](https://github.com/JSP-IT/meeting-minutes) | Business Checklists, Employee Onboarding, Office Booking, Contract Reminder, Document Expiry Tracker, Quotation Calculator, Equipment Checkout, Handover Log, Cashflow Planner, Staff Manager, Business Calendar | Business Calendar | PDF and Markdown of the minutes (export); No file import in the app itself; the JSON document of the suite's export and import | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Office Booking](https://github.com/JSP-IT/office-booking) | – | Meeting Minutes, Business Calendar, Employee Onboarding | exports iCalendar (.ics): one booking, own bookings, a resource; a personal feed address; exports a person's data as JSON; exports and imports the suite's export document (JSON) through the dashboard | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
-| [Contract Reminder](https://github.com/JSP-IT/contract-reminder) | Business Checklists, Employee Onboarding, Quotation Calculator, Document Expiry Tracker | Meeting Minutes, Business Calendar, Quotation Calculator, JSP-Timesheet, Cashflow Planner | Export: contract list as CSV; Export and import: the suite's JSON document contract-reminder-suite-export (through the suite only) | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
+| [Contract Reminder](https://github.com/JSP-IT/contract-reminder) | Business Checklists, Employee Onboarding, Quotation Calculator, Document Expiry Tracker | Meeting Minutes, Business Calendar, Quotation Calculator, Timesheet, Cashflow Planner | Export: contract list as CSV; Export and import: the suite's JSON document contract-reminder-suite-export (through the suite only) | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Document Expiry Tracker](https://github.com/JSP-IT/document-expiry-tracker) | Business Checklists, Employee Onboarding | Meeting Minutes, Business Calendar, Contract Reminder, Employee Onboarding | CSV export of the filtered document list; PDF status report; JSON export and import through the suite (document-expiry-tracker-suite-export, version 1); SQLite backup | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Employee Onboarding](https://github.com/JSP-IT/employee-onboarding) | Office Booking, Document Expiry Tracker | Meeting Minutes, Contract Reminder, Document Expiry Tracker, Business Calendar, Handover Log | Export: completion report as PDF; Export: a person's or a plan's data as JSON; Export and import: the suite's JSON document employee-onboarding-suite-export (through the suite only) | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
-| [Quotation Calculator](https://github.com/JSP-IT/quotation-calculator) | Price List Builder, Contract Reminder | Meeting Minutes, Business Calendar, Contract Reminder, JSP-Timesheet, Cashflow Planner | exports a quotation as PDF (Finnish or English); imports a logo (PNG or JPEG); exports and imports the suite's export document (JSON) through the dashboard | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
-| [Business Calendar](https://github.com/JSP-IT/business-calendar) | Business Checklists, Employee Onboarding, Office Booking, Contract Reminder, Document Expiry Tracker, Quotation Calculator, Equipment Checkout, Handover Log, Cashflow Planner, JSP-StaffManager, Meeting Minutes | Meeting Minutes | out: PDF (wheel and activity list); out: iCalendar .ics (RFC 5545) for Outlook, Google Calendar and Apple Calendar; in and out: JSON backup (business-calendar-backup version 1) | shared sign-in, figures, today, calendar, bell in the app, example data, moving to another server |
+| [Quotation Calculator](https://github.com/JSP-IT/quotation-calculator) | Price List Builder, Contract Reminder | Meeting Minutes, Business Calendar, Contract Reminder, Timesheet, Cashflow Planner | exports a quotation as PDF (Finnish or English); imports a logo (PNG or JPEG); exports and imports the suite's export document (JSON) through the dashboard | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
+| [Business Calendar](https://github.com/JSP-IT/business-calendar) | Business Checklists, Employee Onboarding, Office Booking, Contract Reminder, Document Expiry Tracker, Quotation Calculator, Equipment Checkout, Handover Log, Cashflow Planner, Staff Manager, Meeting Minutes | Meeting Minutes | out: PDF (wheel and activity list); out: iCalendar .ics (RFC 5545) for Outlook, Google Calendar and Apple Calendar; in and out: JSON backup (business-calendar-backup version 1) | shared sign-in, figures, today, calendar, bell in the app, example data, moving to another server |
 | [Price List Builder](https://github.com/JSP-IT/price-list-builder) | – | Quotation Calculator | out: PDF price list; in and out: CSV of rows (Finnish and English columns); in and out: JSON backup (price-list-builder-backup version 1); in: PNG or JPEG logo | shared sign-in, figures, today, bell in the app, example data, moving to another server |
 | [Equipment Checkout](https://github.com/JSP-IT/equipment-checkout) | – | Meeting Minutes, Business Calendar, Handover Log, Stock Counter | CSV export of equipment, borrowers and loans; CSV import of equipment and borrowers with a preview; QR-code label sheets to print; JSON export and import through the suite (equipment-checkout-suite-export, version 1); SQLite backup | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Handover Log](https://github.com/JSP-IT/handover-log) | Business Checklists, Employee Onboarding, Equipment Checkout | Meeting Minutes, Business Calendar | exports handovers as PDF and CSV and follow-ups as CSV; exports a person's data as JSON; exports and imports the suite's export document (JSON) through the dashboard | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Cashflow Planner](https://github.com/JSP-IT/cashflow-planner) | Quotation Calculator, Contract Reminder, Expense Calculator | Meeting Minutes, Business Calendar | in and out: CSV of planned payments; in: CSV of actual payments, for example a bank statement; out: CSV of the forecast; in: Expense Calculator CSV and Quotation Calculator JSON; out: Expense Calculator CSV; in and out: JSON backup (cashflow-planner-backup version 1); out: printed report, PDF through the browser's print dialog | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
-| [JSP-StaffManager](https://github.com/JSP-IT/staff-manager) | – | Meeting Minutes, Business Calendar | People and approved absences as CSV, out; Everything about a person as JSON, out; Suite export and import document (JSON), both ways | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
-| [JSP-Timesheet](https://github.com/JSP-IT/timesheet) | Quotation Calculator, Contract Reminder | – | A week as CSV and PDF, out; Everything about a person as JSON, out; Suite export and import document (JSON), both ways | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
+| [Staff Manager](https://github.com/JSP-IT/staff-manager) | – | Meeting Minutes, Business Calendar | People and approved absences as CSV, out; Everything about a person as JSON, out; Suite export and import document (JSON), both ways | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
+| [Timesheet](https://github.com/JSP-IT/timesheet) | Quotation Calculator, Contract Reminder | – | A week as CSV and PDF, out; Everything about a person as JSON, out; Suite export and import document (JSON), both ways | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Expense Calculator](https://github.com/JSP-IT/expense-calculator) | – | Cashflow Planner | Expenses as CSV, both ways; Scenario and comparison summaries as PDF, out | download page |
-| [CSV Excel Toolbox](https://github.com/JSP-IT/csv-excel-toolbox) | – | – | Reads CSV, TSV, TXT, XLSX and XLSM; Writes CSV and XLSX; Imports and exports presets as JSON | download page |
+| [CSV and Excel Toolbox](https://github.com/JSP-IT/csv-excel-toolbox) | – | – | Reads CSV, TSV, TXT, XLSX and XLSM; Writes CSV and XLSX; Imports and exports presets as JSON | download page |
 | [Stock Counter](https://github.com/JSP-IT/stock-counter) | Equipment Checkout | – | Product lists as CSV, in; Discrepancy report as CSV, out | download page, shared sign-in |
-| [JSP-MileageTracker](https://github.com/JSP-IT/mileage-tracker) | – | – | Journeys of a month or a year as CSV, out only | download page |
+| [Mileage Tracker](https://github.com/JSP-IT/mileage-tracker) | – | – | Journeys of a month or a year as CSV, out only | download page |
 <!-- /appdocs:all-apps -->
 
-JSP-Timesheet gives a person's own weeks that are not submitted yet, for Today and the person's calendar subscription; they
+Timesheet gives a person's own weeks that are not submitted yet, for Today and the person's calendar subscription; they
 are not offered to Business Calendar or Meeting Minutes. Price List Builder has neither dates nor notifications: a price
-list's period of validity is a text on the document. **Expense Calculator, CSV Excel Toolbox and JSP-MileageTracker** are in the suite
+list's period of validity is a text on the document. **Expense Calculator, CSV and Excel Toolbox and Mileage Tracker** are in the suite
 as downloads only.
 
 ## How the connections work
@@ -161,13 +161,13 @@ Who asks is a different thing from where the information goes: Cashflow Planner 
 | Initiating app | Data source | Data destination | Method | Purpose | Status |
 | --- | --- | --- | --- | --- | --- |
 | Meeting Minutes, Contract Reminder, Document Expiry Tracker, Business Calendar, Handover Log | Meeting Minutes, Contract Reminder, Document Expiry Tracker, Business Calendar, Handover Log | Business Checklists, Employee Onboarding; the answer or status back | GET /api/suite/tasks/targets, POST /api/suite/tasks, GET /api/suite/tasks?ids= | [Follow-ups as tasks](#follow-ups-as-tasks) | ✅ Supported |
-| Meeting Minutes | Business Checklists, Office Booking, Contract Reminder, Document Expiry Tracker, Employee Onboarding, Quotation Calculator, Equipment Checkout, Handover Log, Cashflow Planner, JSP-StaffManager, Business Calendar | Meeting Minutes | GET /api/suite/agenda?from=&to= | [Topics for a meeting](#topics-for-a-meeting) | ✅ Supported |
-| Business Calendar | Business Checklists, Office Booking, Contract Reminder, Document Expiry Tracker, Employee Onboarding, Quotation Calculator, Equipment Checkout, Handover Log, Cashflow Planner, JSP-StaffManager, Meeting Minutes | Business Calendar | GET /api/suite/agenda?from=&to= | [Other apps' days on the calendar](#other-apps-days-on-the-calendar) | ✅ Supported |
+| Meeting Minutes | Business Checklists, Office Booking, Contract Reminder, Document Expiry Tracker, Employee Onboarding, Quotation Calculator, Equipment Checkout, Handover Log, Cashflow Planner, Staff Manager, Business Calendar | Meeting Minutes | GET /api/suite/agenda?from=&to= | [Topics for a meeting](#topics-for-a-meeting) | ✅ Supported |
+| Business Calendar | Business Checklists, Office Booking, Contract Reminder, Document Expiry Tracker, Employee Onboarding, Quotation Calculator, Equipment Checkout, Handover Log, Cashflow Planner, Staff Manager, Meeting Minutes | Business Calendar | GET /api/suite/agenda?from=&to= | [Other apps' days on the calendar](#other-apps-days-on-the-calendar) | ✅ Supported |
 | Meeting Minutes | Meeting Minutes | Office Booking; the answer or status back | GET /api/suite/bookings/availability; POST, GET, PUT and DELETE /api/suite/bookings | [A room for a meeting](#a-room-for-a-meeting) | ✅ Supported |
 | Employee Onboarding | Employee Onboarding | Office Booking; the answer or status back | GET /api/suite/bookings/availability; POST, GET and DELETE /api/suite/bookings | [A desk for a newcomer](#a-desk-for-a-newcomer) | ✅ Supported |
 | Quotation Calculator | Price List Builder | Quotation Calculator | GET /api/suite/catalog?q=, ?ids= | [Products from the price lists](#products-from-the-price-lists) | ✅ Supported |
 | Quotation Calculator | Quotation Calculator | Contract Reminder | POST /api/suite/contract-drafts | [A contract from a quotation](#a-contract-from-a-quotation) | ✅ Supported |
-| Quotation Calculator, Contract Reminder, JSP-Timesheet | Quotation Calculator, Contract Reminder | Quotation Calculator, Contract Reminder, JSP-Timesheet | GET /api/suite/directory?q= | [Customer and partner details](#customer-and-partner-details) | ✅ Supported |
+| Quotation Calculator, Contract Reminder, Timesheet | Quotation Calculator, Contract Reminder | Quotation Calculator, Contract Reminder, Timesheet | GET /api/suite/directory?q= | [Customer and partner details](#customer-and-partner-details) | ✅ Supported |
 | Contract Reminder, Employee Onboarding | Contract Reminder, Employee Onboarding | Document Expiry Tracker; the answer or status back | GET /api/suite/documents/targets, POST /api/suite/documents, GET /api/suite/documents?ids= | [Documents that expire](#documents-that-expire) | ✅ Supported |
 | Handover Log | Handover Log | Equipment Checkout; the answer or status back | GET /api/suite/equipment?q=, POST /api/suite/equipment/{id}/problems | [Broken or missing equipment](#broken-or-missing-equipment) | ✅ Supported |
 | Cashflow Planner | Quotation Calculator, Contract Reminder | Cashflow Planner | GET /api/suite/cashflow?from=&to= | [Expected payments in the forecast](#expected-payments-in-the-forecast) | ✅ Supported |
@@ -200,7 +200,7 @@ None of the connections synchronizes. What is common to all of them:
 ### The dashboard
 
 A server app gives the dashboard its figures, today's items, coming dates, notifications and example data, and its data for moving to
-another server. Each of these is optional. The journeys `access`, `today`, `morning`, `links`, `pages`, `roles` and `signout` try them.
+another server. Each of these is optional. The journeys `access`, `today`, `morning`, `links`, `pages`, `roles`, `language` and `signout` try them.
 When the dashboard is away, the apps work and are signed in to as before, without the bell and the messages.
 
 ## The connections in detail
@@ -245,7 +245,7 @@ Coming deadlines, bookings and other matters of the other apps are picked as top
 | --- | --- |
 | **Identifier** | `meeting-topics` |
 | **Initiating app** | Meeting Minutes |
-| **Other app** | Business Checklists, Office Booking, Contract Reminder, Document Expiry Tracker, Employee Onboarding, Quotation Calculator, Equipment Checkout, Handover Log, Cashflow Planner, JSP-StaffManager, Business Calendar |
+| **Other app** | Business Checklists, Office Booking, Contract Reminder, Document Expiry Tracker, Employee Onboarding, Quotation Calculator, Equipment Checkout, Handover Log, Cashflow Planner, Staff Manager, Business Calendar |
 | **Type** | Read-only lookup, Historical snapshot |
 | **Data** | The person's coming items in the other app: title, day and link. |
 | **Direction of the data** | From the other app to the initiating app |
@@ -274,7 +274,7 @@ Every app's deadlines, and who is away, are seen on one business year.
 | --- | --- |
 | **Identifier** | `calendar-days` |
 | **Initiating app** | Business Calendar |
-| **Other app** | Business Checklists, Office Booking, Contract Reminder, Document Expiry Tracker, Employee Onboarding, Quotation Calculator, Equipment Checkout, Handover Log, Cashflow Planner, JSP-StaffManager, Meeting Minutes |
+| **Other app** | Business Checklists, Office Booking, Contract Reminder, Document Expiry Tracker, Employee Onboarding, Quotation Calculator, Equipment Checkout, Handover Log, Cashflow Planner, Staff Manager, Meeting Minutes |
 | **Type** | Read-only lookup |
 | **Data** | The person's deadlines, bookings, meetings, loans, payments and absences: title, day and link. |
 | **Direction of the data** | From the other app to the initiating app |
@@ -413,12 +413,12 @@ An accepted quotation becomes a contract draft without typing it again.
 
 A customer that is already in one app is filled in from there instead of typing it again.
 
-*Example:* The project for Koivurinne in JSP-Timesheet gets its customer from the quotations' customers.
+*Example:* The project for Koivurinne in Timesheet gets its customer from the quotations' customers.
 
 |  |  |
 | --- | --- |
 | **Identifier** | `customer-lookup` |
-| **Initiating app** | Quotation Calculator, Contract Reminder, JSP-Timesheet |
+| **Initiating app** | Quotation Calculator, Contract Reminder, Timesheet |
 | **Other app** | Quotation Calculator, Contract Reminder |
 | **Type** | Read-only lookup, Historical snapshot |
 | **Data** | Name, business ID, contact person, email, phone and address. |
@@ -426,14 +426,14 @@ A customer that is already in one app is filled in from there instead of typing 
 | **Owner** | Each app keeps its own copy of what it needs. Later changes are not followed, because there is no common customer register yet. |
 | **Method** | GET /api/suite/directory?q= ([integration contract](integration.md#directory-endpoint)) |
 | **Sign-in** | The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts. |
-| **Roles** | User or admin in Quotation Calculator, the right to edit partners in Contract Reminder, administrator in JSP-Timesheet; any role in the app that is asked. |
+| **Roles** | User or admin in Quotation Calculator, the right to edit partners in Contract Reminder, administrator in Timesheet; any role in the app that is asked. |
 | **Started by** | The person searches and picks. |
 | **If it fails** | A note tells that the search did not succeed; the details are typed by hand. |
 | **Duplicates** | The person picks one; the app keeps the id of the record it came from. |
 | **Network** | The calling app's server must reach the other app's server. The internet is not needed. |
 | **Isolated mode** | Off in the app that is isolated. Existing links stay, but their status is not refreshed. |
 | **Without a connection** | Not available without the connection. Nothing is queued. |
-| **Settings** | SUITE_DIRECTORY_URL in the asking app: one app at a time. In the suite JSP-Timesheet asks Quotation Calculator. |
+| **Settings** | SUITE_DIRECTORY_URL in the asking app: one app at a time. In the suite Timesheet asks Quotation Calculator. |
 | **Code** | [quotation-calculator: SuiteDirectory.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/src/QuotationCalculator.Web/Suite/SuiteDirectory.cs), [timesheet: SuiteDirectory.cs](https://github.com/JSP-IT/timesheet/blob/main/src/Timesheet/Suite/SuiteDirectory.cs), [contract-reminder: Directory](https://github.com/JSP-IT/contract-reminder/blob/main/app/Directory) |
 | **Tests** | [quotation-calculator: SuiteDirectoryTests.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/tests/QuotationCalculator.Web.Tests/SuiteDirectoryTests.cs), [timesheet: SuiteDataTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/SuiteDataTests.cs) |
 | **Journeys** | `customers`, `projects` |
@@ -639,7 +639,7 @@ Every connection is optional, and the app works without the others.
 **Uses**
 
 - [Follow-ups as tasks](#follow-ups-as-tasks), with Business Checklists, Employee Onboarding. A task: title, details, due date, the responsible person and a link to where it came from. Back: whether it is done.
-- [Topics for a meeting](#topics-for-a-meeting), with Business Checklists, Office Booking, Contract Reminder, Document Expiry Tracker, Employee Onboarding, Quotation Calculator, Equipment Checkout, Handover Log, Cashflow Planner, JSP-StaffManager, Business Calendar. The person's coming items in the other app: title, day and link.
+- [Topics for a meeting](#topics-for-a-meeting), with Business Checklists, Office Booking, Contract Reminder, Document Expiry Tracker, Employee Onboarding, Quotation Calculator, Equipment Checkout, Handover Log, Cashflow Planner, Staff Manager, Business Calendar. The person's coming items in the other app: title, day and link.
 - [A room for a meeting](#a-room-for-a-meeting), with Office Booking. Free rooms, and a booking with the meeting's time, title and link.
 
 **Is used**
@@ -688,7 +688,7 @@ Every connection is optional, and the app works without the others.
 - [Topics for a meeting](#topics-for-a-meeting), with Meeting Minutes. The person's coming items in the other app: title, day and link.
 - [Other apps' days on the calendar](#other-apps-days-on-the-calendar), with Business Calendar. The person's deadlines, bookings, meetings, loans, payments and absences: title, day and link.
 - [A contract from a quotation](#a-contract-from-a-quotation), with Quotation Calculator. An accepted quotation: title, number, customer, dates, sum without VAT and a link.
-- [Customer and partner details](#customer-and-partner-details), with Quotation Calculator, JSP-Timesheet. Name, business ID, contact person, email, phone and address.
+- [Customer and partner details](#customer-and-partner-details), with Quotation Calculator, Timesheet. Name, business ID, contact person, email, phone and address.
 - [Expected payments in the forecast](#expected-payments-in-the-forecast), with Cashflow Planner. Expected income of sent and accepted quotations, and the recurring payments of contracts: sum, day and link.
 
 |  |  |
@@ -758,7 +758,7 @@ Every connection is optional, and the app works without the others.
 
 - [Topics for a meeting](#topics-for-a-meeting), with Meeting Minutes. The person's coming items in the other app: title, day and link.
 - [Other apps' days on the calendar](#other-apps-days-on-the-calendar), with Business Calendar. The person's deadlines, bookings, meetings, loans, payments and absences: title, day and link.
-- [Customer and partner details](#customer-and-partner-details), with Contract Reminder, JSP-Timesheet. Name, business ID, contact person, email, phone and address.
+- [Customer and partner details](#customer-and-partner-details), with Contract Reminder, Timesheet. Name, business ID, contact person, email, phone and address.
 - [Expected payments in the forecast](#expected-payments-in-the-forecast), with Cashflow Planner. Expected income of sent and accepted quotations, and the recurring payments of contracts: sum, day and link.
 - [Quotations into the forecast from a file](#quotations-into-the-forecast-from-a-file), with Cashflow Planner. Accepted and, if wanted, sent quotations as expected income.
 
@@ -777,7 +777,7 @@ Every connection is optional, and the app works without the others.
 **Uses**
 
 - [Follow-ups as tasks](#follow-ups-as-tasks), with Business Checklists, Employee Onboarding. A task: title, details, due date, the responsible person and a link to where it came from. Back: whether it is done.
-- [Other apps' days on the calendar](#other-apps-days-on-the-calendar), with Business Checklists, Office Booking, Contract Reminder, Document Expiry Tracker, Employee Onboarding, Quotation Calculator, Equipment Checkout, Handover Log, Cashflow Planner, JSP-StaffManager, Meeting Minutes. The person's deadlines, bookings, meetings, loans, payments and absences: title, day and link.
+- [Other apps' days on the calendar](#other-apps-days-on-the-calendar), with Business Checklists, Office Booking, Contract Reminder, Document Expiry Tracker, Employee Onboarding, Quotation Calculator, Equipment Checkout, Handover Log, Cashflow Planner, Staff Manager, Meeting Minutes. The person's deadlines, bookings, meetings, loans, payments and absences: title, day and link.
 
 **Is used**
 
@@ -871,7 +871,7 @@ Every connection is optional, and the app works without the others.
 | **In isolated mode** | Local mode works as before, because it connects nowhere. Server mode does not start, because it needs the shared sign-in. |
 | **Synchronization** | None. Local mode: each browser has its own plan. Server mode: one shared plan; every record has a version, and a change based on an old version is refused as a whole. |
 
-### JSP-StaffManager
+### Staff Manager
 
 Every connection is optional, and the app works without the others.
 
@@ -888,7 +888,7 @@ Every connection is optional, and the app works without the others.
 | **In isolated mode** | The app works with its own accounts. The bell, the dashboard and the shared sign-in are off. |
 | **Synchronization** | None. Others read the absences when they need them, and nothing is copied back. |
 
-### JSP-Timesheet
+### Timesheet
 
 Every connection is optional, and the app works without the others.
 
@@ -919,7 +919,7 @@ Every connection is optional, and the app works without the others.
 | **When another app is away** | Cashflow Planner is not contacted. The CSV file waits until the person imports it. |
 | **Synchronization** | None. Two computers have separate data. |
 
-### CSV Excel Toolbox
+### CSV and Excel Toolbox
 
 **No connections to other apps.** It works with any CSV and Excel files, also those that the other apps export, but nothing in it is made for a certain app.
 
@@ -944,7 +944,7 @@ Every connection is optional, and the app works without the others.
 | **When another app is away** | Without Equipment Checkout a new list cannot be downloaded. A finished count stays fixed on the phone, and Try sending again sends the same request. |
 | **Synchronization** | None. The equipment list is downloaded once, and the result is sent once, one way. |
 
-### JSP-MileageTracker
+### Mileage Tracker
 
 **No connections to other apps.** The mileage log is for one person and has nowhere to send journeys yet; they come out as CSV.
 
@@ -969,7 +969,7 @@ off until then, can be turned off, and its lack never stops the app's main work.
 4. The person sends the result. If the network breaks, the same request is sent again and is recorded once.
 5. Turning the connection off removes the sign-in from the phone, and counting from CSV files goes on.
 
-JSP-MileageTracker and the planned Field Reporting could have connections of this kind. **They have none now.**
+Mileage Tracker and the planned Field Reporting could have connections of this kind. **They have none now.**
 
 ## Potential future integrations
 
@@ -978,14 +978,14 @@ an app that does not exist yet (*planned*). Before building one, go through the 
 
 | Integration | Benefit | Direction and owner | Method | Needs | Work |
 | --- | --- | --- | --- | --- | --- |
-| JSP-StaffManager → Employee Onboarding | A new employee's name, team and first day are picked instead of typed | Read by Employee Onboarding; the person belongs to JSP-StaffManager, the plan to Employee Onboarding | Read-only lookup when the plan is made | A staff directory endpoint in the contract | Small |
-| Quotation Calculator → JSP-Timesheet | An accepted quotation becomes a project for the hours | Sent once; the project belongs to JSP-Timesheet until Project Management exists | Submission with an idempotency key, as with contract drafts | A project endpoint | Small |
-| JSP-MileageTracker → Travel Expenses | Chosen journeys become a claim without typing | Sent by the person; the journeys belong to JSP-MileageTracker, the claim to Travel Expenses | Submission of a snapshot; a CSV file does for the beginning | Travel Expenses (*planned*), an optional sign-in in the app | Medium |
-| JSP-MileageTracker → Invoicing | Customer visits are invoiced by the kilometre | Sent once; the invoice row belongs to Invoicing | Submission or CSV | Invoicing (*planned*) | Medium |
-| JSP-MileageTracker → Project Management | A project's driving is seen in its costs | Sent once; the project belongs to Project Management | Submission or CSV | Project Management (*planned*) | Medium |
-| JSP-Timesheet → Invoicing | Approved hours become invoice rows | Read by Invoicing; the hours belong to JSP-Timesheet, the invoice to Invoicing | Lookup of approved weeks, kept as a snapshot | Invoicing (*planned*); a mark on hours that have been invoiced | Medium |
-| JSP-Timesheet → Project Management | Used hours beside the plan | Read by Project Management | Read-only lookup | Project Management (*planned*); moving the ownership of projects | Medium |
-| JSP-StaffManager → Shift Planner | Shifts take teams and absences into account | Read by Shift Planner; the absences belong to JSP-StaffManager | Read-only lookup | Shift Planner (*planned*); the agenda endpoint already gives absences | Medium |
+| Staff Manager → Employee Onboarding | A new employee's name, team and first day are picked instead of typed | Read by Employee Onboarding; the person belongs to Staff Manager, the plan to Employee Onboarding | Read-only lookup when the plan is made | A staff directory endpoint in the contract | Small |
+| Quotation Calculator → Timesheet | An accepted quotation becomes a project for the hours | Sent once; the project belongs to Timesheet until Project Management exists | Submission with an idempotency key, as with contract drafts | A project endpoint | Small |
+| Mileage Tracker → Travel Expenses | Chosen journeys become a claim without typing | Sent by the person; the journeys belong to Mileage Tracker, the claim to Travel Expenses | Submission of a snapshot; a CSV file does for the beginning | Travel Expenses (*planned*), an optional sign-in in the app | Medium |
+| Mileage Tracker → Invoicing | Customer visits are invoiced by the kilometre | Sent once; the invoice row belongs to Invoicing | Submission or CSV | Invoicing (*planned*) | Medium |
+| Mileage Tracker → Project Management | A project's driving is seen in its costs | Sent once; the project belongs to Project Management | Submission or CSV | Project Management (*planned*) | Medium |
+| Timesheet → Invoicing | Approved hours become invoice rows | Read by Invoicing; the hours belong to Timesheet, the invoice to Invoicing | Lookup of approved weeks, kept as a snapshot | Invoicing (*planned*); a mark on hours that have been invoiced | Medium |
+| Timesheet → Project Management | Used hours beside the plan | Read by Project Management | Read-only lookup | Project Management (*planned*); moving the ownership of projects | Medium |
+| Staff Manager → Shift Planner | Shifts take teams and absences into account | Read by Shift Planner; the absences belong to Staff Manager | Read-only lookup | Shift Planner (*planned*); the agenda endpoint already gives absences | Medium |
 | Customer Management → Quotation Calculator | One customer register for everyone | Read by the others; the customers would belong to Customer Management | The [directory endpoint](integration.md#directory-endpoint), which exists | Customer Management (*planned*); a step that moves today's customers | Large, because of the move |
 | Quotation Calculator → Invoicing | An accepted quotation becomes an invoice | Sent once; the invoice belongs to Invoicing | Submission with an idempotency key | Invoicing (*planned*) | Medium |
 | Project Management → Invoicing | A project's stages are invoiced as agreed | Read by Invoicing | Lookup, kept as a snapshot | Both (*planned*) | Large |
@@ -995,5 +995,5 @@ an app that does not exist yet (*planned*). Before building one, go through the 
 | Work Orders → Invoicing | Finished work is invoiced | Read by Invoicing | Lookup, kept as a snapshot | Both (*planned*) | Medium |
 | Service Requests → Work Orders | A request becomes a work order, and the customer sees how it goes | Sent once, and the status asked; each belongs to its own app | Submission and status lookup, as with tasks | Both (*planned*) | Medium |
 
-Checked and left out of the list, because it exists: a customer from Quotation Calculator to JSP-Timesheet, and absences from
-JSP-StaffManager to Business Calendar.
+Checked and left out of the list, because it exists: a customer from Quotation Calculator to Timesheet, and absences from
+Staff Manager to Business Calendar.

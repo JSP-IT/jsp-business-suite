@@ -1,6 +1,6 @@
 # Integration contract
 
-This document describes what a JSP-IT app implements to join JSP-IT Business Suite: single sign-on through
+This document describes what a JSP-IT app implements to join Business Suite: single sign-on through
 Keycloak, a summary endpoint for the suite dashboard, a link back to the suite and a published container image.
 Every part is optional for the app: with the settings below left empty, the app works exactly as it does on its
 own.
@@ -44,7 +44,7 @@ The names are the same in every app, whatever its framework.
 | `OIDC_ISSUER` | Issuer URL, e.g. `https://auth.example.com/realms/jsp-suite`. Single sign-on is on when this is set. Discovery uses `OIDC_ISSUER/.well-known/openid-configuration`. |
 | `OIDC_CLIENT_ID` | The app's client id. In the suite this is the repository name, e.g. `contract-reminder`. |
 | `OIDC_CLIENT_SECRET`, `OIDC_CLIENT_SECRET_FILE` | Client secret (confidential client), or a file that holds it. |
-| `OIDC_PROVIDER_NAME` | Optional name on the sign-in button, e.g. `JSP-IT Business Suite`. Default: a translated "single sign-on". |
+| `OIDC_PROVIDER_NAME` | Optional name on the sign-in button, e.g. `Business Suite`. Default: a translated "single sign-on". |
 | `AUTH_LOCAL_LOGIN` | `true` (default) or `false`. With `false`, and single sign-on on, the app has no password sign-in, no first-run setup page and no password management: people are managed in Keycloak. An app that has no password sign-in at all ignores it. |
 | `SUITE_URL` | Optional URL of the suite dashboard. When set, the app shows a link back to it, and with single sign-on its [suite bar](#suite-bar) (the bell and the administrators' messages). |
 | `ISOLATED_MODE` | `true` or `false` (default). With `true` the app makes no outbound connections at all and ignores the settings above that would make one; see [isolated mode](#isolated-mode). |
@@ -61,7 +61,8 @@ redirect URIs are built from it:
 - `GET /auth/oidc/login?next=<path>` starts sign-in. `next` must be a local path (it starts with a single `/`);
   anything else falls back to `/`. The dashboard opens the app, and the page behind each summary number, through
   this address, so it must work also for a person who is already signed in to the app.
-- The `state`, `nonce`, PKCE verifier and `next` are kept in a short-lived (10 minutes), `HttpOnly`,
+- The dashboard's links also have `lang`, the person's [language](#language).
+- The `state`, `nonce`, PKCE verifier, `next` and `lang` are kept in a short-lived (10 minutes), `HttpOnly`,
   `SameSite=Lax` cookie or in the server-side session. `SameSite=Strict` does not work here, because the callback
   is a cross-site navigation from Keycloak.
 - The callback validates the ID token: signature (keys from the discovery document's `jwks_uri`), `iss`,
@@ -69,6 +70,76 @@ redirect URIs are built from it:
 - If the token gives the person no role in this app (see [Roles](#roles)), the app refuses with a translated
   "You do not have access to this app. Ask your administrator." page and status 403, and creates no session.
 - On success the app starts its normal session for the linked local user.
+
+### Language
+
+The suite has one language for a person: what the person chooses on the dashboard or in any app holds everywhere until
+they choose again. The dashboard keeps the choice, and an app learns it in two ways:
+
+- **From the address.** The dashboard's links to `/auth/oidc/login` have `lang=fi` or `lang=en` beside `next`. The app
+  keeps it with `next` during the sign-in and takes it into use before it shows the first page. Any other value is
+  ignored. The app also sends it to the sign-in service as `ui_locales`.
+- **From the [suite bar](#suite-bar).** The answer has `"language": "fi"` or `"en"`; it is missing when the person has not
+  chosen yet or the dashboard is older. When it is not the language of the page, the app takes it into use. This covers a
+  page opened from another app, a bookmark or an email.
+
+Taking a language into use does the same as the app's own switch: it is saved for the person (or the browser, where the
+app keeps it there), and emails and later sessions follow it. An app whose pages are drawn in the browser changes the texts
+in place. An app whose pages are made on the server loads the page again, but only for the first answer after the page
+opened, only once for each page, and never when the person has already typed something: then the next page is in the new
+language.
+
+When the person uses the app's own switch, the app changes its language at once and its server tells the dashboard:
+
+```
+PUT <SUITE_URL>/api/suite-bar/language
+Authorization: Bearer <the person's access token>
+Content-Type: application/json
+
+{"language": "en"}
+```
+
+- 204 on success, 400 `invalid_request` for another language, otherwise the errors of the suite bar. The call goes to
+  `SUITE_INTERNAL_URL` like the other calls of the bar, takes at most 3 seconds, and a failure never stops the switch.
+- The app forgets the bar it has kept for that session, so that an older answer does not turn the language back. A new
+  sign-in never uses a bar that was kept before it.
+- Without single sign-on or `SUITE_URL`, and in isolated mode, the app sends nothing and its language is its own.
+
+Tests: `lang` in the sign-in address decides the first page, also for a person whose saved language is the other one; an
+unknown `lang` changes nothing; the bar's `language` changes the page and is saved; a missing or unknown `language` changes
+nothing; the app's switch sends the `PUT` with the person's token and drops the kept bar; a failed `PUT` still changes the
+app; nothing is sent without the suite and in isolated mode.
+
+### Names
+
+People see each app by one name: its Finnish name when the language is Finnish, and its English name when it is English. The
+name is the same on the dashboard, in the app itself and in the other apps, also inside sentences, emails and notifications.
+An app names the others by their ids from this table and never shows a name that another app sent in one language only.
+The suite is `Business Suite` in both languages.
+
+No name has *JSP-IT* or *JSP-* in front of it, neither on the pages nor in the documentation. The documentation, the releases and
+their files use the English names.
+
+| Id | English | Finnish |
+| --- | --- | --- |
+| `business-checklists` | Business Checklists | Tarkistuslistat |
+| `meeting-minutes` | Meeting Minutes | Kokousmuistio |
+| `office-booking` | Office Booking | Tilavaraus |
+| `contract-reminder` | Contract Reminder | Sopimusmuistuttaja |
+| `document-expiry-tracker` | Document Expiry Tracker | Asiakirjaseuranta |
+| `employee-onboarding` | Employee Onboarding | Perehdytys |
+| `quotation-calculator` | Quotation Calculator | Tarjouslaskuri |
+| `business-calendar` | Business Calendar | Vuosikello |
+| `price-list-builder` | Price List Builder | Hinnastotyökalu |
+| `equipment-checkout` | Equipment Checkout | Lainausrekisteri |
+| `handover-log` | Handover Log | Vuoronvaihto |
+| `cashflow-planner` | Cashflow Planner | Kassavirtasuunnittelu |
+| `staff-manager` | Staff Manager | Henkilöstö |
+| `timesheet` | Timesheet | Tuntikirjaus |
+| `expense-calculator` | Expense Calculator | Kululaskuri |
+| `csv-excel-toolbox` | CSV and Excel Toolbox | CSV- ja Excel-työkalut |
+| `stock-counter` | Stock Counter | Inventaariolaskuri |
+| `mileage-tracker` | Mileage Tracker | Ajopäiväkirja |
 
 ### Going straight to single sign-on
 
@@ -457,8 +528,8 @@ Accept-Language: fi
   a token, `invalid_token` with `WWW-Authenticate: Bearer` for a token it does not accept), 403 `forbidden` without a
   role in the dashboard, 503 `unavailable` when the sign-in service cannot be reached.
 - CORS: the dashboard answers a browser only from the suite's own app addresses (the configured public URLs of the
-  server apps), with `Access-Control-Allow-Origin` set to that address, methods `GET, POST` and headers
-  `Authorization, Accept-Language`. Cookies are never used. `Cache-Control: no-store`.
+  server apps), with `Access-Control-Allow-Origin` set to that address, methods `GET, POST, PUT` and
+  headers `Authorization, Accept-Language, Content-Type`. Cookies are never used. `Cache-Control: no-store`.
 
 Response:
 
@@ -469,6 +540,7 @@ Response:
   "unreadText": "3 unread",
   "complete": true,
   "panelUrl": "https://apps.example.com/notifications",
+  "language": "fi",
   "messages": [
     {
       "id": 7,
@@ -484,6 +556,7 @@ Response:
 - `unread`: the number of unread notifications after the person's settings; `unreadText` the same in words for
   screen readers. `complete` is `false` when an app did not answer, so the number may be too small.
 - `panelUrl`: the dashboard's notification panel, where the bell leads.
+- `language`: the person's language in the whole suite, see [Language](#language).
 - `messages`: the administrators' messages shown now that the person has not dismissed, warnings first, in the
   language of `Accept-Language` (the other language when the message has only one). `severity` is `info` or
   `warning`; `link` is an `http` or `https` address or `null`.
@@ -526,8 +599,8 @@ The link is in the same place in every app, so people find it without looking:
 - It is the first item of the header, at its left edge, before the app's icon and name. Only a menu button may be
   before it. An app with a sidebar has it first in the sidebar, and in the top bar on a narrow screen. It is visible at
   every width without opening a menu.
-- Its text is `← JSP-IT Business Suite`, and `← Suite` where the header would not fit, such as on a phone. The
-  accessible name is always "JSP-IT Business Suite".
+- Its text is always `← Business Suite`, never a shorter one. Where it does not fit beside the app's icon and name,
+  such as on a phone, it is on a row of its own above them.
 - The header fits at every width from 320 px up, with the longest texts and the menu of an administrator: nothing is cut
   or on top of something else, and the page does not scroll sideways. A menu that does not fit goes behind a button.
 - It goes to `<SUITE_URL>/`. Without `SUITE_URL`, and in isolated mode, there is no link.
@@ -1951,7 +2024,7 @@ The tests:
 
 Isolated mode is for every app with a server: Business Checklists, Meeting Minutes, Office Booking, Contract
 Reminder, Document Expiry Tracker, Employee Onboarding, Quotation Calculator, Equipment Checkout, Handover Log,
-JSP-StaffManager and JSP-Timesheet. The servers of Business Calendar, Price List Builder and Cashflow Planner follow the same rules, with the exception
+Staff Manager and Timesheet. The servers of Business Calendar, Price List Builder and Cashflow Planner follow the same rules, with the exception
 below.
 
 **The setting.** `ISOLATED_MODE` is `true` or `false` (the default). Like the other [settings](#settings) of this
@@ -1959,11 +2032,11 @@ contract, the name is the same in every app, whatever its framework:
 
 | Stack | Apps | Where the setting is read |
 | --- | --- | --- |
-| Node.js | Business Checklists, Meeting Minutes, JSP-StaffManager, and the servers of Business Calendar, Price List Builder and Cashflow Planner | `server/src/config.ts`, from the environment, with the same yes/no parsing as `TRUST_PROXY` |
-| ASP.NET Core | Office Booking, Quotation Calculator, Handover Log, JSP-Timesheet | the configuration key `ISOLATED_MODE` (an environment variable or `appsettings.json`), read in `Suite/SuiteSettings.cs` beside `OIDC_ISSUER`; not a `Section__Key` name, so that it is the same as in the other apps |
+| Node.js | Business Checklists, Meeting Minutes, Staff Manager, and the servers of Business Calendar, Price List Builder and Cashflow Planner | `server/src/config.ts`, from the environment, with the same yes/no parsing as `TRUST_PROXY` |
+| ASP.NET Core | Office Booking, Quotation Calculator, Handover Log, Timesheet | the configuration key `ISOLATED_MODE` (an environment variable or `appsettings.json`), read in `Suite/SuiteSettings.cs` beside `OIDC_ISSUER`; not a `Section__Key` name, so that it is the same as in the other apps |
 | Laravel | Contract Reminder, Employee Onboarding | `env('ISOLATED_MODE', false)` once in a configuration file (beside `config/oidc.php`), and `config()` everywhere else, so that it works with a cached configuration |
 | Go | Document Expiry Tracker, Equipment Checkout | the configuration loader in `cmd/<app>/main.go`, beside `OIDC_ISSUER` |
-| Desktop and Android | Expense Calculator, CSV Excel Toolbox, Stock Counter, JSP-MileageTracker | no setting: these apps make no connections, or only the one that the person sets up in the app (Stock Counter's connection to Equipment Checkout) |
+| Desktop and Android | Expense Calculator, CSV and Excel Toolbox, Stock Counter, Mileage Tracker | no setting: these apps make no connections, or only the one that the person sets up in the app (Stock Counter's connection to Equipment Checkout) |
 
 A value that is not a yes or no stops the app at start with an error, so that a typing error never leaves an
 installation connecting out.
@@ -2062,7 +2135,7 @@ Use `ISOLATED_MODE` for an app that must not talk to anything, not even to the r
 ### Headless
 
 An app offers a command-line tool only where it saves the user a real step, never just to have one. That is where
-the same work is done again and again on new files, for example running a saved preset of CSV Excel Toolbox on next
+the same work is done again and again on new files, for example running a saved preset of CSV and Excel Toolbox on next
 month's files, or making Price List Builder's PDF price list from another system's CSV export. The rules:
 
 - **One implementation.** The calculation or conversion lives in a module without the user interface, which the

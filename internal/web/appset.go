@@ -24,7 +24,7 @@ func (s *Server) setChoices(lang string, current modules.Set) []setChoice {
 			var names []string
 			for _, m := range modules.All {
 				if set.Has(m.ID) && s.available(m) {
-					names = append(names, m.Name)
+					names = append(names, m.In(lang).Name)
 				}
 			}
 			c.Apps = strings.Join(names, ", ")

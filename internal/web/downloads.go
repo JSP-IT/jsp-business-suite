@@ -229,6 +229,7 @@ func (s *Server) downloadPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	lang := s.lang(r)
+	m = m.In(lang)
 	view := s.releases.Get(r.Context(), m.Repo)
 	rel := view.Release
 	pkgs := releases.Packages(rel)

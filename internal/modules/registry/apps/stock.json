@@ -1,6 +1,6 @@
 {
   "id": "stock",
-  "verified": "0.2.0",
+  "verified": "0.2.1",
   "checked_on": "2026-12-26",
   "stack": "Kotlin, Jetpack Compose, Room (SQLite)",
   "platforms": "Android 8.0 or later",
@@ -76,7 +76,7 @@
   ],
   "limits": [
     "One equipment count at a time",
-    "In 0.2.0, sign in again and download a new list after changing the address: an unsent count could be sent to the old address with the new sign-in. The next version sends a count only to the address it was counted from",
+    "An equipment count is only sent to the address it was counted from: changing the address in between means a new count",
     "The equipment list is as old as its download",
     "Product counts are never sent anywhere: only equipment counts go to Equipment Checkout",
     "A lost phone means lost counts unless they were exported or sent",
