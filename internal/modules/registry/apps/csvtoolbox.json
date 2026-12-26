@@ -1,6 +1,6 @@
 {
   "id": "csvtoolbox",
-  "verified": "0.1.2",
+  "verified": "0.2.0",
   "checked_on": "2026-12-26",
   "stack": "C#, .NET 10, Avalonia 12 (desktop)",
   "platforms": "Windows x64, macOS 14 or later (Intel and Apple Silicon), Linux x64",

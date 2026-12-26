@@ -29,7 +29,7 @@ Four desktop and mobile apps are installed from the dashboard. Finnish and Engli
   licence, and every app is also a standalone product: start with one app and add the suite later, or the other way
   round.
 
-> **Status: v0.18.0.** See the [changelog](CHANGELOG.md).
+> **Status: v0.19.0.** See the [changelog](CHANGELOG.md).
 
 ![The dashboard: Today gathers deadlines, meetings, bookings and tasks from every app](docs/screenshots/dashboard.png)
 
@@ -113,26 +113,26 @@ What the released versions do. [Why, and the details of each app](docs/operating
 <!-- appdocs:matrix -->
 | Application | Standalone | Server | Local | Offline | Isolated | Headless | Suite |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| [Business Checklists](https://github.com/JSP-IT/business-checklists) | ✅ | ✅ | – | – | 🔜 | – | ✅ |
-| [Meeting Minutes](https://github.com/JSP-IT/meeting-minutes) | ✅ | ✅ | – | – | 🔜 | – | ✅ |
-| [Office Booking](https://github.com/JSP-IT/office-booking) | ✅ | ✅ | – | – | 🔜 | – | ✅ |
-| [Contract Reminder](https://github.com/JSP-IT/contract-reminder) | ✅ | ✅ | – | – | 🔜 | – | ✅ |
-| [Document Expiry Tracker](https://github.com/JSP-IT/document-expiry-tracker) | ✅ | ✅ | – | – | 🔜 | – | ✅ |
-| [Employee Onboarding](https://github.com/JSP-IT/employee-onboarding) | ✅ | ✅ | – | – | 🔜 | – | ✅ |
-| [Quotation Calculator](https://github.com/JSP-IT/quotation-calculator) | ✅ | ✅ | – | – | 🔜 | – | ✅ |
-| [Business Calendar](https://github.com/JSP-IT/business-calendar) | ✅ | ✅ | ✅ | 🟡 | 🔜 | – | ✅ |
-| [Price List Builder](https://github.com/JSP-IT/price-list-builder) | ✅ | ✅ | ✅ | 🟡 | 🔜 | 🔜 | ✅ |
-| [Equipment Checkout](https://github.com/JSP-IT/equipment-checkout) | ✅ | ✅ | – | – | 🔜 | – | ✅ |
-| [Handover Log](https://github.com/JSP-IT/handover-log) | ✅ | ✅ | – | – | 🔜 | – | ✅ |
-| [Cashflow Planner](https://github.com/JSP-IT/cashflow-planner) | ✅ | ✅ | ✅ | ✅ | 🔜 | – | ✅ |
+| [Business Checklists](https://github.com/JSP-IT/business-checklists) | ✅ | ✅ | – | – | ✅ | – | ✅ |
+| [Meeting Minutes](https://github.com/JSP-IT/meeting-minutes) | ✅ | ✅ | – | – | ✅ | – | ✅ |
+| [Office Booking](https://github.com/JSP-IT/office-booking) | ✅ | ✅ | – | – | ✅ | – | ✅ |
+| [Contract Reminder](https://github.com/JSP-IT/contract-reminder) | ✅ | ✅ | – | – | ✅ | – | ✅ |
+| [Document Expiry Tracker](https://github.com/JSP-IT/document-expiry-tracker) | ✅ | ✅ | – | – | ✅ | – | ✅ |
+| [Employee Onboarding](https://github.com/JSP-IT/employee-onboarding) | ✅ | ✅ | – | – | ✅ | – | ✅ |
+| [Quotation Calculator](https://github.com/JSP-IT/quotation-calculator) | ✅ | ✅ | – | – | ✅ | – | ✅ |
+| [Business Calendar](https://github.com/JSP-IT/business-calendar) | ✅ | ✅ | ✅ | 🟡 | 🟡 | – | ✅ |
+| [Price List Builder](https://github.com/JSP-IT/price-list-builder) | ✅ | ✅ | ✅ | 🟡 | 🟡 | ✅ | ✅ |
+| [Equipment Checkout](https://github.com/JSP-IT/equipment-checkout) | ✅ | ✅ | – | – | ✅ | – | ✅ |
+| [Handover Log](https://github.com/JSP-IT/handover-log) | ✅ | ✅ | – | – | ✅ | – | ✅ |
+| [Cashflow Planner](https://github.com/JSP-IT/cashflow-planner) | ✅ | ✅ | ✅ | ✅ | 🟡 | – | ✅ |
 | [JSP-StaffManager](https://github.com/JSP-IT/staff-manager) | ✅ | ✅ | – | – | ✅ | – | ✅ |
 | [JSP-Timesheet](https://github.com/JSP-IT/timesheet) | ✅ | ✅ | – | – | ✅ | – | ✅ |
 | [Expense Calculator](https://github.com/JSP-IT/expense-calculator) | ✅ | – | n/a | ✅ | n/a | – | 🟡 |
-| [CSV Excel Toolbox](https://github.com/JSP-IT/csv-excel-toolbox) | ✅ | – | n/a | ✅ | n/a | 🔜 | 🟡 |
+| [CSV Excel Toolbox](https://github.com/JSP-IT/csv-excel-toolbox) | ✅ | – | n/a | ✅ | n/a | ✅ | 🟡 |
 | [Stock Counter](https://github.com/JSP-IT/stock-counter) | ✅ | – | n/a | ✅ | n/a | – | ✅ |
 | [JSP-MileageTracker](https://github.com/JSP-IT/mileage-tracker) | ✅ | – | n/a | ✅ | n/a | – | 🟡 |
 
-✅ supported · 🟡 partially supported · 🔜 in the next version · – not supported · n/a not applicable
+✅ supported · 🟡 partially supported · – not supported · n/a not applicable
 <!-- /appdocs:matrix -->
 
 ### Which one to choose
@@ -148,7 +148,7 @@ What the released versions do. [Why, and the details of each app](docs/operating
 | The same without the internet | **The suite in a closed network** | A factory's own network with its own names, certificates and Keycloak. [What it needs](docs/operating-modes.md#closed-network) |
 | The same work on new files every month | **Headless** | A scheduled task runs a saved CSV Excel Toolbox preset on the month's files and writes the result next to them. |
 
-A mode marked 🔜 in the table comes with the app's next version. The network, the sign-in, the backup and what happens when a connection
+The network, the sign-in, the backup and what happens when a connection
 breaks are in [Operating modes and deployment options](docs/operating-modes.md), and who owns which records in
 [Data ownership](docs/data-ownership.md).
 
@@ -205,8 +205,8 @@ You need Docker with Compose. Nothing else: no DNS changes and no certificates, 
 
 ```bash
 # Download the installation bundle (jsp-business-suite-vX.Y.Z.tar.gz) of the latest release, then:
-tar xzf jsp-business-suite-v0.18.0.tar.gz && cd jsp-business-suite-v0.18.0
-docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.18 init > .env
+tar xzf jsp-business-suite-v0.19.0.tar.gz && cd jsp-business-suite-v0.19.0
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.19 init > .env
 docker compose up -d
 ```
 
@@ -220,7 +220,7 @@ Keycloak asks you to choose a new password. The dashboard then asks once what yo
 On Windows PowerShell 5, `>` writes UTF-16, which Docker Compose cannot read. Let `cmd` write the file instead:
 
 ```powershell
-cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.18 init > .env"
+cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.19 init > .env"
 ```
 
 To stop: `docker compose down`. Your data stays in the Docker volumes. To start over from nothing:
@@ -391,7 +391,7 @@ apps.example.com.     A     203.0.113.10
 Then:
 
 ```bash
-docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.18 init \
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.19 init \
   --domain apps.example.com --https --admin-email it@example.com --organization "Example Oy" > .env
 docker compose up -d
 ```
@@ -513,7 +513,7 @@ suite's folder:
 
 ```bash
 # Appends the missing settings, with fresh client secrets, to .env
-docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.18 env-update < .env >> .env
+docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.19 env-update < .env >> .env
 docker compose pull && docker compose up -d
 # Adds the missing clients and their roles to Keycloak; clients that exist are left as they are
 docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh
@@ -530,7 +530,7 @@ gives `suite-portal` the optional client scope `kc-admin-api`, without which the
 Keycloak's admin API: the page then tells you to run this script.
 
 On Windows PowerShell, run the first command through `cmd`:
-`cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.18 env-update < .env >> .env"`. The script signs in
+`cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.19 env-update < .env >> .env"`. The script signs in
 as Keycloak's own administrator (`KEYCLOAK_ADMIN_USER` and `KEYCLOAK_ADMIN_PASSWORD` in `.env`); if you have
 changed that password in Keycloak, pass the new one with `docker compose exec -e KC_ADMIN_PASSWORD=... keycloak ...`.
 
@@ -716,7 +716,7 @@ go test ./...                      # unit tests
 go run ./scripts/checklicenses     # dependency licences
 go run ./scripts/appdocs           # the tables about the apps, their counts and the links (-write writes the tables)
 go run ./cmd/suite-portal init --port 8480 > .env
-docker build -t ghcr.io/jsp-it/jsp-business-suite:0.18 .
+docker build -t ghcr.io/jsp-it/jsp-business-suite:0.19 .
 docker compose up -d proxy keycloak portal
 python3 scripts/e2e_signin.py -- http://localhost:8480 admin@example.com '<SUITE_ADMIN_PASSWORD>' '<new password>'
 ```

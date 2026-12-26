@@ -1,6 +1,6 @@
 {
   "id": "quotes",
-  "verified": "0.11.2",
+  "verified": "0.12.0",
   "checked_on": "2026-12-26",
   "stack": "C#, .NET 10, ASP.NET Core Blazor with interactive server rendering, Entity Framework Core, SQLite, PDFsharp/MigraDoc",
   "platforms": "A server with the ASP.NET Core Runtime 10, or a container for linux/amd64 and linux/arm64; used with a browser",

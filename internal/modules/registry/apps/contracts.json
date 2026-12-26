@@ -1,6 +1,6 @@
 {
   "id": "contracts",
-  "verified": "0.11.3",
+  "verified": "0.12.0",
   "checked_on": "2026-12-26",
   "stack": "Laravel 13, PHP 8.4+, Blade, Tailwind CSS 4, a little plain JavaScript",
   "platforms": "Any current browser; server on Linux (Docker image for amd64 and arm64) or any server with PHP 8.4 or 8.5",

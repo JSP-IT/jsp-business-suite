@@ -6,26 +6,28 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-26
+
 ### Added
 
 - The page **About the apps**, linked under the apps of the dashboard, tells what each app needs, where its data is, whether it works without a connection and which apps it can work with. The same facts are on the download page of the desktop and mobile apps.
-- The example records of the apps open each other: for example the contract draft of the club room renovation opens its quotation. It needs the next versions of the apps; add the example data again after updating.
+- The example records of the apps open each other: for example the contract draft of the club room renovation opens its quotation. Add the example data again after updating.
 - The README tells in which ways each app can be used, alone, on a server, offline, isolated or in a closed network, and what the apps do together. The details are in [operating modes](docs/operating-modes.md), [data ownership](docs/data-ownership.md) and [how the apps work together](docs/app-connections.md).
 
 ### Changed
 
-- **Today** also shows what is overdue or waits for you, and what comes in the next seven days. Before, an overdue contract or task was only a number on the app's tile. With **Only my tasks** you leave out the matters of others. It needs the next versions of the apps to show everything.
-- The link back to the dashboard is in the same place in every app: first in the header, also on a phone. It needs the next versions of the apps.
+- **Today** also shows what is overdue or waits for you, and what comes in the next seven days. Before, an overdue contract or task was only a number on the app's tile. With **Only my tasks** you leave out the matters of others.
+- The link back to the dashboard is in the same place in every app: first in the header, also on a phone.
 - The link back to the dashboard has the suite's full name, **JSP-IT Business Suite**, in every app and on every screen. Before, some apps and small screens said only *Suite*.
 - Every new app and connection between apps is assessed before it joins the suite; the [checklist](docs/new-app-checklist.md) is also for AI coding agents.
 
 ### Fixed
 
-- One language in the whole suite: every app opens in the language you chose on the dashboard, and changing the language in an app changes it in the dashboard and the other apps too. Before, each app went by the browser's language or its own earlier choice. The suite remembers your language, also in another browser. It needs the next versions of the apps.
+- One language in the whole suite: every app opens in the language you chose on the dashboard, and changing the language in an app changes it in the dashboard and the other apps too. Before, each app went by the browser's language or its own earlier choice. The suite remembers your language, also in another browser.
 
 ### Security
 
-- Signing out of the dashboard or of any app now signs the person out everywhere. Before, the other apps stayed open in the browser until their own sessions expired, which could take up to a week. It needs the next versions of the apps, and in an existing installation `upgrade.sh`.
+- Signing out of the dashboard or of any app now signs the person out everywhere. Before, the other apps stayed open in the browser until their own sessions expired, which could take up to a week. An existing installation gets this from `upgrade.sh`.
 
 ## [0.18.0] - 2026-12-26
 
@@ -396,7 +398,8 @@ First release.
 - Container image for `linux/amd64` and `linux/arm64` on GitHub Container Registry
   (`ghcr.io/jsp-it/jsp-business-suite`) and an installation bundle in every release.
 
-[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.18.0...HEAD
+[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.19.0...HEAD
+[0.19.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.15.2...v0.16.0

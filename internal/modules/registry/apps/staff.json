@@ -1,6 +1,6 @@
 {
   "id": "staff",
-  "verified": "0.1.1",
+  "verified": "0.2.0",
   "checked_on": "2026-12-26",
   "stack": "Node.js 24, TypeScript, Fastify, React 19, PostgreSQL 18",
   "platforms": "Any browser; the server on Linux with Docker (amd64, arm64) or Node.js 24",
