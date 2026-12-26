@@ -23,16 +23,17 @@ type fakeAgendas struct {
 	calls    []string
 	lang     string
 	token    string
+	scope    string
 	from, to time.Time
 	byURL    map[string]*feed.AgendaAnswer
 	errs     map[string]error
 }
 
-func (f *fakeAgendas) Agenda(_ context.Context, baseURL, publicURL, token, lang string, from, to time.Time) (*feed.AgendaAnswer, error) {
+func (f *fakeAgendas) Agenda(_ context.Context, baseURL, publicURL, token, lang, scope string, from, to time.Time) (*feed.AgendaAnswer, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.calls = append(f.calls, baseURL)
-	f.lang, f.token, f.from, f.to = lang, token, from, to
+	f.lang, f.token, f.scope, f.from, f.to = lang, token, scope, from, to
 	if err := f.errs[baseURL]; err != nil {
 		return nil, err
 	}

@@ -240,6 +240,35 @@ for cid in business-checklists meeting-minutes office-booking contract-reminder 
   own_audience "$cid"
 done
 
+# Since 0.19.0 signing out anywhere in the suite signs the person out everywhere: Keycloak tells the dashboard and the
+# apps at their internal addresses, as in compose.yaml. An address you have set yourself is kept.
+sign_out_url() {
+  local cid=$1 url=http://$2/auth/oidc/backchannel-logout id
+  id=$(client_id "$cid")
+  if [ -z "$id" ]; then return; fi
+  if "$kc" get "clients/$id" --config "$KC_CLI_CONFIG" -r "$realm" --fields 'attributes(*)' |
+    grep -q '"backchannel.logout.url" *: *"[^"]'; then return; fi
+  "$kc" update "clients/$id" --config "$KC_CLI_CONFIG" -r "$realm" -s "attributes.\"backchannel.logout.url\"=$url" \
+    -s 'attributes."backchannel.logout.session.required"="true"' \
+    -s 'attributes."backchannel.logout.revoke.offline.tokens"="false"' >/dev/null
+  echo "$cid: is told when a person signs out anywhere in the suite."
+}
+sign_out_url suite-portal portal:8080
+sign_out_url business-checklists checklists:3000
+sign_out_url meeting-minutes meetings:3000
+sign_out_url office-booking booking:8080
+sign_out_url contract-reminder contracts:8080
+sign_out_url document-expiry-tracker documents:8080
+sign_out_url employee-onboarding onboarding:8080
+sign_out_url quotation-calculator quotes:8080
+sign_out_url business-calendar calendar:8080
+sign_out_url price-list-builder pricelists:8080
+sign_out_url equipment-checkout equipment:8080
+sign_out_url handover-log handovers:8080
+sign_out_url cashflow-planner cashflow:8080
+sign_out_url staff-manager staff:3000
+sign_out_url timesheet timesheet:8080
+
 # Since 0.18.0: the apps that each app calls, as in compose.yaml.
 app_audiences document-expiry-tracker business-checklists employee-onboarding
 app_audiences meeting-minutes business-checklists employee-onboarding office-booking contract-reminder document-expiry-tracker quotation-calculator price-list-builder equipment-checkout handover-log cashflow-planner staff-manager business-calendar

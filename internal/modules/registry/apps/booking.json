@@ -1,0 +1,144 @@
+{
+  "id": "booking",
+  "verified": "0.7.3",
+  "checked_on": "2026-12-26",
+  "stack": "C#, .NET 10, ASP.NET Core Blazor with interactive server rendering, Entity Framework Core",
+  "platforms": "A server on Linux, Windows or macOS (self-contained packages) or a container for linux/amd64 and linux/arm64; used with a browser",
+  "install": "docker compose up -d with SQLite, or with compose.postgres.yaml for PostgreSQL; or a self-contained package from the release",
+  "default_mode": "Server, with the app's own accounts",
+  "modes": {
+    "standalone": {
+      "status": "supported",
+      "note": "Installed on its own server with its own accounts. Needs no other app.",
+      "tests": [
+        "tests/OfficeBooking.Tests/HttpTests.cs",
+        "tests/OfficeBooking.Tests/SingleSignOnTests.cs"
+      ]
+    },
+    "server": {
+      "status": "supported",
+      "note": "The only way to run it: one server and its database, used with a browser by everyone.",
+      "tests": [
+        "tests/OfficeBooking.Tests/HttpTests.cs",
+        "tests/OfficeBooking.Tests/ConcurrencyTests.cs"
+      ]
+    },
+    "local": {
+      "status": "not_supported",
+      "note": "The data is shared and stays on the server, never in the browser."
+    },
+    "offline": {
+      "status": "not_supported",
+      "note": "By design: the records are shared, so the browser needs the app's server. The internet is not needed."
+    },
+    "isolated": {
+      "status": "supported",
+      "since": "0.8.0",
+      "note": "ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts.",
+      "tests": [
+        "tests/OfficeBooking.Tests/IsolatedModeTests.cs"
+      ]
+    },
+    "headless": {
+      "status": "not_supported",
+      "note": "No command-line tool is needed. Rooms are booked by people; the calendar comes out as an iCalendar feed."
+    },
+    "suite": {
+      "status": "supported",
+      "note": "Single sign-on, dashboard endpoints and bookings from other apps.",
+      "tests": [
+        "tests/OfficeBooking.Tests/SingleSignOnTests.cs",
+        "tests/OfficeBooking.Tests/SuiteBookingsTests.cs",
+        "tests/OfficeBooking.Tests/SuiteBarTests.cs"
+      ]
+    }
+  },
+  "data": "server",
+  "sign_in_kind": "shared",
+  "internet": "Not needed to run. Only the installation (image or package) and settings that point to the internet use it.",
+  "network": "Browsers must reach the server. The server must reach the provider, the dashboard and the mail server only when they are set.",
+  "accounts": "Own accounts with a password (first administrator on the setup page), single sign-on with OpenID Connect, or both",
+  "storage": "SQLite file /data/office-booking.db with the keys in /data/keys (Docker volume data), or PostgreSQL",
+  "owns": [
+    "Rooms, desks and other bookable resources",
+    "Reservations and availability"
+  ],
+  "references": [
+    "the source of a booking made from another app: app name, title and link (owned by that app)"
+  ],
+  "outbound": [
+    "Single sign-on provider (OIDC_ISSUER): discovery, keys, tokens, refresh",
+    "Dashboard for the suite bar (SUITE_URL, SUITE_INTERNAL_URL)",
+    "SMTP server for booking confirmations (Email__Host, Email__Port, Email__From)"
+  ],
+  "sync": "None. Calendar programs read a personal iCalendar feed address; changes made there do not come back.",
+  "backup": "Copy the data volume with the application stopped, or pg_dump. Keep the keys folder with it.",
+  "settings": [
+    "OIDC_ISSUER",
+    "OIDC_CLIENT_ID",
+    "OIDC_CLIENT_SECRET",
+    "OIDC_CLIENT_SECRET_FILE",
+    "OIDC_PROVIDER_NAME",
+    "AUTH_LOCAL_LOGIN",
+    "PUBLIC_URL",
+    "SUITE_URL",
+    "SUITE_INTERNAL_URL",
+    "Email__Host",
+    "Email__Port",
+    "Email__Security",
+    "Email__Username",
+    "Email__Password",
+    "Email__From",
+    "Email__AppUrl"
+  ],
+  "files": [
+    "exports iCalendar (.ics): one booking, own bookings, a resource; a personal feed address",
+    "exports a person's data as JSON",
+    "exports and imports the suite's export document (JSON) through the dashboard"
+  ],
+  "limits": [
+    "Reads and writes no calendar on another server",
+    "Emails waiting in memory are lost at a restart",
+    "One organisation per installation"
+  ],
+  "situations": [
+    {
+      "when": "The internet is away",
+      "then": "Nothing changes when the app and what it is connected to are in the same network."
+    },
+    {
+      "when": "The app's own server is away",
+      "then": "Nobody can use the app: the pages are drawn by the server and need a live connection to it."
+    },
+    {
+      "when": "The dashboard is away",
+      "then": "No bell and no administrators' messages; the link to the dashboard does not open. Everything else works."
+    },
+    {
+      "when": "The shared sign-in (Keycloak) is away",
+      "then": "Nobody can start a new single sign-on session. Password sign-in still works unless AUTH_LOCAL_LOGIN=false. Existing sessions go on."
+    },
+    {
+      "when": "Another app is away",
+      "then": "The app calls no other app. A booking made from Meeting Minutes or Employee Onboarding stays here when that app is away."
+    },
+    {
+      "when": "Isolated mode is turned on",
+      "then": "The app works with its own accounts and sends no email. Other apps cannot book, and the calendar feed works inside the network."
+    },
+    {
+      "when": "A connection is turned off or lost",
+      "then": "A browser that loses the server shows a reconnecting notice; what was not saved can be lost."
+    }
+  ],
+  "dashboard": [
+    "sign_in",
+    "summary",
+    "feed",
+    "agenda",
+    "notifications",
+    "suite_bar",
+    "demo",
+    "transfer"
+  ]
+}

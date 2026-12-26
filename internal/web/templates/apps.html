@@ -1,0 +1,22 @@
+{{define "title"}}{{t .Lang "apps.title"}} · {{t .Lang "suite.name"}}{{end}}
+{{define "content"}}
+<div class="intro">
+  <div>
+    <h1>{{t .Lang "apps.title"}}</h1>
+    <p class="lead">{{t .Lang "apps.lead"}}</p>
+  </div>
+  <a class="button secondary" href="/">{{t .Lang "download.back"}}</a>
+</div>
+
+{{range .Groups}}
+<section class="customize" aria-labelledby="g-{{.Title}}">
+  <h2 id="g-{{.Title}}">{{t $.Lang .Title}}</h2>
+  {{range .Apps}}
+  <details class="about m-{{.ID}}" id="{{.ID}}">
+    <summary><span class="mono" aria-hidden="true">{{.Monogram}}</span> <span class="about-name">{{.Name}}<span class="desc">{{.Description}}</span></span></summary>
+    {{template "app-facts" (dict "Lang" $.Lang "App" .)}}
+  </details>
+  {{end}}
+</section>
+{{end}}
+{{end}}

@@ -117,15 +117,15 @@ h3 a:hover { text-decoration: underline; }
 .button.secondary { background: transparent; color: var(--accent); }
 .button.small { padding: .4rem .9rem; font-size: .95rem; }
 
-.tiles { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
-.tiles.compact { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.tiles { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
+.tiles.compact { grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
 
 /* A module's colour. In the light theme a module can darken it with --hue-l, so that the white monogram keeps a
    contrast of at least 4.5:1 (WCAG AA) also with the lighter hues; in the dark theme it can lighten it with --hue-d, for
    the dark monogram. */
-.tile, .feed-item, .row, .notice-item, .notify-app, .download-head { --tile: hsl(var(--hue, 220) var(--tile-s) var(--hue-l, var(--tile-l))); }
+.tile, .feed-item, .row, .notice-item, .notify-app, .about, .download-head { --tile: hsl(var(--hue, 220) var(--tile-s) var(--hue-l, var(--tile-l))); }
 @media (prefers-color-scheme: dark) {
-  .tile, .feed-item, .row, .notice-item, .notify-app, .download-head { --tile: hsl(var(--hue, 220) var(--tile-s) var(--hue-d, var(--tile-l))); }
+  .tile, .feed-item, .row, .notice-item, .notify-app, .about, .download-head { --tile: hsl(var(--hue, 220) var(--tile-s) var(--hue-d, var(--tile-l))); }
 }
 
 .tile {
@@ -169,7 +169,7 @@ h3 a:hover { text-decoration: underline; }
   padding: 1rem 1.25rem; margin-top: 1rem; min-height: 3.5rem;
 }
 .feed .muted:first-child { margin-top: 0; }
-.feed-groups { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.feed-groups { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
 .feed-group h3 { font-size: .95rem; color: var(--muted); font-weight: 600; margin-bottom: .4rem; }
 .feed-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
 .feed-item {
@@ -177,6 +177,9 @@ h3 a:hover { text-decoration: underline; }
   padding: .35rem .5rem; border-radius: 8px;
 }
 .feed-item.no-time { grid-template-columns: 1.9rem minmax(0, 1fr); }
+.feed-group:not([data-group="timed"]) .feed-item:not(.no-time) { grid-template-columns: 3.2rem 1.9rem minmax(0, 1fr); }
+.feed-group:not([data-group="timed"]) .when { white-space: normal; }
+.feed-item .what { overflow-wrap: anywhere; hyphens: auto; }
 .feed-item.tone-neutral { background: transparent; }
 .feed-item .when { font-variant-numeric: tabular-nums; white-space: nowrap; color: inherit; opacity: .85; font-size: .92rem; padding-top: .1rem; }
 .feed-item .chip {
@@ -187,6 +190,11 @@ h3 a:hover { text-decoration: underline; }
 .feed-item .what a { color: inherit; }
 .feed-item .detail { display: block; font-size: .9rem; opacity: .85; }
 
+.today-head { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem 1.5rem; flex-wrap: wrap; }
+.only-mine { display: flex; align-items: center; gap: .75rem; }
+.only-mine label { cursor: pointer; padding: .25rem 0; }
+.feed-more summary { cursor: pointer; padding: .35rem .5rem; color: var(--muted); }
+
 /* Customize */
 .customize .rows { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .5rem; }
 .row {
@@ -194,6 +202,18 @@ h3 a:hover { text-decoration: underline; }
   border: 1px solid var(--line); border-left: 4px solid var(--tile); border-radius: var(--radius); padding: .6rem .9rem;
 }
 .row.is-hidden { opacity: .7; }
+.about { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin: .5rem 0 0; }
+.about > summary { display: flex; align-items: center; gap: .85rem; padding: .7rem .9rem; cursor: pointer; }
+.about > summary::after { content: "▾"; margin-left: auto; color: var(--muted); }
+.about[open] > summary::after { content: "▴"; }
+.about > :not(summary) { margin-left: .9rem; margin-right: .9rem; }
+.about > p { margin-bottom: .9rem; }
+.about .mono { width: 2.2rem; height: 2.2rem; }
+.about-name { font-weight: 600; }
+.about-name .desc { display: block; font-weight: 400; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .75rem 1.5rem; margin: .5rem 0 0; }
+.facts dt { color: var(--muted); font-size: .9rem; }
+.facts dd { margin: 0; }
 .row .mono { width: 2.2rem; height: 2.2rem; }
 .row-name { flex: 1 1 12rem; font-weight: 600; }
 .row-actions { display: flex; gap: .4rem; flex-wrap: wrap; margin: 0; }
@@ -211,7 +231,7 @@ button.button { font: inherit; cursor: pointer; }
 .appset-current { margin: .5rem 0 0; }
 .appset { border: 0; padding: 0; margin: 1.25rem 0 0; min-width: 0; }
 .appset legend { font-weight: 650; font-size: 1.05rem; padding: 0; margin-bottom: .6rem; }
-.choices { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+.choices { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); }
 .choice {
   position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .7rem; align-items: start; align-content: start;
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem;

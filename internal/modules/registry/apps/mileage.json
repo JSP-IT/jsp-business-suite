@@ -1,0 +1,87 @@
+{
+  "id": "mileage",
+  "verified": "0.1.0",
+  "checked_on": "2026-12-26",
+  "stack": "Kotlin Multiplatform, Compose Multiplatform, SQLite",
+  "platforms": "Android 8.0 or later, Windows 10 and 11, macOS on Apple Silicon, Linux x64",
+  "install": "A package or an APK from the GitHub release. No server exists.",
+  "default_mode": "Offline, on the device",
+  "modes": {
+    "standalone": {
+      "status": "supported",
+      "note": "Installed on its own. Needs no account and no other app.",
+      "tests": [
+        "shared/src/jvmTest/kotlin/fi/jspit/mileagetracker/StoreTest.kt",
+        "desktopApp/src/test/kotlin/fi/jspit/mileagetracker/desktop/AppTest.kt",
+        "androidApp/src/androidTest/kotlin/fi/jspit/mileagetracker/android/PhoneTest.kt"
+      ]
+    },
+    "server": {
+      "status": "not_supported",
+      "note": "There is no server. An optional one is a possible later project and has not been decided."
+    },
+    "local": {
+      "status": "not_applicable",
+      "note": "Local mode is for browser apps. This app keeps its data on the device; see Offline."
+    },
+    "offline": {
+      "status": "supported",
+      "note": "Always offline: there is no network code, and the Android app asks for no network permission.",
+      "tests": [
+        ".github/workflows/ci.yml"
+      ]
+    },
+    "isolated": {
+      "status": "not_applicable",
+      "note": "There is no server and no connection to turn off."
+    },
+    "headless": {
+      "status": "not_supported",
+      "note": "No command-line tool is needed. Journeys are entered by the driver; they come out as CSV."
+    },
+    "suite": {
+      "status": "partial",
+      "note": "Installed from the dashboard's download page. No shared sign-in and no data connection."
+    }
+  },
+  "data": "device",
+  "sign_in_kind": "none",
+  "internet": "Nothing. Only downloading the package needs it.",
+  "network": "None.",
+  "accounts": "None.",
+  "storage": "One SQLite file, mileage.db. Android: the app's private storage. Linux: ~/.local/share/mileage-tracker. macOS: ~/Library/Application Support/JSP-MileageTracker. Windows: %LOCALAPPDATA%\\JSP-MileageTracker. MILEAGE_TRACKER_DATA chooses another folder on a computer.",
+  "owns": [
+    "Vehicles and odometer readings",
+    "Journeys",
+    "Compensation rates"
+  ],
+  "sync": "None. Each device has its own log, and logs cannot be merged.",
+  "backup": "On a computer: close the app and copy mileage.db; put it back to restore. On Android: cloud backup is off, and there is no backup file. The CSV export is for a spreadsheet and cannot be imported.",
+  "settings": [
+    "MILEAGE_TRACKER_DATA (computers only)"
+  ],
+  "files": [
+    "Journeys of a month or a year as CSV, out only"
+  ],
+  "limits": [
+    "No import of any kind",
+    "If an Android phone is lost or broken, the journeys are lost; only the CSV files that were saved elsewhere remain",
+    "A phone and a computer have separate logs",
+    "No PDF reports, no location tracking, no iOS app",
+    "The official rates must be entered by hand"
+  ],
+  "situations": [
+    {
+      "when": "The internet is away",
+      "then": "No effect."
+    },
+    {
+      "when": "The dashboard is away",
+      "then": "No effect: only the download page is there."
+    }
+  ],
+  "dashboard": [
+    "download"
+  ],
+  "no_integrations": "The mileage log is for one person and has nowhere to send journeys yet; they come out as CSV."
+}

@@ -2,6 +2,8 @@ package web
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"html/template"
@@ -13,11 +15,23 @@ import (
 )
 
 var pageNames = []string{"welcome", "home", "error", "customize", "setup", "today", "demo", "calendar", "transfer", "transfer_check",
-	"transfer_result", "notifications", "notify_settings", "messages", "downloads"}
+	"transfer_result", "notifications", "notify_settings", "messages", "downloads", "apps"}
+
+// asset is the address of a static file. It has a mark of the file's content, so a browser never runs an old script or
+// style with a new page, whatever it has kept.
+func asset(name string) (string, error) {
+	b, err := staticFS.ReadFile("static/" + name)
+	if err != nil {
+		return "", err
+	}
+	sum := sha256.Sum256(b)
+	return "/static/" + name + "?v=" + hex.EncodeToString(sum[:6]), nil
+}
 
 func (s *Server) parseTemplates() error {
 	funcs := template.FuncMap{
-		"t": i18n.T,
+		"t":     i18n.T,
+		"asset": asset,
 		"version": func() string {
 			return s.version
 		},
@@ -44,9 +58,9 @@ func (s *Server) parseTemplates() error {
 	s.pages = map[string]*template.Template{}
 	for _, name := range pageNames {
 		// Every page can show the feed (the "today" page does) and the choice of the app set (the first-run step and
-		// the layout editor do).
+		// the layout editor do), and the facts about an app (the page about the apps and the download page do).
 		t, err := template.New("layout.html").Funcs(funcs).ParseFS(templateFS, "templates/layout.html", "templates/"+name+".html",
-			"templates/feed.html", "templates/appset.html")
+			"templates/feed.html", "templates/appset.html", "templates/appfacts.html")
 		if err != nil {
 			return fmt.Errorf("template %s: %w", name, err)
 		}

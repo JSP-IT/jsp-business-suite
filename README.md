@@ -10,7 +10,7 @@
 **JSP-IT Business Suite** brings fourteen JSP-IT business apps together into **one self-hosted suite** for a small or
 medium-sized organization: one sign-in for every app, one dashboard that shows what needs attention in each of them,
 and one Docker Compose setup that runs them all on your own server, behind a reverse proxy with automatic HTTPS.
-Three desktop and mobile apps are installed from the dashboard. Finnish and English, light and dark theme.
+Four desktop and mobile apps are installed from the dashboard. Finnish and English, light and dark theme.
 
 - **Sign in once.** Keycloak signs people in to every app. Groups such as Administrators, Managers, Staff, Finance and HR give
   each person the right role in each app, and nobody needs a password per app.
@@ -36,11 +36,12 @@ Three desktop and mobile apps are installed from the dashboard. Finnish and Engl
 ## Contents
 
 - [What is in the suite](#what-is-in-the-suite)
+- **[Operating Modes and Deployment Options](#operating-modes-and-deployment-options)**: alone, on a server, offline, isolated or in a closed network
+- **[Application Integrations](#application-integrations)**: what the apps do together
 - [Quick start on your own computer](#quick-start-on-your-own-computer)
 - [Using the suite](#using-the-suite)
   - [The dashboard](#the-dashboard) ·
     [The apps for your field](#the-apps-for-your-field) ·
-    [Apps that work together](#apps-that-work-together) ·
     [Notifications and messages](#notifications-and-messages) ·
     [Calendar subscription](#calendar-subscription) ·
     [Desktop and mobile apps](#desktop-and-mobile-apps)
@@ -84,7 +85,118 @@ People install these themselves from the dashboard's [download page](#desktop-an
 | [Stock&nbsp;Counter](https://github.com/JSP-IT/stock-counter) | Android | Counts Equipment Checkout's items by their QR labels. |
 | [JSP&#8209;MileageTracker](https://github.com/JSP-IT/mileage-tracker) | Windows, macOS, Linux, Android | A mileage log: journeys, odometer readings and compensation by your own rates. |
 
-Every app is also a standalone open-source product. The suite runs their published container images unchanged.
+Every app is also a standalone open-source product that works [without the suite](#operating-modes-and-deployment-options). The suite runs
+their published container images unchanged.
+
+## Operating Modes and Deployment Options
+
+**You do not have to take everything, or put it on the internet.** Every app does its main work alone, without the dashboard, the
+shared sign-in and the other apps. These are the ways to use them, and an app has those that suit its work:
+
+| Way of use | What it means | Where the data is |
+| --- | --- | --- |
+| **Standalone** | One app by itself, with its own accounts if it needs any. Every app. | As in the app's other mode |
+| **Server** | Everyone uses the same data with a browser. Needs a server, which can be in your own network. | In the app's database on the server |
+| **Local** | A browser app without an account. What you enter is sent nowhere. | In that browser. Take backups. |
+| **Offline** | A desktop or phone app that starts and works without a network. | On the computer or the phone |
+| **Isolated** | A server app that opens no connections out: no email, no shared sign-in, no other apps. `ISOLATED_MODE=true`. | On its own server |
+| **Headless** | A command-line tool that does the app's work on files, for example every night. | In your files |
+| **Suite** | A place on the dashboard: from a download link to the shared sign-in, figures and connections between the apps. | In each app; nothing is moved to the suite |
+
+An app can have several: Cashflow Planner is used alone in the browser, or on a server as a part of the suite. Isolated and suite
+exclude each other. A **closed network** is a way to install the whole suite inside your own network without the internet.
+
+### Which app supports what
+
+What the released versions do. [Why, and the details of each app](docs/operating-modes.md#the-apps).
+
+<!-- appdocs:matrix -->
+| Application | Standalone | Server | Local | Offline | Isolated | Headless | Suite |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| [Business Checklists](https://github.com/JSP-IT/business-checklists) | ✅ | ✅ | – | – | 🔜 | – | ✅ |
+| [Meeting Minutes](https://github.com/JSP-IT/meeting-minutes) | ✅ | ✅ | – | – | 🔜 | – | ✅ |
+| [Office Booking](https://github.com/JSP-IT/office-booking) | ✅ | ✅ | – | – | 🔜 | – | ✅ |
+| [Contract Reminder](https://github.com/JSP-IT/contract-reminder) | ✅ | ✅ | – | – | 🔜 | – | ✅ |
+| [Document Expiry Tracker](https://github.com/JSP-IT/document-expiry-tracker) | ✅ | ✅ | – | – | 🔜 | – | ✅ |
+| [Employee Onboarding](https://github.com/JSP-IT/employee-onboarding) | ✅ | ✅ | – | – | 🔜 | – | ✅ |
+| [Quotation Calculator](https://github.com/JSP-IT/quotation-calculator) | ✅ | ✅ | – | – | 🔜 | – | ✅ |
+| [Business Calendar](https://github.com/JSP-IT/business-calendar) | ✅ | ✅ | ✅ | 🟡 | 🔜 | – | ✅ |
+| [Price List Builder](https://github.com/JSP-IT/price-list-builder) | ✅ | ✅ | ✅ | 🟡 | 🔜 | 🔜 | ✅ |
+| [Equipment Checkout](https://github.com/JSP-IT/equipment-checkout) | ✅ | ✅ | – | – | 🔜 | – | ✅ |
+| [Handover Log](https://github.com/JSP-IT/handover-log) | ✅ | ✅ | – | – | 🔜 | – | ✅ |
+| [Cashflow Planner](https://github.com/JSP-IT/cashflow-planner) | ✅ | ✅ | ✅ | ✅ | 🔜 | – | ✅ |
+| [JSP-StaffManager](https://github.com/JSP-IT/staff-manager) | ✅ | ✅ | – | – | ✅ | – | ✅ |
+| [JSP-Timesheet](https://github.com/JSP-IT/timesheet) | ✅ | ✅ | – | – | ✅ | – | ✅ |
+| [Expense Calculator](https://github.com/JSP-IT/expense-calculator) | ✅ | – | n/a | ✅ | n/a | – | 🟡 |
+| [CSV Excel Toolbox](https://github.com/JSP-IT/csv-excel-toolbox) | ✅ | – | n/a | ✅ | n/a | 🔜 | 🟡 |
+| [Stock Counter](https://github.com/JSP-IT/stock-counter) | ✅ | – | n/a | ✅ | n/a | – | ✅ |
+| [JSP-MileageTracker](https://github.com/JSP-IT/mileage-tracker) | ✅ | – | n/a | ✅ | n/a | – | 🟡 |
+
+✅ supported · 🟡 partially supported · 🔜 in the next version · – not supported · n/a not applicable
+<!-- /appdocs:matrix -->
+
+### Which one to choose
+
+| You want | Choose | Example |
+| --- | --- | --- |
+| One app for a team, nothing else | **Standalone server app** | JSP-StaffManager on the company's own server. The employee data is in its own PostgreSQL there. |
+| To plan by yourself, now, without installing | **Local browser app** | Price List Builder in the browser: the price lists are in the browser, and the PDF on your computer. |
+| To work on your own computer | **Offline desktop app** | CSV Excel Toolbox cleans the files where they are. |
+| To work where there is no connection | **Offline phone app** | JSP-MileageTracker keeps the journeys on the phone. Each device has its own log, and there is no common one. |
+| Sensitive data kept apart from everything | **Isolated server app** | Contract Reminder with `ISOLATED_MODE=true`: the contracts and the accounts are on its server, and the reminders show in the app but are not emailed. |
+| One sign-in and apps that help each other | **The suite** | `docker compose up -d` on your server. Each app has its own data volume there. |
+| The same without the internet | **The suite in a closed network** | A factory's own network with its own names, certificates and Keycloak. [What it needs](docs/operating-modes.md#closed-network) |
+| The same work on new files every month | **Headless** | A scheduled task runs a saved CSV Excel Toolbox preset on the month's files and writes the result next to them. |
+
+A mode marked 🔜 in the table comes with the app's next version. The network, the sign-in, the backup and what happens when a connection
+breaks are in [Operating modes and deployment options](docs/operating-modes.md), and who owns which records in
+[Data ownership](docs/data-ownership.md).
+
+## Application Integrations
+
+The apps are good alone and better together: what is typed once is used where it is needed, and each app shows how the matter goes on in
+the others. **Every connection is optional**, and an app without the others does all of its own work. The suite's `compose.yaml` turns the
+connections on.
+
+<!-- appdocs:benefits -->
+| Application | Works with | Business benefit | Status |
+| --- | --- | --- | --- |
+| Meeting Minutes, Contract Reminder, Document Expiry Tracker, Business Calendar, Handover Log | Business Checklists, Employee Onboarding | What is agreed or falling due becomes a task where the work is done, and the app it came from shows when it is done. | ✅ Supported |
+| Meeting Minutes | most of the other apps | Coming deadlines, bookings and other matters of the other apps are picked as topics of a meeting's agenda. | ✅ Supported |
+| Business Calendar | most of the other apps | Every app's deadlines, and who is away, are seen on one business year. | ✅ Supported |
+| Meeting Minutes | Office Booking | A free meeting room is booked while planning the meeting, and the booking follows when the meeting moves. | ✅ Supported |
+| Employee Onboarding | Office Booking | A newcomer's desk or the room of the first meeting is booked from the onboarding plan. | ✅ Supported |
+| Quotation Calculator | Price List Builder | Quotations take products and prices from the price lists, and tell when a price has changed since. | ✅ Supported |
+| Quotation Calculator | Contract Reminder | An accepted quotation becomes a contract draft without typing it again. | ✅ Supported |
+| Quotation Calculator, Contract Reminder, JSP-Timesheet | Quotation Calculator, Contract Reminder (each other) | A customer that is already in one app is filled in from there instead of typing it again. | ✅ Supported |
+| Contract Reminder, Employee Onboarding | Document Expiry Tracker | A contract's insurance certificate or a newcomer's safety card is followed in one place, and the app it belongs to shows how it is. | ✅ Supported |
+| Handover Log | Equipment Checkout | Broken equipment noted at the end of a shift goes straight to those who look after the equipment. | ✅ Supported |
+| Cashflow Planner | Quotation Calculator, Contract Reminder | The cash flow forecast shows what quotations and contracts are expected to bring in or cost, without typing them. | ✅ Supported |
+| Stock Counter | Equipment Checkout | Equipment is counted by its QR labels with a phone, also in a cellar without a network, and the result updates the register. | ✅ Supported |
+| Cashflow Planner | Expense Calculator (file) | The running costs worked out in Expense Calculator are brought into the cash flow plan from a file. | ✅ Supported |
+| Cashflow Planner | Quotation Calculator (file) | Without the shared sign-in, the income from quotations is brought into the cash flow plan from a file. | ✅ Supported |
+<!-- /appdocs:benefits -->
+
+For example:
+
+- **From a price list to a contract.** The salesperson picks the products from the price list. When the customer accepts the quotation, one button
+  makes the contract draft, and the income is in the cash flow forecast.
+- **From a meeting to a finished task.** The meeting room is booked from the meeting. The action items go to the people's checklists, and
+  the minutes show when they are done.
+- **A newcomer's first day.** The supervisor books a desk from the onboarding plan and has the safety card followed, so that it does not expire
+  unnoticed.
+- **Counting the equipment.** A phone counts the items by their QR labels, also in a cellar without a network, and sends the result.
+
+![Meeting Minutes: Send as a task, with Business Checklists and the onboardings in progress as targets](docs/screenshots/meetings-send-as-task.png)
+
+![Quotation Calculator: Add from price list, with cleaning services found in the price lists](docs/screenshots/quotes-from-price-list.png)
+
+The apps ask each other on the server with the person's own access token, so each app still decides what the person may see and do. Nothing
+is copied in the background, and every record has [one owner](docs/data-ownership.md).
+
+- [How the apps work together](docs/app-connections.md): who uses whom, every connection in detail, and ideas for the future
+- [Integration contract](docs/integration.md): the technical interfaces
+- [Operating modes](docs/operating-modes.md): where each app runs and keeps its data
 
 ## Quick start on your own computer
 
@@ -138,9 +250,11 @@ light or dark setting of your device.
 ### The dashboard
 
 The dashboard shows a tile for each app the person can use, with the app's key numbers: overdue tasks, contract
-deadlines, expiring documents and more. Above the tiles, **Today** gathers the person's day from every app:
-deadlines, meetings, bookings and tasks due today, and what has happened today, such as completed checklists. Each
-app answers with the person's own access token, so people see only what they may see in the app.
+deadlines, expiring documents and more. Above the tiles, **Today** gathers the matters of every app: what is overdue or waits
+for the person, the deadlines, meetings, bookings and tasks of today, what comes in the next seven days, and what has
+happened today, such as completed checklists. They are the same matters that the apps themselves show and count for the
+person. **Only my tasks** leaves out what belongs to others, which helps those who also see their team's matters. Each app
+answers with the person's own access token, so people see only what they may see in the app.
 
 ![Tiles for the apps, each server app with its key numbers](docs/screenshots/dashboard-apps.png)
 
@@ -185,35 +299,6 @@ which set is in use.
 
 The set only chooses what the dashboard shows. To leave an app out of the installation altogether, see
 [Leaving apps out of the installation](#leaving-apps-out-of-the-installation).
-
-### Apps that work together
-
-| App | Works with | What happens |
-| --- | --- | --- |
-| Meeting Minutes | Business Checklists, Employee Onboarding | An action item goes as a task to Business Checklists or to an onboarding in progress, and Meeting Minutes shows when it is done there. |
-| Contract Reminder, Document Expiry Tracker, Business Calendar, Handover Log | Business Checklists, Employee Onboarding | Contract deadlines, document renewals, activities and open follow-ups go there as tasks the same way. |
-| Meeting Minutes, Employee Onboarding | Office Booking | Meeting rooms and desks are booked from Office Booking. |
-| Meeting Minutes | the other apps | Upcoming deadlines, bookings and activities of the other apps are added as agenda topics of a meeting. |
-| Business Calendar | the other apps | The other apps' deadlines are shown as a layer on the business year. |
-| Quotation Calculator | Price List Builder | Products and prices are added from the price lists, and the quotation tells when a price has changed. |
-| Quotation Calculator | Contract Reminder | An accepted quotation becomes a contract draft. Both apps fill in a new customer or partner from each other's. |
-| Contract Reminder, Employee Onboarding | Document Expiry Tracker | Documents that expire, such as a contract's insurance certificate or a newcomer's work permit, are added to the tracker, and the app shows how they are doing. |
-| JSP-Timesheet | Quotation Calculator | The customer of a project is found among the customers of the quotations. |
-| Handover Log | Equipment Checkout | Broken or missing equipment of a handover is reported to Equipment Checkout. |
-| Cashflow Planner | Quotation Calculator, Contract Reminder | The forecast shows the money that sent and accepted quotations and the contracts are expected to bring in or take out. |
-| Cashflow Planner | Expense Calculator (desktop) | A scenario's running costs, exported as CSV in Expense Calculator, are imported as planned payments. A newer file updates the payments it created earlier and lists the costs no longer in it; payments entered by hand are never touched. |
-| Stock Counter (Android) | Equipment Checkout | Stock Counter counts the items by their QR labels and sends the result back; the items not found are marked missing for follow-up. |
-
-[How the apps work together](docs/app-connections.md) shows the same as a table of who uses whom.
-
-The apps ask each other on the server with the person's own access token, so each app still decides what the
-person may see and do. Stock Counter, on a phone, signs in with the suite's single sign-on the same way. Every app
-also works on its own: the integrations are settings in `compose.yaml`, and the
-[integration contract](docs/integration.md) describes each of them.
-
-![Meeting Minutes: Send as a task, with Business Checklists and the onboardings in progress as targets](docs/screenshots/meetings-send-as-task.png)
-
-![Quotation Calculator: Add from price list, with cleaning services found in the price lists](docs/screenshots/quotes-from-price-list.png)
 
 ### Notifications and messages
 
@@ -378,7 +463,9 @@ and `admin`. A person with several roles in one app gets the most privileged one
 does not see it on the dashboard and cannot sign in to it.
 
 Roles take effect at the person's next sign-in to the app. To take someone's access away, disable the user in
-Keycloak (**Enabled** off); their sessions in the apps end when they expire (at most a working day).
+Keycloak (**Enabled** off) and end their sessions there (**Sessions → Sign out** on the user's page): Keycloak then signs
+them out of the dashboard and every app. Disabling alone leaves the apps' own sessions open until they expire, which can
+take up to a week.
 
 The first administrator comes from `.env` (`SUITE_ADMIN_EMAIL`, `SUITE_ADMIN_PASSWORD`) and is in the
 Administrators group. Their account can also manage users in Keycloak.
@@ -432,7 +519,8 @@ docker compose pull && docker compose up -d
 docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh
 ```
 
-`upgrade.sh` also brings the realm's other settings up to date and can be run again at any time. For the
+`upgrade.sh` also brings the realm's other settings up to date and can be run again at any time. It tells Keycloak where to
+tell each app that a person has signed out; without it, signing out leaves the other apps open. For the
 [calendar subscription](#calendar-subscription) it gives the dashboard's client (`suite-portal`) the optional client
 scope `offline_access`, and gives the first administrator the realm's default roles, which include the
 `offline_access` role (people added in the console have them already). Without these, creating a subscription
@@ -556,6 +644,9 @@ The image also has `suite-portal init` (writes `.env`; `--help` lists its option
 
 - **Sign-in** is OpenID Connect's authorization code flow with PKCE, `state` and `nonce`, in the dashboard and in
   every app. ID and access tokens are checked for signature, issuer, audience and expiry.
+- **Signing out** of the dashboard or of any app signs the person out everywhere in that browser: Keycloak tells the
+  dashboard and every app with a signed message inside the suite's network
+  ([contract](docs/integration.md#sign-out-from-keycloak)). Other browsers and calendar subscriptions stay.
 - **Keycloak** locks an account for a while after repeated failed sign-ins, requires passwords of at least 12
   characters and has self-registration turned off. The first administrator's password is temporary.
 - **Numbers on the dashboard** come from each app with the person's own access token, whose audience must include
@@ -609,15 +700,21 @@ endpoints for moving installations and a published container image. Then it gets
 [`internal/modules`](internal/modules/modules.go). In the same change the
 [industry app sets](#the-apps-for-your-field) are rebuilt: the new app goes into the sets of the fields it fits,
 in [`internal/modules/sets.go`](internal/modules/sets.go), or into a new set for a new field. The app also follows
-the [operating modes](docs/integration.md#operating-modes): a browser app starts in local mode and proves that
-nothing leaves the browser, an app with a server can be isolated with `ISOLATED_MODE=true`, and its README says
-whether a command-line tool is worth it.
+the [operating modes](docs/operating-modes.md): a browser app starts in local mode and proves that nothing leaves the
+browser, an app with a server can be isolated with `ISOLATED_MODE=true`, and its README says whether a command-line
+tool is worth it.
+
+**Before any of this, go through the [checklist for a new app](docs/new-app-checklist.md)**: how the app works alone, its operating
+modes, which records it owns, and which connections it really needs. The answers go to the
+[registry](internal/modules/registry), and `go run ./scripts/appdocs -write` makes the tables of this page and `docs/` from
+it. The tests fail for an app without them.
 
 ## Development
 
 ```bash
 go test ./...                      # unit tests
 go run ./scripts/checklicenses     # dependency licences
+go run ./scripts/appdocs           # the tables about the apps, their counts and the links (-write writes the tables)
 go run ./cmd/suite-portal init --port 8480 > .env
 docker build -t ghcr.io/jsp-it/jsp-business-suite:0.18 .
 docker compose up -d proxy keycloak portal

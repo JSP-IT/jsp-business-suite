@@ -141,7 +141,45 @@ Sign-out ends the app session and then, if the session came from single sign-on,
 document's `end_session_endpoint` with `id_token_hint` and `post_logout_redirect_uri`. The app keeps the ID token
 (or at least what it needs for the hint) with its session.
 
-Signing out of one app ends the Keycloak session. Sessions that other apps already have run until they expire.
+Signing out of the dashboard or of one app signs the person out everywhere: Keycloak ends its session and tells every
+app that has a session from it, through the endpoint below.
+
+### Sign-out from Keycloak
+
+```
+POST /auth/oidc/backchannel-logout
+Content-Type: application/x-www-form-urlencoded
+
+logout_token=<signed JWT>
+```
+
+This is OpenID Connect Back-Channel Logout 1.0. Keycloak calls the app's **internal** address (the client's setting
+`backchannel.logout.url`, such as `http://contracts:8080/auth/oidc/backchannel-logout`) when the person signs out anywhere
+in the suite, and when an administrator ends the person's sessions in Keycloak. The app ends its own sessions that came
+from that Keycloak session, at once and also for pages that are open.
+
+- The app keeps the ID token's `sid` with each session that comes from single sign-on, where it can find the sessions by it.
+- The logout token is validated like an ID token, with the same keys: the signature (never `none`), `iss`, `aud` contains
+  the client id, `iat` and `exp` with the usual small leeway. In addition `events` is an object with the member
+  `http://schemas.openid.net/event/backchannel-logout`, there is a `sid` or a `sub`, and there is **no** `nonce`. An ID
+  token or an access token is therefore never accepted here.
+- With `sid` the app ends the sessions of that `sid` only: the person may be signed in with another browser too. Without
+  `sid` it ends all the sessions of `sub` that came from single sign-on. Password sessions are never touched.
+- Answers: 200 with an empty body when the token is valid, also when there is no such session; 400 with
+  `{"error": "invalid_request"}` when it is missing or not valid; 503 with `{"error": "unavailable"}` when the keys
+  cannot be fetched; 404 without single sign-on and in isolated mode. Always `Cache-Control: no-store`.
+- The endpoint takes no cookies and needs no CSRF token: the signature is the authorization. It reads at most 64 KB. The
+  token is never logged.
+- An app whose session is only a signed cookie keeps the ended `sid`s, until such cookies have expired, and refuses them.
+- After this a page that is open behaves as with an expired session: the next request leads to the sign-in.
+- Requests with an access token (`/api/suite/...`) and the calendar subscription's offline token are not sessions of the
+  app, and this does not touch them.
+- An app that does not answer keeps its session until it expires; Keycloak does not try again.
+
+Tests each app has: a valid token ends the session with that `sid`, and another browser's session of the same person and
+a password session stay; a token with a wrong signature, issuer, audience, an expired one, one without `events` and one with a
+`nonce` (such as the session's own ID token) are refused and end nothing; an unknown `sid` answers 200; a token with only
+`sub` ends all of the person's sessions from single sign-on; 404 without single sign-on.
 
 ## Summary endpoint
 
@@ -243,6 +281,11 @@ Response:
   "Notice period ends: Cleaning contract". `detail` (optional): translated plain text, at most 200 characters.
 - `tone`: as in the summary. Use `warning` or `danger` for a deadline that is today, `good` for something done.
 - `url`: absolute URL of the item's page in the app, built from the app's public base URL.
+- `mine` (boolean): `true` when the item is the person's own: they are responsible for it, it is assigned to them, they
+  borrowed or booked it, they take part in it, they asked for it, or it waits for their answer. `false` for the rest: a
+  team's or another person's matter that the person can see. **Only my tasks** in Today shows the items with `true`. Compare
+  the person by the app's own user, or by email address where the record has only an address, never by name. An app
+  that leaves `mine` out is named beside the choice, because its items cannot be told apart.
 
 ## Agenda endpoint
 
@@ -261,6 +304,24 @@ Accept-Language: fi
 - The response is the feed's, with `from` and `to` in place of `date`, and only `agenda` items: the ones the
   feed would show on each day of the range, with the same `id`s. An item that repeats has one item per day, so
   its `id` includes the day (e.g. `schedule:7:2026-12-08`).
+- **An open item stays on its day when the day has passed.** A task, a deadline, a loan or a document that still waits for
+  someone is in the agenda of its due date with the tone `danger`, until it is done. Today shows these under **Overdue or
+  waiting**. What was done is `good` or left out, and what is simply over, such as a meeting that was held or a reminder
+  that was sent, is `neutral` or left out.
+- `scope` (optional): `all` gives everything that the app's own lists and numbers count for this person, also the
+  matters of others that they can see, such as a supervisor's team. Without it the agenda keeps to what concerns the
+  person, as in a personal calendar. The dashboard's Today asks with `scope=all`, and the
+  [feed endpoint](#feed-endpoint) always gives the day's items like that. The calendar subscription, Business Calendar and
+  Meeting Minutes ask without it. An unknown value is ignored.
+- With `scope=all`, what waits for the person's own answer without a due date (an absence or a week to approve, a handover
+  to acknowledge) is an all-day item on the day it came, with the tone `warning` and `mine` `true`, until it is answered.
+- **The same logic as in the app.** With `scope=all`, the number of open items before today equals the overdue number of
+  the [summary endpoint](#summary-endpoint), and the items of today equal its number due today, for the same person at
+  the same moment. Use the same query or rule for both, so that they cannot drift apart. Tests that every app has:
+  1. an open item whose date has passed is in the agenda, and is gone or `good` when it is done;
+  2. for each role, the overdue and due today numbers equal the items of `scope=all`;
+  3. `mine` is `true` for the person's own item and `false` for another's;
+  4. without `scope` a person gets no items of others that they did not get before.
 - At most 500 items, sorted by `time`; the nearest ones are kept.
 - A date is in the agenda of one app only, the app that owns it. Equipment Checkout's inspection, calibration and
   warranty dates of items are in its own agenda (ids `inspection:<item id>`, `calibration:<item id>` and
@@ -271,6 +332,10 @@ Accept-Language: fi
   apps](#calls-between-apps), and keeps the app's id, the item's `id`, its title and its `url` (only under the app's
   own address), so keep `id`s stable: the same item is never added to a meeting twice, and a changed `id` is a new
   item. It leaves out its own agenda (`app` `meeting-minutes`) when its address is in the list.
+
+The dashboard's **Today** asks for 92 days with `scope=all`, from 84 days back to 7 days ahead, and shows the open
+earlier items under **Overdue or waiting** and the later ones under **Coming in the next 7 days**, a repeating item once.
+The day itself comes from the [feed endpoint](#feed-endpoint).
 
 The suite dashboard uses the agenda endpoint for each person's **calendar subscription**, an iCalendar address that
 the person adds to Outlook, Google Calendar or Apple Calendar:
@@ -373,8 +438,8 @@ next pull. The dashboard has no such receiver yet; the pull above is the contrac
 
 ## Suite bar
 
-An app shows a few things from the dashboard at the top of its pages when `SUITE_URL` is set: the link back to the
-dashboard (already there), a bell with the person's number of unread notifications that opens the dashboard's
+An app shows a few things from the dashboard at the top of its pages when `SUITE_URL` is set: the
+[link back to the dashboard](#link-back-to-the-dashboard), a bell with the person's number of unread notifications that opens the dashboard's
 notification panel, and the administrators' messages as a banner. The dashboard has one small endpoint for this.
 
 ```
@@ -454,6 +519,19 @@ What each app adds to its suite bar:
   browser never gets the token.
 - Without `SUITE_URL`, or without single sign-on, there is no bell and no banner, and the app works alone.
 
+### Link back to the dashboard
+
+The link is in the same place in every app, so people find it without looking:
+
+- It is the first item of the header, at its left edge, before the app's icon and name. Only a menu button may be
+  before it. An app with a sidebar has it first in the sidebar, and in the top bar on a narrow screen. It is visible at
+  every width without opening a menu.
+- Its text is `← JSP-IT Business Suite`, and `← Suite` where the header would not fit, such as on a phone. The
+  accessible name is always "JSP-IT Business Suite".
+- The header fits at every width from 320 px up, with the longest texts and the menu of an administrator: nothing is cut
+  or on top of something else, and the page does not scroll sideways. A menu that does not fit goes behind a button.
+- It goes to `<SUITE_URL>/`. Without `SUITE_URL`, and in isolated mode, there is no link.
+
 ## Example data endpoint
 
 The suite's administrator can fill every app with example data, and remove it again, from one page of the
@@ -489,6 +567,48 @@ Response, for every method:
 ```
 
 - `items`: the number of rows of example data, 0 when there are none.
+
+### Links between the example records
+
+An app does not know the other apps' addresses when it adds its example data, so the dashboard joins the records
+afterwards. Both parts are optional.
+
+An app whose example records are named in other apps gives their public addresses in the answer of `GET` and `POST`, by
+fixed keys. A record that is gone is left out, and so is `records` when the app does not know its own public address:
+
+```json
+"demo": { "present": true, "items": 42, "records": { "quotation-clubroom": "https://quotes.example.com/quotes/4" } }
+```
+
+After adding the example data to every app, the dashboard gives each of them all the addresses it got:
+
+```
+PUT /api/suite/demo/links
+Authorization: Bearer <access token>
+Content-Type: application/json
+
+{ "links": { "quotation-clubroom": "https://quotes.example.com/quotes/4" } }
+```
+
+- Authentication, the `admin` role and errors as for `POST`; the answer is that of `GET`. An app without the endpoint
+  answers `404`, and the dashboard goes on without its links.
+- The app sets the links on **its example rows only**, for the keys it knows, and ignores the others. Repeating the
+  request changes nothing. A body of another shape, more than 100 links or an address that is not `http` or `https` or
+  is longer than 2000 characters is a `400`.
+- The dashboard passes on only addresses in the app that gave them.
+- The link is only for opening the page: the status of a linked example record is never asked.
+
+| Key | Record | Given by | Shown by |
+| --- | --- | --- | --- |
+| `quotation-clubroom` | the accepted quotation of the club room renovation | quotation-calculator | contract-reminder |
+| `contract-clubroom` | the contract draft made from it | contract-reminder | document-expiry-tracker |
+| `contract-maintenance` | the maintenance contract of Koivurinne | contract-reminder | meeting-minutes |
+| `document-clubroom-insurance` | the liability insurance certificate | document-expiry-tracker | contract-reminder |
+| `document-safety-card` | Antti Laine's occupational safety card | document-expiry-tracker | employee-onboarding |
+| `onboarding-antti` | Antti Laine's onboarding | employee-onboarding | document-expiry-tracker |
+| `task-contract-deadline` | the task sent from Contract Reminder | business-checklists | contract-reminder |
+| `task-document-renewal` | the task sent from Document Expiry Tracker | business-checklists | document-expiry-tracker |
+| `handover-evening` | the evening shift's handover | handover-log | equipment-checkout |
 
 ## Export and import endpoints
 
@@ -1779,7 +1899,9 @@ change; it is always in `all`.
 
 ## Operating modes
 
-An app works in the mode that fits where it runs. There are three:
+What the modes mean for those who install and use the apps, and what each app supports, is in
+[Operating modes and deployment options](operating-modes.md). This section has the rules for the code of the three
+modes that need them:
 
 - **Local:** a browser app keeps everything in the person's own browser. There is no server and no account, and
   nothing leaves the browser.
@@ -1788,6 +1910,11 @@ An app works in the mode that fits where it runs. There are three:
   works fully on its own with its own accounts.
 - **Headless:** an app's calculation or conversion runs as a command-line tool without the user interface, where
   that saves the user a real step.
+
+Of the others: **standalone** is required of every app, so nothing of this contract may be needed for an app's own work.
+**Server** mode means that the app's server owns the records and checks every change; a client keeps no editable copy. **Offline** is for
+desktop and phone apps whose data is on the device. Business Calendar and Price List Builder are not made to start offline, and
+a service worker is not added for local mode's sake.
 
 Local and isolated mode are guarantees, so each is backed by a test, not only by settings that happen to be empty.
 Both are about connections; what people may see and do inside the app is decided by its roles as always.
@@ -1880,9 +2007,9 @@ that points to local mode; quietly falling back to local mode would hide the org
 
 **The suite endpoints.** The endpoints of this contract are inbound, but they accept only the provider's access
 tokens, and checking a token needs the provider's keys: an outbound request. An isolated app therefore answers them
-as an app without single sign-on does (`404`), and the dashboard and the other apps show it as not reachable. The
-rule is strict and simple: an isolated app neither calls the suite nor is called through it, and its data stays in
-it.
+as an app without single sign-on does (`404`). The dashboard shows it as not reachable; the other apps, for which
+a `404` means an app without that feature, leave it out or say that it is not reachable. The rule is
+strict and simple: an isolated app neither calls the suite nor is called through it, and its data stays in it.
 
 **Nothing waits for later.** An email or a webhook delivery that would be made while the mode is on is not queued,
 so turning the mode off does not send a backlog of old reminders. Deliveries that were already waiting in an outbox
@@ -1952,6 +2079,8 @@ month's files, or making Price List Builder's PDF price list from another system
   input, and check the exit codes. The tool's project has no HTTP or mail dependency.
 
 ### Checklist for a new app
+
+The whole checklist, with data ownership and integrations, is [its own page](new-app-checklist.md). For the modes:
 
 - A browser app starts in local mode, sends the same Content Security Policy with `connect-src 'self'` in every way
   it is served (also as a meta element), and has the real-browser test of [local mode](#local-mode).

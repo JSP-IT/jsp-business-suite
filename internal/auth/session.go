@@ -37,6 +37,9 @@ func (s *Session) SetTokens(t *Tokens) {
 	if t.IDToken == "" && s.tokens != nil {
 		t.IDToken = s.tokens.IDToken
 	}
+	if t.SessionID == "" && s.tokens != nil {
+		t.SessionID = s.tokens.SessionID
+	}
 	s.tokens = t
 }
 
@@ -146,6 +149,25 @@ func (st *Store) Delete(id string) {
 	st.mu.Lock()
 	defer st.mu.Unlock()
 	delete(st.sessions, id)
+}
+
+// End ends the sessions that a sign-out at the provider ended and returns their ids.
+func (st *Store) End(out SignedOut) []string {
+	st.mu.Lock()
+	defer st.mu.Unlock()
+	var ended []string
+	for id, s := range st.sessions {
+		t := s.Tokens()
+		if t == nil {
+			continue
+		}
+		if out.SessionID != "" && t.SessionID != out.SessionID || out.SessionID == "" && (out.Subject == "" || t.Subject != out.Subject) {
+			continue
+		}
+		delete(st.sessions, id)
+		ended = append(ended, id)
+	}
+	return ended
 }
 
 // Begin records a pending sign-in. It returns false when too many are pending.

@@ -95,6 +95,8 @@ class Person {
     check(!response || response.status() < 400, `${at.origin}${at.pathname} answered ${response?.status()}`);
     check(at.origin === origin, `Expected a page of ${origin}, got ${at.origin}${at.pathname}`);
     check(!(await page.locator('#kc-login, input[type=password]').count()), `${at.origin}${at.pathname} asks to sign in`);
+    // The apps that draw their pages in the browser show nothing until their data has come.
+    await page.waitForFunction(() => document.body?.innerText.trim().length > 40, null, { timeout: 15000 }).catch(() => {});
     const text = await page.locator('body').innerText();
     check(text.trim().length > 40, `${at.origin}${at.pathname} is empty`);
     const notice = text.split('\n').find((line) => signInAgain.test(line));
@@ -161,6 +163,88 @@ function amount(text) {
   return digits ? Number(digits) / 100 : null;
 }
 
+// The numbers on the apps' tiles that count open matters, and the rows of Today that must agree with them: `late` are the
+// open items before today, `day` those of today that are not done. `least`: Today may have more, such as an unread handover
+// beside those to acknowledge, or a decision that came today and is not late.
+const counted = [
+  { app: 'checklists', numbers: ['overdue'], rows: ['late'] },
+  { app: 'checklists', numbers: ['due_today'], rows: ['day'] },
+  { app: 'meetings', numbers: ['overdue_actions'], rows: ['late'] },
+  { app: 'contracts', numbers: ['overdue'], rows: ['late'] },
+  { app: 'documents', numbers: ['expired'], rows: ['late'] },
+  { app: 'onboarding', numbers: ['overdue_tasks'], rows: ['late'], or: ['my_overdue_tasks'] },
+  { app: 'calendar', numbers: ['overdue'], rows: ['late'] },
+  { app: 'calendar', numbers: ['due_today'], rows: ['day'] },
+  { app: 'equipment', numbers: ['overdue'], rows: ['late'] },
+  { app: 'equipment', numbers: ['due_today'], rows: ['day'] },
+  { app: 'handovers', numbers: ['to_acknowledge', 'overdue_followups'], rows: ['late', 'day'], least: true },
+  { app: 'staff', numbers: ['absences_to_decide'], rows: ['late', 'day'], least: true },
+  { app: 'timesheet', numbers: ['weeks_to_approve', 'weeks_to_submit'], rows: ['late', 'day'], least: true },
+];
+
+// Runs in the page: what is wrong with its header at this width, or null. `home` is the dashboard's address, whose link
+// must come first in an app's header.
+function headerProblem({ home }) {
+  const at = (e) => e.getBoundingClientRect();
+  const name = (e) => (e.innerText || e.getAttribute('aria-label') || e.tagName).trim().replace(/\s+/g, ' ').slice(0, 24);
+  const visible = (e) => {
+    const r = at(e);
+    if (e.closest('details:not([open])') && !e.closest('summary')) return false;
+    return r.width > 2 && r.height > 2 && r.top < 200 && r.bottom > 0
+      && e.checkVisibility({ contentVisibilityAuto: true, opacityProperty: true, visibilityProperty: true });
+  };
+  const all = [...document.querySelectorAll('header, aside, nav')].filter(visible);
+  const parts = new Set();
+  for (const root of all) {
+    for (const e of root.querySelectorAll('a, button, select, summary, span, strong, small')) {
+      const control = e.matches('a, button, select, summary');
+      const text = !e.closest('a, button, select, summary') && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim());
+      if ((control || text) && visible(e) && !/bell/.test(`${e.className} ${e.parentElement.className}`)) parts.add(e);
+    }
+  }
+  const items = [...parts];
+  if (!items.length) return 'no header';
+  for (const [i, a] of items.entries()) {
+    const x = at(a);
+    if (x.right > innerWidth + 2 || (x.left < -2 && x.right > 2)) return `"${name(a)}" is outside the screen`;
+    for (const b of items.slice(i + 1)) {
+      const y = at(b);
+      const over = Math.min(x.right, y.right) - Math.max(x.left, y.left) > 4 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 8;
+      if (over && !a.contains(b) && !b.contains(a)) return `"${name(a)}" and "${name(b)}" are on top of each other`;
+    }
+  }
+  if (document.documentElement.scrollWidth > innerWidth + 1) return `the page is ${document.documentElement.scrollWidth} px wide`;
+  if (!home) return null;
+  const link = [...document.querySelectorAll('a[href]')].find((a) => a.href.replace(/\/$/, '') === home && visible(a));
+  if (!link) return 'no link back to the dashboard';
+  // The short text is for where the whole one does not fit, so not on a usual laptop.
+  const says = link.innerText.replace(/\s+/g, ' ').trim();
+  if (!(innerWidth < 1366 ? /Suite$/ : /JSP-IT Business Suite$/).test(says)) return `the link back says "${says}"`;
+  const before = items.find((e) => e.matches('a') && e !== link && at(e).bottom <= at(link).bottom + 8 && at(e).left < at(link).left);
+  return before ? `"${name(before)}" is before the link back` : null;
+}
+
+// Runs in the page: the buttons, links and fields that a narrow screen cuts away, although nothing scrolls to them.
+function cutControls() {
+  const cut = new Set();
+  for (const control of document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, summary')) {
+    if (!control.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    const box = control.getBoundingClientRect();
+    if (box.width < 4 || box.height < 4 || box.bottom < 0) continue; // for screen readers only, or a skip link
+    const name = (control.innerText || control.getAttribute('aria-label') || control.id || control.tagName).trim().slice(0, 30);
+    if (control.matches('input:not([type=checkbox], [type=radio]), select, textarea') &&
+      box.right > control.parentElement.getBoundingClientRect().right + 3) cut.add(name);
+    for (let around = control.parentElement; around; around = around.parentElement) {
+      const style = getComputedStyle(around);
+      if (/auto|scroll/.test(style.overflowX) || style.position === 'fixed') break;
+      const edge = around.getBoundingClientRect();
+      if (/hidden|clip/.test(style.overflowX) && style.textOverflow !== 'ellipsis' && edge.width > 4 &&
+        (box.right > edge.right + 3 || box.left < edge.left - 3)) cut.add(name);
+    }
+  }
+  return [...cut];
+}
+
 const journeys = {
   access: {
     each: ['supervisor', 'employee', 'finance', 'hr', 'admin'],
@@ -181,6 +265,132 @@ const journeys = {
     },
   },
 
+  today: {
+    each: ['supervisor', 'employee', 'finance', 'hr', 'admin'],
+    async run({ person }) {
+      const { page } = person;
+      const box = page.locator('[data-only-mine]');
+      const read = async () => {
+        await person.see(page.locator('section.today .feed-group, section.today .feed > p'), 'the items of Today');
+        await person.settle();
+        return page.locator('section.today .feed-item').evaluateAll((all) => all.map((li) => ({
+          app: li.className.match(/\bm-([a-z-]+)/)?.[1],
+          when: { overdue: 'late', allday: 'day' }[li.closest('.feed-group').dataset.group] ?? li.closest('.feed-group').dataset.group,
+          done: li.classList.contains('tone-good'),
+          title: li.querySelector('.what').textContent.replace(/\s+/g, ' ').trim(),
+        })));
+      };
+      await person.dashboard();
+      if (await box.isChecked()) {
+        await box.uncheck();
+        await person.dashboard();
+      }
+      const rows = await read();
+      const numbers = await page.locator('li.tile [data-number]').evaluateAll((all) => all.map((li) => ({
+        app: li.closest('li.tile').className.match(/\bm-([a-z-]+)/)?.[1], id: li.dataset.number, value: Number(li.dataset.value),
+      })));
+      check(numbers.length > 0, 'The tiles show no numbers');
+      const wrong = [];
+      let compared = 0;
+      for (const c of counted) {
+        const values = (ids) => numbers.filter((n) => n.app === c.app && ids.includes(n.id));
+        const of = values(c.numbers).length ? values(c.numbers) : values(c.or ?? []);
+        if (!of.length) continue; // the person does not have the app, or not this number
+        compared++;
+        const number = of.reduce((sum, n) => sum + n.value, 0);
+        const found = rows.filter((r) => r.app === c.app && c.rows.includes(r.when) && !r.done).length;
+        if (c.least ? found < number : found !== number) wrong.push(`${c.app} says ${of.map((n) => `${n.id} ${n.value}`).join(' + ')}, Today has ${found}`);
+      }
+      check(!wrong.length, wrong.join('; '));
+      await person.step(`${compared} numbers of the tiles agree with the ${rows.length} rows of Today`);
+
+      // Only my tasks: a part of the same rows, remembered on the next visit, and everything comes back.
+      const reload = page.waitForResponse((r) => new URL(r.url()).pathname === '/feed');
+      await box.check();
+      await reload;
+      const mine = await read();
+      const all = new Set(rows.map((r) => `${r.app} ${r.title}`));
+      const strange = mine.find((r) => !all.has(`${r.app} ${r.title}`));
+      check(!strange, `Only my tasks shows "${strange?.title}", which is not among all the items`);
+      const untold = await page.locator('section.today').innerText().then((t) => t.match(/(?:mikä on omaasi|what is yours): (.*)/)?.[1]);
+      check(!untold, `These apps do not tell what is the person's own: ${untold}`);
+      await person.dashboard();
+      check(await box.isChecked(), 'Only my tasks is not remembered');
+      check((await read()).length === mine.length, 'Only my tasks shows other items after a reload');
+      await box.uncheck();
+      await person.dashboard();
+      check((await read()).length === rows.length, 'All the items do not come back');
+      await person.step(`Only my tasks shows ${mine.length} of them, and is remembered`);
+    },
+  },
+
+  header: {
+    who: ['admin'],
+    async run({ admin: person }) {
+      const { page } = person;
+      const usual = page.viewportSize();
+      await person.dashboard();
+      const tiles = [{ id: 'dashboard', href: `${base}/`, own: true }, ...(await person.tiles())];
+      const wrong = [];
+      for (const tile of tiles) {
+        await person.visit(tile.href, new URL(tile.href).origin);
+        for (const width of [1920, 1366, 1200, 1024, 768, 390, 320]) {
+          await page.setViewportSize({ width, height: 800 });
+          // The browser apps draw their header after the page has loaded, and a menu may slide away first.
+          let found = await page.evaluate(headerProblem, { home: tile.own ? null : base });
+          for (let i = 0; found && i < 10; i++) {
+            await page.waitForTimeout(150);
+            found = await page.evaluate(headerProblem, { home: tile.own ? null : base });
+          }
+          if (found) wrong.push(`${tile.id} at ${width} px: ${found}`);
+        }
+        await page.setViewportSize(usual);
+      }
+      check(!wrong.length, wrong.join('; '));
+      await person.step(`The headers of ${tiles.length - 1} apps and the dashboard fit from a phone to a wide screen, with the link back first`);
+    },
+  },
+
+  widths: {
+    who: ['admin'],
+    async run({ admin: person }) {
+      await person.dashboard();
+      const queue = [{ id: 'dashboard', href: `${base}/` }, ...(await person.tiles())];
+      const count = queue.length - 1;
+      const wrong = [];
+      let pages = 0;
+      // Three apps at a time, each in a tab of its own.
+      await Promise.all([0, 1, 2].map(async () => {
+        const page = await person.context.newPage();
+        for (let app = queue.shift(); app; app = queue.shift()) {
+          const { origin } = new URL(app.href);
+          await person.visit(app.href, origin, page);
+          // The pages of the menus; not what signs out, changes the language or downloads a file.
+          const menu = await page.locator('header a[href], nav a[href], aside a[href]').evaluateAll((links, own) =>
+            links.map((a) => a.href).filter((h) => h.startsWith(`${own}/`) && !/logout|language|lang=|locale|\/auth\/|\.(csv|pdf|json|ics)\b|#(?!\/)/i.test(h)), origin);
+          for (const href of [...new Set([`${origin}/`, ...menu])].slice(0, 20)) {
+            const response = await page.goto(href, { waitUntil: 'load' });
+            pages++;
+            const path = href.slice(origin.length);
+            if (response && response.status() >= 400) wrong.push(`${app.id} ${path} answered ${response.status()}`);
+            await page.waitForTimeout(400);
+            for (const width of [1024, 768, 390, 320]) {
+              await page.setViewportSize({ width, height: 800 });
+              await page.waitForTimeout(100);
+              const wide = await page.evaluate(() => (document.documentElement.scrollWidth > innerWidth + 1 ? document.documentElement.scrollWidth : 0));
+              if (wide) wrong.push(`${app.id} ${path} is ${wide} px wide on a screen of ${width} px`);
+              for (const name of await page.evaluate(cutControls)) wrong.push(`${app.id} ${path} cuts "${name}" on a screen of ${width} px`);
+            }
+            await page.setViewportSize({ width: 1280, height: 900 });
+          }
+        }
+        await page.close();
+      }));
+      check(!wrong.length, wrong.join('; '));
+      await person.step(`${pages} pages in the menus of ${count} apps and the dashboard fit a phone, a tablet and a small laptop, with every button and field in sight`);
+    },
+  },
+
   morning: {
     who: ['supervisor'],
     async run({ supervisor: person }) {
@@ -195,6 +405,9 @@ const journeys = {
         await person.dashboard();
         // Two items can have the same title, so the link is found by its address.
         const target = person.page.locator(`section.today a[href="${link.href}"]`).first();
+        // A long group shows its first items; the rest open from a line under them.
+        const folded = person.page.locator('section.today details:not([open])').filter({ has: person.page.locator(`a[href="${link.href}"]`) });
+        if (!(await target.isVisible()) && (await folded.count())) await folded.first().locator('summary').click();
         await Promise.all([person.page.waitForURL((u) => u.host === link.app), target.click()]);
         await person.settle();
         await person.arrived(new URL(link.href).origin, null);
@@ -476,17 +689,56 @@ const journeys = {
     fresh: true,
     async run({ employee: person }) {
       const { page } = person;
-      const other = await person.app('checklists');
+      const form = page.locator('#username, #kc-login');
+      const signIn = form.or(page.getByRole('link', { name: /^(kirjaudu(?! ulos)|sign in)/i })).or(page.getByRole('button', { name: /^(kirjaudu(?! ulos)|sign in)/i }));
+      await person.dashboard();
+      const apps = await person.tiles();
+      // Every app gets a session of its own. Without it the apps would ask to sign in anyway.
+      const openAll = async () => {
+        for (const app of apps) await person.visit(app.href, new URL(app.href).origin);
+      };
+      const stillOpen = async (list) => {
+        const open = [];
+        for (const app of list) {
+          await page.goto(`${new URL(app.href).origin}/`);
+          await person.settle();
+          if (!(await signIn.first().waitFor({ timeout: 4000 }).then(() => true, () => false))) open.push(app.name);
+        }
+        return open;
+      };
+      const asksPassword = async () => {
+        await page.goto(`${base}/auth/login`);
+        await person.see(form, 'the password form after signing out');
+      };
+
+      await openAll();
       await person.dashboard();
       await person.button(/^(Kirjaudu ulos|Sign out)$/).click();
       await person.settle();
       await page.goto(`${base}/`);
       await person.settle();
       check(!(await page.locator('li.tile').count()), 'The dashboard still shows the apps after signing out');
-      await page.goto(`${other}/checklists`);
+      let open = await stillOpen(apps);
+      check(!open.length, `Still signed in after signing out of the dashboard: ${open.join(', ')}`);
+      await asksPassword();
+      await person.step(`Signing out of the dashboard signs out of all ${apps.length} apps, and the password is asked again`);
+
+      await page.fill('#username', people.employee.email);
+      await page.fill('#password', people.employee.password);
+      await page.click('#kc-login');
+      await person.see(page.locator('li.tile'), 'the dashboard after signing in again');
+      await openAll();
+      const first = apps.find((app) => app.id === 'meetings') ?? apps[0];
+      await page.goto(`${new URL(first.href).origin}/`);
+      await (await person.see(page.getByRole('button', { name: /^(kirjaudu ulos|sign out)/i }), `the sign-out of ${first.name}`)).click();
       await person.settle();
-      await person.see(page.locator('#username, #kc-login').or(page.getByRole('link', { name: /kirjaudu|sign in/i })).or(page.getByRole('button', { name: /kirjaudu|sign in/i })), 'the sign-in after signing out');
-      await person.step('After signing out the dashboard and the apps ask to sign in');
+      open = await stillOpen(apps);
+      check(!open.length, `Still signed in after signing out of ${first.name}: ${open.join(', ')}`);
+      await page.goto(`${base}/`);
+      await person.settle();
+      check(!(await page.locator('li.tile').count()), `The dashboard is still signed in after signing out of ${first.name}`);
+      await asksPassword();
+      await person.step(`Signing out of ${first.name} signs out of the dashboard and the other apps too`);
     },
   },
 

@@ -36,13 +36,16 @@ func TestAgenda(t *testing.T) {
 	defer srv.Close()
 	c := &Client{HTTP: srv.Client()}
 	from := time.Date(2026, 11, 24, 15, 0, 0, 0, helsinki)
-	a, err := c.Agenda(context.Background(), srv.URL, "https://meetings.example.com", "tok", "fi", from, from.AddDate(0, 0, 91))
+	a, err := c.Agenda(context.Background(), srv.URL, "https://meetings.example.com", "tok", "fi", "", from, from.AddDate(0, 0, 91))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if q := got.URL.Query(); got.URL.Path != "/api/suite/agenda" || q.Get("from") != "2026-11-24" || q.Get("to") != "2027-02-23" ||
-		q.Get("tz") != "Europe/Helsinki" || got.Header.Get("Authorization") != "Bearer tok" || got.Header.Get("Accept-Language") != "fi" {
+		q.Get("tz") != "Europe/Helsinki" || got.Header.Get("Authorization") != "Bearer tok" || got.Header.Get("Accept-Language") != "fi" || q.Has("scope") {
 		t.Errorf("request: %s %v", got.URL, got.Header)
+	}
+	if _, err := c.Agenda(context.Background(), srv.URL, "https://meetings.example.com", "tok", "fi", ScopeAll, from, from); err != nil || got.URL.Query().Get("scope") != "all" {
+		t.Errorf("request for everything: %s %v", got.URL, err)
 	}
 	var ids []string
 	for _, it := range a.Items {
@@ -62,10 +65,10 @@ func TestAgenda(t *testing.T) {
 	}
 
 	// A range of more than 92 days, or a reversed one, is not asked.
-	if _, err := c.Agenda(context.Background(), srv.URL, "", "tok", "fi", from, from.AddDate(0, 0, 92)); err == nil {
+	if _, err := c.Agenda(context.Background(), srv.URL, "", "tok", "fi", "", from, from.AddDate(0, 0, 92)); err == nil {
 		t.Error("a range of 93 days was asked")
 	}
-	if _, err := c.Agenda(context.Background(), srv.URL, "", "tok", "fi", from, from.AddDate(0, 0, -1)); err == nil {
+	if _, err := c.Agenda(context.Background(), srv.URL, "", "tok", "fi", "", from, from.AddDate(0, 0, -1)); err == nil {
 		t.Error("a reversed range was asked")
 	}
 }
@@ -85,7 +88,7 @@ func TestAgendaManyItems(t *testing.T) {
 	}))
 	defer srv.Close()
 	from := time.Date(2026, 12, 1, 0, 0, 0, 0, helsinki)
-	a, err := (&Client{}).Agenda(context.Background(), srv.URL, "", "tok", "en", from, from.AddDate(0, 0, 30))
+	a, err := (&Client{}).Agenda(context.Background(), srv.URL, "", "tok", "en", "", from, from.AddDate(0, 0, 30))
 	if err != nil || len(a.Items) != 500 {
 		t.Fatalf("items: %v", err)
 	}
@@ -102,7 +105,7 @@ func TestAgendaErrors(t *testing.T) {
 	c := &Client{}
 	from := time.Date(2026, 12, 1, 0, 0, 0, 0, helsinki)
 	try := func() error {
-		_, err := c.Agenda(context.Background(), srv.URL, "", "tok", "en", from, from)
+		_, err := c.Agenda(context.Background(), srv.URL, "", "tok", "en", "", from, from)
 		return err
 	}
 	if err := try(); !errors.Is(err, ErrInvalid) {

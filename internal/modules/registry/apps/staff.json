@@ -1,0 +1,134 @@
+{
+  "id": "staff",
+  "verified": "0.1.1",
+  "checked_on": "2026-12-26",
+  "stack": "Node.js 24, TypeScript, Fastify, React 19, PostgreSQL 18",
+  "platforms": "Any browser; the server on Linux with Docker (amd64, arm64) or Node.js 24",
+  "install": "Docker Compose with its own PostgreSQL, the image ghcr.io/jsp-it/staff-manager, or the release package with Node.js and your own PostgreSQL.",
+  "default_mode": "Server, with the app's own accounts",
+  "modes": {
+    "standalone": {
+      "status": "supported",
+      "note": "Installed on its own server with its own accounts. Needs no other app.",
+      "tests": [
+        "server/test/accounts.test.ts",
+        "server/test/employees.test.ts",
+        "server/test/absences.test.ts"
+      ]
+    },
+    "server": {
+      "status": "supported",
+      "note": "The only way to run it: one server and its database, used with a browser by everyone.",
+      "tests": [
+        "server/test/system.test.ts"
+      ]
+    },
+    "local": {
+      "status": "not_supported",
+      "note": "The data is shared and stays on the server, never in the browser."
+    },
+    "offline": {
+      "status": "not_supported",
+      "note": "By design: the records are shared, so the browser needs the app's server. The internet is not needed."
+    },
+    "isolated": {
+      "status": "supported",
+      "note": "ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts.",
+      "tests": [
+        "server/test/isolated.test.ts",
+        "client/test/sso.test.tsx"
+      ]
+    },
+    "headless": {
+      "status": "not_supported",
+      "note": "No command-line tool is needed. A tool would save no step."
+    },
+    "suite": {
+      "status": "supported",
+      "note": "Single sign-on, figures, the day, agenda, notifications, example data, export and import, and the suite bar. JSP-IT Business Suite 0.16.0 or later.",
+      "tests": [
+        "server/test/suite.test.ts",
+        "server/test/suite-bar.test.ts",
+        "server/test/sso.test.ts",
+        "server/test/transfer.test.ts"
+      ]
+    }
+  },
+  "data": "server",
+  "sign_in_kind": "shared",
+  "internet": "Nothing, when the provider of single sign-on is inside the organisation or not used.",
+  "network": "The people's browsers reach the server; the server reaches its PostgreSQL.",
+  "accounts": "Own accounts with passwords by default. OpenID Connect next to them or alone. In isolated mode passwords only.",
+  "storage": "PostgreSQL, the Compose volume data.",
+  "owns": [
+    "Employees and the staff directory",
+    "Teams and supervisors",
+    "Employments",
+    "Absences and leave balances"
+  ],
+  "outbound": [
+    "Single sign-on provider: OIDC_ISSUER",
+    "The dashboard, for the bell and messages: SUITE_URL, SUITE_INTERNAL_URL"
+  ],
+  "sync": "None. Others read the absences when they need them, and nothing is copied back.",
+  "backup": "pg_dump and pg_restore, described in the README. In the suite also the suite's export and import.",
+  "settings": [
+    "ISOLATED_MODE",
+    "OIDC_ISSUER",
+    "OIDC_CLIENT_ID",
+    "OIDC_CLIENT_SECRET",
+    "OIDC_PROVIDER_NAME",
+    "PUBLIC_URL",
+    "AUTH_LOCAL_LOGIN",
+    "SUITE_URL",
+    "SUITE_INTERNAL_URL",
+    "DATABASE_URL"
+  ],
+  "files": [
+    "People and approved absences as CSV, out",
+    "Everything about a person as JSON, out",
+    "Suite export and import document (JSON), both ways"
+  ],
+  "limits": [
+    "No pay, no legal calculation of leave, no health information",
+    "The type of an absence is never given to other apps",
+    "Employee Onboarding does not read or write its people",
+    "Sends no email"
+  ],
+  "situations": [
+    {
+      "when": "The internet is away",
+      "then": "No effect on the app itself."
+    },
+    {
+      "when": "The app's own server is away",
+      "then": "The pages do not work until the server answers."
+    },
+    {
+      "when": "The dashboard is away",
+      "then": "The bell and the messages are not shown; everything else works."
+    },
+    {
+      "when": "The shared sign-in (Keycloak) is away",
+      "then": "New sign-ins through single sign-on say that the service does not answer. Passwords work, if they are on. Open sessions go on."
+    },
+    {
+      "when": "Another app is away",
+      "then": "Uses no other app."
+    },
+    {
+      "when": "Isolated mode is turned on",
+      "then": "The app works with its own accounts. The bell, the dashboard and the shared sign-in are off."
+    }
+  ],
+  "dashboard": [
+    "sign_in",
+    "summary",
+    "feed",
+    "agenda",
+    "notifications",
+    "suite_bar",
+    "demo",
+    "transfer"
+  ]
+}

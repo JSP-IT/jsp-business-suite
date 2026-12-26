@@ -1,8 +1,15 @@
 {{define "title"}}{{t .Lang "home.feed"}} · {{t .Lang "suite.name"}}{{end}}
 {{define "content"}}
 <section class="today">
+  <div class="today-head">
   <h1>{{t .Lang "home.feed"}} <span class="date">{{.Today}}</span></h1>
-  <div class="feed">{{template "feedbody" .}}</div>
+  <form class="only-mine" action="/today" method="get">
+    <input type="hidden" name="mine" value="0">
+    <label><input type="checkbox" {{if .Mine}}checked {{end}}name="mine" value="1" data-only-mine> {{t .Lang "feed.mine"}}</label>
+    <button type="submit" class="button small secondary no-js">{{t .Lang "feed.mine.show"}}</button>
+  </form>
+  </div>
+  <div class="feed" data-feed="/feed" data-loaded>{{template "feedbody" .}}</div>
   <p><a href="/">{{t .Lang "error.back"}}</a></p>
 </section>
 {{end}}

@@ -67,9 +67,12 @@ calendar subscription); its header comment tells what it puts back. Keep only th
   `internal/modules/sets_test.go` (`TestEveryAppIsInAnIndustrySet` fails until the app is in a set), and the sets
   tables in the README and in [docs/integration.md](docs/integration.md#industry-app-sets). The set of all apps
   includes every app by itself.
-- **Operating modes:** an app that joins the suite follows the [operating
-  modes](docs/integration.md#operating-modes): local mode for a browser app, `ISOLATED_MODE` for an app with a
-  server, and a command-line tool only where it saves the user a real step.
+- **A new app, operating mode or connection between apps** starts from the [checklist](docs/new-app-checklist.md): how the app works
+  alone, which [modes](docs/operating-modes.md) it has and why, [which records it owns](docs/data-ownership.md), and
+  [which connections](docs/app-connections.md) it needs. The [registry](internal/modules/registry) has the answers for every app.
+- **The tables about the apps** in the README and `docs/` are made from the registry. Change it and run
+  `go run ./scripts/appdocs -write`; the tests fail when they differ, when a link leads nowhere or when an app has not been assessed.
+- **AI agents** find the same rules in [AGENTS.md](AGENTS.md) and [.github/copilot-instructions.md](.github/copilot-instructions.md).
 - **Texts:** add every new text to both languages in `internal/i18n`. Tests check that the keys match.
 - **No inline styles or scripts:** the Content Security Policy blocks them. Use classes in
   `internal/web/static/app.css` and `app.js`. The dashboard must keep working without JavaScript.

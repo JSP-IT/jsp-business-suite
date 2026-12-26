@@ -62,17 +62,35 @@ function dismissals() {
 document.addEventListener("DOMContentLoaded", () => {
   bell();
   dismissals();
-  for (const box of document.querySelectorAll("[data-summary], [data-feed]")) {
-    fetch(box.dataset.summary || box.dataset.feed, { credentials: "same-origin", headers: { Accept: "text/html" } })
+  const loadBox = (box, query = "") => {
+    // Only the answer to the latest request is shown.
+    const turn = (box.dataset.turn = String(Number(box.dataset.turn || 0) + 1));
+    return fetch((box.dataset.summary || box.dataset.feed) + query, { credentials: "same-origin", headers: { Accept: "text/html" } })
       .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
       .then((html) => {
         // The fragment is rendered and escaped by the portal itself.
-        box.innerHTML = html;
+        if (box.dataset.turn === turn) {
+          box.innerHTML = html;
+        }
+        return true;
       })
       .catch(() => {
         box.querySelector(".js-only")?.remove();
+        return false;
       });
+  };
+  for (const box of document.querySelectorAll("[data-summary], [data-feed]:not([data-loaded])")) {
+    loadBox(box);
   }
+  // "Only mine" is remembered by the portal and changes Today without reloading the page.
+  document.querySelector("[data-only-mine]")?.addEventListener("change", (event) => {
+    loadBox(document.querySelector("[data-feed]"), event.target.checked ? "?mine=1" : "?mine=0").then((ok) => {
+      // The list must never disagree with the box: without an answer the choice opens as a page.
+      if (!ok) {
+        event.target.form.submit();
+      }
+    });
+  });
   for (const field of document.querySelectorAll("[data-select]")) {
     field.addEventListener("focus", () => field.select());
   }

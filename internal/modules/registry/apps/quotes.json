@@ -1,0 +1,145 @@
+{
+  "id": "quotes",
+  "verified": "0.11.2",
+  "checked_on": "2026-12-26",
+  "stack": "C#, .NET 10, ASP.NET Core Blazor with interactive server rendering, Entity Framework Core, SQLite, PDFsharp/MigraDoc",
+  "platforms": "A server with the ASP.NET Core Runtime 10, or a container for linux/amd64 and linux/arm64; used with a browser",
+  "install": "docker compose up -d --build, or the release archive with the ASP.NET Core Runtime 10",
+  "default_mode": "Server, with the app's own accounts",
+  "modes": {
+    "standalone": {
+      "status": "supported",
+      "note": "Installed on its own server with its own accounts. Needs no other app.",
+      "tests": [
+        "tests/QuotationCalculator.Web.Tests/IntegrationTests.cs"
+      ]
+    },
+    "server": {
+      "status": "supported",
+      "note": "The only way to run it: one server and its database, used with a browser by everyone.",
+      "tests": [
+        "tests/QuotationCalculator.Web.Tests/IntegrationTests.cs"
+      ]
+    },
+    "local": {
+      "status": "not_supported",
+      "note": "The data is shared and stays on the server, never in the browser."
+    },
+    "offline": {
+      "status": "not_supported",
+      "note": "By design: the records are shared, so the browser needs the app's server. The internet is not needed."
+    },
+    "isolated": {
+      "status": "supported",
+      "since": "0.12.0",
+      "note": "ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts.",
+      "tests": [
+        "tests/QuotationCalculator.Web.Tests/IsolatedModeTests.cs"
+      ]
+    },
+    "headless": {
+      "status": "not_supported",
+      "note": "No command-line tool is needed. A quotation is made together with the customer in the app, and there is no input elsewhere that a tool could turn into one."
+    },
+    "suite": {
+      "status": "supported",
+      "note": "Single sign-on, dashboard endpoints, price lists, contract drafts, customers and expected income.",
+      "tests": [
+        "tests/QuotationCalculator.Web.Tests/SingleSignOnTests.cs",
+        "tests/QuotationCalculator.Web.Tests/SuiteCatalogTests.cs",
+        "tests/QuotationCalculator.Web.Tests/ContractDraftTests.cs",
+        "tests/QuotationCalculator.Web.Tests/SuiteDirectoryTests.cs",
+        "tests/QuotationCalculator.Web.Tests/SuiteCashflowTests.cs"
+      ]
+    }
+  },
+  "data": "server",
+  "sign_in_kind": "shared",
+  "internet": "Not needed to run.",
+  "network": "Browsers must reach the server. The server must reach the provider, the dashboard and the other apps only when they are set.",
+  "accounts": "Own accounts with a password (first administrator on the setup page), single sign-on with OpenID Connect, or both",
+  "storage": "SQLite file quotations.db and the keys folder in the data directory (/data in Docker, volume quotation-data). No other database is supported.",
+  "owns": [
+    "Quotations and their revisions",
+    "Customers on quotations"
+  ],
+  "references": [
+    "price list product of a row (Price List Builder): id and the price taken",
+    "contract made from a quotation (Contract Reminder): id and link",
+    "the partner a customer was copied from (Contract Reminder): title and link"
+  ],
+  "outbound": [
+    "Single sign-on provider (OIDC_ISSUER)",
+    "Dashboard for the suite bar (SUITE_URL, SUITE_INTERNAL_URL)",
+    "Price List Builder (SUITE_CATALOG_URL)",
+    "Contract Reminder for drafts (SUITE_CONTRACT_URL)",
+    "An app with a directory, normally Contract Reminder (SUITE_DIRECTORY_URL)"
+  ],
+  "sync": "None. Products and customers are copied once; a draft quotation can check whether a price has changed since.",
+  "backup": "Archive the data directory with the application stopped, or sqlite3 .backup of the database.",
+  "settings": [
+    "QuotationCalculator__DataDirectory",
+    "PUBLIC_URL",
+    "OIDC_ISSUER",
+    "OIDC_CLIENT_ID",
+    "OIDC_CLIENT_SECRET",
+    "OIDC_CLIENT_SECRET_FILE",
+    "OIDC_PROVIDER_NAME",
+    "AUTH_LOCAL_LOGIN",
+    "SUITE_URL",
+    "SUITE_INTERNAL_URL",
+    "SUITE_CATALOG_URL",
+    "SUITE_CONTRACT_URL",
+    "SUITE_DIRECTORY_URL"
+  ],
+  "files": [
+    "exports a quotation as PDF (Finnish or English)",
+    "imports a logo (PNG or JPEG)",
+    "exports and imports the suite's export document (JSON) through the dashboard"
+  ],
+  "limits": [
+    "Sends no email: the PDF is downloaded and sent by the person",
+    "SQLite only",
+    "Every signed-in user sees every quotation with its costs and margins"
+  ],
+  "situations": [
+    {
+      "when": "The internet is away",
+      "then": "Nothing changes when the app and what it is connected to are in the same network."
+    },
+    {
+      "when": "The app's own server is away",
+      "then": "Nobody can use the app: the pages are drawn by the server and need a live connection to it."
+    },
+    {
+      "when": "The dashboard is away",
+      "then": "No bell and no administrators' messages; the link to the dashboard does not open. Everything else works."
+    },
+    {
+      "when": "The shared sign-in (Keycloak) is away",
+      "then": "Nobody can start a new single sign-on session. Password sign-in still works unless AUTH_LOCAL_LOGIN=false. Existing sessions go on."
+    },
+    {
+      "when": "Another app is away",
+      "then": "Price List Builder away: no products can be added from it and prices are not checked; rows are typed by hand. Contract Reminder away: no draft is made and trying again is safe; customers are typed by hand. Existing links stay."
+    },
+    {
+      "when": "Isolated mode is turned on",
+      "then": "The app works with its own accounts. Price lists, contract drafts and the customer search are off; rows and customers are typed by hand."
+    },
+    {
+      "when": "A connection is turned off or lost",
+      "then": "A browser that loses the server shows a reconnecting notice; what was not saved can be lost."
+    }
+  ],
+  "dashboard": [
+    "sign_in",
+    "summary",
+    "feed",
+    "agenda",
+    "notifications",
+    "suite_bar",
+    "demo",
+    "transfer"
+  ]
+}

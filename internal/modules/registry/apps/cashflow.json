@@ -1,0 +1,156 @@
+{
+  "id": "cashflow",
+  "verified": "0.5.4",
+  "checked_on": "2026-12-26",
+  "stack": "React 19 in the browser; optional Node.js server (TypeScript, Fastify, SQLite through node:sqlite)",
+  "platforms": "A modern browser on desktop or phone. Server: linux/amd64 and linux/arm64 image, or Node.js 24 or later.",
+  "install": "Container ghcr.io/jsp-it/cashflow-planner (docker run or compose), or the release archive on any static web server.",
+  "default_mode": "Local: in the browser, without an account",
+  "modes": {
+    "standalone": {
+      "status": "supported",
+      "note": "Opened in the browser from any web server. Needs no other app and no account.",
+      "tests": [
+        "test/app.test.tsx"
+      ]
+    },
+    "server": {
+      "status": "supported",
+      "note": "Optional: with OIDC_ISSUER the app's server keeps one shared set of data and signs people in with OpenID Connect, in the suite or without it.",
+      "tests": [
+        "server/test/data.test.ts",
+        "server/test/sso.test.ts"
+      ]
+    },
+    "local": {
+      "status": "supported",
+      "note": "The default: everything stays in the person's own browser, in its IndexedDB storage.",
+      "tests": [
+        "test/app.test.tsx",
+        "e2e/app.spec.ts",
+        "server/test/sso.test.ts",
+        "e2e/local-mode.spec.ts",
+        "server/test/policy.test.ts"
+      ]
+    },
+    "offline": {
+      "status": "supported",
+      "note": "Local mode also starts without a network after the first visit, on an https address. Server mode needs the server.",
+      "tests": [
+        "e2e/app.spec.ts"
+      ]
+    },
+    "isolated": {
+      "status": "partial",
+      "since": "0.6.0",
+      "note": "Local mode is isolated as it is. The shared server mode needs an outside sign-in, so ISOLATED_MODE=true stops its start with advice to use local mode.",
+      "tests": [
+        "server/test/isolated.test.ts"
+      ]
+    },
+    "headless": {
+      "status": "not_supported",
+      "note": "No command-line tool is needed. The plan is made by hand, and it already comes out as CSV, JSON and a printed report."
+    },
+    "suite": {
+      "status": "supported",
+      "note": "Server mode with the suite's Keycloak; the suite's compose file sets everything.",
+      "tests": [
+        "server/test/suite.test.ts",
+        "server/test/suite-bar.test.ts",
+        "server/test/demo.test.ts",
+        "server/test/suite-export.test.ts"
+      ]
+    }
+  },
+  "data": "browser_or_server",
+  "sign_in_kind": "server_mode",
+  "internet": "Nothing. No fonts, scripts, analytics or update checks from other sites.",
+  "network": "The browser must reach the web server that serves the page at the first visit and for new versions. Local mode sends no data. Server mode: the server must reach the sign-in provider and, when set, the suite's apps.",
+  "accounts": "Local mode: none, there are no accounts. Server mode: single sign-on (OpenID Connect) only, with the client roles viewer, editor and admin; the app has no passwords.",
+  "storage": "Local mode: IndexedDB in each browser. Server mode: SQLite at DATABASE_PATH, /data/cashflow-planner.db in the /data volume; language, scenario in use and periods stay in the browser.",
+  "owns": [
+    "Planned and actual payments",
+    "Cash flow scenarios and forecasts"
+  ],
+  "references": [
+    "expected payments of quotations (Quotation Calculator owns them)",
+    "recurring payments of contracts (Contract Reminder owns them)"
+  ],
+  "outbound": [
+    "Local mode: none",
+    "Single sign-on provider: OIDC_ISSUER",
+    "Dashboard, suite bar: SUITE_URL, SUITE_INTERNAL_URL",
+    "Other apps' expected payments: SUITE_CASHFLOW_URLS"
+  ],
+  "sync": "None. Local mode: each browser has its own plan. Server mode: one shared plan; every record has a version, and a change based on an old version is refused as a whole.",
+  "backup": "One JSON backup file from Settings, the same format in both modes. Restoring checks the whole file first and replaces everything. In server mode also a copy of the SQLite database in /data.",
+  "settings": [
+    "OIDC_ISSUER (turns server mode on)",
+    "PUBLIC_URL",
+    "OIDC_CLIENT_ID",
+    "OIDC_CLIENT_SECRET or OIDC_CLIENT_SECRET_FILE",
+    "SUITE_URL",
+    "SUITE_INTERNAL_URL",
+    "DATABASE_PATH",
+    "TZ",
+    "SUITE_CASHFLOW_URLS"
+  ],
+  "files": [
+    "in and out: CSV of planned payments",
+    "in: CSV of actual payments, for example a bank statement",
+    "out: CSV of the forecast",
+    "in: Expense Calculator CSV and Quotation Calculator JSON",
+    "out: Expense Calculator CSV",
+    "in and out: JSON backup (cashflow-planner-backup version 1)",
+    "out: printed report, PDF through the browser's print dialog"
+  ],
+  "limits": [
+    "Local mode: one plan per browser and device; clearing the site's data deletes it.",
+    "One shared plan per server.",
+    "Server mode has no password sign-in and does not work offline.",
+    "No bank connection and no payments.",
+    "Other apps' payments are asked for at most 731 days.",
+    "The same money can be counted twice when a quotation is both imported from a file and shown from Quotation Calculator; leave one out."
+  ],
+  "situations": [
+    {
+      "when": "The internet is away",
+      "then": "Nothing changes when the page's own web server and, in server mode, the sign-in provider are reachable."
+    },
+    {
+      "when": "The app's own server is away",
+      "then": "Local mode: the page still opens and works after the first visit. Server mode: a change stays in the open page and is sent again every few seconds; a page opened then says that the server cannot be reached."
+    },
+    {
+      "when": "The dashboard is away",
+      "then": "No bell and no administrators' messages; everything else works."
+    },
+    {
+      "when": "The shared sign-in (Keycloak) is away",
+      "then": "Local mode: not used. Server mode: nobody new can sign in; signed-in people go on until the session ends, but other apps' payments are not refreshed when the access token has expired."
+    },
+    {
+      "when": "Another app is away",
+      "then": "The payments it gave last stay in the forecast, marked last known with their time."
+    },
+    {
+      "when": "Isolated mode is turned on",
+      "then": "Local mode works as before, because it connects nowhere. Server mode does not start, because it needs the shared sign-in."
+    },
+    {
+      "when": "A connection is turned off or lost",
+      "then": "Local mode works fully, also after a reload."
+    }
+  ],
+  "dashboard": [
+    "sign_in",
+    "summary",
+    "feed",
+    "agenda",
+    "notifications",
+    "suite_bar",
+    "demo",
+    "transfer"
+  ]
+}

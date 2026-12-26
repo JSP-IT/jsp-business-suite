@@ -1,0 +1,6 @@
+{{define "app-facts"}}
+<dl class="facts">
+  {{range .App.Facts}}<div><dt>{{.Label}}</dt><dd>{{.Value}}</dd></div>{{end}}
+</dl>
+<p class="muted"><a href="{{.App.DetailsURL}}">{{t .Lang "apps.more" .App.Name}}</a></p>
+{{end}}

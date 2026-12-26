@@ -1,0 +1,141 @@
+{
+  "id": "checklists",
+  "verified": "0.8.3",
+  "checked_on": "2026-12-26",
+  "stack": "Node.js 24 (TypeScript, Fastify), React web client, SQLite (node:sqlite)",
+  "platforms": "Any server with Docker (linux/amd64, linux/arm64) or Node.js 24; used with a browser on a computer or phone",
+  "install": "One container (docker compose or ghcr.io/jsp-it/business-checklists), from source, or from the release archive. No database server.",
+  "default_mode": "Server, with the app's own accounts",
+  "modes": {
+    "standalone": {
+      "status": "supported",
+      "note": "Installed on its own server with its own accounts. Needs no other app.",
+      "tests": [
+        "server/test/api.test.ts"
+      ]
+    },
+    "server": {
+      "status": "supported",
+      "note": "The only way to run it: one server and its database, used with a browser by everyone.",
+      "tests": [
+        "server/test/api.test.ts"
+      ]
+    },
+    "local": {
+      "status": "not_supported",
+      "note": "The data is shared and stays on the server, never in the browser."
+    },
+    "offline": {
+      "status": "not_supported",
+      "note": "By design: the records are shared, so the browser needs the app's server. The internet is not needed."
+    },
+    "isolated": {
+      "status": "supported",
+      "since": "0.9.0",
+      "note": "ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts.",
+      "tests": [
+        "server/test/isolated.test.ts"
+      ]
+    },
+    "headless": {
+      "status": "not_supported",
+      "note": "No command-line tool is needed. Routines are ticked off by people in the app."
+    },
+    "suite": {
+      "status": "supported",
+      "note": "Single sign-on, summary, feed, agenda, notifications, suite bar, tasks from other apps, example data, export and import.",
+      "tests": [
+        "server/test/sso.test.ts",
+        "server/test/suite-bar.test.ts",
+        "server/test/suite-notifications.test.ts",
+        "server/test/suite-export.test.ts"
+      ]
+    }
+  },
+  "data": "server",
+  "sign_in_kind": "shared",
+  "internet": "Nothing. Only the identity provider and the dashboard are called, if they are set, and they can be in the local network.",
+  "network": "Browsers reach the server over HTTP(S), normally through a reverse proxy with TLS.",
+  "accounts": "Own accounts with email and password (scrypt), or OpenID Connect single sign-on, or both. Roles: employee, manager, admin.",
+  "storage": "One SQLite file on the server: DATABASE_PATH, /data/business-checklists.db in the container (volume business-checklists-data)",
+  "owns": [
+    "Checklist templates and their schedules",
+    "Checklists, their items and completion history"
+  ],
+  "references": [
+    "Tasks from other apps: the sender's app id, the title of the source record and its link; the source record stays in the sending app",
+    "People: name, email and role come from the identity provider when single sign-on is used"
+  ],
+  "outbound": [
+    "Identity provider: discovery, keys, token, refresh (OIDC_ISSUER)",
+    "JSP-IT Business Suite dashboard: bell and messages (SUITE_URL, SUITE_INTERNAL_URL)"
+  ],
+  "sync": "None between installations or devices. All browsers use the same server.",
+  "backup": "Copy of the SQLite file (sqlite3 .backup or VACUUM INTO). In the suite also a JSON export and import into an empty app.",
+  "settings": [
+    "OIDC_ISSUER",
+    "OIDC_CLIENT_ID",
+    "OIDC_CLIENT_SECRET",
+    "OIDC_CLIENT_SECRET_FILE",
+    "OIDC_PROVIDER_NAME",
+    "PUBLIC_URL",
+    "AUTH_LOCAL_LOGIN",
+    "SUITE_URL",
+    "SUITE_INTERNAL_URL",
+    "ADMIN_EMAIL",
+    "ADMIN_PASSWORD",
+    "DATABASE_PATH",
+    "TZ"
+  ],
+  "files": [
+    "PDF of a checklist (export)",
+    "CSV of a checklist and of the filtered history (export)",
+    "No file import in the app itself; the JSON document of the suite's export and import"
+  ],
+  "limits": [
+    "No email, reminders or webhooks",
+    "Designed for one server process",
+    "After downtime the missed scheduled checklists of the last 7 days are created",
+    "A task from another app becomes a checklist with one item; tasks cannot be added to an existing checklist"
+  ],
+  "situations": [
+    {
+      "when": "The internet is away",
+      "then": "No effect when the server, and the identity provider if one is used, are in the reachable network."
+    },
+    {
+      "when": "The app's own server is away",
+      "then": "The pages do not work. Scheduled checklists of up to 7 days are created when the server is back."
+    },
+    {
+      "when": "The dashboard is away",
+      "then": "The page shows only the link back to the dashboard; everything else works."
+    },
+    {
+      "when": "The shared sign-in (Keycloak) is away",
+      "then": "New single sign-on sign-ins fail with a page that says so; signed-in people go on. Password sign-in works if it is on. Suite endpoints answer 503 when the provider's keys cannot be fetched."
+    },
+    {
+      "when": "Another app is away",
+      "then": "The app calls no other business app. Tasks that were sent here stay as checklists; the link to the source does not open."
+    },
+    {
+      "when": "Isolated mode is turned on",
+      "then": "The app works with its own accounts. Other apps cannot send tasks or show its days, and the bell and the dashboard messages are off."
+    },
+    {
+      "when": "A connection is turned off or lost",
+      "then": "A browser that cannot reach the server shows an error; nothing is saved in the browser for later."
+    }
+  ],
+  "dashboard": [
+    "sign_in",
+    "summary",
+    "feed",
+    "agenda",
+    "notifications",
+    "suite_bar",
+    "demo",
+    "transfer"
+  ]
+}

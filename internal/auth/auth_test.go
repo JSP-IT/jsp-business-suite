@@ -8,8 +8,10 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -80,6 +82,9 @@ type provider struct {
 	key *rsa.PrivateKey
 	id  map[string]any
 	at  map[string]any
+	// keyFetches counts the fetches of the keys; noKeys makes them fail.
+	keyFetches atomic.Int64
+	noKeys     atomic.Bool
 
 	mu      sync.Mutex
 	revoked []string // token and client of each revocation
@@ -99,6 +104,11 @@ func newProvider(t *testing.T) *provider {
 			"id_token_signing_alg_values_supported": []string{"RS256"}})
 	})
 	mux.HandleFunc("GET /jwks", func(w http.ResponseWriter, _ *http.Request) {
+		p.keyFetches.Add(1)
+		if p.noKeys.Load() {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			return
+		}
 		_ = json.NewEncoder(w).Encode(jose.JSONWebKeySet{Keys: []jose.JSONWebKey{{Key: &key.PublicKey, KeyID: "k", Algorithm: "RS256", Use: "sig"}}})
 	})
 	mux.HandleFunc("POST /token", func(w http.ResponseWriter, r *http.Request) {
@@ -167,7 +177,7 @@ func TestProvider(t *testing.T) {
 	if err != nil || !strings.Contains(u, "code_challenge_method=S256") || !strings.Contains(u, "nonce=nonce1") || !strings.Contains(u, "state=state1") {
 		t.Fatalf("auth URL: %q %v", u, err)
 	}
-	p.id = map[string]any{"sub": "s1", "aud": "suite-portal", "nonce": "nonce1"}
+	p.id = map[string]any{"sub": "s1", "aud": "suite-portal", "nonce": "nonce1", "sid": "kc-1"}
 	p.at = map[string]any{"sub": "s1", "aud": []string{"contract-reminder"}, "azp": "suite-portal", "email": "a@example.com",
 		"preferred_username": "anna", "resource_access": map[string]any{"suite-portal": map[string]any{"roles": []string{"admin"}},
 			"contract-reminder": map[string]any{"roles": []string{"editor"}}}}
@@ -176,7 +186,7 @@ func TestProvider(t *testing.T) {
 		t.Fatal(err)
 	}
 	if tok.Subject != "s1" || tok.Name != "anna" || !tok.HasRoleNamed("suite-portal", "admin") || !tok.HasRole("contract-reminder") ||
-		tok.HasRole("quotation-calculator") || tok.IDToken == "" || tok.RefreshToken != "rt" {
+		tok.HasRole("quotation-calculator") || tok.IDToken == "" || tok.RefreshToken != "rt" || tok.SessionID != "kc-1" {
 		t.Errorf("tokens: %+v", tok)
 	}
 	if _, err := prov.Exchange(ctx, "good", "v", "other-nonce"); err == nil {
@@ -279,5 +289,103 @@ func TestVerifyAccess(t *testing.T) {
 	other.URL = p.URL
 	if _, err := prov.VerifyAccess(ctx, other.sign(t, good)); !errors.Is(err, ErrInvalidToken) {
 		t.Errorf("another key: %v", err)
+	}
+}
+
+// Keycloak tells of a sign-out with a logout token. An ID token or an access token must not end anybody's session.
+func TestVerifyLogout(t *testing.T) {
+	p := newProvider(t)
+	prov := &Provider{Issuer: p.URL, ClientID: "suite-portal", ClientSecret: "s"}
+	ctx := context.Background()
+	event := map[string]any{"http://schemas.openid.net/event/backchannel-logout": map[string]any{}}
+	with := func(changes map[string]any) map[string]any {
+		c := map[string]any{"sub": "s1", "sid": "kc-1", "aud": "suite-portal", "typ": "Logout", "events": event}
+		for k, v := range changes {
+			if v == nil {
+				delete(c, k)
+				continue
+			}
+			c[k] = v
+		}
+		return c
+	}
+	if out, err := prov.VerifyLogout(ctx, p.sign(t, with(nil))); err != nil || *out != (SignedOut{SessionID: "kc-1", Subject: "s1"}) {
+		t.Errorf("logout token: %+v %v", out, err)
+	}
+	if out, err := prov.VerifyLogout(ctx, p.sign(t, with(map[string]any{"sid": nil}))); err != nil || *out != (SignedOut{Subject: "s1"}) {
+		t.Errorf("logout token of a subject: %+v %v", out, err)
+	}
+	for name, changes := range map[string]map[string]any{
+		"another client":         {"aud": "contract-reminder"},
+		"another issuer":         {"iss": "https://other.example.com/realms/x"},
+		"expired":                {"exp": time.Now().Add(-time.Minute).Unix()},
+		"from the future":        {"iat": time.Now().Add(time.Hour).Unix()},
+		"no event":               {"events": nil},
+		"another event":          {"events": map[string]any{"https://example.com/event": map[string]any{}}},
+		"an ID token":            {"events": nil, "nonce": "n1", "typ": "ID"},
+		"a nonce":                {"nonce": "n1"},
+		"no session, no subject": {"sid": nil, "sub": nil},
+	} {
+		if _, err := prov.VerifyLogout(ctx, p.sign(t, with(changes))); !errors.Is(err, ErrInvalidToken) {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	other := newProvider(t)
+	other.URL = p.URL
+	if _, err := prov.VerifyLogout(ctx, other.sign(t, with(nil))); !errors.Is(err, ErrInvalidToken) {
+		t.Errorf("another key: %v", err)
+	}
+	// Made-up tokens must not make the dashboard ask Keycloak for its keys over and over.
+	for range 20 {
+		_, _ = prov.VerifyLogout(ctx, other.sign(t, with(nil)))
+	}
+	if n := p.keyFetches.Load(); n > 1 {
+		t.Errorf("the keys were fetched %d times", n)
+	}
+	// Without the keys nothing can be said about the token, so Keycloak gets another answer than for a wrong one.
+	p.noKeys.Store(true)
+	if _, err := (&Provider{Issuer: p.URL, ClientID: "suite-portal"}).VerifyLogout(ctx, p.sign(t, with(nil))); !errors.Is(err, ErrNoProvider) {
+		t.Errorf("without the keys: %v", err)
+	}
+	if _, err := (&Provider{Issuer: "http://127.0.0.1:1", ClientID: "x"}).VerifyLogout(ctx, "x"); !errors.Is(err, ErrNoProvider) {
+		t.Errorf("without a provider: %v", err)
+	}
+}
+
+func TestEnd(t *testing.T) {
+	start := func() (*Store, map[string]string) {
+		st, ids := NewStore(time.Hour, time.Hour), map[string]string{}
+		for name, tok := range map[string]*Tokens{"anna": {Subject: "s1", SessionID: "kc-1"}, "anna's phone": {Subject: "s1", SessionID: "kc-2"},
+			"bert": {Subject: "s2", SessionID: "kc-3"}, "no sid": {Subject: "s3"}} {
+			ids[name] = st.Create(tok).ID
+		}
+		return st, ids
+	}
+	for _, c := range []struct {
+		out  SignedOut
+		ends []string
+	}{
+		{SignedOut{SessionID: "kc-1", Subject: "s1"}, []string{"anna"}},
+		{SignedOut{Subject: "s1"}, []string{"anna", "anna's phone"}},
+		{SignedOut{SessionID: "unknown", Subject: "s1"}, nil},
+		{SignedOut{}, nil},
+	} {
+		st, ids := start()
+		ended := st.End(c.out)
+		if len(ended) != len(c.ends) {
+			t.Errorf("%+v ended %d sessions, not %d", c.out, len(ended), len(c.ends))
+		}
+		for name, id := range ids {
+			if _, ok := st.Get(id); ok == slices.Contains(c.ends, name) {
+				t.Errorf("%+v: %s signed in: %v", c.out, name, ok)
+			}
+		}
+	}
+	// A refresh without an ID token keeps the session's id at the provider.
+	st, ids := start()
+	s, _ := st.Get(ids["anna"])
+	s.SetTokens(&Tokens{Subject: "s1"})
+	if len(st.End(SignedOut{SessionID: "kc-1"})) != 1 {
+		t.Error("the session is not found after a refresh")
 	}
 }

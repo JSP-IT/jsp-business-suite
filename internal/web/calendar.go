@@ -23,7 +23,7 @@ import (
 
 // Agendas fetches an app's agenda over a range of days; tests replace it.
 type Agendas interface {
-	Agenda(ctx context.Context, baseURL, publicURL, accessToken, lang string, from, to time.Time) (*feed.AgendaAnswer, error)
+	Agenda(ctx context.Context, baseURL, publicURL, accessToken, lang, scope string, from, to time.Time) (*feed.AgendaAnswer, error)
 }
 
 const (
@@ -470,7 +470,7 @@ func (s *Server) calendarBody(ctx context.Context, lang string, t *auth.Tokens) 
 	var wg sync.WaitGroup
 	for i, m := range mods {
 		wg.Go(func() {
-			a, err := s.agendas.Agenda(ctx, m.InternalURL, m.URL, t.AccessToken, lang, from, to)
+			a, err := s.agendas.Agenda(ctx, m.InternalURL, m.URL, t.AccessToken, lang, "", from, to)
 			switch {
 			case errors.Is(err, feed.ErrNotSupported):
 			case errors.Is(err, feed.ErrForbidden):

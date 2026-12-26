@@ -27,6 +27,8 @@ type Item struct {
 	Detail string     `json:"detail"`
 	Tone   string     `json:"tone"`
 	URL    string     `json:"url"`
+	// Mine tells whether the item is the person's own; nil when the app does not tell.
+	Mine *bool `json:"mine,omitempty"`
 }
 
 // Feed is an app's answer.

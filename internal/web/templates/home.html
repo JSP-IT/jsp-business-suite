@@ -16,7 +16,14 @@
 
 {{if .ShowFeed}}
 <section class="today" aria-labelledby="today-title">
+  <div class="today-head">
   <h2 id="today-title">{{t .Lang "home.feed"}} <span class="date">{{.Today}}</span></h2>
+  <form class="only-mine" action="/today" method="get">
+    <input type="hidden" name="mine" value="0">
+    <label><input type="checkbox" {{if .Mine}}checked {{end}}name="mine" value="1" data-only-mine> {{t .Lang "feed.mine"}}</label>
+    <button type="submit" class="button small secondary no-js">{{t .Lang "feed.mine.show"}}</button>
+  </form>
+  </div>
   <div class="feed" data-feed="/feed" aria-live="polite">
     <p class="muted js-only">{{t .Lang "summary.loading"}}</p>
     <p class="no-js"><a href="/today">{{t .Lang "home.feed.open"}}</a></p>
@@ -75,5 +82,6 @@
 {{end}}
 {{end}}
 
+<p class="muted hidden-note"><a href="/apps">{{t .Lang "home.about_apps"}}</a></p>
 {{if or .Hidden .Outside}}<p class="muted hidden-note">{{if .Outside}}{{t .Lang "home.outside" .AppSetName .Outside}} {{end}}{{if .Hidden}}{{t .Lang "home.hidden" .Hidden}} {{end}}<a href="/customize">{{t .Lang "home.customize"}}</a></p>{{end}}
 {{end}}

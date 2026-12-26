@@ -1,0 +1,149 @@
+{
+  "id": "documents",
+  "verified": "0.8.5",
+  "checked_on": "2026-12-26",
+  "stack": "Go 1.27, server-rendered HTML with htmx, embedded SQLite",
+  "platforms": "Docker image for linux/amd64 and linux/arm64; binaries for Linux x64 and Arm64, Windows x64 and macOS Apple silicon; used with a browser",
+  "install": "One Docker container (compose.yaml) or one binary, with no other service. The first start creates the administrator from ADMIN_EMAIL and ADMIN_PASSWORD.",
+  "default_mode": "Server, with the app's own accounts",
+  "modes": {
+    "standalone": {
+      "status": "supported",
+      "note": "Installed on its own server with its own accounts. Needs no other app.",
+      "tests": [
+        "internal/web/web_test.go",
+        "cmd/document-expiry-tracker/main_test.go"
+      ]
+    },
+    "server": {
+      "status": "supported",
+      "note": "The only way to run it: one server and its database, used with a browser by everyone.",
+      "tests": [
+        "internal/web/web_test.go",
+        "internal/store/store_test.go"
+      ]
+    },
+    "local": {
+      "status": "not_supported",
+      "note": "The data is shared and stays on the server, never in the browser."
+    },
+    "offline": {
+      "status": "not_supported",
+      "note": "By design: the records are shared, so the browser needs the app's server. The internet is not needed."
+    },
+    "isolated": {
+      "status": "supported",
+      "since": "0.9.0",
+      "note": "ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts.",
+      "tests": [
+        "cmd/document-expiry-tracker/isolated_test.go",
+        "internal/web/isolated_test.go"
+      ]
+    },
+    "headless": {
+      "status": "not_supported",
+      "note": "No command-line tool is needed. The commands backup, demo and healthcheck are for maintenance only; reminders are sent by the running server."
+    },
+    "suite": {
+      "status": "supported",
+      "note": "Single sign-on, dashboard figures, Today, calendar, notifications, renewals as tasks, documents from other apps, export and import.",
+      "tests": [
+        "internal/web/sso_test.go",
+        "internal/web/feed_test.go",
+        "internal/web/agenda_test.go",
+        "internal/web/notifications_test.go",
+        "internal/web/suitebar_test.go",
+        "internal/web/tasks_test.go",
+        "internal/web/suite_documents_test.go",
+        "internal/web/suite_export_test.go",
+        "internal/web/demo_test.go"
+      ]
+    }
+  },
+  "data": "server",
+  "sign_in_kind": "shared",
+  "internet": "Not needed. Only an SMTP server or single sign-on provider on the internet needs it.",
+  "network": "People's browsers must reach the server. By default it listens on 127.0.0.1 port 8080 (0.0.0.0 in the Docker image).",
+  "accounts": "The app's own accounts (email address and password). OpenID Connect single sign-on is optional, beside the passwords or instead of them (AUTH_LOCAL_LOGIN=false).",
+  "storage": "One SQLite database file: /data/tracker.db in the Docker volume tracker-data, or data/tracker.db next to where the binary is started (DATABASE_PATH).",
+  "owns": [
+    "Certificates, permits and other expiring documents",
+    "Document renewals and their reminders"
+  ],
+  "references": [
+    "The contract or onboarding a document was made from (Contract Reminder, Employee Onboarding): app, title and link",
+    "Tasks of renewals (Business Checklists, Employee Onboarding): title, link and last known status",
+    "People from single sign-on (the provider): name, email address and role"
+  ],
+  "outbound": [
+    "Email to the mail server: SMTP_HOST, SMTP_PORT, SMTP_SECURITY, SMTP_USERNAME, SMTP_PASSWORD, SMTP_FROM",
+    "Single sign-on provider: OIDC_ISSUER",
+    "Dashboard (bell and messages): SUITE_URL, SUITE_INTERNAL_URL",
+    "Renewals as tasks in other apps: SUITE_TASK_URLS"
+  ],
+  "sync": "None. A document and its source or task are separate records in each app; only the status of an unfinished task is asked again.",
+  "backup": "The command 'backup FILE' writes a consistent copy of the database while the app runs. Restore: stop the app, put the copy in place of the database file and start. The suite export moves the data to an empty installation.",
+  "settings": [
+    "ADMIN_EMAIL",
+    "ADMIN_PASSWORD",
+    "BASE_URL",
+    "DATABASE_PATH",
+    "SMTP_HOST",
+    "OIDC_ISSUER",
+    "OIDC_CLIENT_ID",
+    "OIDC_CLIENT_SECRET",
+    "AUTH_LOCAL_LOGIN",
+    "SUITE_URL",
+    "SUITE_INTERNAL_URL",
+    "SUITE_TASK_URLS",
+    "ISOLATED_MODE (from version 0.9.0)"
+  ],
+  "files": [
+    "CSV export of the filtered document list",
+    "PDF status report",
+    "JSON export and import through the suite (document-expiry-tracker-suite-export, version 1)",
+    "SQLite backup"
+  ],
+  "limits": [
+    "The document files themselves are not stored, only details and a link or description of where the original is.",
+    "One server process per database: SQLite does not allow several servers on one file over a network.",
+    "A task that is done in another app does not renew the document.",
+    "There is no API with API tokens; the suite endpoints accept only people's single sign-on tokens."
+  ],
+  "situations": [
+    {
+      "when": "The internet is away",
+      "then": "The app works as usual. Emails fail if the mail server is on the internet; each is tried again after an hour, at most 5 times."
+    },
+    {
+      "when": "The app's own server is away",
+      "then": "Nobody can use the app. A reminder whose day passed meanwhile is sent when the server is back."
+    },
+    {
+      "when": "The dashboard is away",
+      "then": "The app works as usual. The bell and the messages are not shown; the link to the dashboard stays."
+    },
+    {
+      "when": "The shared sign-in (Keycloak) is away",
+      "then": "Signed-in people go on working. New single sign-ons fail with a message; password sign-in works if it is on. The suite endpoints do not answer when the provider's keys cannot be read."
+    },
+    {
+      "when": "Another app is away",
+      "then": "The page for sending a task shows the app as not reachable right now and nothing is sent. Sent tasks keep the last known status and link."
+    },
+    {
+      "when": "Isolated mode is turned on",
+      "then": "The app works with its own accounts and shows what expires, but sends no email. Tasks are off, and other apps cannot add documents."
+    }
+  ],
+  "dashboard": [
+    "sign_in",
+    "summary",
+    "feed",
+    "agenda",
+    "notifications",
+    "suite_bar",
+    "demo",
+    "transfer"
+  ]
+}
