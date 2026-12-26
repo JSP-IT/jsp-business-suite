@@ -1,0 +1,87 @@
+{
+  "id": "expenses",
+  "verified": "0.1.1",
+  "checked_on": "2026-12-26",
+  "stack": "Kotlin, Compose Multiplatform for desktop, SQLite",
+  "platforms": "Windows 10 and 11 x64, macOS 13 or later on Apple Silicon, Linux x64",
+  "install": "A package from the GitHub release (zip, dmg, deb or tar.gz) with its own Java runtime. No server.",
+  "default_mode": "Offline, on the computer",
+  "modes": {
+    "standalone": {
+      "status": "supported",
+      "note": "Installed on its own. Needs no account and no other app.",
+      "tests": [
+        "src/test/kotlin/fi/jspit/expensecalculator/UiTest.kt",
+        "src/test/kotlin/fi/jspit/expensecalculator/RepositoryTest.kt"
+      ]
+    },
+    "server": {
+      "status": "not_supported",
+      "note": "A desktop app for one person, without shared data."
+    },
+    "local": {
+      "status": "not_applicable",
+      "note": "Local mode is for browser apps. This app keeps its data on the device; see Offline."
+    },
+    "offline": {
+      "status": "supported",
+      "note": "Always offline: there is no network code.",
+      "tests": [
+        "src/test/kotlin/fi/jspit/expensecalculator/UiTest.kt",
+        "src/test/kotlin/fi/jspit/expensecalculator/RepositoryTest.kt"
+      ]
+    },
+    "isolated": {
+      "status": "not_applicable",
+      "note": "There is no server and no connection to turn off."
+    },
+    "headless": {
+      "status": "not_supported",
+      "note": "No command-line tool is needed. Plans are made by hand and already come out as CSV and PDF."
+    },
+    "suite": {
+      "status": "partial",
+      "note": "Installed from the dashboard's download page. No shared sign-in and no data connection."
+    }
+  },
+  "data": "device",
+  "sign_in_kind": "none",
+  "internet": "Nothing. Only downloading the package needs it.",
+  "network": "None.",
+  "accounts": "None.",
+  "storage": "One SQLite file, expense-calculator.db, in the user profile: %APPDATA%\\JSP-IT\\ExpenseCalculator, ~/Library/Application Support/ExpenseCalculator or ~/.local/share/expense-calculator. EXPENSE_CALCULATOR_DATA_DIR chooses another folder.",
+  "owns": [
+    "Cost and break-even scenarios"
+  ],
+  "sync": "None. Two computers have separate data.",
+  "backup": "Close the app and copy the database file; put it back to restore. Expenses of one scenario can also be exported and imported as CSV, without the scenario's own values.",
+  "settings": [
+    "EXPENSE_CALCULATOR_DATA_DIR"
+  ],
+  "files": [
+    "Expenses as CSV, both ways",
+    "Scenario and comparison summaries as PDF, out"
+  ],
+  "limits": [
+    "One person at a time; no sharing",
+    "No automatic backup",
+    "The CSV has the expenses, not the scenario's revenue, VAT registration or target profit"
+  ],
+  "situations": [
+    {
+      "when": "The internet is away",
+      "then": "No effect."
+    },
+    {
+      "when": "The dashboard is away",
+      "then": "No effect: only the download page is there."
+    },
+    {
+      "when": "Another app is away",
+      "then": "Cashflow Planner is not contacted. The CSV file waits until the person imports it."
+    }
+  ],
+  "dashboard": [
+    "download"
+  ]
+}

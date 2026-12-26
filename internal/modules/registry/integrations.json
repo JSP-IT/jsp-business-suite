@@ -1,0 +1,637 @@
+[
+  {
+    "id": "tasks",
+    "name": "Follow-ups as tasks",
+    "from": [
+      "meetings",
+      "contracts",
+      "documents",
+      "calendar",
+      "handovers"
+    ],
+    "to": [
+      "checklists",
+      "onboarding"
+    ],
+    "kinds": [
+      "workflow",
+      "status"
+    ],
+    "data_flow": "both",
+    "mark": "task",
+    "entities": "A task: title, details, due date, the responsible person and a link to where it came from. Back: whether it is done.",
+    "benefit": "What is agreed or falling due becomes a task where the work is done, and the app it came from shows when it is done.",
+    "example": "An action item of the weekly meeting goes to Business Checklists as a checklist for Mikko. When he ticks it off, Meeting Minutes shows it as done.",
+    "owner": "The task belongs to the app that received it; the meeting, contract, document, activity or handover to the app that sent it.",
+    "method": "GET /api/suite/tasks/targets, POST /api/suite/tasks, GET /api/suite/tasks?ids=",
+    "roles": "The right to edit the record in the sending app, and any role in Business Checklists or the care of an onboarding in progress in Employee Onboarding.",
+    "trigger": "The person sends the task. The status is asked when the record is looked at.",
+    "failure": "The sending app says that the other app cannot be reached, and nothing is lost: the person sends the task again.",
+    "duplicates": "An idempotency key made from the record: sending again gives the same task.",
+    "settings": "SUITE_TASK_URLS in the sending app",
+    "contract": "integration.md#task-endpoints",
+    "sources": [
+      "meeting-minutes:server/src/services/suite-tasks.ts",
+      "document-expiry-tracker:internal/suitetasks/client.go",
+      "handover-log:src/HandoverLog/Suite/SuiteTasks.cs",
+      "business-calendar:server/src/services/suite-tasks.ts",
+      "contract-reminder:app/Tasks",
+      "business-checklists:server/src/services/suite-tasks.ts",
+      "employee-onboarding:app/Http/Controllers/Api"
+    ],
+    "tests": [
+      "meeting-minutes:server/test/suite-tasks.test.ts",
+      "document-expiry-tracker:internal/web/tasks_test.go",
+      "handover-log:tests/HandoverLog.Tests/FollowUpTaskTests.cs",
+      "contract-reminder:tests/Feature/SuiteTasksTest.php",
+      "employee-onboarding:tests/Feature/SuiteTaskTest.php",
+      "business-checklists:server/test/sso.test.ts"
+    ],
+    "journeys": [
+      "tasks",
+      "task"
+    ],
+    "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
+    "network": "The calling app's server must reach the other app's server. The internet is not needed.",
+    "isolated": "Off in the app that is isolated. Existing links stay, but their status is not refreshed.",
+    "offline": "Not available without the connection. Nothing is queued.",
+    "status": "supported"
+  },
+  {
+    "id": "meeting-topics",
+    "name": "Topics for a meeting",
+    "from": [
+      "meetings"
+    ],
+    "to": [
+      "checklists",
+      "booking",
+      "contracts",
+      "documents",
+      "onboarding",
+      "quotes",
+      "equipment",
+      "handovers",
+      "cashflow",
+      "staff",
+      "calendar"
+    ],
+    "kinds": [
+      "lookup",
+      "snapshot"
+    ],
+    "data_flow": "to_initiator",
+    "mark": "topic",
+    "entities": "The person's coming items in the other app: title, day and link.",
+    "benefit": "Coming deadlines, bookings and other matters of the other apps are picked as topics of a meeting's agenda.",
+    "example": "Before the monthly meeting, the contract that must be renewed by the end of the month is added to the agenda from Contract Reminder.",
+    "owner": "The item belongs to the app it came from. The topic keeps the title of that day and a link.",
+    "method": "GET /api/suite/agenda?from=&to=",
+    "roles": "An editor in Meeting Minutes, any role in the other app. Only what the person may see there.",
+    "trigger": "The person opens Add from other apps.",
+    "failure": "The app that does not answer is named, and the others' items are shown.",
+    "duplicates": "The same item is added to a meeting once.",
+    "settings": "SUITE_AGENDA_URLS in Meeting Minutes",
+    "contract": "integration.md#agenda-endpoint",
+    "sources": [
+      "meeting-minutes:server/src/services/suite-calls.ts"
+    ],
+    "tests": [
+      "meeting-minutes:server/test/suite-agenda-topics.test.ts"
+    ],
+    "journeys": [
+      "meeting"
+    ],
+    "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
+    "network": "The calling app's server must reach the other app's server. The internet is not needed.",
+    "isolated": "Off in the app that is isolated. Existing links stay, but their status is not refreshed.",
+    "offline": "Not available without the connection. Nothing is queued.",
+    "status": "supported"
+  },
+  {
+    "id": "calendar-days",
+    "name": "Other apps' days on the calendar",
+    "from": [
+      "calendar"
+    ],
+    "to": [
+      "checklists",
+      "booking",
+      "contracts",
+      "documents",
+      "onboarding",
+      "quotes",
+      "equipment",
+      "handovers",
+      "cashflow",
+      "staff",
+      "meetings"
+    ],
+    "kinds": [
+      "lookup"
+    ],
+    "data_flow": "to_initiator",
+    "mark": "day",
+    "entities": "The person's deadlines, bookings, meetings, loans, payments and absences: title, day and link.",
+    "benefit": "Every app's deadlines, and who is away, are seen on one business year.",
+    "example": "The office manager sees on the calendar that two installers are on leave in the week when the premises' lease must be renewed.",
+    "owner": "Each day belongs to the app it came from. The calendar does not store it.",
+    "method": "GET /api/suite/agenda?from=&to=",
+    "roles": "Any role in both. Only what the person may see in the other app.",
+    "trigger": "Automatic when the calendar is open in server mode.",
+    "failure": "The app that does not answer is named, and the rest of the calendar is shown.",
+    "duplicates": "Nothing is stored.",
+    "settings": "SUITE_AGENDA_URLS in Business Calendar, server mode",
+    "contract": "integration.md#agenda-endpoint",
+    "sources": [
+      "business-calendar:server/src/services/suite-layer.ts"
+    ],
+    "tests": [
+      "business-calendar:server/test/suite.test.ts",
+      "staff-manager:server/test/suite.test.ts"
+    ],
+    "journeys": [
+      "calendar",
+      "absence"
+    ],
+    "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
+    "network": "The calling app's server must reach the other app's server. The internet is not needed.",
+    "isolated": "Off in the app that is isolated. Existing links stay, but their status is not refreshed.",
+    "offline": "Not available without the connection. Nothing is queued.",
+    "status": "supported"
+  },
+  {
+    "id": "meeting-room",
+    "name": "A room for a meeting",
+    "from": [
+      "meetings"
+    ],
+    "to": [
+      "booking"
+    ],
+    "kinds": [
+      "workflow",
+      "status"
+    ],
+    "data_flow": "both",
+    "mark": "room",
+    "entities": "Free rooms, and a booking with the meeting's time, title and link.",
+    "benefit": "A free meeting room is booked while planning the meeting, and the booking follows when the meeting moves.",
+    "example": "The steering group is moved from Tuesday to Wednesday: the booking of the room Saimaa moves too, or Meeting Minutes tells that the room is taken.",
+    "owner": "The booking belongs to Office Booking, which decides whether the room is free. The meeting belongs to Meeting Minutes.",
+    "method": "GET /api/suite/bookings/availability; POST, GET, PUT and DELETE /api/suite/bookings",
+    "roles": "An editor in Meeting Minutes, employee or admin in Office Booking. The booking is the person's own and follows every booking rule.",
+    "trigger": "The person books, moves or cancels.",
+    "failure": "Meeting Minutes says that the booking did not succeed; the meeting is kept.",
+    "duplicates": "An idempotency key: repeating gives the same booking. A taken time is refused.",
+    "settings": "SUITE_BOOKING_URL in Meeting Minutes",
+    "contract": "integration.md#booking-endpoints",
+    "sources": [
+      "meeting-minutes:server/src/services/suite-bookings.ts",
+      "office-booking:src/OfficeBooking/Suite/SuiteBookings.cs"
+    ],
+    "tests": [
+      "meeting-minutes:server/test/suite-bookings.test.ts",
+      "office-booking:tests/OfficeBooking.Tests/SuiteBookingsTests.cs"
+    ],
+    "journeys": [
+      "meeting",
+      "room"
+    ],
+    "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
+    "network": "The calling app's server must reach the other app's server. The internet is not needed.",
+    "isolated": "Off in the app that is isolated. Existing links stay, but their status is not refreshed.",
+    "offline": "Not available without the connection. Nothing is queued.",
+    "status": "supported"
+  },
+  {
+    "id": "newcomer-desk",
+    "name": "A desk for a newcomer",
+    "from": [
+      "onboarding"
+    ],
+    "to": [
+      "booking"
+    ],
+    "kinds": [
+      "workflow",
+      "status"
+    ],
+    "data_flow": "both",
+    "mark": "desk",
+    "entities": "Free desks and rooms, and a booking for a day of the onboarding.",
+    "benefit": "A newcomer's desk or the room of the first meeting is booked from the onboarding plan.",
+    "example": "Antti Laine's supervisor books the desk B2 for his first day in his plan.",
+    "owner": "The booking belongs to Office Booking, the plan to Employee Onboarding.",
+    "method": "GET /api/suite/bookings/availability; POST, GET and DELETE /api/suite/bookings",
+    "roles": "The person who takes care of the onboarding; employee or admin in Office Booking. The booking is the person's own.",
+    "trigger": "The person books or cancels.",
+    "failure": "The plan says that the booking did not succeed, and nothing else changes.",
+    "duplicates": "An idempotency key: repeating gives the same booking.",
+    "settings": "SUITE_BOOKING_URL in Employee Onboarding",
+    "contract": "integration.md#booking-endpoints",
+    "sources": [
+      "employee-onboarding:app/Booking",
+      "office-booking:src/OfficeBooking/Suite/SuiteBookings.cs"
+    ],
+    "tests": [
+      "employee-onboarding:tests/Feature/WorkspaceBookingTest.php",
+      "office-booking:tests/OfficeBooking.Tests/SuiteBookingsTests.cs"
+    ],
+    "journeys": [
+      "hr"
+    ],
+    "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
+    "network": "The calling app's server must reach the other app's server. The internet is not needed.",
+    "isolated": "Off in the app that is isolated. Existing links stay, but their status is not refreshed.",
+    "offline": "Not available without the connection. Nothing is queued.",
+    "status": "supported"
+  },
+  {
+    "id": "price-list-products",
+    "name": "Products from the price lists",
+    "from": [
+      "quotes"
+    ],
+    "to": [
+      "pricelists"
+    ],
+    "kinds": [
+      "lookup",
+      "snapshot"
+    ],
+    "data_flow": "to_initiator",
+    "mark": "product",
+    "entities": "Products and services with their prices.",
+    "benefit": "Quotations take products and prices from the price lists, and tell when a price has changed since.",
+    "example": "The salesperson searches for \"cleaning\" and adds the weekly cleaning at its list price to the quotation.",
+    "owner": "The price list belongs to Price List Builder. The quotation keeps the price of the day it was made.",
+    "method": "GET /api/suite/catalog?q=, ?ids=",
+    "roles": "User or admin in Quotation Calculator, any role in Price List Builder.",
+    "trigger": "The person searches. Price changes are checked when a draft quotation is opened.",
+    "failure": "A note tells that the price lists cannot be reached; rows are typed by hand.",
+    "duplicates": "Nothing is stored in the price list.",
+    "settings": "SUITE_CATALOG_URL in Quotation Calculator",
+    "contract": "integration.md#catalog-endpoint",
+    "sources": [
+      "quotation-calculator:src/QuotationCalculator.Web/Suite/PriceListCatalog.cs"
+    ],
+    "tests": [
+      "quotation-calculator:tests/QuotationCalculator.Web.Tests/SuiteCatalogTests.cs",
+      "quotation-calculator:tests/QuotationCalculator.Web.Tests/CatalogPriceCheckTests.cs"
+    ],
+    "journeys": [
+      "prices",
+      "sale"
+    ],
+    "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
+    "network": "The calling app's server must reach the other app's server. The internet is not needed.",
+    "isolated": "Off in the app that is isolated. Existing links stay, but their status is not refreshed.",
+    "offline": "Not available without the connection. Nothing is queued.",
+    "status": "supported"
+  },
+  {
+    "id": "contract-draft",
+    "name": "A contract from a quotation",
+    "from": [
+      "quotes"
+    ],
+    "to": [
+      "contracts"
+    ],
+    "kinds": [
+      "workflow",
+      "snapshot"
+    ],
+    "data_flow": "to_provider",
+    "mark": "contract draft",
+    "entities": "An accepted quotation: title, number, customer, dates, sum without VAT and a link.",
+    "benefit": "An accepted quotation becomes a contract draft without typing it again.",
+    "example": "Koivurinne accepts the renovation of the club room. One button makes the draft in Contract Reminder, with the customer and the sum.",
+    "owner": "The quotation belongs to Quotation Calculator, the contract to Contract Reminder.",
+    "method": "POST /api/suite/contract-drafts",
+    "roles": "User or admin in Quotation Calculator, the right to add contracts in Contract Reminder.",
+    "trigger": "The person makes the draft from an accepted quotation.",
+    "failure": "A note tells what went wrong; the quotation does not change and the person tries again.",
+    "duplicates": "An idempotency key: one quotation gives one draft.",
+    "settings": "SUITE_CONTRACT_URL in Quotation Calculator",
+    "contract": "integration.md#contract-draft-endpoint",
+    "sources": [
+      "quotation-calculator:src/QuotationCalculator.Web/Suite/ContractReminderDrafts.cs",
+      "contract-reminder:app/Drafts/ContractDrafts.php"
+    ],
+    "tests": [
+      "quotation-calculator:tests/QuotationCalculator.Web.Tests/ContractDraftTests.cs",
+      "contract-reminder:tests/Feature/SuiteContractDraftTest.php"
+    ],
+    "journeys": [
+      "sale"
+    ],
+    "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
+    "network": "The calling app's server must reach the other app's server. The internet is not needed.",
+    "isolated": "Off in the app that is isolated. Existing links stay, but their status is not refreshed.",
+    "offline": "Not available without the connection. Nothing is queued.",
+    "status": "supported"
+  },
+  {
+    "id": "customer-lookup",
+    "name": "Customer and partner details",
+    "from": [
+      "quotes",
+      "contracts",
+      "timesheet"
+    ],
+    "to": [
+      "quotes",
+      "contracts"
+    ],
+    "kinds": [
+      "lookup",
+      "snapshot"
+    ],
+    "data_flow": "to_initiator",
+    "mark": "customer",
+    "entities": "Name, business ID, contact person, email, phone and address.",
+    "benefit": "A customer that is already in one app is filled in from there instead of typing it again.",
+    "example": "The project for Koivurinne in JSP-Timesheet gets its customer from the quotations' customers.",
+    "owner": "Each app keeps its own copy of what it needs. Later changes are not followed, because there is no common customer register yet.",
+    "method": "GET /api/suite/directory?q=",
+    "roles": "User or admin in Quotation Calculator, the right to edit partners in Contract Reminder, administrator in JSP-Timesheet; any role in the app that is asked.",
+    "trigger": "The person searches and picks.",
+    "failure": "A note tells that the search did not succeed; the details are typed by hand.",
+    "duplicates": "The person picks one; the app keeps the id of the record it came from.",
+    "settings": "SUITE_DIRECTORY_URL in the asking app: one app at a time. In the suite JSP-Timesheet asks Quotation Calculator.",
+    "contract": "integration.md#directory-endpoint",
+    "sources": [
+      "quotation-calculator:src/QuotationCalculator.Web/Suite/SuiteDirectory.cs",
+      "timesheet:src/Timesheet/Suite/SuiteDirectory.cs",
+      "contract-reminder:app/Directory"
+    ],
+    "tests": [
+      "quotation-calculator:tests/QuotationCalculator.Web.Tests/SuiteDirectoryTests.cs",
+      "timesheet:tests/Timesheet.Tests/SuiteDataTests.cs"
+    ],
+    "journeys": [
+      "customers",
+      "projects"
+    ],
+    "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
+    "network": "The calling app's server must reach the other app's server. The internet is not needed.",
+    "isolated": "Off in the app that is isolated. Existing links stay, but their status is not refreshed.",
+    "offline": "Not available without the connection. Nothing is queued.",
+    "status": "supported"
+  },
+  {
+    "id": "expiring-document",
+    "name": "Documents that expire",
+    "from": [
+      "contracts",
+      "onboarding"
+    ],
+    "to": [
+      "documents"
+    ],
+    "kinds": [
+      "submission",
+      "status"
+    ],
+    "data_flow": "both",
+    "mark": "certificate",
+    "entities": "A document to follow: title, category, expiry date, the responsible person and a link. Back: whether it is valid, expiring or expired.",
+    "benefit": "A contract's insurance certificate or a newcomer's safety card is followed in one place, and the app it belongs to shows how it is.",
+    "example": "The liability insurance of a subcontractor is added from the contract. A month before it ends, the contract shows that it is expiring.",
+    "owner": "The document and its dates belong to Document Expiry Tracker, the contract and the plan to their own apps.",
+    "method": "GET /api/suite/documents/targets, POST /api/suite/documents, GET /api/suite/documents?ids=",
+    "roles": "The right to edit the contract or the plan; editor or admin in Document Expiry Tracker.",
+    "trigger": "The person adds the document. The status is asked when the contract or the plan is opened.",
+    "failure": "The page tells that the tracker cannot be reached, and shows the last known status or none.",
+    "duplicates": "An idempotency key: adding again gives the same document.",
+    "settings": "SUITE_DOCUMENTS_URL in the sending app",
+    "contract": "integration.md#document-endpoints",
+    "sources": [
+      "contract-reminder:app/Documents/SuiteDocuments.php",
+      "employee-onboarding:app/Documents/NewcomerDocuments.php",
+      "document-expiry-tracker:internal/web/suite_documents.go"
+    ],
+    "tests": [
+      "contract-reminder:tests/Feature/SuiteDocumentsTest.php",
+      "employee-onboarding:tests/Feature/NewcomerDocumentsTest.php",
+      "document-expiry-tracker:internal/web/suite_documents_test.go"
+    ],
+    "journeys": [
+      "certificates",
+      "hr"
+    ],
+    "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
+    "network": "The calling app's server must reach the other app's server. The internet is not needed.",
+    "isolated": "Off in the app that is isolated. Existing links stay, but their status is not refreshed.",
+    "offline": "Not available without the connection. Nothing is queued.",
+    "status": "supported"
+  },
+  {
+    "id": "equipment-problem",
+    "name": "Broken or missing equipment",
+    "from": [
+      "handovers"
+    ],
+    "to": [
+      "equipment"
+    ],
+    "kinds": [
+      "lookup",
+      "submission"
+    ],
+    "data_flow": "both",
+    "mark": "problem",
+    "entities": "Equipment found by its name or tag; a report that it is broken or missing, with a link to the handover.",
+    "benefit": "Broken equipment noted at the end of a shift goes straight to those who look after the equipment.",
+    "example": "The evening shift reports the broken pallet truck. Equipment Checkout takes it out of use, and nobody borrows it.",
+    "owner": "The equipment and the report belong to Equipment Checkout, the handover to Handover Log.",
+    "method": "GET /api/suite/equipment?q=, POST /api/suite/equipment/{id}/problems",
+    "roles": "Those who can open the submitted handover; user or admin in Equipment Checkout.",
+    "trigger": "The person reports the problem.",
+    "failure": "The report is kept in the handover with the reason and a Try again button.",
+    "duplicates": "An idempotency key: a report is never made twice.",
+    "settings": "SUITE_EQUIPMENT_URL in Handover Log",
+    "contract": "integration.md#equipment-endpoints",
+    "sources": [
+      "handover-log:src/HandoverLog/Suite/EquipmentCheckout.cs",
+      "equipment-checkout:internal/web/suite_equipment.go"
+    ],
+    "tests": [
+      "handover-log:tests/HandoverLog.Tests/EquipmentProblemTests.cs",
+      "equipment-checkout:internal/web/suite_equipment_test.go"
+    ],
+    "journeys": [
+      "handover"
+    ],
+    "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
+    "network": "The calling app's server must reach the other app's server. The internet is not needed.",
+    "isolated": "Off in the app that is isolated. Existing links stay, but their status is not refreshed.",
+    "offline": "Not available without the connection. Nothing is queued.",
+    "status": "supported"
+  },
+  {
+    "id": "expected-payments",
+    "name": "Expected payments in the forecast",
+    "from": [
+      "cashflow"
+    ],
+    "to": [
+      "quotes",
+      "contracts"
+    ],
+    "kinds": [
+      "lookup"
+    ],
+    "data_flow": "to_initiator",
+    "mark": "payment",
+    "entities": "Expected income of sent and accepted quotations, and the recurring payments of contracts: sum, day and link.",
+    "benefit": "The cash flow forecast shows what quotations and contracts are expected to bring in or cost, without typing them.",
+    "example": "The rent of the premises and the accepted renovation are in the forecast for next month as soon as they are in the other apps.",
+    "owner": "The quotation and the contract belong to their own apps. Cashflow Planner stores only the choices about them, such as leaving one out.",
+    "method": "GET /api/suite/cashflow?from=&to=",
+    "roles": "Any role in Cashflow Planner and in the other app; editors choose what is counted.",
+    "trigger": "Automatic when the plan is opened in server mode, and with Refresh.",
+    "failure": "The last known payments stay, marked with their time.",
+    "duplicates": "Each record has one id and is counted once. A payment also typed by hand is counted twice until one is left out.",
+    "settings": "SUITE_CASHFLOW_URLS in Cashflow Planner, server mode",
+    "contract": "integration.md#cashflow-endpoint",
+    "sources": [
+      "cashflow-planner:server/src/services/suite-cashflow.ts",
+      "quotation-calculator:src/QuotationCalculator.Web/Suite/SuiteCashflow.cs"
+    ],
+    "tests": [
+      "cashflow-planner:server/test/suite-cashflow.test.ts",
+      "quotation-calculator:tests/QuotationCalculator.Web.Tests/SuiteCashflowTests.cs"
+    ],
+    "journeys": [
+      "money",
+      "sale"
+    ],
+    "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
+    "network": "The calling app's server must reach the other app's server. The internet is not needed.",
+    "isolated": "Off in the app that is isolated. Existing links stay, but their status is not refreshed.",
+    "offline": "Not available without the connection. Nothing is queued.",
+    "status": "supported"
+  },
+  {
+    "id": "inventory-count",
+    "name": "Counting equipment with a phone",
+    "from": [
+      "stock"
+    ],
+    "to": [
+      "equipment"
+    ],
+    "kinds": [
+      "snapshot",
+      "submission"
+    ],
+    "data_flow": "both",
+    "mark": "count",
+    "entities": "The list of items to count. Back: what was found, missing, on loan or unknown.",
+    "benefit": "Equipment is counted by its QR labels with a phone, also in a cellar without a network, and the result updates the register.",
+    "example": "Pekka downloads the list in the office, counts the warehouse and sends the result when he is back. What was not found is marked missing.",
+    "owner": "The equipment register belongs to Equipment Checkout. Stock Counter has a copy of the list for one count, and the result until it is sent.",
+    "method": "GET /api/v1/inventory/items, POST /api/v1/inventory/counts",
+    "auth": "The person's own sign-in through the shared sign-in, or an API token made in Equipment Checkout.",
+    "roles": "User or admin in Equipment Checkout.",
+    "trigger": "The person downloads the list and sends the result.",
+    "failure": "The result stays unchanged on the phone and is sent again with the same key.",
+    "duplicates": "An idempotency key fixed at the first try: the same count is recorded once.",
+    "network": "The phone must reach Equipment Checkout, and the shared sign-in if it is used, when downloading and sending. The internet is not needed.",
+    "isolated": "With Equipment Checkout isolated, the shared sign-in does not work, but an API token does: it is an inbound connection.",
+    "offline": "Counting works without a network between downloading and sending.",
+    "settings": "The address and the sign-in are entered in Stock Counter. Off until then.",
+    "contract": "integration.md#inventory-counts-from-stock-counter",
+    "sources": [
+      "stock-counter:app/src/main/java/fi/jspit/stockcounter/suite/EquipmentApi.kt",
+      "equipment-checkout:internal/web/inventory.go"
+    ],
+    "tests": [
+      "stock-counter:app/src/test/java/fi/jspit/stockcounter/ui/EquipmentFlowTest.kt",
+      "stock-counter:app/src/test/java/fi/jspit/stockcounter/data/EquipmentRepositoryTest.kt",
+      "equipment-checkout:internal/web/inventory_test.go"
+    ],
+    "journeys": [
+      "phone"
+    ],
+    "status": "supported"
+  },
+  {
+    "id": "costs-to-forecast",
+    "name": "Running costs into the forecast",
+    "from": [
+      "cashflow"
+    ],
+    "to": [
+      "expenses"
+    ],
+    "kinds": [
+      "file"
+    ],
+    "data_flow": "both",
+    "mark": "file",
+    "entities": "The fixed expenses of a scenario, as recurring payments; and back as expenses.",
+    "benefit": "The running costs worked out in Expense Calculator are brought into the cash flow plan from a file.",
+    "example": "The café plans its costs in Expense Calculator, saves them as CSV and imports the file. A newer file updates the same payments.",
+    "owner": "Each app owns its own figures. The file is a copy of that moment.",
+    "method": "CSV file of Expense Calculator, read and written by both",
+    "roles": "Editor or admin in server mode; everyone in local mode.",
+    "trigger": "The person exports and imports the file.",
+    "failure": "Rows with problems are listed, and nothing is saved before the person confirms.",
+    "duplicates": "A newer file updates the payments of the earlier import, matched by name.",
+    "settings": "None",
+    "contract": "cashflow-planner#quotation-calculator-and-expense-calculator",
+    "sources": [
+      "cashflow-planner:src/io/expense-calculator.ts"
+    ],
+    "tests": [
+      "cashflow-planner:test/integrations.test.ts",
+      "cashflow-planner:e2e/app.spec.ts"
+    ],
+    "auth": "None: the person has the file.",
+    "network": "None.",
+    "isolated": "Works: a file is not a connection.",
+    "offline": "Works without a network.",
+    "status": "supported"
+  },
+  {
+    "id": "quotations-from-file",
+    "name": "Quotations into the forecast from a file",
+    "from": [
+      "cashflow"
+    ],
+    "to": [
+      "quotes"
+    ],
+    "kinds": [
+      "file"
+    ],
+    "data_flow": "to_initiator",
+    "mark": "file",
+    "entities": "Accepted and, if wanted, sent quotations as expected income.",
+    "benefit": "Without the shared sign-in, the income from quotations is brought into the cash flow plan from a file.",
+    "example": "A consultant who plans the cash flow in the browser imports the export file of the quotations.",
+    "owner": "The quotation belongs to Quotation Calculator. The plan has a copy of that moment.",
+    "method": "Quotation Calculator's export document (JSON)",
+    "roles": "Admin in Quotation Calculator to export; editor or admin in server mode to import.",
+    "trigger": "The person exports and imports the file.",
+    "failure": "A file that is not valid is refused, and nothing changes.",
+    "duplicates": "Importing the file again adds only the quotations not imported before.",
+    "settings": "None",
+    "contract": "cashflow-planner#quotation-calculator-and-expense-calculator",
+    "sources": [
+      "cashflow-planner:src/io/quotation-calculator.ts"
+    ],
+    "tests": [
+      "cashflow-planner:e2e/app.spec.ts"
+    ],
+    "auth": "None: the person has the file.",
+    "network": "None.",
+    "isolated": "Works: a file is not a connection.",
+    "offline": "Works without a network.",
+    "status": "supported"
+  }
+]

@@ -1,0 +1,144 @@
+{
+  "id": "pricelists",
+  "verified": "0.7.2",
+  "checked_on": "2026-12-26",
+  "stack": "React 19 in the browser; optional Node.js server (TypeScript, Fastify, SQLite through node:sqlite); PDF with pdf-lib",
+  "platforms": "A modern browser on desktop or phone. Server: linux/amd64 and linux/arm64 image, or Node.js 24 or later.",
+  "install": "Container ghcr.io/jsp-it/price-list-builder (docker run or compose), or the release archive on any static web server.",
+  "default_mode": "Local: in the browser, without an account",
+  "modes": {
+    "standalone": {
+      "status": "supported",
+      "note": "Opened in the browser from any web server. Needs no other app and no account.",
+      "tests": [
+        "test/app.test.tsx"
+      ]
+    },
+    "server": {
+      "status": "supported",
+      "note": "Optional: with OIDC_ISSUER the app's server keeps one shared set of data and signs people in with OpenID Connect, in the suite or without it.",
+      "tests": [
+        "server/test/data.test.ts",
+        "server/test/sso.test.ts"
+      ]
+    },
+    "local": {
+      "status": "supported",
+      "note": "The default: everything stays in the person's own browser, in its IndexedDB storage.",
+      "tests": [
+        "test/app.test.tsx",
+        "test/remote.test.ts",
+        "server/test/sso.test.ts",
+        "e2e/local-mode.spec.ts",
+        "server/test/policy.test.ts"
+      ]
+    },
+    "offline": {
+      "status": "partial",
+      "note": "A page that is open goes on working and saving without a network in local mode, but it cannot be opened without one."
+    },
+    "isolated": {
+      "status": "partial",
+      "since": "0.8.0",
+      "note": "Local mode is isolated as it is. The shared server mode needs an outside sign-in, so ISOLATED_MODE=true stops its start with advice to use local mode.",
+      "tests": [
+        "server/test/isolated.test.ts"
+      ]
+    },
+    "headless": {
+      "status": "supported",
+      "since": "0.8.0",
+      "note": "A command-line tool makes the PDF price list from a backup file and, if wanted, new prices from a CSV file, for organisations whose prices come from another system.",
+      "tests": [
+        "test/cli.test.ts"
+      ]
+    },
+    "suite": {
+      "status": "supported",
+      "note": "Server mode with the suite's Keycloak; the suite's compose file sets everything.",
+      "tests": [
+        "server/test/suite.test.ts",
+        "server/test/suite-bar.test.ts",
+        "server/test/demo.test.ts",
+        "server/test/suite-export.test.ts"
+      ]
+    }
+  },
+  "data": "browser_or_server",
+  "sign_in_kind": "server_mode",
+  "internet": "Nothing. No fonts, scripts, analytics or update checks from other sites; the PDF uses the standard PDF fonts.",
+  "network": "The browser must reach the web server that serves the page. Local mode sends no data. Server mode: the server must reach the sign-in provider and, when set, the dashboard.",
+  "accounts": "Local mode: none, there are no accounts. Server mode: single sign-on (OpenID Connect) only, with the client roles viewer, editor and admin; the app has no passwords.",
+  "storage": "Local mode: IndexedDB in each browser. Server mode: SQLite at DATABASE_PATH, /data/price-list-builder.db in the /data volume; the interface language stays in the browser.",
+  "owns": [
+    "Price lists, products and list prices"
+  ],
+  "outbound": [
+    "Local mode: none",
+    "Single sign-on provider: OIDC_ISSUER",
+    "Dashboard, suite bar: SUITE_URL, SUITE_INTERNAL_URL"
+  ],
+  "sync": "None. Local mode: each browser has its own data. Server mode: shared data; every record has a version, and a save based on an old version is refused.",
+  "backup": "One JSON backup file from Settings, the same format in both modes. Restoring checks the whole file first and replaces everything. In server mode also a copy of the SQLite database in /data.",
+  "settings": [
+    "OIDC_ISSUER (turns server mode on)",
+    "PUBLIC_URL",
+    "OIDC_CLIENT_ID",
+    "OIDC_CLIENT_SECRET or OIDC_CLIENT_SECRET_FILE",
+    "SUITE_URL",
+    "SUITE_INTERNAL_URL",
+    "DATABASE_PATH",
+    "TZ"
+  ],
+  "files": [
+    "out: PDF price list",
+    "in and out: CSV of rows (Finnish and English columns)",
+    "in and out: JSON backup (price-list-builder-backup version 1)",
+    "in: PNG or JPEG logo"
+  ],
+  "limits": [
+    "Local mode: one set of data per browser and device; clearing the site's data deletes it.",
+    "Server mode has no password sign-in.",
+    "At most 5,000 rows and 200 categories in a price list; CSV files at most 2 MB.",
+    "The PDF shows Western European letters only; other characters become a question mark.",
+    "Prices are not updated in quotations already made; Quotation Calculator tells when a price has changed."
+  ],
+  "situations": [
+    {
+      "when": "The internet is away",
+      "then": "Nothing changes when the page's own web server and, in server mode, the sign-in provider are reachable."
+    },
+    {
+      "when": "The app's own server is away",
+      "then": "Local mode: an open page works on, reloading fails until the web server is back; the data is safe in the browser. Server mode: an unsaved change stays visible in the open page and is sent again; the page cannot be opened."
+    },
+    {
+      "when": "The dashboard is away",
+      "then": "No bell and no administrators' messages; everything else works."
+    },
+    {
+      "when": "The shared sign-in (Keycloak) is away",
+      "then": "Local mode: not used. Server mode: nobody new can sign in; signed-in people go on until the session ends."
+    },
+    {
+      "when": "Another app is away",
+      "then": "Price List Builder calls no other app, so nothing changes in it."
+    },
+    {
+      "when": "Isolated mode is turned on",
+      "then": "Local mode works as before, because it connects nowhere. Server mode does not start, because it needs the shared sign-in."
+    },
+    {
+      "when": "A connection is turned off or lost",
+      "then": "An open page in local mode keeps saving; reloading needs the web server."
+    }
+  ],
+  "dashboard": [
+    "sign_in",
+    "summary",
+    "feed",
+    "suite_bar",
+    "demo",
+    "transfer"
+  ]
+}

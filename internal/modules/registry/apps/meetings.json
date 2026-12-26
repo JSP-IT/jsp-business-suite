@@ -1,0 +1,153 @@
+{
+  "id": "meetings",
+  "verified": "0.10.3",
+  "checked_on": "2026-12-26",
+  "stack": "Node.js 24 (TypeScript, Fastify), React web client, SQLite (node:sqlite)",
+  "platforms": "Any server with Docker (linux/amd64, linux/arm64) or Node.js 24; used with a browser on a computer or phone",
+  "install": "One container (docker compose or ghcr.io/jsp-it/meeting-minutes), from source, or from the release archive. No database server.",
+  "default_mode": "Server, with the app's own accounts",
+  "modes": {
+    "standalone": {
+      "status": "supported",
+      "note": "Installed on its own server with its own accounts. Needs no other app.",
+      "tests": [
+        "server/test/api.test.ts"
+      ]
+    },
+    "server": {
+      "status": "supported",
+      "note": "The only way to run it: one server and its database, used with a browser by everyone.",
+      "tests": [
+        "server/test/api.test.ts"
+      ]
+    },
+    "local": {
+      "status": "not_supported",
+      "note": "The data is shared and stays on the server, never in the browser."
+    },
+    "offline": {
+      "status": "not_supported",
+      "note": "By design: the records are shared, so the browser needs the app's server. The internet is not needed."
+    },
+    "isolated": {
+      "status": "supported",
+      "since": "0.11.0",
+      "note": "ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts.",
+      "tests": [
+        "server/test/isolated.test.ts"
+      ]
+    },
+    "headless": {
+      "status": "not_supported",
+      "note": "No command-line tool is needed. Minutes are written by people in the app."
+    },
+    "suite": {
+      "status": "supported",
+      "note": "Single sign-on, summary, feed, agenda, notifications, suite bar, tasks to other apps, room bookings, agenda topics from other apps, example data, export and import.",
+      "tests": [
+        "server/test/sso.test.ts",
+        "server/test/suite-tasks.test.ts",
+        "server/test/suite-bookings.test.ts",
+        "server/test/suite-agenda-topics.test.ts",
+        "server/test/suite-bar.test.ts",
+        "server/test/suite-notifications.test.ts",
+        "server/test/suite-demo.test.ts",
+        "server/test/suite-export.test.ts"
+      ]
+    }
+  },
+  "data": "server",
+  "sign_in_kind": "shared",
+  "internet": "Nothing. Only the identity provider, the dashboard and the other suite apps are called, if they are set, and they can be in the local network.",
+  "network": "Browsers reach the server over HTTP(S), normally through a reverse proxy with TLS.",
+  "accounts": "Own accounts with email and password (scrypt), or OpenID Connect single sign-on, or both. Roles: viewer, editor, admin.",
+  "storage": "One SQLite file on the server: DATABASE_PATH, /data/meeting-minutes.db in the container (volume meeting-minutes-data)",
+  "owns": [
+    "Meetings, their agendas and minutes",
+    "Decisions",
+    "Action items"
+  ],
+  "references": [
+    "Tasks sent to Business Checklists or Employee Onboarding: id, link and status; the task belongs to that app",
+    "Room bookings of Office Booking: id, room, time and link; the booking belongs to Office Booking",
+    "Agenda topics from other apps: the item's id, title at that time and link; the item belongs to its app",
+    "People: name, email and role come from the identity provider when single sign-on is used"
+  ],
+  "outbound": [
+    "Identity provider: discovery, keys, token, refresh (OIDC_ISSUER)",
+    "Dashboard: bell and messages (SUITE_URL, SUITE_INTERNAL_URL)",
+    "Tasks: Business Checklists and Employee Onboarding (SUITE_TASK_URLS)",
+    "Room bookings: Office Booking (SUITE_BOOKING_URL)",
+    "Agenda topics: other apps' coming items (SUITE_AGENDA_URLS)"
+  ],
+  "sync": "None between installations or devices. A room booking follows its meeting one way; a done task marks its action item done once.",
+  "backup": "Copy of the SQLite file (sqlite3 .backup or VACUUM INTO). In the suite also a JSON export and import into an empty app.",
+  "settings": [
+    "OIDC_ISSUER",
+    "OIDC_CLIENT_ID",
+    "OIDC_CLIENT_SECRET",
+    "OIDC_CLIENT_SECRET_FILE",
+    "OIDC_PROVIDER_NAME",
+    "PUBLIC_URL",
+    "AUTH_LOCAL_LOGIN",
+    "SUITE_URL",
+    "SUITE_INTERNAL_URL",
+    "SUITE_TASK_URLS",
+    "SUITE_BOOKING_URL",
+    "SUITE_AGENDA_URLS",
+    "ADMIN_EMAIL",
+    "ADMIN_PASSWORD",
+    "DATABASE_PATH",
+    "TZ"
+  ],
+  "files": [
+    "PDF and Markdown of the minutes (export)",
+    "No file import in the app itself; the JSON document of the suite's export and import"
+  ],
+  "limits": [
+    "No email, invitations, reminders or webhooks",
+    "Every signed-in user can read every meeting",
+    "Designed for one server process",
+    "The calls to other apps need a single sign-on session"
+  ],
+  "situations": [
+    {
+      "when": "The internet is away",
+      "then": "No effect when the server, and the services it is set to use, are in the reachable network."
+    },
+    {
+      "when": "The app's own server is away",
+      "then": "The pages do not work; nothing is saved in the browser for later."
+    },
+    {
+      "when": "The dashboard is away",
+      "then": "The page shows only the link back to the dashboard; everything else works."
+    },
+    {
+      "when": "The shared sign-in (Keycloak) is away",
+      "then": "New single sign-on sign-ins fail with a page that says so; signed-in people go on until their token for the other apps expires, and are then asked to sign in again for those features. Password sign-in works if it is on."
+    },
+    {
+      "when": "Another app is away",
+      "then": "The dialog names the app that is not reachable and lists the others. A meeting is saved even if its room booking cannot be changed; the booking is shown as out of step with a Try again button. A task's status stays as last known."
+    },
+    {
+      "when": "Isolated mode is turned on",
+      "then": "The app works with its own accounts. Tasks, rooms and topics of other apps are hidden; the links that are there stay."
+    },
+    {
+      "when": "A connection is turned off or lost",
+      "then": "A browser that cannot reach the server shows an error; unsaved text stays on the open page only."
+    }
+  ],
+  "dashboard": [
+    "sign_in",
+    "summary",
+    "feed",
+    "agenda",
+    "notifications",
+    "suite_bar",
+    "demo",
+    "transfer"
+  ]
+}

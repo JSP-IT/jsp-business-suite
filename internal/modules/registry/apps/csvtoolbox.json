@@ -1,0 +1,85 @@
+{
+  "id": "csvtoolbox",
+  "verified": "0.1.2",
+  "checked_on": "2026-12-26",
+  "stack": "C#, .NET 10, Avalonia 12 (desktop)",
+  "platforms": "Windows x64, macOS 14 or later (Intel and Apple Silicon), Linux x64",
+  "install": "A package from the GitHub release, extracted and started. The .NET runtime is included. No installer, no server.",
+  "default_mode": "Offline, on the computer",
+  "modes": {
+    "standalone": {
+      "status": "supported",
+      "note": "Installed on its own. Needs no account and no other app.",
+      "tests": [
+        "tests/CsvExcelToolbox.App.Tests/WindowTests.cs"
+      ]
+    },
+    "server": {
+      "status": "not_supported",
+      "note": "A desktop app for one person, without shared data."
+    },
+    "local": {
+      "status": "not_applicable",
+      "note": "Local mode is for browser apps. This app keeps its data on the device; see Offline."
+    },
+    "offline": {
+      "status": "supported",
+      "note": "Always offline: there is no network code.",
+      "tests": [
+        "tests/CsvExcelToolbox.App.Tests/WindowTests.cs"
+      ]
+    },
+    "isolated": {
+      "status": "not_applicable",
+      "note": "There is no server and no connection to turn off."
+    },
+    "headless": {
+      "status": "supported",
+      "since": "0.2.0",
+      "note": "A command-line tool runs a saved preset on files, for example on next month's files or from a scheduled task.",
+      "tests": [
+        "tests/CsvExcelToolbox.App.Tests/CommandLineToolTests.cs"
+      ]
+    },
+    "suite": {
+      "status": "partial",
+      "note": "Installed from the dashboard's download page. No shared sign-in and no data connection."
+    }
+  },
+  "data": "none",
+  "sign_in_kind": "none",
+  "internet": "Nothing. Only downloading the package needs it.",
+  "network": "None. No HTTP code and no telemetry.",
+  "accounts": "None.",
+  "storage": "The person's own CSV and Excel files where they are. Settings and presets as JSON in the user profile: %APPDATA%\\CsvExcelToolbox on Windows, ~/Library/Application Support/CsvExcelToolbox on macOS, ~/.config/CsvExcelToolbox on Linux (or under $XDG_CONFIG_HOME). Large sorts use temporary files.",
+  "owns": [],
+  "sync": "None.",
+  "backup": "The app keeps no data of its own except presets and settings. A preset can be saved to a file and imported again; the folder can be copied.",
+  "files": [
+    "Reads CSV, TSV, TXT, XLSX and XLSM",
+    "Writes CSV and XLSX",
+    "Imports and exports presets as JSON"
+  ],
+  "limits": [
+    "100 files at a time in the app",
+    "16 384 columns and 16 MB per CSV row",
+    "1 048 576 rows per Excel sheet",
+    "500 files per split export",
+    "Old .xls and password-protected workbooks are not read",
+    "Export settings (format, delimiter, split) are not part of a preset"
+  ],
+  "situations": [
+    {
+      "when": "The internet is away",
+      "then": "No effect."
+    },
+    {
+      "when": "The dashboard is away",
+      "then": "No effect: only the download page is there."
+    }
+  ],
+  "dashboard": [
+    "download"
+  ],
+  "no_integrations": "It works with any CSV and Excel files, also those that the other apps export, but nothing in it is made for a certain app."
+}

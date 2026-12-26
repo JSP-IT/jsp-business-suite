@@ -1,0 +1,136 @@
+{
+  "id": "timesheet",
+  "verified": "0.1.1",
+  "checked_on": "2026-12-26",
+  "stack": "C#, ASP.NET Core and Blazor Server on .NET 10, SQLite or PostgreSQL",
+  "platforms": "Any browser; the server on Linux with Docker (amd64, arm64), or packages for Linux, Windows and macOS on Apple silicon",
+  "install": "Docker Compose (SQLite by default, PostgreSQL with a second file), the image ghcr.io/jsp-it/timesheet, or a release package that includes the .NET runtime.",
+  "default_mode": "Server, with the app's own accounts",
+  "modes": {
+    "standalone": {
+      "status": "supported",
+      "note": "Installed on its own server with its own accounts. Needs no other app.",
+      "tests": [
+        "tests/Timesheet.Tests/HttpTests.cs",
+        "tests/Timesheet.Tests/BrowserTests.cs"
+      ]
+    },
+    "server": {
+      "status": "supported",
+      "note": "The only way to run it: one server and its database, used with a browser by everyone.",
+      "tests": [
+        "tests/Timesheet.Tests/HttpTests.cs"
+      ]
+    },
+    "local": {
+      "status": "not_supported",
+      "note": "The data is shared and stays on the server, never in the browser."
+    },
+    "offline": {
+      "status": "not_supported",
+      "note": "By design: the records are shared, so the browser needs the app's server. The internet is not needed."
+    },
+    "isolated": {
+      "status": "supported",
+      "note": "ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts.",
+      "tests": [
+        "tests/Timesheet.Tests/IsolatedModeTests.cs"
+      ]
+    },
+    "headless": {
+      "status": "not_supported",
+      "note": "No command-line tool is needed. A tool would save no step: weeks already come out as CSV and PDF."
+    },
+    "suite": {
+      "status": "supported",
+      "note": "Shared sign-in, figures, the day, notifications, example data, export and import, and customers from Quotation Calculator.",
+      "tests": [
+        "tests/Timesheet.Tests/SuiteReadTests.cs",
+        "tests/Timesheet.Tests/SuiteDataTests.cs",
+        "tests/Timesheet.Tests/SuiteBarTests.cs",
+        "tests/Timesheet.Tests/SingleSignOnTests.cs"
+      ]
+    }
+  },
+  "data": "server",
+  "sign_in_kind": "shared",
+  "internet": "Nothing, when the provider of single sign-on is inside the organisation or not used.",
+  "network": "The people's browsers reach the server; with PostgreSQL the server reaches the database.",
+  "accounts": "Own accounts with passwords by default. OpenID Connect next to them or alone. In isolated mode passwords only.",
+  "storage": "SQLite in the Compose volume data (/data), or PostgreSQL.",
+  "owns": [
+    "Working time entries",
+    "Weekly approvals",
+    "Projects for working time",
+    "Customers of working time projects"
+  ],
+  "references": [
+    "Customers of Quotation Calculator or Contract Reminder: name, business ID and link are copied once"
+  ],
+  "outbound": [
+    "Single sign-on provider: OIDC_ISSUER",
+    "The dashboard, for the bell and messages: SUITE_URL, SUITE_INTERNAL_URL",
+    "Quotation Calculator or Contract Reminder, for searching customers: SUITE_DIRECTORY_URL"
+  ],
+  "sync": "None. A customer is copied once, and later changes in either app stay there.",
+  "backup": "Copy the volume data (SQLite) or pg_dump (PostgreSQL), described in the README. In the suite also the suite's export and import.",
+  "settings": [
+    "ISOLATED_MODE",
+    "OIDC_ISSUER",
+    "OIDC_CLIENT_ID",
+    "OIDC_CLIENT_SECRET",
+    "OIDC_CLIENT_SECRET_FILE",
+    "OIDC_PROVIDER_NAME",
+    "PUBLIC_URL",
+    "AUTH_LOCAL_LOGIN",
+    "SUITE_URL",
+    "SUITE_INTERNAL_URL",
+    "SUITE_DIRECTORY_URL"
+  ],
+  "files": [
+    "A week as CSV and PDF, out",
+    "Everything about a person as JSON, out",
+    "Suite export and import document (JSON), both ways"
+  ],
+  "limits": [
+    "No pay, overtime or flexitime calculation",
+    "No link to JSP-StaffManager: people, teams and absences are kept separately in both",
+    "No automatic deletion of old records",
+    "Sends no email"
+  ],
+  "situations": [
+    {
+      "when": "The internet is away",
+      "then": "No effect on the app itself."
+    },
+    {
+      "when": "The app's own server is away",
+      "then": "The pages do not work until the server answers; a running timer goes on by its start time."
+    },
+    {
+      "when": "The dashboard is away",
+      "then": "The bell and the messages are not shown; everything else works."
+    },
+    {
+      "when": "The shared sign-in (Keycloak) is away",
+      "then": "New sign-ins through single sign-on say that the service does not answer. Passwords work, if they are on. Open sessions go on."
+    },
+    {
+      "when": "Another app is away",
+      "then": "The customer search says that the other app does not answer, and the customer can be typed."
+    },
+    {
+      "when": "Isolated mode is turned on",
+      "then": "The app works with its own accounts. The customer search, the bell and the shared sign-in are off."
+    }
+  ],
+  "dashboard": [
+    "sign_in",
+    "summary",
+    "feed",
+    "notifications",
+    "suite_bar",
+    "demo",
+    "transfer"
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "id": "equipment",
+  "verified": "0.5.5",
+  "checked_on": "2026-12-26",
+  "stack": "Go 1.27, server-rendered HTML with htmx, embedded SQLite, versioned JSON API",
+  "platforms": "Docker image for linux/amd64 and linux/arm64; binaries for Linux x64 and Arm64, Windows x64 and macOS Apple silicon; used with a browser",
+  "install": "One Docker container (compose.yaml) or one binary, with no other service. The first start creates the administrator from ADMIN_EMAIL and ADMIN_PASSWORD.",
+  "default_mode": "Server, with the app's own accounts",
+  "modes": {
+    "standalone": {
+      "status": "supported",
+      "note": "Installed on its own server with its own accounts. Needs no other app.",
+      "tests": [
+        "internal/web/web_test.go",
+        "cmd/equipment-checkout/main_test.go"
+      ]
+    },
+    "server": {
+      "status": "supported",
+      "note": "The only way to run it: one server and its database, used with a browser by everyone.",
+      "tests": [
+        "internal/web/web_test.go",
+        "internal/web/api_test.go",
+        "internal/store/store_test.go"
+      ]
+    },
+    "local": {
+      "status": "not_supported",
+      "note": "The data is shared and stays on the server, never in the browser."
+    },
+    "offline": {
+      "status": "not_supported",
+      "note": "By design: the records are shared, so the browser needs the app's server. The internet is not needed."
+    },
+    "isolated": {
+      "status": "supported",
+      "since": "0.6.0",
+      "note": "ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts.",
+      "tests": [
+        "cmd/equipment-checkout/isolated_test.go",
+        "internal/web/isolated_test.go"
+      ]
+    },
+    "headless": {
+      "status": "not_supported",
+      "note": "No command-line tool is needed. Loans are made by people. Other programs use the API of the running server."
+    },
+    "suite": {
+      "status": "supported",
+      "note": "Single sign-on, dashboard figures, Today, calendar, notifications, problem reports from Handover Log, export and import.",
+      "tests": [
+        "internal/web/sso_test.go",
+        "internal/web/suite_test.go",
+        "internal/web/suite_equipment_test.go",
+        "internal/web/notifications_test.go",
+        "internal/web/suitebar_test.go",
+        "internal/web/suite_demo_test.go"
+      ]
+    }
+  },
+  "data": "server",
+  "sign_in_kind": "shared",
+  "internet": "Not needed. Only an SMTP server, webhook receiver or single sign-on provider on the internet needs it.",
+  "network": "People's browsers, and the phones that count with Stock Counter, must reach the server. By default it listens on 127.0.0.1 port 8080 (0.0.0.0 in the Docker image). Stock Counter connects only to an https address.",
+  "accounts": "The app's own accounts (email address and password). OpenID Connect single sign-on is optional, beside the passwords or instead of them (AUTH_LOCAL_LOGIN=false). Other systems use API tokens with read or write access.",
+  "storage": "One SQLite database file: /data/checkout.db in the Docker volume checkout-data, or data/checkout.db next to where the binary is started (DATABASE_PATH). The key file webhook-secrets.key is next to it.",
+  "owns": [
+    "Equipment and its condition",
+    "Loans and returns",
+    "Borrowers",
+    "Problem reports of equipment",
+    "Inventory counts of equipment"
+  ],
+  "references": [
+    "The handover a problem was reported from (Handover Log): app, title and link",
+    "IDs of another system for items and loans (externalRef)",
+    "People from single sign-on (the provider): name, email address and role"
+  ],
+  "outbound": [
+    "Email to the mail server: SMTP_HOST, SMTP_PORT, SMTP_SECURITY, SMTP_USERNAME, SMTP_PASSWORD, SMTP_FROM",
+    "Webhook events to the https addresses an administrator adds in the app (WEBHOOK_INTERVAL_SECONDS, WEBHOOKS_ALLOW_PRIVATE_NETWORKS)",
+    "Single sign-on provider: OIDC_ISSUER",
+    "Dashboard (bell and messages): SUITE_URL, SUITE_INTERNAL_URL"
+  ],
+  "sync": "None. Other systems read the API and hear about changes from webhook events; the register does not fetch data from them.",
+  "backup": "The command 'backup FILE' writes a consistent copy of the database while the app runs. The webhook key file is copied separately. Restore: stop the app, put the copy in place of the database file and start. The suite export moves the data to an empty installation.",
+  "settings": [
+    "ADMIN_EMAIL",
+    "ADMIN_PASSWORD",
+    "BASE_URL",
+    "DATABASE_PATH",
+    "SMTP_HOST",
+    "WEBHOOK_INTERVAL_SECONDS",
+    "WEBHOOKS_ALLOW_PRIVATE_NETWORKS",
+    "WEBHOOK_SECRETS_KEY_FILE",
+    "OIDC_ISSUER",
+    "OIDC_CLIENT_ID",
+    "OIDC_CLIENT_SECRET",
+    "AUTH_LOCAL_LOGIN",
+    "SUITE_URL",
+    "SUITE_INTERNAL_URL",
+    "ISOLATED_MODE (from version 0.6.0)"
+  ],
+  "files": [
+    "CSV export of equipment, borrowers and loans",
+    "CSV import of equipment and borrowers with a preview",
+    "QR-code label sheets to print",
+    "JSON export and import through the suite (equipment-checkout-suite-export, version 1)",
+    "SQLite backup"
+  ],
+  "limits": [
+    "Free lending only: no rental fees, payments or asset accounting.",
+    "Items cannot be reserved ahead; a booking system can use the API.",
+    "One server process per database: SQLite does not allow several servers on one file over a network.",
+    "Webhook endpoints, API tokens and passwords are not in the suite export."
+  ],
+  "situations": [
+    {
+      "when": "The internet is away",
+      "then": "The app works as usual. Emails and webhook events to the internet fail for now: an email is tried again after an hour, at most 5 times, and an event for about a day."
+    },
+    {
+      "when": "The app's own server is away",
+      "then": "Nobody can use the app. A reminder whose day passed meanwhile is sent when the server is back. Stock Counter keeps the count on the phone and sends it later."
+    },
+    {
+      "when": "The dashboard is away",
+      "then": "The app works as usual. The bell and the messages are not shown; the link to the dashboard stays."
+    },
+    {
+      "when": "The shared sign-in (Keycloak) is away",
+      "then": "Signed-in people go on working. New single sign-ons fail with a message; password sign-in works if it is on. API tokens keep working."
+    },
+    {
+      "when": "Another app is away",
+      "then": "The app needs no other app. A problem reported from a handover stays with its link even when Handover Log is away."
+    },
+    {
+      "when": "Isolated mode is turned on",
+      "then": "The app works with its own accounts and sends no email or webhooks. Stock Counter can still send counts with an API token, but not with the shared sign-in."
+    },
+    {
+      "when": "A connection is turned off or lost",
+      "then": "Stock Counter counts on the phone without a connection. The result is sent when the phone reaches the server again."
+    }
+  ],
+  "dashboard": [
+    "sign_in",
+    "summary",
+    "feed",
+    "agenda",
+    "notifications",
+    "suite_bar",
+    "demo",
+    "transfer"
+  ]
+}

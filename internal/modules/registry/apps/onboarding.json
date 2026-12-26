@@ -1,0 +1,144 @@
+{
+  "id": "onboarding",
+  "verified": "0.9.2",
+  "checked_on": "2026-12-26",
+  "stack": "Laravel 13, PHP 8.4+, Blade, Tailwind CSS 4, a little plain JavaScript",
+  "platforms": "Any current browser; server on Linux (Docker image for amd64 and arm64) or any server with PHP 8.4 or 8.5",
+  "install": "Docker Compose (services app and scheduler), or a release archive on a PHP web server with a cron entry",
+  "default_mode": "Server, with the app's own accounts",
+  "modes": {
+    "standalone": {
+      "status": "supported",
+      "note": "Installed on its own server with its own accounts. Needs no other app.",
+      "tests": [
+        "tests/Feature/AuthTest.php",
+        "tests/Feature/PagesTest.php"
+      ]
+    },
+    "server": {
+      "status": "supported",
+      "note": "The only way to run it: one server and its database, used with a browser by everyone.",
+      "tests": [
+        ".github/workflows/ci.yml"
+      ]
+    },
+    "local": {
+      "status": "not_supported",
+      "note": "The data is shared and stays on the server, never in the browser."
+    },
+    "offline": {
+      "status": "not_supported",
+      "note": "By design: the records are shared, so the browser needs the app's server. The internet is not needed."
+    },
+    "isolated": {
+      "status": "supported",
+      "since": "0.10.0",
+      "note": "ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts.",
+      "tests": [
+        "tests/Feature/IsolatedModeTest.php"
+      ]
+    },
+    "headless": {
+      "status": "not_supported",
+      "note": "No command-line tool is needed. An onboarding is a series of tasks done by people."
+    },
+    "suite": {
+      "status": "supported",
+      "note": "Optional, turned on with OIDC_ISSUER, SUITE_URL and the SUITE_*_URL settings.",
+      "tests": [
+        "tests/Feature/SingleSignOnTest.php",
+        "tests/Feature/SuiteBarTest.php"
+      ]
+    }
+  },
+  "data": "server",
+  "sign_in_kind": "shared",
+  "internet": "Nothing in the app. Single sign-on needs a reachable provider, which can be in the own network. The app sends no email.",
+  "network": "Browser to the app's server over HTTP or HTTPS.",
+  "accounts": "Own accounts with email and password; optionally OpenID Connect single sign-on, also as the only way (AUTH_LOCAL_LOGIN=false).",
+  "storage": "SQLite in /data/database.sqlite (Docker volume data) by default, or PostgreSQL",
+  "owns": [
+    "Onboarding plans and their tasks",
+    "Onboarding confirmations and completion reports",
+    "Onboarding templates"
+  ],
+  "references": [
+    "Bookings in Office Booking (resource, times, link, last known status)",
+    "Documents in Document Expiry Tracker (title, link, last known expiry and status)",
+    "The record another app sent a task from (title and link)"
+  ],
+  "outbound": [
+    "OpenID Connect provider (OIDC_ISSUER)",
+    "Suite dashboard, for the suite bar (SUITE_URL, SUITE_INTERNAL_URL)",
+    "Office Booking (SUITE_BOOKING_URL)",
+    "Document Expiry Tracker (SUITE_DOCUMENTS_URL)",
+    "Remote log channels only if chosen (LOG_CHANNEL or LOG_STACK with slack or papertrail)"
+  ],
+  "sync": "None. Bookings and documents are sent once; their status is read when a plan's page is opened.",
+  "backup": "Copy of the SQLite database with VACUUM INTO, or pg_dump, and the application key. The suite's export moves all data to an empty installation.",
+  "settings": [
+    "APP_URL",
+    "OIDC_ISSUER",
+    "OIDC_CLIENT_ID",
+    "OIDC_CLIENT_SECRET",
+    "OIDC_PROVIDER_NAME",
+    "AUTH_LOCAL_LOGIN",
+    "SUITE_URL",
+    "SUITE_INTERNAL_URL",
+    "SUITE_BOOKING_URL",
+    "SUITE_DOCUMENTS_URL",
+    "TRUSTED_PROXIES",
+    "ISOLATED_MODE (from version 0.10.0)"
+  ],
+  "files": [
+    "Export: completion report as PDF",
+    "Export: a person's or a plan's data as JSON",
+    "Export and import: the suite's JSON document employee-onboarding-suite-export (through the suite only)"
+  ],
+  "limits": [
+    "No offline use",
+    "No email or other notifications outside the suite's bell",
+    "Working days are Monday to Friday; public holidays are not taken into account (see the README's deadline rules)",
+    "Calls to other apps need a single sign-on session, not a password sign-in"
+  ],
+  "situations": [
+    {
+      "when": "The internet is away",
+      "then": "Everything works. The app needs the internet only if its single sign-on provider is there."
+    },
+    {
+      "when": "The app's own server is away",
+      "then": "Nothing works: the pages come from the server and nothing is kept in the browser."
+    },
+    {
+      "when": "The dashboard is away",
+      "then": "The app works as usual. The bell and the administrators' messages are missing; the server waits at most 3 seconds and asks again after a minute."
+    },
+    {
+      "when": "The shared sign-in (Keycloak) is away",
+      "then": "New single sign-ons fail with a message. People who are signed in go on working in the app, but calls to other apps stop when their access token expires. Password sign-in works when AUTH_LOCAL_LOGIN is true. The suite endpoints answer 503 when the provider's keys are not in the cache (5 minutes)."
+    },
+    {
+      "when": "Another app is away",
+      "then": "Booking and adding documents say so after at most 5 seconds; booked days and typed details are kept. The plan, its tasks and the PDF report work."
+    },
+    {
+      "when": "Isolated mode is turned on",
+      "then": "The app works with its own accounts. Desk bookings and the follow-up of documents are off; links stay."
+    },
+    {
+      "when": "A connection is turned off or lost",
+      "then": "The browser needs its server; an unsaved form is lost if the page is closed."
+    }
+  ],
+  "dashboard": [
+    "sign_in",
+    "summary",
+    "feed",
+    "agenda",
+    "notifications",
+    "suite_bar",
+    "demo",
+    "transfer"
+  ]
+}

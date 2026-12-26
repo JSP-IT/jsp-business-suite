@@ -1,0 +1,111 @@
+{
+  "id": "stock",
+  "verified": "0.2.0",
+  "checked_on": "2026-12-26",
+  "stack": "Kotlin, Jetpack Compose, Room (SQLite)",
+  "platforms": "Android 8.0 or later",
+  "install": "An APK from the GitHub release. Not in Google Play.",
+  "default_mode": "Offline, on the phone",
+  "modes": {
+    "standalone": {
+      "status": "supported",
+      "note": "Installed on its own. Needs no account and no other app.",
+      "tests": [
+        "app/src/test/java/fi/jspit/stockcounter/ui/CountingFlowTest.kt",
+        "app/src/test/java/fi/jspit/stockcounter/data/RepositoryTest.kt"
+      ]
+    },
+    "server": {
+      "status": "not_supported",
+      "note": "The phone app has no server of its own. It connects to Equipment Checkout for equipment counts."
+    },
+    "local": {
+      "status": "not_applicable",
+      "note": "Local mode is for browser apps. This app keeps its data on the device; see Offline."
+    },
+    "offline": {
+      "status": "supported",
+      "note": "Counting from CSV files never uses the network. An equipment count needs it only for downloading the list and sending the result.",
+      "tests": [
+        "app/src/test/java/fi/jspit/stockcounter/ui/EquipmentFlowTest.kt",
+        "app/src/test/java/fi/jspit/stockcounter/data/EquipmentRepositoryTest.kt"
+      ]
+    },
+    "isolated": {
+      "status": "not_applicable",
+      "note": "There is no server. The connection to Equipment Checkout is off until the person sets it up."
+    },
+    "headless": {
+      "status": "not_supported",
+      "note": "No command-line tool is needed. Counting is done with the phone's camera."
+    },
+    "suite": {
+      "status": "supported",
+      "note": "Optional. Counts the items of Equipment Checkout 0.5.0 or later and sends the result back. Everything else in the app works without it.",
+      "tests": [
+        "app/src/test/java/fi/jspit/stockcounter/suite/SuiteClientTest.kt",
+        "app/src/test/java/fi/jspit/stockcounter/ui/EquipmentFlowTest.kt"
+      ]
+    }
+  },
+  "data": "device",
+  "sign_in_kind": "connection",
+  "internet": "Nothing for counting from CSV files. An equipment count needs a network that reaches Equipment Checkout and the sign-in service, which may be inside the organisation.",
+  "network": "HTTPS only, only to the addresses the person enters, only when they sign in, download or send. Redirects are not followed.",
+  "accounts": "None for counting. For equipment counts: the suite account through the phone's browser (OpenID Connect with PKCE), or an Equipment Checkout API token.",
+  "storage": "The app's private Room (SQLite) database on the phone. The sign-in is encrypted with a key in the Android Keystore.",
+  "owns": [
+    "Stock counts made from a product list",
+    "An equipment count until it has been sent"
+  ],
+  "references": [
+    "Equipment items (Equipment Checkout owns them)"
+  ],
+  "outbound": [
+    "Equipment Checkout address (entered in the app): GET /api/v1/inventory/items, POST /api/v1/inventory/counts",
+    "Suite sign-in address, the issuer (entered in the app): discovery and token requests; the sign-in page opens in the browser"
+  ],
+  "sync": "None. The equipment list is downloaded once, and the result is sent once, one way.",
+  "backup": "No cloud backup and no backup file of the whole app. Each count can be exported as a CSV report, which is not a file that brings the count back. Moving straight to a new phone may bring the counts but never the sign-in.",
+  "settings": [
+    "In the app: Settings, Set up equipment counting"
+  ],
+  "files": [
+    "Product lists as CSV, in",
+    "Discrepancy report as CSV, out"
+  ],
+  "limits": [
+    "One equipment count at a time",
+    "In 0.2.0, sign in again and download a new list after changing the address: an unsent count could be sent to the old address with the new sign-in. The next version sends a count only to the address it was counted from",
+    "The equipment list is as old as its download",
+    "Product counts are never sent anywhere: only equipment counts go to Equipment Checkout",
+    "A lost phone means lost counts unless they were exported or sent",
+    "Uninstalling deletes the data"
+  ],
+  "situations": [
+    {
+      "when": "The internet is away",
+      "then": "Counting goes on. Signing in, downloading and sending say that the server could not be reached, and nothing is lost."
+    },
+    {
+      "when": "The dashboard is away",
+      "then": "No effect."
+    },
+    {
+      "when": "The shared sign-in (Keycloak) is away",
+      "then": "A new sign-in or an expired session has to wait; the count stays on the phone. An API token does not need Keycloak."
+    },
+    {
+      "when": "Another app is away",
+      "then": "Without Equipment Checkout a new list cannot be downloaded. A finished count stays fixed on the phone, and Try sending again sends the same request."
+    },
+    {
+      "when": "A connection is turned off or lost",
+      "then": "Turn off equipment counting forgets the addresses, the sign-in and the equipment count on the phone, also an unsent one. Product counts stay."
+    }
+  ],
+  "dashboard": [
+    "download",
+    "sign_in"
+  ]
+}
