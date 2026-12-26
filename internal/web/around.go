@@ -120,7 +120,7 @@ func (v feedView) show(mine bool) feedView {
 			}
 			return out
 		}
-		v.Untold = nil
+		v.Untold, v.OnlyMine = nil, true
 		late, next = own(late), own(next)
 		v.AllDay, v.Timed, v.Activity = own(v.AllDay), own(v.Timed), own(v.Activity)
 		v.Count = len(v.AllDay) + len(v.Timed) + len(v.Activity)

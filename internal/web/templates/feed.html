@@ -13,7 +13,7 @@
 {{if .Coming.Count}}{{template "feedgroup" (dict "Lang" $.Lang "ID" "coming" "Title" "feed.coming" "Group" .Coming)}}{{end}}
 {{if .Happened.Count}}{{template "feedgroup" (dict "Lang" $.Lang "ID" "activity" "Title" "feed.activity" "Group" .Happened)}}{{end}}
 </div>
-{{else}}<p class="muted">{{t $.Lang "feed.empty"}}</p>{{end}}
+{{else}}<p class="muted">{{if .OnlyMine}}{{t $.Lang "feed.mine.empty"}}{{else}}{{t $.Lang "feed.empty"}}{{end}}</p>{{end}}
 {{with .Untold}}<p class="muted small">{{t $.Lang "feed.untold" (join . ", ")}}</p>{{end}}
 {{with .Missing}}<p class="muted small">{{t $.Lang "feed.missing" (join . ", ")}}</p>{{end}}
 {{end}}{{with .Message}}<p class="muted">{{t $.Lang .}}</p>{{end}}{{end}}

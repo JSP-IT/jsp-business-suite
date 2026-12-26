@@ -315,9 +315,10 @@ type feedView struct {
 	Late, Next              []feedRow // open items before today and items after it, all of them
 	Overdue, Coming         rowGroup  // the same as they are shown
 	Happened                rowGroup  // Activity as it is shown
-	Untold                  []string  // apps that do not tell what is the person's own, when only that is shown
-	Missing                 []string  // names of apps whose feed is not available now
-	Count                   int       // items of the day itself
+	OnlyMine                bool
+	Untold                  []string // apps that do not tell what is the person's own, when only that is shown
+	Missing                 []string // names of apps whose feed is not available now
+	Count                   int      // items of the day itself
 }
 
 // feedCache keeps a person's merged feed for a short time.

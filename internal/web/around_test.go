@@ -187,3 +187,44 @@ func TestLongGroupsOpenFromALine(t *testing.T) {
 		t.Errorf("happened: %d in sight and %d behind the line", a, b)
 	}
 }
+
+// TestOnlyMineWithNothing: when everything belongs to others, the page says so and does not claim that the apps have
+// nothing for the day.
+func TestOnlyMineWithNothing(t *testing.T) {
+	e := newTestEnv(t)
+	now, no := time.Now(), false
+	e.agendas.byURL["http://contracts:8080"] = &feed.AgendaAnswer{Contract: 1, Items: []feed.Item{{ID: "a", Kind: feed.Agenda, AllDay: true,
+		Title: "Toisen asia", Tone: "danger", Mine: &no, Time: time.Date(now.Year(), now.Month(), now.Day()-1, 0, 0, 0, 0, now.Location())}}}
+	b := e.browser()
+	b.signIn("/")
+	if _, page := b.get("/feed?mine=1"); strings.Contains(page, "Toisen asia") || !strings.Contains(page, "mitään omaa") || strings.Contains(page, "ei ole tälle päivälle mitään") {
+		t.Errorf("only mine with nothing: %s", page)
+	}
+}
+
+// TestAssetsFollowTheirContent: a changed script or style has a new address, so a browser cannot use its old copy with
+// a new page.
+func TestAssetsFollowTheirContent(t *testing.T) {
+	e := newTestEnv(t)
+	b := e.browser()
+	b.signIn("/")
+	_, page := b.get("/")
+	seen := map[string]bool{}
+	for _, name := range []string{"app.css", "app.js"} {
+		address, err := asset(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, mark, _ := strings.Cut(address, "?v=")
+		if len(mark) != 12 || seen[mark] || !strings.Contains(page, `"`+address+`"`) {
+			t.Errorf("%s: address %q is not on the page or not its own", name, address)
+		}
+		seen[mark] = true
+		if resp, body := b.get(address); resp.StatusCode != 200 || len(body) < 1000 {
+			t.Errorf("%s: %d", address, resp.StatusCode)
+		}
+	}
+	if _, err := asset("missing.js"); err == nil {
+		t.Error("a missing file got an address")
+	}
+}
