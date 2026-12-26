@@ -2127,7 +2127,8 @@ apps still sign in through the suite's Keycloak and call each other inside that 
 - `SUITE_RELEASE_CHECK=false` stops the dashboard's only request outside the suite (GitHub's API for the
   [download page](../README.md#desktop-and-mobile-apps)).
 - With `https` addresses Caddy gets its certificates from Let's Encrypt, which needs the internet; a closed network
-  gives the proxy certificates of its own.
+  gives the proxy certificates of its own, and the containers trust their authority
+  ([how](operating-modes.md#certificates-of-your-own)).
 - The apps' email, and Keycloak's, goes to a mail server inside the network, or is left unset.
 
 Use `ISOLATED_MODE` for an app that must not talk to anything, not even to the rest of the suite.

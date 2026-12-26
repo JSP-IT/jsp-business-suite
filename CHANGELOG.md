@@ -6,6 +6,10 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Changed
+
+- The instructions for a [closed network](docs/operating-modes.md#closed-network) have been tried with a whole suite without the internet, and now tell step by step how to use certificates of your own.
+
 ## [0.19.0] - 2026-12-26
 
 ### Added
