@@ -1,22 +1,32 @@
 {{template "feedbody" .}}{{define "feedbody"}}{{with .Feed}}
-{{if .Count}}
+{{if or .Count .Overdue.Count .Coming.Count}}
 <div class="feed-groups">
-{{if .AllDay}}<div class="feed-group">
+{{if .Overdue.Count}}{{template "feedgroup" (dict "Lang" $.Lang "ID" "overdue" "Title" "feed.overdue" "Group" .Overdue)}}{{end}}
+{{if .AllDay}}<div class="feed-group" data-group="allday">
   <h3>{{t $.Lang "feed.allday"}}</h3>
   <ul class="feed-list" role="list">{{range .AllDay}}{{template "feeditem" (dict "Lang" $.Lang "Row" .)}}{{end}}</ul>
 </div>{{end}}
-{{if .Timed}}<div class="feed-group">
+{{if .Timed}}<div class="feed-group" data-group="timed">
   <h3>{{t $.Lang "feed.timed"}}</h3>
   <ul class="feed-list" role="list">{{range .Timed}}{{template "feeditem" (dict "Lang" $.Lang "Row" .)}}{{end}}</ul>
 </div>{{end}}
-{{if .Activity}}<div class="feed-group">
+{{if .Coming.Count}}{{template "feedgroup" (dict "Lang" $.Lang "ID" "coming" "Title" "feed.coming" "Group" .Coming)}}{{end}}
+{{if .Activity}}<div class="feed-group" data-group="activity">
   <h3>{{t $.Lang "feed.activity"}}</h3>
   <ul class="feed-list" role="list">{{range .Activity}}{{template "feeditem" (dict "Lang" $.Lang "Row" .)}}{{end}}</ul>
 </div>{{end}}
 </div>
 {{else}}<p class="muted">{{t $.Lang "feed.empty"}}</p>{{end}}
+{{with .Untold}}<p class="muted small">{{t $.Lang "feed.untold" (join . ", ")}}</p>{{end}}
 {{with .Missing}}<p class="muted small">{{t $.Lang "feed.missing" (join . ", ")}}</p>{{end}}
 {{end}}{{with .Message}}<p class="muted">{{t $.Lang .}}</p>{{end}}{{end}}
+
+{{define "feedgroup"}}<div class="feed-group" data-group="{{.ID}}">
+  <h3>{{t .Lang .Title .Group.Count}}</h3>
+  <ul class="feed-list" role="list">{{range .Group.Rows}}{{template "feeditem" (dict "Lang" $.Lang "Row" .)}}{{end}}</ul>
+  {{with .Group.More}}<details class="feed-more"><summary>{{t $.Lang "feed.more" (len .)}}</summary>
+  <ul class="feed-list" role="list">{{range .}}{{template "feeditem" (dict "Lang" $.Lang "Row" .)}}{{end}}</ul></details>{{end}}
+</div>{{end}}
 
 {{define "feeditem"}}{{with .Row}}<li class="feed-item m-{{.Module}} tone-{{.Tone}}{{if not .Clock}} no-time{{end}}">
   {{if .Clock}}<span class="when"><time datetime="{{.Time.Format "2006-01-02T15:04:05Z07:00"}}">{{.Clock}}</time>{{if .EndClock}}–{{.EndClock}}{{end}}</span>{{end}}

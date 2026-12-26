@@ -14,6 +14,7 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Changed
 
+- **Today** also shows what is overdue or waits for you, and what comes in the next seven days. Before, an overdue contract or task was only a number on the app's tile. With **Only mine** you leave out the matters of others. It needs the next versions of the apps to show everything.
 - Every new app and connection between apps is assessed before it joins the suite; the [checklist](docs/new-app-checklist.md) is also for AI coding agents.
 
 ## [0.18.0] - 2026-12-26

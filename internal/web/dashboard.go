@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -311,8 +312,11 @@ type feedRow struct {
 
 type feedView struct {
 	AllDay, Timed, Activity []feedRow
-	Missing                 []string // names of apps whose feed is not available now
-	Count                   int
+	Late, Next              []feedRow // open items before today and items after it, all of them
+	Overdue, Coming         rowGroup  // the same as they are shown
+	Untold                  []string  // apps that do not tell what is the person's own, when only that is shown
+	Missing                 []string  // names of apps whose feed is not available now
+	Count                   int       // items of the day itself
 }
 
 // feedCache keeps a person's merged feed for a short time.
@@ -393,6 +397,9 @@ func (s *Server) today(ctx context.Context, sess *auth.Session, t *auth.Tokens, 
 			answers[i] = answer{m: m, f: f, err: err}
 		})
 	}
+	var overdue, coming []feedRow
+	var missing []string
+	wg.Go(func() { overdue, coming, missing = s.aroundToday(ctx, mods, t.AccessToken, lang, day) })
 	wg.Wait()
 	var entries []feed.Entry
 	byID := map[string]config.Enabled{}
@@ -437,6 +444,12 @@ func (s *Server) today(ctx context.Context, sess *auth.Session, t *auth.Tokens, 
 		v.Activity = append(v.Activity, row(e))
 	}
 	v.Count = d.Len()
+	v.Late, v.Next = overdue, coming
+	for _, name := range missing {
+		if !slices.Contains(v.Missing, name) {
+			v.Missing = append(v.Missing, name)
+		}
+	}
 	if len(v.Missing) == 0 {
 		s.feedCache.put(key, v)
 	}
@@ -448,6 +461,7 @@ func (s *Server) feedFragment(w http.ResponseWriter, r *http.Request) {
 	lang := s.lang(r)
 	w.Header().Set("Cache-Control", "no-store")
 	data := map[string]any{"Lang": lang}
+	mine := s.onlyMine(w, r)
 	sess, ok := s.session(r)
 	var t *auth.Tokens
 	if ok {
@@ -456,7 +470,7 @@ func (s *Server) feedFragment(w http.ResponseWriter, r *http.Request) {
 	if t == nil {
 		data["Message"] = "summary.signin"
 	} else {
-		data["Feed"] = s.today(r.Context(), sess, t, lang)
+		data["Feed"] = s.today(r.Context(), sess, t, lang).show(mine)
 	}
 	s.render(w, r, http.StatusOK, "feed", data)
 }
@@ -468,8 +482,9 @@ func (s *Server) todayPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	lang := s.lang(r)
+	mine := s.onlyMine(w, r)
 	s.render(w, r, http.StatusOK, "today", map[string]any{
-		"Lang": lang, "Session": sess, "Feed": s.today(r.Context(), sess, t, lang),
+		"Lang": lang, "Session": sess, "Feed": s.today(r.Context(), sess, t, lang).show(mine), "Mine": mine,
 		"Today": i18n.Date(lang, time.Now().In(s.cfg.TimeZone)),
 	})
 }

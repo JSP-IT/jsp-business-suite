@@ -21,6 +21,9 @@ type AgendaAnswer struct {
 	Items    []Item `json:"items"`
 }
 
+// ScopeAll asks for everything the app itself shows and counts for the person, not only what concerns them.
+const ScopeAll = "all"
+
 const (
 	// MaxAgendaDays is the longest range, both days included, that an app answers.
 	MaxAgendaDays  = 92
@@ -30,8 +33,9 @@ const (
 
 // Agenda asks one app for its agenda items from the day of from to the day of to, both included, in from's
 // location. baseURL is where the portal reaches the app; publicURL is the app's public base URL, the only allowed
-// prefix of item links. The answer is checked strictly: an item that is not well formed is left out.
-func (c *Client) Agenda(ctx context.Context, baseURL, publicURL, accessToken, lang string, from, to time.Time) (*AgendaAnswer, error) {
+// prefix of item links. scope is empty for what concerns the person, or ScopeAll for everything that the app's own
+// lists and numbers count for them. The answer is checked strictly: an item that is not well formed is left out.
+func (c *Client) Agenda(ctx context.Context, baseURL, publicURL, accessToken, lang, scope string, from, to time.Time) (*AgendaAnswer, error) {
 	loc := from.Location()
 	start := time.Date(from.Year(), from.Month(), from.Day(), 0, 0, 0, 0, loc)
 	to = to.In(loc)
@@ -48,6 +52,9 @@ func (c *Client) Agenda(ctx context.Context, baseURL, publicURL, accessToken, la
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	q := url.Values{"from": {start.Format(time.DateOnly)}, "to": {last.Format(time.DateOnly)}, "tz": {loc.String()}}
+	if scope != "" {
+		q.Set("scope", scope)
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, baseURL+"/api/suite/agenda?"+q.Encode(), nil)
 	if err != nil {
 		return nil, err

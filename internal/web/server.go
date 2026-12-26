@@ -474,7 +474,7 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 		"Lang": lang, "Session": sess, "Name": name, "Groups": visible, "HasApps": hasApps, "Hidden": hidden,
 		"Outside": outside, "AppSetName": set.Name.In(lang),
 		"ShowFeed": len(s.feedModules(t, l, set)) > 0, "Today": i18n.Date(lang, time.Now().In(s.cfg.TimeZone)),
-		"IsAdmin": admin, "UsersURL": usersURL(s.cfg.Issuer),
+		"Mine": s.onlyMine(w, r), "IsAdmin": admin, "UsersURL": usersURL(s.cfg.Issuer),
 	})
 }
 

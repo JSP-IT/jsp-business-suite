@@ -82,6 +82,14 @@ func Day(lang string, t time.Time) string {
 	return fmt.Sprintf("%d %s %d", t.Day(), months[t.Month()-1], t.Year())
 }
 
+// ShortDate is a day and its month: "23.12." or "23 Dec".
+func ShortDate(lang string, t time.Time) string {
+	if lang == "fi" {
+		return fmt.Sprintf("%d.%d.", t.Day(), int(t.Month()))
+	}
+	return t.Format("2 Jan")
+}
+
 // Keys lists every key of a language; for tests.
 func Keys(lang string) []string {
 	out := make([]string, 0, len(messages[lang]))
@@ -157,6 +165,12 @@ var messages = map[string]map[string]string{
 		"feed.timed":                           "Schedule",
 		"feed.activity":                        "Happened today",
 		"feed.empty":                           "Nothing on your day in the apps.",
+		"feed.overdue":                         "Overdue or waiting (%d)",
+		"feed.coming":                          "Coming in the next 7 days (%d)",
+		"feed.more":                            "Show the other %d",
+		"feed.mine":                            "Only mine",
+		"feed.mine.show":                       "Show",
+		"feed.untold":                          "These apps do not tell yet what is yours: %s",
 		"feed.missing":                         "Not available right now: %s",
 		"customize.title":                      "Customize your dashboard",
 		"customize.lead":                       "Choose the order of the tiles, hide the ones you do not use and choose which apps show their items under Today. Changes are saved at once and follow you to every device.",
@@ -640,6 +654,12 @@ var messages = map[string]map[string]string{
 		"feed.timed":                           "Aikataulu",
 		"feed.activity":                        "Tänään tapahtunut",
 		"feed.empty":                           "Sovelluksissasi ei ole tälle päivälle mitään.",
+		"feed.overdue":                         "Myöhässä tai odottaa (%d)",
+		"feed.coming":                          "Tulossa 7 päivän aikana (%d)",
+		"feed.more":                            "Näytä loput %d",
+		"feed.mine":                            "Vain omani",
+		"feed.mine.show":                       "Näytä",
+		"feed.untold":                          "Nämä sovellukset eivät vielä kerro, mikä on omaasi: %s",
 		"feed.missing":                         "Näistä ei saatu tietoja juuri nyt: %s",
 		"customize.title":                      "Muokkaa etusivua",
 		"customize.lead":                       "Valitse ruutujen järjestys, piilota ne, joita et käytä, ja valitse, minkä sovellusten asiat näkyvät Tänään-osiossa. Muutokset tallentuvat heti ja näkyvät kaikilla laitteillasi.",
