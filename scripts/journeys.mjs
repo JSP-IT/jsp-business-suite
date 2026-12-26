@@ -729,6 +729,48 @@ const journeys = {
     },
   },
 
+  example: {
+    who: ['admin'],
+    writes: true,
+    alone: true,
+    async run({ admin: person }) {
+      const { page } = person;
+      const action = (name) => page.locator(`button[name=action][value=${name}]`);
+      const rows = () => page.locator('ol.rows > li').evaluateAll((all) => all.map((row) => {
+        const state = row.querySelector('.row-state');
+        const text = state.innerText.trim();
+        return { name: row.querySelector('.row-name').innerText.trim(), text, present: state.classList.contains('is-on'), problem: state.classList.contains('is-problem') };
+      }));
+      // Every app answers in turn, so the page can take longer than others.
+      const press = async (name) => {
+        await Promise.all([page.waitForURL((u) => u.searchParams.has('done'), { timeout: 120_000 }), action(name).click()]);
+        await person.settle();
+        const failed = new URL(page.url()).searchParams.get('failed');
+        check(!failed, `"${name}" was not done in ${failed}`);
+        return rows();
+      };
+      await person.visit(`${base}/demo`);
+      const before = await rows();
+      const problems = before.filter((row) => row.problem);
+      check(before.length > 0 && !problems.length, `Not manageable: ${problems.map((row) => `${row.name} (${row.text})`).join(', ') || 'no apps'}`);
+      try {
+        if (await action('remove').count()) {
+          const left = (await press('remove')).filter((row) => row.present);
+          check(!left.length, `Example data was left in ${left.map((row) => row.name).join(', ')}`);
+          check(!(await action('remove').count()), 'The page still offers to remove example data');
+          await person.step(`Example data is removed from ${before.length} apps with one button`);
+        }
+      } finally {
+        // The other journeys and the people trying the suite need the example data.
+        await person.visit(`${base}/demo`);
+        const after = await press('add');
+        const empty = after.filter((row) => !row.present);
+        check(!empty.length, `No example data was added to ${empty.map((row) => `${row.name} (${row.text})`).join(', ')}`);
+        await person.step(`Example data is back in ${after.length} apps with one button`);
+      }
+    },
+  },
+
   roles: {
     who: ['employee'],
     async run({ employee: person }) {
@@ -1382,7 +1424,7 @@ function report(r) {
 }
 
 // Three at a time: the journeys wait for the apps most of the time, and a small server still answers quickly. The
-// journeys that change the person's language come last, one at a time: the language is the same in every browser.
+// journeys that change something for everyone, such as the language or the example data, come last, one at a time.
 const results = [];
 async function work(queue) {
   while (queue.length) {

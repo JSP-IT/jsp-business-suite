@@ -72,8 +72,8 @@ Four desktop and mobile apps are installed from the dashboard. Finnish and Engli
 | [Equipment&nbsp;Checkout](https://github.com/JSP-IT/equipment-checkout) | <code>equipment.&#8288;&lt;domain&gt;</code> | Lending of shared equipment: checkouts, returns, due dates, reminders and inventory counts. |
 | [Handover&nbsp;Log](https://github.com/JSP-IT/handover-log) | <code>handovers.&#8288;&lt;domain&gt;</code> | Written shift handovers with acknowledgements, amendments and follow-ups. |
 | [Cashflow&nbsp;Planner](https://github.com/JSP-IT/cashflow-planner) | <code>cashflow.&#8288;&lt;domain&gt;</code> | The organisation's cash flow forecast with planned and actual payments and scenarios. |
-| [JSP&#8209;StaffManager](https://github.com/JSP-IT/staff-manager) | <code>staff.&#8288;&lt;domain&gt;</code> | People, teams and employments, absences with approvals, and leave balances. |
-| [JSP&#8209;Timesheet](https://github.com/JSP-IT/timesheet) | <code>timesheet.&#8288;&lt;domain&gt;</code> | Working time by project, with weekly approval and reports. |
+| [Staff Manager](https://github.com/JSP-IT/staff-manager) | <code>staff.&#8288;&lt;domain&gt;</code> | People, teams and employments, absences with approvals, and leave balances. |
+| [Timesheet](https://github.com/JSP-IT/timesheet) | <code>timesheet.&#8288;&lt;domain&gt;</code> | Working time by project, with weekly approval and reports. |
 | Sign&#8209;in&nbsp;(Keycloak) | <code>auth.&#8288;&lt;domain&gt;</code> | Single sign-on, users, groups and passwords. |
 
 People install these themselves from the dashboard's [download page](#desktop-and-mobile-apps):
@@ -83,7 +83,7 @@ People install these themselves from the dashboard's [download page](#desktop-an
 | [Expense&nbsp;Calculator](https://github.com/JSP-IT/expense-calculator) | Windows, macOS, Linux | Operating costs, break-even and target profit, and alternative plans compared. |
 | [CSV&nbsp;Excel&nbsp;Toolbox](https://github.com/JSP-IT/csv-excel-toolbox) | Windows, macOS, Linux | Cleaning, merging, converting and splitting CSV files and Excel workbooks on your own computer. |
 | [Stock&nbsp;Counter](https://github.com/JSP-IT/stock-counter) | Android | Counts Equipment Checkout's items by their QR labels. |
-| [JSP&#8209;MileageTracker](https://github.com/JSP-IT/mileage-tracker) | Windows, macOS, Linux, Android | A mileage log: journeys, odometer readings and compensation by your own rates. |
+| [Mileage Tracker](https://github.com/JSP-IT/mileage-tracker) | Windows, macOS, Linux, Android | A mileage log: journeys, odometer readings and compensation by your own rates. |
 
 Every app is also a standalone open-source product that works [without the suite](#operating-modes-and-deployment-options). The suite runs
 their published container images unchanged.
@@ -231,7 +231,8 @@ To stop: `docker compose down`. Your data stays in the Docker volumes. To start 
 To see the suite with something in it, choose **Example data** on the dashboard (shown to the suite's
 administrators) and add example data to every app with one button: a small company's contracts, documents,
 checklists, meetings, bookings, onboarding plans, quotations, price lists, business year, equipment loans, shift
-handovers and cash flow plan, with dates around today. The same page removes it again. Example data is marked in
+handovers, cash flow plan, teams with their absences and working hours, with dates around today. The same page removes
+it again, and you can add it back at any time. Example data is marked in
 every app, so removing it never touches your own data, and no app sends email about it. You need the administrator
 role in each app, which the `Administrators` group gives. The apps tell of [one example company](docs/example-company.md)
 with the same people, rooms and customers.
@@ -742,7 +743,8 @@ scripts/journeys.sh --env journeys.env money meeting   # some of them
 scripts/journeys.sh --env journeys.env --write         # also the ones that add, approve and delete
 ```
 
-A journey that changes the person's language runs after the others, because the language is the same in the whole suite.
+The journeys that change something for everyone, such as the language or the example data, run after the others. With
+`--write`, the journey `example` removes the example data from every app and adds it again; your own data stays.
 A failed journey tells what it did not find and saves a picture of the page. Lines with `*` are not failures but
 things to improve, such as example data that does not match between two apps.
 

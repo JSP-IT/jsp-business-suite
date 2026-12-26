@@ -36,6 +36,7 @@ Journeys (all of them without a name):
   room          supervisor  a meeting gets a room in Office Booking and gives it up
   task          supervisor  an action item is sent, done in Business Checklists and shown as done (over a minute)
   sale          finance     from the price list to a quotation, a contract draft and the cash flow forecast
+  example       admin       example data is removed from every app and added again (the organisation's own data stays)
 
 Options:
   --write            also run the journeys that write. They clean up after themselves, but the history of the apps
@@ -53,7 +54,8 @@ Settings, from the environment or --env FILE:
                              Staff Manager
   JOURNEY_FINANCE            email of a person who sees contracts, quotations and cash flow
   JOURNEY_HR                 email of a person who sees onboarding
-  JOURNEY_ADMIN              email of an administrator, for the journeys access, header, widths and projects
+  JOURNEY_ADMIN              email of an administrator, for the journeys access, header, widths, projects
+                             and example
   JOURNEY_PASSWORD           their password, or JOURNEY_<ROLE>_PASSWORD for each
   BROWSER_CHANNEL            chrome (default) or msedge: the locally installed browser
 A journey whose person is not set is skipped. The people must have signed in once and chosen their own password.
