@@ -20,6 +20,7 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Changed
 
+- The example data of every app is now about one company with the same people, rooms and customers, and some matters go through several apps, such as a renovation from the quotation to the contract and the meetings. It comes with the next versions of the apps; add the example data again after updating.
 - In a new installation the group **Staff** no longer sees the company's contracts and cash flow plan. An existing installation keeps its roles; the README tells how to take these away.
 - The page **Example data** tells how your supervisors get the example team of JSP-Timesheet and JSP-StaffManager to approve. It needs the next versions of the two apps.
 
