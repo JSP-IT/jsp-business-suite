@@ -45,7 +45,7 @@
     },
     "suite": {
       "status": "supported",
-      "note": "Single sign-on, figures, the day, agenda, notifications, example data, export and import, and the suite bar. JSP-IT Business Suite 0.16.0 or later.",
+      "note": "Single sign-on, figures, the day, agenda, notifications, example data, export and import, and the suite bar. Business Suite 0.16.0 or later.",
       "tests": [
         "server/test/suite.test.ts",
         "server/test/suite-bar.test.ts",

@@ -1,4 +1,4 @@
-# JSP-IT Business Suite
+# Business Suite
 
 [![CI](https://github.com/JSP-IT/jsp-business-suite/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JSP-IT/jsp-business-suite/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/JSP-IT/jsp-business-suite)](https://github.com/JSP-IT/jsp-business-suite/releases)
@@ -7,7 +7,7 @@
 ![Keycloak](https://img.shields.io/badge/Keycloak-26-4d4d4d)
 ![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ed)
 
-**JSP-IT Business Suite** brings fourteen JSP-IT business apps together into **one self-hosted suite** for a small or
+**Business Suite** brings fourteen JSP-IT business apps together into **one self-hosted suite** for a small or
 medium-sized organization: one sign-in for every app, one dashboard that shows what needs attention in each of them,
 and one Docker Compose setup that runs them all on your own server, behind a reverse proxy with automatic HTTPS.
 Four desktop and mobile apps are installed from the dashboard. Finnish and English, light and dark theme.
@@ -125,12 +125,12 @@ What the released versions do. [Why, and the details of each app](docs/operating
 | [Equipment Checkout](https://github.com/JSP-IT/equipment-checkout) | ✅ | ✅ | – | – | ✅ | – | ✅ |
 | [Handover Log](https://github.com/JSP-IT/handover-log) | ✅ | ✅ | – | – | ✅ | – | ✅ |
 | [Cashflow Planner](https://github.com/JSP-IT/cashflow-planner) | ✅ | ✅ | ✅ | ✅ | 🟡 | – | ✅ |
-| [JSP-StaffManager](https://github.com/JSP-IT/staff-manager) | ✅ | ✅ | – | – | ✅ | – | ✅ |
-| [JSP-Timesheet](https://github.com/JSP-IT/timesheet) | ✅ | ✅ | – | – | ✅ | – | ✅ |
+| [Staff Manager](https://github.com/JSP-IT/staff-manager) | ✅ | ✅ | – | – | ✅ | – | ✅ |
+| [Timesheet](https://github.com/JSP-IT/timesheet) | ✅ | ✅ | – | – | ✅ | – | ✅ |
 | [Expense Calculator](https://github.com/JSP-IT/expense-calculator) | ✅ | – | n/a | ✅ | n/a | – | 🟡 |
-| [CSV Excel Toolbox](https://github.com/JSP-IT/csv-excel-toolbox) | ✅ | – | n/a | ✅ | n/a | ✅ | 🟡 |
+| [CSV and Excel Toolbox](https://github.com/JSP-IT/csv-excel-toolbox) | ✅ | – | n/a | ✅ | n/a | ✅ | 🟡 |
 | [Stock Counter](https://github.com/JSP-IT/stock-counter) | ✅ | – | n/a | ✅ | n/a | – | ✅ |
-| [JSP-MileageTracker](https://github.com/JSP-IT/mileage-tracker) | ✅ | – | n/a | ✅ | n/a | – | 🟡 |
+| [Mileage Tracker](https://github.com/JSP-IT/mileage-tracker) | ✅ | – | n/a | ✅ | n/a | – | 🟡 |
 
 ✅ supported · 🟡 partially supported · – not supported · n/a not applicable
 <!-- /appdocs:matrix -->
@@ -139,14 +139,14 @@ What the released versions do. [Why, and the details of each app](docs/operating
 
 | You want | Choose | Example |
 | --- | --- | --- |
-| One app for a team, nothing else | **Standalone server app** | JSP-StaffManager on the company's own server. The employee data is in its own PostgreSQL there. |
+| One app for a team, nothing else | **Standalone server app** | Staff Manager on the company's own server. The employee data is in its own PostgreSQL there. |
 | To plan by yourself, now, without installing | **Local browser app** | Price List Builder in the browser: the price lists are in the browser, and the PDF on your computer. |
-| To work on your own computer | **Offline desktop app** | CSV Excel Toolbox cleans the files where they are. |
-| To work where there is no connection | **Offline phone app** | JSP-MileageTracker keeps the journeys on the phone. Each device has its own log, and there is no common one. |
+| To work on your own computer | **Offline desktop app** | CSV and Excel Toolbox cleans the files where they are. |
+| To work where there is no connection | **Offline phone app** | Mileage Tracker keeps the journeys on the phone. Each device has its own log, and there is no common one. |
 | Sensitive data kept apart from everything | **Isolated server app** | Contract Reminder with `ISOLATED_MODE=true`: the contracts and the accounts are on its server, and the reminders show in the app but are not emailed. |
 | One sign-in and apps that help each other | **The suite** | `docker compose up -d` on your server. Each app has its own data volume there. |
 | The same without the internet | **The suite in a closed network** | A factory's own network with its own names, certificates and Keycloak. [What it needs](docs/operating-modes.md#closed-network) |
-| The same work on new files every month | **Headless** | A scheduled task runs a saved CSV Excel Toolbox preset on the month's files and writes the result next to them. |
+| The same work on new files every month | **Headless** | A scheduled task runs a saved CSV and Excel Toolbox preset on the month's files and writes the result next to them. |
 
 The network, the sign-in, the backup and what happens when a connection
 breaks are in [Operating modes and deployment options](docs/operating-modes.md), and who owns which records in
@@ -168,7 +168,7 @@ connections on.
 | Employee Onboarding | Office Booking | A newcomer's desk or the room of the first meeting is booked from the onboarding plan. | ✅ Supported |
 | Quotation Calculator | Price List Builder | Quotations take products and prices from the price lists, and tell when a price has changed since. | ✅ Supported |
 | Quotation Calculator | Contract Reminder | An accepted quotation becomes a contract draft without typing it again. | ✅ Supported |
-| Quotation Calculator, Contract Reminder, JSP-Timesheet | Quotation Calculator, Contract Reminder (each other) | A customer that is already in one app is filled in from there instead of typing it again. | ✅ Supported |
+| Quotation Calculator, Contract Reminder, Timesheet | Quotation Calculator, Contract Reminder (each other) | A customer that is already in one app is filled in from there instead of typing it again. | ✅ Supported |
 | Contract Reminder, Employee Onboarding | Document Expiry Tracker | A contract's insurance certificate or a newcomer's safety card is followed in one place, and the app it belongs to shows how it is. | ✅ Supported |
 | Handover Log | Equipment Checkout | Broken equipment noted at the end of a shift goes straight to those who look after the equipment. | ✅ Supported |
 | Cashflow Planner | Quotation Calculator, Contract Reminder | The cash flow forecast shows what quotations and contracts are expected to bring in or cost, without typing them. | ✅ Supported |
@@ -236,8 +236,8 @@ every app, so removing it never touches your own data, and no app sends email ab
 role in each app, which the `Administrators` group gives. The apps tell of [one example company](docs/example-company.md)
 with the same people, rooms and customers.
 
-The example team of JSP-Timesheet and JSP-StaffManager goes under your own supervisors, so that they have hours and an
-absence to approve. The apps know a supervisor once the person has signed in to them, and JSP-StaffManager also needs them
+The example team of Timesheet and Staff Manager goes under your own supervisors, so that they have hours and an
+absence to approve. The apps know a supervisor once the person has signed in to them, and Staff Manager also needs them
 under **People** with their account. Add the example data again after that.
 
 ![The Example data page with the number of example records in each app](docs/screenshots/example-data.png)
@@ -275,16 +275,16 @@ which set is in use.
 
 | Set | Apps |
 | --- | --- |
-| **Office and professional services** (consulting, accounting, IT, agencies) | Meeting Minutes, Office Booking, Contract Reminder, Document Expiry Tracker, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, JSP-MileageTracker, Quotation Calculator, Price List Builder, Business Calendar, Expense Calculator, Cashflow Planner, CSV Excel Toolbox |
-| **Construction, installation and trades** | Quotation Calculator, Price List Builder, Contract Reminder, Business Checklists, Document Expiry Tracker, JSP-StaffManager, JSP-Timesheet, JSP-MileageTracker, Equipment Checkout, Stock Counter, Business Calendar, Expense Calculator, Cashflow Planner |
-| **Cleaning and property maintenance** (cleaning companies, property maintenance) | Business Checklists, Handover Log, Quotation Calculator, Price List Builder, Contract Reminder, Equipment Checkout, Document Expiry Tracker, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, JSP-MileageTracker, Business Calendar |
-| **Retail and shops** | Stock Counter, Price List Builder, Business Checklists, Handover Log, Business Calendar, Contract Reminder, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, Expense Calculator, Cashflow Planner, CSV Excel Toolbox |
-| **Restaurants, cafés and accommodation** | Handover Log, Business Checklists, Stock Counter, Document Expiry Tracker, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, Business Calendar, Contract Reminder, Expense Calculator, Cashflow Planner |
-| **Care, health and wellbeing** (clinics, care homes, beauty and therapy) | Handover Log, Business Checklists, Document Expiry Tracker, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, JSP-MileageTracker, Equipment Checkout, Meeting Minutes, Business Calendar, Contract Reminder, Expense Calculator |
-| **Education and training** (training companies, courses, coaches) | Office Booking, Business Calendar, Meeting Minutes, Equipment Checkout, Document Expiry Tracker, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, Quotation Calculator, Contract Reminder |
-| **Maintenance, manufacturing and logistics** | Handover Log, Business Checklists, Equipment Checkout, Stock Counter, Document Expiry Tracker, Employee Onboarding, JSP-StaffManager, JSP-Timesheet, JSP-MileageTracker, Meeting Minutes, Business Calendar, Contract Reminder |
-| **Events, media and rental** | Equipment Checkout, Quotation Calculator, Price List Builder, Business Calendar, Office Booking, Business Checklists, Contract Reminder, JSP-StaffManager, JSP-Timesheet, JSP-MileageTracker, Expense Calculator, Cashflow Planner |
-| **Associations and clubs** (associations, sports clubs, volunteers) | Meeting Minutes, Business Calendar, Office Booking, Equipment Checkout, Business Checklists, Contract Reminder, Document Expiry Tracker, Cashflow Planner, JSP-MileageTracker, CSV Excel Toolbox |
+| **Office and professional services** (consulting, accounting, IT, agencies) | Meeting Minutes, Office Booking, Contract Reminder, Document Expiry Tracker, Employee Onboarding, Staff Manager, Timesheet, Mileage Tracker, Quotation Calculator, Price List Builder, Business Calendar, Expense Calculator, Cashflow Planner, CSV and Excel Toolbox |
+| **Construction, installation and trades** | Quotation Calculator, Price List Builder, Contract Reminder, Business Checklists, Document Expiry Tracker, Staff Manager, Timesheet, Mileage Tracker, Equipment Checkout, Stock Counter, Business Calendar, Expense Calculator, Cashflow Planner |
+| **Cleaning and property maintenance** (cleaning companies, property maintenance) | Business Checklists, Handover Log, Quotation Calculator, Price List Builder, Contract Reminder, Equipment Checkout, Document Expiry Tracker, Employee Onboarding, Staff Manager, Timesheet, Mileage Tracker, Business Calendar |
+| **Retail and shops** | Stock Counter, Price List Builder, Business Checklists, Handover Log, Business Calendar, Contract Reminder, Employee Onboarding, Staff Manager, Timesheet, Expense Calculator, Cashflow Planner, CSV and Excel Toolbox |
+| **Restaurants, cafés and accommodation** | Handover Log, Business Checklists, Stock Counter, Document Expiry Tracker, Employee Onboarding, Staff Manager, Timesheet, Business Calendar, Contract Reminder, Expense Calculator, Cashflow Planner |
+| **Care, health and wellbeing** (clinics, care homes, beauty and therapy) | Handover Log, Business Checklists, Document Expiry Tracker, Employee Onboarding, Staff Manager, Timesheet, Mileage Tracker, Equipment Checkout, Meeting Minutes, Business Calendar, Contract Reminder, Expense Calculator |
+| **Education and training** (training companies, courses, coaches) | Office Booking, Business Calendar, Meeting Minutes, Equipment Checkout, Document Expiry Tracker, Employee Onboarding, Staff Manager, Timesheet, Quotation Calculator, Contract Reminder |
+| **Maintenance, manufacturing and logistics** | Handover Log, Business Checklists, Equipment Checkout, Stock Counter, Document Expiry Tracker, Employee Onboarding, Staff Manager, Timesheet, Mileage Tracker, Meeting Minutes, Business Calendar, Contract Reminder |
+| **Events, media and rental** | Equipment Checkout, Quotation Calculator, Price List Builder, Business Calendar, Office Booking, Business Checklists, Contract Reminder, Staff Manager, Timesheet, Mileage Tracker, Expense Calculator, Cashflow Planner |
+| **Associations and clubs** (associations, sports clubs, volunteers) | Meeting Minutes, Business Calendar, Office Booking, Equipment Checkout, Business Checklists, Contract Reminder, Document Expiry Tracker, Cashflow Planner, Mileage Tracker, CSV and Excel Toolbox |
 | **All apps** | Every app (the default) |
 
 - **A default, not a lock.** The set decides which apps' tiles, Today items and calendar subscription events are on
@@ -346,7 +346,7 @@ fetches it again every 30 minutes or so (Google Calendar less often).
 
 ### Desktop and mobile apps
 
-Expense Calculator and CSV Excel Toolbox (Windows, macOS and Linux), Stock Counter (Android) and JSP-MileageTracker
+Expense Calculator and CSV and Excel Toolbox (Windows, macOS and Linux), Stock Counter (Android) and Mileage Tracker
 (all four) are installed on people's own computers and phones. They work on their own and need nothing from the suite;
 Stock Counter can also
 sign in with the suite's single sign-on to [count Equipment Checkout's
@@ -480,7 +480,7 @@ Remove the app's address also from the other apps' integration settings, or they
 - `SUITE_TASK_URLS` of Meeting Minutes, Contract Reminder, Document Expiry Tracker, the calendar and Handover Log;
 - `SUITE_BOOKING_URL` of Meeting Minutes and Employee Onboarding;
 - `SUITE_CATALOG_URL`, `SUITE_CONTRACT_URL` and `SUITE_DIRECTORY_URL` of Quotation Calculator;
-- `SUITE_DIRECTORY_URL` of Contract Reminder and JSP-Timesheet;
+- `SUITE_DIRECTORY_URL` of Contract Reminder and Timesheet;
 - `SUITE_EQUIPMENT_URL` of Handover Log;
 - `SUITE_DOCUMENTS_URL` of Contract Reminder and Employee Onboarding;
 - `SUITE_CASHFLOW_URLS` of Cashflow Planner.
@@ -495,7 +495,7 @@ layouts and calendar subscriptions (`portal-data`) and the proxy's certificates.
 secrets.
 
 - **Keycloak:** `docker compose exec keycloak-db pg_dump -U keycloak keycloak > keycloak.sql`
-- **JSP-StaffManager:** `docker compose exec staff-db pg_dump -U staffmanager staffmanager > staff.sql`
+- **Staff Manager:** `docker compose exec staff-db pg_dump -U staffmanager staffmanager > staff.sql`
 - **The apps:** each app's README describes its backup. The SQLite apps can be copied while stopped:
   `docker compose stop` and copy the volumes, for example with
   `docker run --rm -v jsp-business-suite_documents-data:/data -v "$PWD":/backup alpine tar czf /backup/documents.tgz -C /data .`

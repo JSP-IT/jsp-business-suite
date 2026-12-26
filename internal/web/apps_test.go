@@ -24,7 +24,7 @@ func TestAppsPage(t *testing.T) {
 	}
 	// Every app is there, also those that this installation does not have.
 	for _, m := range modules.All {
-		if !strings.Contains(page, `id="`+m.ID+`"`) || !strings.Contains(page, m.Name) {
+		if !strings.Contains(page, `id="`+m.ID+`"`) || !strings.Contains(page, m.NameFi) {
 			t.Errorf("%s is missing", m.Name)
 		}
 	}
@@ -34,11 +34,11 @@ func TestAppsPage(t *testing.T) {
 		return s
 	}
 	for id, want := range map[string][]string{
-		"staff":    {"Tarvitaan. Se voi olla organisaation oma.", "Palvelimella, sovelluksen omassa tietokannassa", "Business Calendar, Meeting Minutes"},
-		"cashflow": {"Suitessa palvelimella. Yksin käytettynä omassa selaimessasi.", "ensimmäisen käynnin jälkeen", "Expense Calculator"},
+		"staff":    {"Tarvitaan. Se voi olla organisaation oma.", "Palvelimella, sovelluksen omassa tietokannassa", "Kokousmuistio, Vuosikello"},
+		"cashflow": {"Suitessa palvelimella. Yksin käytettynä omassa selaimessasi.", "ensimmäisen käynnin jälkeen", "Kululaskuri", "Nimi englanniksi", "Cashflow Planner"},
 		"calendar": {"Ei toimi<", "Tarvitaan suitessa."},
 		"mileage":  {"Omalla laitteellasi.", "Ei yhteyksiä muihin sovelluksiin", "Ei kirjautumista", "Vain sovelluksen lataamiseen"},
-		"stock":    {"Vain yhteydessä toiseen sovellukseen", "Equipment Checkout"},
+		"stock":    {"Vain yhteydessä toiseen sovellukseen", "Lainausrekisteri"},
 	} {
 		for _, w := range want {
 			if !strings.Contains(section(id), w) {
@@ -49,5 +49,30 @@ func TestAppsPage(t *testing.T) {
 	// The same facts are on the download page, before installing.
 	if _, page := b.get("/downloads/mileage"); !strings.Contains(page, "Hyvä tietää") || !strings.Contains(page, "Omalla laitteellasi.") {
 		t.Error("the download page lacks the facts")
+	}
+}
+
+// The apps have one name in each language on every page of the dashboard. The page about the apps gives the English name
+// too, because the releases have it.
+func TestAppNamesInOneLanguage(t *testing.T) {
+	e := newTestEnv(t)
+	b := e.browser()
+	b.signIn("/")
+	for _, lang := range []string{"fi", "en"} {
+		for _, path := range []string{"/", "/today", "/customize", "/notifications", "/notifications/settings", "/demo", "/transfer", "/downloads/stock"} {
+			_, page := b.getIn(lang, path)
+			page, _, _ = strings.Cut(page, `class="facts"`)
+			for _, m := range modules.All {
+				if other := m.In(map[string]string{"fi": "en", "en": "fi"}[lang]).Name; strings.Contains(page, other) {
+					t.Errorf("%s in %s has the name %q", path, lang, other)
+				}
+			}
+		}
+	}
+	if _, page := b.getIn("fi", "/"); !strings.Contains(page, "Sopimusmuistuttaja") {
+		t.Error("no Finnish name on the dashboard")
+	}
+	if _, page := b.getIn("en", "/"); !strings.Contains(page, "Contract Reminder") {
+		t.Error("no English name on the dashboard")
 	}
 }

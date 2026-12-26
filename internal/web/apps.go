@@ -42,9 +42,9 @@ func appFacts(lang string, reg *modules.Registry, p *modules.Profile) []appFact 
 	out, in := reg.PairsOf(p.ID)
 	var with []string
 	for _, q := range slices.Concat(out, in) {
-		other := q.To.Name
+		other := q.To.In(lang).Name
 		if q.To.ID == p.ID {
-			other = q.From.Name
+			other = q.From.In(lang).Name
 		}
 		if !slices.Contains(with, other) {
 			with = append(with, other)
@@ -55,7 +55,7 @@ func appFacts(lang string, reg *modules.Registry, p *modules.Profile) []appFact 
 	if names == "" {
 		names = i18n.T(lang, "apps.with.none")
 	}
-	return []appFact{
+	facts := []appFact{
 		{i18n.T(lang, "apps.alone"), i18n.T(lang, "apps.alone.yes")},
 		{i18n.T(lang, "apps.server"), i18n.T(lang, "apps.server."+server)},
 		{i18n.T(lang, "apps.internet"), i18n.T(lang, "apps.internet."+internet)},
@@ -64,11 +64,16 @@ func appFacts(lang string, reg *modules.Registry, p *modules.Profile) []appFact 
 		{i18n.T(lang, "apps.signin"), i18n.T(lang, "apps.signin."+p.SignIn)},
 		{i18n.T(lang, "apps.with"), names},
 	}
+	// The documentation, the releases and their files have the English name.
+	if p.In(lang).Name != p.Name {
+		facts = append(facts, appFact{i18n.T(lang, "apps.english_name"), p.Name})
+	}
+	return facts
 }
 
 // aboutApp collects what is told about one app.
 func aboutApp(lang string, reg *modules.Registry, p *modules.Profile) appInfo {
-	return appInfo{Module: p.Module, Description: i18n.T(lang, "desc."+p.ID), Facts: appFacts(lang, reg, p),
+	return appInfo{Module: p.In(lang), Description: i18n.T(lang, "desc."+p.ID), Facts: appFacts(lang, reg, p),
 		DetailsURL: "https://github.com/JSP-IT/jsp-business-suite/blob/main/docs/operating-modes.md#" + strings.ReplaceAll(strings.ToLower(p.Name), " ", "-")}
 }
 

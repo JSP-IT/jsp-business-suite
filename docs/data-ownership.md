@@ -47,26 +47,26 @@ See also [operating modes](operating-modes.md) and [how the apps work together](
 | Follow-ups of handovers | [Handover Log](https://github.com/JSP-IT/handover-log) | On the server |
 | Planned and actual payments | [Cashflow Planner](https://github.com/JSP-IT/cashflow-planner) | In the browser, or on the server in server mode |
 | Cash flow scenarios and forecasts | [Cashflow Planner](https://github.com/JSP-IT/cashflow-planner) | In the browser, or on the server in server mode |
-| Employees and the staff directory | [JSP-StaffManager](https://github.com/JSP-IT/staff-manager) | On the server |
-| Teams and supervisors | [JSP-StaffManager](https://github.com/JSP-IT/staff-manager) | On the server |
-| Employments | [JSP-StaffManager](https://github.com/JSP-IT/staff-manager) | On the server |
-| Absences and leave balances | [JSP-StaffManager](https://github.com/JSP-IT/staff-manager) | On the server |
-| Working time entries | [JSP-Timesheet](https://github.com/JSP-IT/timesheet) | On the server |
-| Weekly approvals | [JSP-Timesheet](https://github.com/JSP-IT/timesheet) | On the server |
-| Projects for working time | [JSP-Timesheet](https://github.com/JSP-IT/timesheet) | On the server |
-| Customers of working time projects | [JSP-Timesheet](https://github.com/JSP-IT/timesheet) | On the server |
+| Employees and the staff directory | [Staff Manager](https://github.com/JSP-IT/staff-manager) | On the server |
+| Teams and supervisors | [Staff Manager](https://github.com/JSP-IT/staff-manager) | On the server |
+| Employments | [Staff Manager](https://github.com/JSP-IT/staff-manager) | On the server |
+| Absences and leave balances | [Staff Manager](https://github.com/JSP-IT/staff-manager) | On the server |
+| Working time entries | [Timesheet](https://github.com/JSP-IT/timesheet) | On the server |
+| Weekly approvals | [Timesheet](https://github.com/JSP-IT/timesheet) | On the server |
+| Projects for working time | [Timesheet](https://github.com/JSP-IT/timesheet) | On the server |
+| Customers of working time projects | [Timesheet](https://github.com/JSP-IT/timesheet) | On the server |
 | Cost and break-even scenarios | [Expense Calculator](https://github.com/JSP-IT/expense-calculator) | On the device |
 | Stock counts made from a product list | [Stock Counter](https://github.com/JSP-IT/stock-counter) | On the device |
 | An equipment count until it has been sent | [Stock Counter](https://github.com/JSP-IT/stock-counter) | On the device |
-| Vehicles and odometer readings | [JSP-MileageTracker](https://github.com/JSP-IT/mileage-tracker) | On the device |
-| Journeys | [JSP-MileageTracker](https://github.com/JSP-IT/mileage-tracker) | On the device |
-| Compensation rates | [JSP-MileageTracker](https://github.com/JSP-IT/mileage-tracker) | On the device |
+| Vehicles and odometer readings | [Mileage Tracker](https://github.com/JSP-IT/mileage-tracker) | On the device |
+| Journeys | [Mileage Tracker](https://github.com/JSP-IT/mileage-tracker) | On the device |
+| Compensation rates | [Mileage Tracker](https://github.com/JSP-IT/mileage-tracker) | On the device |
 <!-- /appdocs:owners -->
 
-CSV Excel Toolbox owns nothing: it works on the person's own files.
+CSV and Excel Toolbox owns nothing: it works on the person's own files.
 
 People's **accounts, groups and passwords** belong to Keycloak in the suite, and to each app when it is used alone. An
-employee in JSP-StaffManager is a different thing from an account: a person may have either without the other.
+employee in Staff Manager is a different thing from an account: a person may have either without the other.
 
 ### Alone and in the suite
 
@@ -75,7 +75,7 @@ employee in JSP-StaffManager is a different thing from an account: a person may 
 | The app's own records | The app | The app |
 | Who may sign in, and roles | The app | Keycloak |
 | A customer on a quotation, a contract or a working time project | The app where it was typed | The same: each app has its own customer. They can be filled in from each other, and there is no common register yet. |
-| People who have onboardings or loans, or who do handovers | The app where they were typed | The same today. JSP-StaffManager owns the employee records, but the other apps do not read them yet, apart from the absences on the calendar. |
+| People who have onboardings or loans, or who do handovers | The app where they were typed | The same today. Staff Manager owns the employee records, but the other apps do not read them yet, apart from the absences on the calendar. |
 
 When an app joins the suite, its records stay its own and only the sign-in changes hands. When a new app starts to own a kind
 of record, such as customers, moving the ownership is an explicit step: export, check, import, and only then the old place
@@ -88,9 +88,9 @@ These apps do not exist. The owner is agreed on beforehand, so that nobody build
 | Record | Owner when the app exists | Until then |
 | --- | --- | --- |
 | Customers | Customer Management | Each app its own |
-| Projects | Project Management | JSP-Timesheet, for working time |
+| Projects | Project Management | Timesheet, for working time |
 | Invoices | Invoicing | Outside the suite |
-| Travel expense claims | Travel Expenses | Outside the suite; journeys come from JSP-MileageTracker as CSV |
+| Travel expense claims | Travel Expenses | Outside the suite; journeys come from Mileage Tracker as CSV |
 | Work shifts | Shift Planner | Outside the suite |
 | Work orders | Work Orders | Outside the suite |
 | Maintenance history | Maintenance Log | Equipment Checkout, for the dates of care |
@@ -132,7 +132,7 @@ recovered and how it is tested.
 for one count, the count is done without a network, and the person sends the result. The first attempt fixes the result and
 its key, so sending again cannot make a second count. Equipment Checkout compares the result with the register of that moment.
 
-**JSP-MileageTracker and a future Travel Expenses.** The journeys belong to JSP-MileageTracker. The person would send the chosen
+**Mileage Tracker and a future Travel Expenses.** The journeys belong to Mileage Tracker. The person would send the chosen
 journeys once; Travel Expenses would own the claim and keep what was sent as it was, with a reference to the journeys. A
 correction would be a new step in the claim, not a silent change. The mileage database would not be synchronized.
 

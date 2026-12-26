@@ -1,6 +1,6 @@
 # Operating modes and deployment options
 
-How each app of JSP-IT Business Suite can be installed and used, where its data is, and what it needs from the network.
+How each app of Business Suite can be installed and used, where its data is, and what it needs from the network.
 The [README](../README.md#operating-modes-and-deployment-options) has the short version. How the apps exchange
 information is a different matter: see [how the apps work together](app-connections.md). Who owns which records is in
 [data ownership](data-ownership.md), and the exact rules for the code in the
@@ -29,7 +29,7 @@ information is a different matter: see [how the apps work together](app-connecti
 
 ### Standalone
 
-The app is used without JSP-IT Business Suite. This is true of every app. A server app then has its own server, database
+The app is used without Business Suite. This is true of every app. A server app then has its own server, database
 and accounts; a browser app needs only a web server that gives the page; a desktop or phone app is installed as such.
 
 ### Server
@@ -76,7 +76,7 @@ no such work, and the table of each app says why.
 
 ### Suite
 
-The app has a place in JSP-IT Business Suite. How much varies: some are only installed from its download page, others have
+The app has a place in Business Suite. How much varies: some are only installed from its download page, others have
 the shared sign-in, figures on the dashboard and connections to other apps. Being in the suite does not mean a common
 database or a constant connection, and the app still works alone.
 
@@ -114,12 +114,12 @@ What the released versions do.
 | [Equipment Checkout](https://github.com/JSP-IT/equipment-checkout) | ✅ | ✅ | – | – | ✅ | – | ✅ |
 | [Handover Log](https://github.com/JSP-IT/handover-log) | ✅ | ✅ | – | – | ✅ | – | ✅ |
 | [Cashflow Planner](https://github.com/JSP-IT/cashflow-planner) | ✅ | ✅ | ✅ | ✅ | 🟡 | – | ✅ |
-| [JSP-StaffManager](https://github.com/JSP-IT/staff-manager) | ✅ | ✅ | – | – | ✅ | – | ✅ |
-| [JSP-Timesheet](https://github.com/JSP-IT/timesheet) | ✅ | ✅ | – | – | ✅ | – | ✅ |
+| [Staff Manager](https://github.com/JSP-IT/staff-manager) | ✅ | ✅ | – | – | ✅ | – | ✅ |
+| [Timesheet](https://github.com/JSP-IT/timesheet) | ✅ | ✅ | – | – | ✅ | – | ✅ |
 | [Expense Calculator](https://github.com/JSP-IT/expense-calculator) | ✅ | – | n/a | ✅ | n/a | – | 🟡 |
-| [CSV Excel Toolbox](https://github.com/JSP-IT/csv-excel-toolbox) | ✅ | – | n/a | ✅ | n/a | ✅ | 🟡 |
+| [CSV and Excel Toolbox](https://github.com/JSP-IT/csv-excel-toolbox) | ✅ | – | n/a | ✅ | n/a | ✅ | 🟡 |
 | [Stock Counter](https://github.com/JSP-IT/stock-counter) | ✅ | – | n/a | ✅ | n/a | – | ✅ |
-| [JSP-MileageTracker](https://github.com/JSP-IT/mileage-tracker) | ✅ | – | n/a | ✅ | n/a | – | 🟡 |
+| [Mileage Tracker](https://github.com/JSP-IT/mileage-tracker) | ✅ | – | n/a | ✅ | n/a | – | 🟡 |
 
 ✅ supported · 🟡 partially supported · – not supported · n/a not applicable
 <!-- /appdocs:matrix -->
@@ -142,12 +142,12 @@ but not yet released is marked 🔜, and the last column tells the version it co
 | Equipment Checkout | [0.6.0](https://github.com/JSP-IT/equipment-checkout/releases/tag/v0.6.0) | 2026-12-26 |  |
 | Handover Log | [0.5.0](https://github.com/JSP-IT/handover-log/releases/tag/v0.5.0) | 2026-12-26 |  |
 | Cashflow Planner | [0.6.0](https://github.com/JSP-IT/cashflow-planner/releases/tag/v0.6.0) | 2026-12-26 |  |
-| JSP-StaffManager | [0.2.0](https://github.com/JSP-IT/staff-manager/releases/tag/v0.2.0) | 2026-12-26 |  |
-| JSP-Timesheet | [0.2.0](https://github.com/JSP-IT/timesheet/releases/tag/v0.2.0) | 2026-12-26 |  |
+| Staff Manager | [0.2.0](https://github.com/JSP-IT/staff-manager/releases/tag/v0.2.0) | 2026-12-26 |  |
+| Timesheet | [0.2.0](https://github.com/JSP-IT/timesheet/releases/tag/v0.2.0) | 2026-12-26 |  |
 | Expense Calculator | [0.1.1](https://github.com/JSP-IT/expense-calculator/releases/tag/v0.1.1) | 2026-12-26 |  |
-| CSV Excel Toolbox | [0.2.0](https://github.com/JSP-IT/csv-excel-toolbox/releases/tag/v0.2.0) | 2026-12-26 |  |
+| CSV and Excel Toolbox | [0.2.0](https://github.com/JSP-IT/csv-excel-toolbox/releases/tag/v0.2.0) | 2026-12-26 |  |
 | Stock Counter | [0.2.1](https://github.com/JSP-IT/stock-counter/releases/tag/v0.2.1) | 2026-12-26 |  |
-| JSP-MileageTracker | [0.1.0](https://github.com/JSP-IT/mileage-tracker/releases/tag/v0.1.0) | 2026-12-26 |  |
+| Mileage Tracker | [0.1.1](https://github.com/JSP-IT/mileage-tracker/releases/tag/v0.1.1) | 2026-12-26 |  |
 <!-- /appdocs:versions -->
 
 The dashboard, Keycloak, the proxy and the databases are the suite itself and not apps, so they are not in the table.
@@ -162,10 +162,10 @@ A desktop or phone app is made for one of two models, and says which one it uses
 | Without a network | Works | Does not work |
 | Several devices | Each has its own data | The same data everywhere |
 | Backup | The person takes it | The server's backup |
-| Used by | Expense Calculator, CSV Excel Toolbox, Stock Counter, JSP-MileageTracker | None yet |
+| Used by | Expense Calculator, CSV and Excel Toolbox, Stock Counter, Mileage Tracker | None yet |
 
 There is no third model where both would have an original that is joined together later. A server for one of these apps
-would be a separate choice that leaves the use on the device as it is, and moving the data would be a deliberate step. JSP-MileageTracker
+would be a separate choice that leaves the use on the device as it is, and moving the data would be a deliberate step. Mileage Tracker
 may get one some day; that has not been decided. An app does not need a server of its own to use another app's
 interface: Stock Counter reads the equipment list from Equipment Checkout, counts offline and sends the result.
 
@@ -267,7 +267,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | **Where the data is** | One SQLite file on the server: DATABASE_PATH, /data/business-checklists.db in the container (volume business-checklists-data) |
 | **Owns** | Checklist templates and their schedules; Checklists, their items and completion history |
 | **Refers to** | Tasks from other apps: the sender's app id, the title of the source record and its link; the source record stays in the sending app; People: name, email and role come from the identity provider when single sign-on is used |
-| **Connections out** | Identity provider: discovery, keys, token, refresh (OIDC_ISSUER); JSP-IT Business Suite dashboard: bell and messages (SUITE_URL, SUITE_INTERNAL_URL) |
+| **Connections out** | Identity provider: discovery, keys, token, refresh (OIDC_ISSUER); Business Suite dashboard: bell and messages (SUITE_URL, SUITE_INTERNAL_URL) |
 | **Synchronization** | None between installations or devices. All browsers use the same server. |
 | **Backup and restore** | Copy of the SQLite file (sqlite3 .backup or VACUUM INTO). In the suite also a JSON export and import into an empty app. |
 | **Optional connections** | [Follow-ups as tasks](app-connections.md#follow-ups-as-tasks), [Topics for a meeting](app-connections.md#topics-for-a-meeting), [Other apps' days on the calendar](app-connections.md#other-apps-days-on-the-calendar) |
@@ -757,7 +757,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | Isolated mode is turned on | Local mode works as before, because it connects nowhere. Server mode does not start, because it needs the shared sign-in. |
 | A connection is turned off or lost | Local mode works fully, also after a reload. |
 
-### JSP-StaffManager
+### Staff Manager
 
 [JSP-IT/staff-manager](https://github.com/JSP-IT/staff-manager), checked in version 0.2.0. Made with: Node.js 24, TypeScript, Fastify, React 19, PostgreSQL 18.
 
@@ -769,7 +769,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | Offline | – Not supported | By design: the records are shared, so the browser needs the app's server. The internet is not needed. |
 | Isolated | ✅ Supported | ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts. |
 | Headless | – Not supported | No command-line tool is needed. A tool would save no step. |
-| Suite | ✅ Supported | Single sign-on, figures, the day, agenda, notifications, example data, export and import, and the suite bar. JSP-IT Business Suite 0.16.0 or later. |
+| Suite | ✅ Supported | Single sign-on, figures, the day, agenda, notifications, example data, export and import, and the suite bar. Business Suite 0.16.0 or later. |
 
 |  |  |
 | --- | --- |
@@ -799,7 +799,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | Another app is away | Uses no other app. |
 | Isolated mode is turned on | The app works with its own accounts. The bell, the dashboard and the shared sign-in are off. |
 
-### JSP-Timesheet
+### Timesheet
 
 [JSP-IT/timesheet](https://github.com/JSP-IT/timesheet), checked in version 0.2.0. Made with: C#, ASP.NET Core and Blazor Server on .NET 10, SQLite or PostgreSQL.
 
@@ -829,7 +829,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | **Backup and restore** | Copy the volume data (SQLite) or pg_dump (PostgreSQL), described in the README. In the suite also the suite's export and import. |
 | **Optional connections** | [Customer and partner details](app-connections.md#customer-and-partner-details) |
 | **Settings** | `ISOLATED_MODE`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_CLIENT_SECRET_FILE`, `OIDC_PROVIDER_NAME`, `PUBLIC_URL`, `AUTH_LOCAL_LOGIN`, `SUITE_URL`, `SUITE_INTERNAL_URL`, `SUITE_DIRECTORY_URL` |
-| **Limitations** | No pay, overtime or flexitime calculation; No link to JSP-StaffManager: people, teams and absences are kept separately in both; No automatic deletion of old records; Sends no email |
+| **Limitations** | No pay, overtime or flexitime calculation; No link to Staff Manager: people, teams and absences are kept separately in both; No automatic deletion of old records; Sends no email |
 | **Tests** | Standalone: [HttpTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/HttpTests.cs), [BrowserTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/BrowserTests.cs). Server: [HttpTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/HttpTests.cs). Isolated: [IsolatedModeTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/IsolatedModeTests.cs). Suite: [SuiteReadTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/SuiteReadTests.cs), [SuiteDataTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/SuiteDataTests.cs), [SuiteBarTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/SuiteBarTests.cs), [SingleSignOnTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/SingleSignOnTests.cs) |
 
 | When | What happens |
@@ -880,7 +880,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | The dashboard is away | No effect: only the download page is there. |
 | Another app is away | Cashflow Planner is not contacted. The CSV file waits until the person imports it. |
 
-### CSV Excel Toolbox
+### CSV and Excel Toolbox
 
 [JSP-IT/csv-excel-toolbox](https://github.com/JSP-IT/csv-excel-toolbox), checked in version 0.2.0. Made with: C#, .NET 10, Avalonia 12 (desktop).
 
@@ -958,9 +958,9 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | Another app is away | Without Equipment Checkout a new list cannot be downloaded. A finished count stays fixed on the phone, and Try sending again sends the same request. |
 | A connection is turned off or lost | Turn off equipment counting forgets the addresses, the sign-in and the equipment count on the phone, also an unsent one. Product counts stay. |
 
-### JSP-MileageTracker
+### Mileage Tracker
 
-[JSP-IT/mileage-tracker](https://github.com/JSP-IT/mileage-tracker), checked in version 0.1.0. Made with: Kotlin Multiplatform, Compose Multiplatform, SQLite.
+[JSP-IT/mileage-tracker](https://github.com/JSP-IT/mileage-tracker), checked in version 0.1.1. Made with: Kotlin Multiplatform, Compose Multiplatform, SQLite.
 
 | Mode | Support | In this app |
 | --- | --- | --- |

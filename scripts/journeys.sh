@@ -25,7 +25,7 @@ Journeys (all of them without a name):
   customers     finance     Quotation Calculator and Contract Reminder find each other's customers and partners
   prices        finance     a quotation finds the products of Price List Builder
   certificates  finance     a contract offers the documents of Document Expiry Tracker
-  projects      admin       a project of JSP-Timesheet finds the customers of Quotation Calculator
+  projects      admin       a project of Timesheet finds the customers of Quotation Calculator
   hr            hr          a newcomer's plan shows free desks and offers the documents
   handover      supervisor  a handover finds equipment to report a problem of
   phone         supervisor  Stock Counter's sign-in and requests work as from an Android phone (a count with --write)
@@ -50,7 +50,7 @@ Settings, from the environment or --env FILE:
   PORTAL_URL                 address of the suite, default http://localhost:8480
   JOURNEY_SUPERVISOR         email of a person in the group Managers
   JOURNEY_EMPLOYEE           email of a person in the group Staff, whose supervisor the one above is in
-                             JSP-StaffManager
+                             Staff Manager
   JOURNEY_FINANCE            email of a person who sees contracts, quotations and cash flow
   JOURNEY_HR                 email of a person who sees onboarding
   JOURNEY_ADMIN              email of an administrator, for the journeys access, header, widths and projects

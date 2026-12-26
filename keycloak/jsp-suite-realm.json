@@ -1,8 +1,8 @@
 {
   "realm": "jsp-suite",
   "enabled": true,
-  "displayName": "JSP-IT Business Suite",
-  "displayNameHtml": "JSP-IT Business Suite",
+  "displayName": "Business Suite",
+  "displayNameHtml": "Business Suite",
   "sslRequired": "external",
   "registrationAllowed": false,
   "loginWithEmailAllowed": true,
@@ -393,7 +393,7 @@
   "clients": [
     {
       "clientId": "suite-portal",
-      "name": "JSP-IT Business Suite",
+      "name": "Business Suite",
       "enabled": true,
       "protocol": "openid-connect",
       "publicClient": false,
@@ -1679,7 +1679,7 @@
     },
     {
       "clientId": "staff-manager",
-      "name": "JSP-StaffManager",
+      "name": "Staff Manager",
       "enabled": true,
       "protocol": "openid-connect",
       "publicClient": false,
@@ -1746,7 +1746,7 @@
     },
     {
       "clientId": "timesheet",
-      "name": "JSP-Timesheet",
+      "name": "Timesheet",
       "enabled": true,
       "protocol": "openid-connect",
       "publicClient": false,

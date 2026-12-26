@@ -68,7 +68,7 @@
   ],
   "outbound": [
     "Identity provider: discovery, keys, token, refresh (OIDC_ISSUER)",
-    "JSP-IT Business Suite dashboard: bell and messages (SUITE_URL, SUITE_INTERNAL_URL)"
+    "Business Suite dashboard: bell and messages (SUITE_URL, SUITE_INTERNAL_URL)"
   ],
   "sync": "None between installations or devices. All browsers use the same server.",
   "backup": "Copy of the SQLite file (sqlite3 .backup or VACUUM INTO). In the suite also a JSON export and import into an empty app.",

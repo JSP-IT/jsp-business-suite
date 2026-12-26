@@ -94,7 +94,7 @@
   ],
   "limits": [
     "No pay, overtime or flexitime calculation",
-    "No link to JSP-StaffManager: people, teams and absences are kept separately in both",
+    "No link to Staff Manager: people, teams and absences are kept separately in both",
     "No automatic deletion of old records",
     "Sends no email"
   ],

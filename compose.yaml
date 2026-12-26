@@ -1,11 +1,11 @@
-# JSP-IT Business Suite: every module behind one reverse proxy, with single sign-on through Keycloak.
+# Business Suite: every module behind one reverse proxy, with single sign-on through Keycloak.
 # Create .env first:  docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.19 init > .env
 # Then:               docker compose up -d
 name: jsp-business-suite
 
 x-oidc: &oidc
   OIDC_ISSUER: ${OIDC_ISSUER}
-  OIDC_PROVIDER_NAME: JSP-IT Business Suite
+  OIDC_PROVIDER_NAME: Business Suite
   AUTH_LOCAL_LOGIN: "false"
   SUITE_URL: ${PORTAL_URL}
   # The dashboard's address inside the suite network, for the apps' server calls to its suite bar endpoint.

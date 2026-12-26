@@ -158,8 +158,8 @@ func TestDownloadPage(t *testing.T) {
 
 	// Stock Counter at a computer, in Finnish: not for this device, with a QR code of the APK.
 	_, page = b.get("/downloads/stock", "User-Agent", uaWindows)
-	for _, want := range []string{"<h1>Lataa Stock Counter</h1>", "Stock Counter on saatavana näille järjestelmille: Android.",
-		"Skannaa alla oleva QR-koodi", `class="qr"`, `role="img"`, "<title id=\"qr-title-android\">QR-koodi: sovelluksen Stock Counter latauslinkki</title>",
+	for _, want := range []string{"<h1>Lataa Inventaariolaskuri</h1>", "Inventaariolaskuri on saatavana näille järjestelmille: Android.",
+		"Skannaa alla oleva QR-koodi", `class="qr"`, `role="img"`, "<title id=\"qr-title-android\">QR-koodi: sovelluksen Inventaariolaskuri latauslinkki</title>",
 		`href="https://github.com/JSP-IT/stock-counter/releases/download/v0.1.1/stock-counter-0.1.1-test-signed.apk"`,
 		"Lataa Android-versio", "tuntemattomia sovelluksia", "testiavaimella", "<h2 id=\"other-systems\">Valitse järjestelmäsi</h2>"} {
 		if !strings.Contains(page, want) {
@@ -179,7 +179,7 @@ func TestDownloadPage(t *testing.T) {
 	// An app for computers and phones: the computer's package first, and a QR code for the phone. It never had a
 	// test-signed APK, so the page does not ask about one.
 	_, page = b.getIn("en", "/downloads/mileage", "User-Agent", uaWindows)
-	for _, want := range []string{"<h1>Download JSP-MileageTracker</h1>", `<h2 id="for-device">For this device</h2>`, `class="qr"`,
+	for _, want := range []string{"<h1>Download Mileage Tracker</h1>", `<h2 id="for-device">For this device</h2>`, `class="qr"`,
 		`href="https://github.com/JSP-IT/mileage-tracker/releases/download/v0.1.0/JSP-MileageTracker-0.1.0-windows-x64.zip"`,
 		`href="https://github.com/JSP-IT/mileage-tracker/releases/download/v0.1.0/JSP-MileageTracker-0.1.0-android.apk"`,
 		"sudo apt install ./mileage-tracker_0.1.0_linux-x64.deb"} {

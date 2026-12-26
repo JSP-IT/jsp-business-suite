@@ -66,7 +66,7 @@ func (g group) ids() []string {
 func (s *Server) groups(lang string, t *auth.Tokens) []group {
 	gs := []group{{Kind: modules.Server, Title: "home.apps"}}
 	for _, m := range s.cfg.Modules {
-		tl := tile{Enabled: m, Description: i18n.T(lang, "desc."+m.ID)}
+		tl := tile{Enabled: m.In(lang), Description: i18n.T(lang, "desc."+m.ID)}
 		if m.Kind == modules.Server && t.HasRole(m.Repo) {
 			gs[0].Tiles = append(gs[0].Tiles, tl)
 		}
@@ -75,7 +75,7 @@ func (s *Server) groups(lang string, t *auth.Tokens) []group {
 		d := group{Kind: modules.Download, Title: "home.downloads"}
 		for _, m := range modules.All {
 			if m.Kind == modules.Download {
-				d.Tiles = append(d.Tiles, tile{Enabled: config.Enabled{Module: m, URL: "/downloads/" + m.ID},
+				d.Tiles = append(d.Tiles, tile{Enabled: config.Enabled{Module: m.In(lang), URL: "/downloads/" + m.ID},
 					Description: i18n.T(lang, "desc."+m.ID)})
 			}
 		}
@@ -414,7 +414,7 @@ func (s *Server) today(ctx context.Context, sess *auth.Session, t *auth.Tokens, 
 			if !errors.Is(a.err, feed.ErrForbidden) {
 				s.log.Warn("feed failed", "module", a.m.ID, "err", a.err)
 			}
-			v.Missing = append(v.Missing, a.m.Name)
+			v.Missing = append(v.Missing, a.m.In(lang).Name)
 		default:
 			for _, it := range a.f.Items {
 				entries = append(entries, feed.Entry{Module: a.m.ID, Item: it})
@@ -424,7 +424,7 @@ func (s *Server) today(ctx context.Context, sess *auth.Session, t *auth.Tokens, 
 	d := feed.Merge(entries)
 	row := func(e feed.Entry) feedRow {
 		m := byID[e.Module]
-		r := feedRow{Entry: e, Name: m.Name, Monogram: m.Monogram}
+		r := feedRow{Entry: e, Name: m.In(lang).Name, Monogram: m.Monogram}
 		if e.URL != "" {
 			r.Link = m.SignInURL(e.URL, lang)
 		}

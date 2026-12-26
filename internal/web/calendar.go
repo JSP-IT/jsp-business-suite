@@ -36,7 +36,7 @@ const (
 	// calendarPastDays is how far back the calendar goes; it covers feed.MaxAgendaDays days in all.
 	calendarPastDays = 14
 	calendarRefresh  = 30 * time.Minute
-	calendarName     = "JSP-IT Business Suite"
+	calendarName     = "Business Suite"
 	calendarProdID   = "-//JSP-IT//JSP-IT Business Suite//EN"
 	offlineScope     = "offline_access"
 )
@@ -496,7 +496,7 @@ func (s *Server) calendarBody(ctx context.Context, lang string, t *auth.Tokens) 
 			continue
 		}
 		for _, it := range a.Items {
-			c.Events = append(c.Events, calendarEvent(mods[i], it, host))
+			c.Events = append(c.Events, calendarEvent(mods[i].In(lang), it, host))
 		}
 	}
 	return c.Bytes(), complete

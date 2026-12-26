@@ -18,7 +18,8 @@ One language and one sign-out in the whole suite, a **Today** that also shows wh
 ## Changed
 
 - **Today** also shows what is overdue or waits for you, and what comes in the next seven days. **Only my tasks** leaves out the matters of others.
-- The link **← JSP-IT Business Suite** is first in the header of every app, also on a phone, always with the full name.
+- The link **← Business Suite** is first in the header of every app, also on a phone, always with the whole name.
+- In Finnish, every app has its Finnish name everywhere, for example **Sopimusmuistuttaja** for Contract Reminder. No name has *JSP-* or *JSP-IT* in front of it any more: the suite is **Business Suite**, and its newest apps are **Staff Manager**, **Timesheet** and **Mileage Tracker**.
 
 ## Update
 

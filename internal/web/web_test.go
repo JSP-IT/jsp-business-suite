@@ -409,8 +409,8 @@ func TestSignInAndDashboard(t *testing.T) {
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("home: %d", resp.StatusCode)
 	}
-	for _, want := range []string{"Hei, Maija Meikäläinen", "Contract Reminder", "Document Expiry Tracker", "Business Calendar",
-		"Stock Counter", `href="/downloads/stock"`, `data-summary="/summary/contracts"`, "Example Oy", "Kirjaudu ulos"} {
+	for _, want := range []string{"Hei, Maija Meikäläinen", "Sopimusmuistuttaja", "Asiakirjaseuranta", "Vuosikello",
+		"Inventaariolaskuri", `href="/downloads/stock"`, `data-summary="/summary/contracts"`, "Example Oy", "Kirjaudu ulos"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("home lacks %q", want)
 		}
@@ -422,7 +422,7 @@ func TestSignInAndDashboard(t *testing.T) {
 	if strings.Contains(body, `href="https://contracts.example.test/"`) {
 		t.Error("the tile of a server app links to the app's start page")
 	}
-	if strings.Contains(body, "Quotation Calculator") {
+	if strings.Contains(body, "Tarjouslaskuri") {
 		t.Error("an app without a role is shown")
 	}
 	if strings.Contains(body, "Käyttäjien hallinta") {

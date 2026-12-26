@@ -20,6 +20,12 @@ type Enabled struct {
 	InternalURL string // base URL the portal uses for the summary request
 }
 
+// In gives the app with its name in lang.
+func (e Enabled) In(lang string) Enabled {
+	e.Module = e.Module.In(lang)
+	return e
+}
+
 // SignInURL opens a page of a server app through its single sign-on, so a person who is signed in to the suite
 // gets there without the app's own sign-in page. target is a URL in the app; anything else opens the start page. The
 // app opens in lang; with "" it asks the dashboard for the person's language.

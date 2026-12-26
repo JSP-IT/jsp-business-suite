@@ -50,7 +50,7 @@ func (s *Server) demoAll(ctx context.Context, method string, mods []config.Enabl
 	for i, m := range mods {
 		wg.Go(func() {
 			st, err := s.demos.Do(ctx, method, m.InternalURL, t.AccessToken, lang, s.cfg.TimeZone.String())
-			row := demoRow{Enabled: m, Items: st.Items, Records: st.RecordsOf(m.URL)}
+			row := demoRow{Enabled: m.In(lang), Items: st.Items, Records: st.RecordsOf(m.URL)}
 			switch {
 			case err == nil && st.Present:
 				row.State = "present"

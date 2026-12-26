@@ -18,7 +18,8 @@ All notable changes to this project are documented in this file. The format is b
 
 - **Today** also shows what is overdue or waits for you, and what comes in the next seven days. Before, an overdue contract or task was only a number on the app's tile. With **Only my tasks** you leave out the matters of others.
 - The link back to the dashboard is in the same place in every app: first in the header, also on a phone.
-- The link back to the dashboard has the suite's full name, **JSP-IT Business Suite**, in every app and on every screen. Before, some apps and small screens said only *Suite*.
+- The suite is called **Business Suite** on every page and in the link back to the dashboard, which has the whole name in every app and on every screen. Before, some apps and small screens said only *Suite*.
+- When the language is Finnish, the apps have their Finnish names everywhere, for example **Sopimusmuistuttaja** for Contract Reminder. Before, the dashboard had only the English names and the apps a mix of both. No name has *JSP-* or *JSP-IT* in front of it any more: the suite is **Business Suite**, and its newest apps are **Staff Manager**, **Timesheet** and **Mileage Tracker**, in Finnish **Henkilöstö**, **Tuntikirjaus** and **Ajopäiväkirja**.
 - Every new app and connection between apps is assessed before it joins the suite; the [checklist](docs/new-app-checklist.md) is also for AI coding agents.
 
 ### Fixed

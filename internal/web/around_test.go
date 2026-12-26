@@ -57,7 +57,7 @@ func TestTodayTellsWhatIsOverdueAndComing(t *testing.T) {
 	e.feeds.errs["https://documents.example.test"] = feed.ErrUnavailable
 	b2 := e.browser()
 	b2.signIn("/")
-	if _, frag := b2.get("/feed"); !strings.Contains(frag, "Näistä ei saatu tietoja juuri nyt: Document Expiry Tracker</p>") {
+	if _, frag := b2.get("/feed"); !strings.Contains(frag, "Näistä ei saatu tietoja juuri nyt: Asiakirjaseuranta</p>") {
 		t.Errorf("the missing app is not named once: %s", frag)
 	}
 }
@@ -93,7 +93,7 @@ func TestOnlyMine(t *testing.T) {
 				t.Errorf("%s: %q shown: %v", what, s, !mine)
 			}
 		}
-		if strings.Contains(page, "eivät vielä kerro, mikä on omaasi: Document Expiry Tracker") != mine {
+		if strings.Contains(page, "eivät vielä kerro, mikä on omaasi: Asiakirjaseuranta") != mine {
 			t.Errorf("%s: note about the app that does not tell: %s", what, page)
 		}
 	}

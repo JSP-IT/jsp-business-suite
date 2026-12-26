@@ -218,7 +218,7 @@ function headerProblem({ home }) {
   const link = [...document.querySelectorAll('a[href]')].find((a) => a.href.replace(/\/$/, '') === home && visible(a));
   if (!link) return 'no link back to the dashboard';
   const says = link.innerText.replace(/\s+/g, ' ').trim();
-  if (!/^\W*JSP-IT Business Suite$/.test(says)) return `the link back says "${says}"`;
+  if (!/^\W*Business Suite$/.test(says)) return `the link back says "${says}"`;
   const before = items.find((e) => e.matches('a') && e !== link && at(e).bottom <= at(link).bottom + 8 && at(e).left < at(link).left);
   return before ? `"${name(before)}" is before the link back` : null;
 }
@@ -414,16 +414,24 @@ const journeys = {
       const other = usual === 'fi' ? 'en' : 'fi';
       const tiles = await person.tiles();
       const origins = tiles.map((tile) => [tile.id, new URL(tile.href).origin]);
+      const named = [];
       try {
         for (const language of [other, usual]) {
           await choose(language);
-          for (const tile of await person.tiles()) {
+          const names = await person.tiles();
+          for (const tile of names) {
             await person.visit(tile.href, new URL(tile.href).origin);
             await becomes(language, tile.id);
+            // The app has the same name as on the dashboard: Finnish in Finnish and English in English.
+            const own = await page.evaluate(() => [document.title, ...[...document.querySelectorAll('header, aside')].map((e) => e.innerText)].join(' '));
+            if (!own.includes(tile.name)) wrong.push(`${tile.id} does not call itself "${tile.name}" in ${language}`);
           }
+          named.push(new Set(names.map((tile) => tile.name)));
         }
+        const same = [...named[0]].filter((name) => named[1].has(name));
+        if (same.length) wrong.push(`the dashboard has the same name in both languages: ${same.join(', ')}`);
         check(!wrong.length, wrong.join('; '));
-        await person.step(`${tiles.length} apps open in the language of the dashboard, first in ${other} and then in ${usual}`);
+        await person.step(`${tiles.length} apps open in the language and with the name of the dashboard, first in ${other} and then in ${usual}`);
 
         // The apps are signed in to already: a bookmark or a link from another app has no language in it. An app may have
         // asked the dashboard a moment ago, and asks again after a minute.
@@ -638,8 +646,8 @@ const journeys = {
       await person.open('staff', '/employees');
       await person.see(page.getByRole('heading', { level: 1 }), 'the directory');
       const known = await page.getByText(newcomer).count();
-      await person.step(`The directory of JSP-StaffManager opened`);
-      if (!known) person.note(`The newcomer ${newcomer} is not in the directory of JSP-StaffManager`);
+      await person.step(`The directory of Staff Manager opened`);
+      if (!known) person.note(`The newcomer ${newcomer} is not in the directory of Staff Manager`);
     },
   },
 
@@ -826,7 +834,7 @@ const journeys = {
       const send = /tehtäväksi|as a task/i;
       // Each app opens its own list of places the task can go to; nothing is sent.
       const targets = async (from) => {
-        const radio = page.getByRole('group', { name: 'Business Checklists' }).getByRole('radio');
+        const radio = page.getByRole('group', { name: /Tarkistuslistat|Business Checklists/ }).getByRole('radio');
         await person.see(radio, `Business Checklists as a place for a task of ${from}`);
         await person.step(`${from} can send a task to Business Checklists`);
       };
@@ -912,7 +920,7 @@ const journeys = {
       await page.getByRole('searchbox').fill(name);
       await person.button(/^(Hae|Search)$/).click();
       await person.see(person.button(new RegExp(`^${escape(name)}`)), `the customer ${name} of Quotation Calculator`);
-      await person.step(`A project of JSP-Timesheet finds the customer ${name} of Quotation Calculator`);
+      await person.step(`A project of Timesheet finds the customer ${name} of Quotation Calculator`);
     },
   },
 
@@ -1025,7 +1033,7 @@ const journeys = {
       await tidily(person, async () => {
         await item.getByRole('button', { name: send }).click();
         const dialog = page.getByRole('dialog');
-        await (await person.see(dialog.getByRole('group', { name: 'Business Checklists' }).getByRole('radio'), 'Business Checklists as a target')).check();
+        await (await person.see(dialog.getByRole('group', { name: /Tarkistuslistat|Business Checklists/ }).getByRole('radio'), 'Business Checklists as a target')).check();
         await dialog.getByRole('button', { name: /^(Lähetä|Send)$/ }).click();
         const link = await person.see(item.locator('a[href*="/checklists/"]'), 'the link to the sent task');
         const sent = Date.now();
@@ -1249,7 +1257,7 @@ const journeys = {
       await tidily(supervisor, async () => {
         await supervisor.open('staff', '/approvals');
         const request = supervisor.page.getByRole('region').filter({ hasText: mark });
-        await supervisor.see(request, "the request in the supervisor's approvals (is this person the employee's supervisor in JSP-StaffManager?)");
+        await supervisor.see(request, "the request in the supervisor's approvals (is this person the employee's supervisor in Staff Manager?)");
         await request.getByRole('button', { name: /^(Hyväksy|Approve)/ }).click();
         await request.waitFor({ state: 'detached', timeout: 8000 }).catch(() => { throw new Failure('The approved request is still waiting'); });
         await supervisor.step('The supervisor approved it');
@@ -1271,7 +1279,7 @@ const journeys = {
         await employee.settle();
         await employee.see(own.filter({ hasText: /Hyväksytty|Approved/ }), 'the approved absence');
         await employee.step('The employee sees the approval');
-      }, cancelled, `The absence "${mark}" of ${date} is left in JSP-StaffManager: cancel it there`);
+      }, cancelled, `The absence "${mark}" of ${date} is left in Staff Manager: cancel it there`);
       await employee.step('The employee cancelled it again');
     },
   },
