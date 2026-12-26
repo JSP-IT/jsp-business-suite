@@ -95,6 +95,8 @@ class Person {
     check(!response || response.status() < 400, `${at.origin}${at.pathname} answered ${response?.status()}`);
     check(at.origin === origin, `Expected a page of ${origin}, got ${at.origin}${at.pathname}`);
     check(!(await page.locator('#kc-login, input[type=password]').count()), `${at.origin}${at.pathname} asks to sign in`);
+    // The apps that draw their pages in the browser show nothing until their data has come.
+    await page.waitForFunction(() => document.body?.innerText.trim().length > 40, null, { timeout: 15000 }).catch(() => {});
     const text = await page.locator('body').innerText();
     check(text.trim().length > 40, `${at.origin}${at.pathname} is empty`);
     const notice = text.split('\n').find((line) => signInAgain.test(line));
@@ -220,6 +222,27 @@ function headerProblem({ home }) {
   if (!(innerWidth < 1366 ? /Suite$/ : /JSP-IT Business Suite$/).test(says)) return `the link back says "${says}"`;
   const before = items.find((e) => e.matches('a') && e !== link && at(e).bottom <= at(link).bottom + 8 && at(e).left < at(link).left);
   return before ? `"${name(before)}" is before the link back` : null;
+}
+
+// Runs in the page: the buttons, links and fields that a narrow screen cuts away, although nothing scrolls to them.
+function cutControls() {
+  const cut = new Set();
+  for (const control of document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, summary')) {
+    if (!control.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    const box = control.getBoundingClientRect();
+    if (box.width < 4 || box.height < 4 || box.bottom < 0) continue; // for screen readers only, or a skip link
+    const name = (control.innerText || control.getAttribute('aria-label') || control.id || control.tagName).trim().slice(0, 30);
+    if (control.matches('input:not([type=checkbox], [type=radio]), select, textarea') &&
+      box.right > control.parentElement.getBoundingClientRect().right + 3) cut.add(name);
+    for (let around = control.parentElement; around; around = around.parentElement) {
+      const style = getComputedStyle(around);
+      if (/auto|scroll/.test(style.overflowX) || style.position === 'fixed') break;
+      const edge = around.getBoundingClientRect();
+      if (/hidden|clip/.test(style.overflowX) && style.textOverflow !== 'ellipsis' && edge.width > 4 &&
+        (box.right > edge.right + 3 || box.left < edge.left - 3)) cut.add(name);
+    }
+  }
+  return [...cut];
 }
 
 const journeys = {
@@ -356,6 +379,7 @@ const journeys = {
               await page.waitForTimeout(100);
               const wide = await page.evaluate(() => (document.documentElement.scrollWidth > innerWidth + 1 ? document.documentElement.scrollWidth : 0));
               if (wide) wrong.push(`${app.id} ${path} is ${wide} px wide on a screen of ${width} px`);
+              for (const name of await page.evaluate(cutControls)) wrong.push(`${app.id} ${path} cuts "${name}" on a screen of ${width} px`);
             }
             await page.setViewportSize({ width: 1280, height: 900 });
           }
@@ -363,7 +387,7 @@ const journeys = {
         await page.close();
       }));
       check(!wrong.length, wrong.join('; '));
-      await person.step(`${pages} pages in the menus of ${count} apps and the dashboard fit a phone, a tablet and a small laptop`);
+      await person.step(`${pages} pages in the menus of ${count} apps and the dashboard fit a phone, a tablet and a small laptop, with every button and field in sight`);
     },
   },
 
@@ -381,6 +405,9 @@ const journeys = {
         await person.dashboard();
         // Two items can have the same title, so the link is found by its address.
         const target = person.page.locator(`section.today a[href="${link.href}"]`).first();
+        // A long group shows its first items; the rest open from a line under them.
+        const folded = person.page.locator('section.today details:not([open])').filter({ has: person.page.locator(`a[href="${link.href}"]`) });
+        if (!(await target.isVisible()) && (await folded.count())) await folded.first().locator('summary').click();
         await Promise.all([person.page.waitForURL((u) => u.host === link.app), target.click()]);
         await person.settle();
         await person.arrived(new URL(link.href).origin, null);

@@ -11,7 +11,7 @@ Journeys (all of them without a name):
   access        everyone    every app on the person's dashboard opens signed in
   today         everyone    Today has the same overdue, waiting and due items as the apps' own numbers; Only my tasks
   header        admin       every app's header fits from a phone to a wide screen, the link back first
-  widths        admin       every page in the apps' menus fits a phone, without scrolling sideways
+  widths        admin       every page in the apps' menus fits a phone, no button or field is cut away
   morning       supervisor  today's list leads to the right page in each app and back
   links         supervisor  a link from an email opens its page in every app, also when the sign-in comes in between
   pages         supervisor  the dashboard's own pages, the downloads and the language
