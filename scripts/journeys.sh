@@ -12,6 +12,7 @@ Journeys (all of them without a name):
   today         everyone    Today has the same overdue, waiting and due items as the apps' own numbers; Only my tasks
   header        admin       every app's header fits from a phone to a wide screen, the link back first
   widths        admin       every page in the apps' menus fits a phone, no button or field is cut away
+  language      supervisor  every app follows the dashboard's language, and the dashboard the switch in an app (2 minutes)
   morning       supervisor  today's list leads to the right page in each app and back
   links         supervisor  a link from an email opens its page in every app, also when the sign-in comes in between
   pages         supervisor  the dashboard's own pages, the downloads and the language

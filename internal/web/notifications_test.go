@@ -142,7 +142,7 @@ func TestNotificationsPanel(t *testing.T) {
 
 	// Opening marks it read and goes to the app through its single sign-on.
 	resp, _ = b.get("/notifications/open?app=contracts&id=reminder:1")
-	if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != "https://contracts.example.test/auth/oidc/login?next=%2Fcontracts%2F1" {
+	if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != "https://contracts.example.test/auth/oidc/login?next=%2Fcontracts%2F1&lang=fi" {
 		t.Errorf("open: %d %q", resp.StatusCode, resp.Header.Get("Location"))
 	}
 	if got, _ := b.unread(); got != 2 {

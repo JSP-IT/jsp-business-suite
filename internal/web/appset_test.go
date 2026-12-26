@@ -77,7 +77,7 @@ func TestFirstRunStep(t *testing.T) {
 	if n := strings.Count(page, `type="radio" name="set"`); n != len(modules.Sets) {
 		t.Errorf("%d choices", n)
 	}
-	if _, en := admin.get("/setup", "Accept-Language", "en"); !strings.Contains(en, "What does your business do?") {
+	if _, en := admin.getIn("en", "/setup"); !strings.Contains(en, "What does your business do?") {
 		t.Error("no English step")
 	}
 

@@ -200,7 +200,7 @@ None of the connections synchronizes. What is common to all of them:
 ### The dashboard
 
 A server app gives the dashboard its figures, today's items, coming dates, notifications and example data, and its data for moving to
-another server. Each of these is optional. The journeys `access`, `today`, `morning`, `links`, `pages`, `roles` and `signout` try them.
+another server. Each of these is optional. The journeys `access`, `today`, `morning`, `links`, `pages`, `roles`, `language` and `signout` try them.
 When the dashboard is away, the apps work and are signed in to as before, without the bell and the messages.
 
 ## The connections in detail

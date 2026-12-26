@@ -93,7 +93,7 @@ func TestMessages(t *testing.T) {
 			t.Errorf("banner lacks %q", want)
 		}
 	}
-	if _, home := user.get("/", "Accept-Language", "en"); !strings.Contains(home, "Service break on Saturday") {
+	if _, home := user.getIn("en", "/"); !strings.Contains(home, "Service break on Saturday") {
 		t.Error("no English text")
 	}
 
@@ -135,7 +135,7 @@ func TestMessages(t *testing.T) {
 		t.Error("a changed message is not shown again")
 	}
 	// The English text is gone: English pages show the Finnish one.
-	if _, home := user.get("/", "Accept-Language", "en"); !strings.Contains(home, "Huoltokatko sunnuntaina.") || !strings.Contains(home, "<strong>Warning:</strong>") {
+	if _, home := user.getIn("en", "/"); !strings.Contains(home, "Huoltokatko sunnuntaina.") || !strings.Contains(home, "<strong>Warning:</strong>") {
 		t.Error("no fallback to the other language")
 	}
 
@@ -197,7 +197,7 @@ func TestMessageWarningsFirst(t *testing.T) {
 	}
 	b := e.browser()
 	b.signIn("/")
-	_, home := b.get("/", "Accept-Language", "en")
+	_, home := b.getIn("en", "/")
 	w, i := strings.Index(home, "A warning"), strings.Index(home, "First info")
 	if w < 0 || i < 0 || w > i || !strings.Contains(home, `role="region" aria-label="Messages from the administrators"`) {
 		t.Errorf("banners: warning at %d, info at %d", w, i)

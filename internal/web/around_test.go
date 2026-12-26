@@ -34,7 +34,7 @@ func TestTodayTellsWhatIsOverdueAndComing(t *testing.T) {
 	b.signIn("/")
 	_, frag := b.get("/feed")
 	for _, want := range []string{"Myöhässä tai odottaa (1)", "Irtisanomisen määräaika: Vartiointi", "Tulossa 7 päivän aikana (10)", "Näytä loput 2",
-		`href="https://contracts.example.test/auth/oidc/login?next=%2Fcontracts%2F1"`} {
+		`href="https://contracts.example.test/auth/oidc/login?next=%2Fcontracts%2F1&amp;lang=fi"`} {
 		if !strings.Contains(frag, want) {
 			t.Errorf("Today lacks %q:\n%s", want, frag)
 		}

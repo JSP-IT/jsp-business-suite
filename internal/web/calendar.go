@@ -513,7 +513,7 @@ func calendarEvent(m config.Enabled, it feed.Item, host string) ical.Event {
 		e.End = *it.End
 	}
 	if it.URL != "" {
-		e.URL = m.SignInURL(it.URL)
+		e.URL = m.SignInURL(it.URL, "")
 	}
 	return e
 }

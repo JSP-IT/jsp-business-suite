@@ -426,7 +426,7 @@ func (s *Server) today(ctx context.Context, sess *auth.Session, t *auth.Tokens, 
 		m := byID[e.Module]
 		r := feedRow{Entry: e, Name: m.Name, Monogram: m.Monogram}
 		if e.URL != "" {
-			r.Link = m.SignInURL(e.URL)
+			r.Link = m.SignInURL(e.URL, lang)
 		}
 		if !e.AllDay {
 			r.Clock = i18n.Clock(lang, e.Time)

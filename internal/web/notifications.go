@@ -383,7 +383,7 @@ func (s *Server) notificationOpen(w http.ResponseWriter, r *http.Request) {
 			if err := s.markNotices(ctx, t, set, map[string]bool{key: true}, false); err != nil {
 				s.log.Warn("saving a notification mark failed", "err", err)
 			}
-			http.Redirect(w, r, m.SignInURL(e.URL), http.StatusSeeOther)
+			http.Redirect(w, r, m.SignInURL(e.URL, s.lang(r)), http.StatusSeeOther)
 			return
 		}
 	}
@@ -551,8 +551,8 @@ func (s *Server) cors(w http.ResponseWriter, r *http.Request) {
 	h.Add("Vary", "Origin")
 	if origin := s.barOrigin(r); origin != "" {
 		h.Set("Access-Control-Allow-Origin", origin)
-		h.Set("Access-Control-Allow-Methods", "GET, POST")
-		h.Set("Access-Control-Allow-Headers", "Authorization, Accept-Language")
+		h.Set("Access-Control-Allow-Methods", "GET, POST, PUT")
+		h.Set("Access-Control-Allow-Headers", "Authorization, Accept-Language, Content-Type")
 		h.Set("Access-Control-Max-Age", "600")
 	}
 }
@@ -628,10 +628,14 @@ func (s *Server) suiteBar(w http.ResponseWriter, r *http.Request) {
 		}
 		out = append(out, bm)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{
+	answer := map[string]any{
 		"contract": 1, "unread": v.Unread, "unreadText": unreadText(lang, v.Unread), "complete": len(v.Missing) == 0,
 		"panelUrl": s.cfg.PublicURL + "/notifications", "messages": out,
-	})
+	}
+	if l := s.personLang(r, t.Subject); l != "" {
+		answer["language"] = l
+	}
+	writeJSON(w, http.StatusOK, answer)
 }
 
 // suiteBarDismiss records that the person dismissed a message in an app's suite bar.

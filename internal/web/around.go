@@ -61,7 +61,7 @@ func (s *Server) aroundToday(ctx context.Context, mods []config.Enabled, token, 
 		for _, it := range items {
 			r := feedRow{Entry: feed.Entry{Module: m.ID, Item: it}, Name: m.Name, Monogram: m.Monogram, Clock: i18n.ShortDate(lang, it.Time.In(now.Location()))}
 			if it.URL != "" {
-				r.Link = m.SignInURL(it.URL)
+				r.Link = m.SignInURL(it.URL, lang)
 			}
 			switch {
 			case it.Time.Before(start) && (it.Tone == "warning" || it.Tone == "danger"):

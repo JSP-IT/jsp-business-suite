@@ -217,9 +217,8 @@ function headerProblem({ home }) {
   if (!home) return null;
   const link = [...document.querySelectorAll('a[href]')].find((a) => a.href.replace(/\/$/, '') === home && visible(a));
   if (!link) return 'no link back to the dashboard';
-  // The short text is for where the whole one does not fit, so not on a usual laptop.
   const says = link.innerText.replace(/\s+/g, ' ').trim();
-  if (!(innerWidth < 1366 ? /Suite$/ : /JSP-IT Business Suite$/).test(says)) return `the link back says "${says}"`;
+  if (!/^\W*JSP-IT Business Suite$/.test(says)) return `the link back says "${says}"`;
   const before = items.find((e) => e.matches('a') && e !== link && at(e).bottom <= at(link).bottom + 8 && at(e).left < at(link).left);
   return before ? `"${name(before)}" is before the link back` : null;
 }
@@ -388,6 +387,83 @@ const journeys = {
       }));
       check(!wrong.length, wrong.join('; '));
       await person.step(`${pages} pages in the menus of ${count} apps and the dashboard fit a phone, a tablet and a small laptop, with every button and field in sight`);
+    },
+  },
+
+  language: {
+    who: ['supervisor'],
+    alone: true,
+    async run({ supervisor: person }) {
+      const { page } = person;
+      const shown = () => page.evaluate(() => document.documentElement.lang.slice(0, 2));
+      // The app may load its page again, or draw it again, when it hears of the language.
+      const becomes = async (language, what) => {
+        await page.waitForFunction((l) => document.documentElement.lang.startsWith(l), language, { timeout: 8000 }).catch(() => {});
+        if ((await shown()) !== language) wrong.push(`${what} is in ${await shown()}, not ${language}`);
+      };
+      const wrong = [];
+      const choose = async (language) => {
+        await person.dashboard();
+        if ((await shown()) === language) return;
+        await Promise.all([page.waitForLoadState('load'), page.locator(`a[href^="/language?lang=${language}"]`).click()]);
+        await person.settle();
+        await becomes(language, 'the dashboard');
+      };
+      await person.dashboard();
+      const usual = await shown();
+      const other = usual === 'fi' ? 'en' : 'fi';
+      const tiles = await person.tiles();
+      const origins = tiles.map((tile) => [tile.id, new URL(tile.href).origin]);
+      try {
+        for (const language of [other, usual]) {
+          await choose(language);
+          for (const tile of await person.tiles()) {
+            await person.visit(tile.href, new URL(tile.href).origin);
+            await becomes(language, tile.id);
+          }
+        }
+        check(!wrong.length, wrong.join('; '));
+        await person.step(`${tiles.length} apps open in the language of the dashboard, first in ${other} and then in ${usual}`);
+
+        // The apps are signed in to already: a bookmark or a link from another app has no language in it. An app may have
+        // asked the dashboard a moment ago, and asks again after a minute.
+        await choose(other);
+        await page.waitForTimeout(61000);
+        for (const [id, origin] of origins) {
+          await person.visit(`${origin}/`, origin);
+          await becomes(other, `${id} from a bookmark`);
+        }
+        check(!wrong.length, wrong.join('; '));
+        await person.step(`${tiles.length} apps follow also when they are opened from a bookmark`);
+      } finally {
+        await choose(usual);
+      }
+
+      // An app's own switch changes the whole suite.
+      const switches = (language) => page.locator(`button[lang=${language}], select:has(option[value=${language}])`).first();
+      let changed = 0;
+      try {
+        for (const tile of await person.tiles()) {
+          await person.visit(tile.href, new URL(tile.href).origin);
+          await becomes(usual, tile.id);
+          const button = switches(other);
+          if (!(await button.count()) || !(await button.isVisible())) continue;
+          const answered = page.waitForResponse((r) => r.request().method() !== 'GET' && r.status() < 400, { timeout: 5000 }).catch(() => {});
+          if (await button.evaluate((e) => e.matches('select'))) await button.selectOption(other);
+          else await button.click();
+          await answered;
+          await becomes(other, tile.id);
+          await person.dashboard();
+          if ((await shown()) !== other) wrong.push(`the dashboard does not follow the switch of ${tile.id}`);
+          changed++;
+          await choose(usual);
+        }
+        check(!wrong.length, wrong.join('; '));
+        check(changed > 0, 'No app has a language switch in its header');
+        await person.step(`The switch of ${changed} apps changes the dashboard too`);
+      } finally {
+        await choose(usual);
+      }
     },
   },
 
@@ -622,6 +698,7 @@ const journeys = {
 
   pages: {
     who: ['supervisor'],
+    alone: true,
     async run({ supervisor: person }) {
       const { page } = person;
       for (const path of ['/today', '/customize', '/calendar', '/notifications', '/notifications/settings']) await person.visit(base + path);
@@ -1238,8 +1315,8 @@ if (pictures) await mkdir(pictures, { recursive: true });
 const runs = Object.entries(journeys)
   .filter(([name]) => !names.length || names.includes(name))
   .flatMap(([name, j]) => (j.each
-    ? j.each.map((role) => ({ name: `${name} ${role}`, who: { person: role }, run: j.run }))
-    : [{ name, who: Object.fromEntries(j.who.map((r) => [r, r])), run: j.run, writes: j.writes, fresh: j.fresh }]));
+    ? j.each.map((role) => ({ name: `${name} ${role}`, who: { person: role }, run: j.run, alone: j.alone }))
+    : [{ name, who: Object.fromEntries(j.who.map((r) => [r, r])), run: j.run, writes: j.writes, fresh: j.fresh, alone: j.alone }]));
 
 const { chromium } = createRequire(join(modules, 'package.json'))('playwright-core');
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome', headless: !headed, args: ['--disable-dev-shm-usage'] })
@@ -1296,16 +1373,19 @@ function report(r) {
   for (const n of r.notes) console.log(`      * ${n}`);
 }
 
-// Three at a time: the journeys wait for the apps most of the time, and a small server still answers quickly.
+// Three at a time: the journeys wait for the apps most of the time, and a small server still answers quickly. The
+// journeys that change the person's language come last, one at a time: the language is the same in every browser.
 const results = [];
-const queue = [...runs];
-await Promise.all(Array.from({ length: 3 }, async () => {
+async function work(queue) {
   while (queue.length) {
     const result = await travel(queue.shift());
     results.push(result);
     report(result);
   }
-}));
+}
+const together = runs.filter((r) => !r.alone);
+await Promise.all([1, 2, 3].map(() => work(together)));
+await work(runs.filter((r) => r.alone));
 await browser.close();
 const failed = results.filter((r) => r.error);
 const skipped = results.filter((r) => r.skipped);

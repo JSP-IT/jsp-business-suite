@@ -41,6 +41,9 @@ a reason is a complete answer.
 - [ ] File-based integrations documented
 - [ ] Authentication requirements documented
 - [ ] Network requirements documented
+- [ ] The link back is first in the header and always `← JSP-IT Business Suite`, also on a phone
+- [ ] The app follows the language of the dashboard, and its own switch changes the whole suite: [Language](integration.md#language)
+- [ ] Signing out signs the person out everywhere: [Sign-out from Keycloak](integration.md#sign-out-from-keycloak)
 - [ ] Offline behavior assessed
 - [ ] Isolated Mode behavior assessed
 - [ ] Synchronization requirements justified, or none

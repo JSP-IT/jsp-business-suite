@@ -104,7 +104,7 @@ func TestDownloadPage(t *testing.T) {
 	b.signIn("/")
 
 	// A Windows computer: Windows first, then macOS and Linux.
-	resp, page := b.get("/downloads/expenses", "User-Agent", uaWindows, "Accept-Language", "en")
+	resp, page := b.getIn("en", "/downloads/expenses", "User-Agent", uaWindows)
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("expenses: %d", resp.StatusCode)
 	}
@@ -146,7 +146,7 @@ func TestDownloadPage(t *testing.T) {
 	}
 
 	// A Mac: both processors, and how to tell them apart.
-	_, page = b.get("/downloads/csvtoolbox", "User-Agent", uaMac, "Accept-Language", "en")
+	_, page = b.getIn("en", "/downloads/csvtoolbox", "User-Agent", uaMac)
 	before(t, page, `<h3 id="os-macos">macOS</h3>`, `<h3 id="os-windows">Windows</h3>`)
 	for _, want := range []string{"Apple silicon (M1 or newer) · ZIP archive", "Intel · ZIP archive", "About This Mac",
 		`href="https://github.com/JSP-IT/csv-excel-toolbox/releases/download/v0.1.1/csv-excel-toolbox-v0.1.1-osx-x64.zip"`,
@@ -171,14 +171,14 @@ func TestDownloadPage(t *testing.T) {
 	}
 
 	// On the phone itself: Android first, no QR code.
-	_, page = b.get("/downloads/stock", "User-Agent", uaAndroid, "Accept-Language", "en")
+	_, page = b.getIn("en", "/downloads/stock", "User-Agent", uaAndroid)
 	if !strings.Contains(page, `<h2 id="for-device">For this device</h2>`) || strings.Contains(page, `class="qr"`) ||
 		!strings.Contains(page, "install unknown apps") || strings.Contains(page, "There is no version for this device") {
 		t.Error("stock page on the phone")
 	}
 	// An app for computers and phones: the computer's package first, and a QR code for the phone. It never had a
 	// test-signed APK, so the page does not ask about one.
-	_, page = b.get("/downloads/mileage", "User-Agent", uaWindows, "Accept-Language", "en")
+	_, page = b.getIn("en", "/downloads/mileage", "User-Agent", uaWindows)
 	for _, want := range []string{"<h1>Download JSP-MileageTracker</h1>", `<h2 id="for-device">For this device</h2>`, `class="qr"`,
 		`href="https://github.com/JSP-IT/mileage-tracker/releases/download/v0.1.0/JSP-MileageTracker-0.1.0-windows-x64.zip"`,
 		`href="https://github.com/JSP-IT/mileage-tracker/releases/download/v0.1.0/JSP-MileageTracker-0.1.0-android.apk"`,
@@ -191,7 +191,7 @@ func TestDownloadPage(t *testing.T) {
 		t.Error("mileage page at a computer")
 	}
 	// A desktop app on the phone.
-	if _, page = b.get("/downloads/expenses", "User-Agent", uaAndroid, "Accept-Language", "en"); !strings.Contains(page,
+	if _, page = b.getIn("en", "/downloads/expenses", "User-Agent", uaAndroid); !strings.Contains(page,
 		"Expense Calculator is available for Windows, macOS, Linux. There is no version for this device.") ||
 		strings.Contains(page, "Scan the QR code below") || !strings.Contains(page, "Choose your system") {
 		t.Error("expenses page on the phone")
@@ -204,7 +204,7 @@ func TestDownloadPageWithoutGitHub(t *testing.T) {
 	b.signIn("/")
 	check := func(name string) {
 		t.Helper()
-		_, page := b.get("/downloads/stock", "User-Agent", uaWindows, "Accept-Language", "en")
+		_, page := b.getIn("en", "/downloads/stock", "User-Agent", uaWindows)
 		for _, want := range []string{"The latest version could not be checked right now.",
 			`href="https://github.com/JSP-IT/stock-counter/releases/latest"`, `class="qr"`, "install unknown apps"} {
 			if !strings.Contains(page, want) {
@@ -235,7 +235,7 @@ func TestDownloadPageWithoutGitHub(t *testing.T) {
 	e2.useGitHub(gh)
 	b = e2.browser()
 	b.signIn("/")
-	_, page := b.get("/downloads/expenses", "User-Agent", uaWindows, "Accept-Language", "en")
+	_, page := b.getIn("en", "/downloads/expenses", "User-Agent", uaWindows)
 	if !strings.Contains(page, "The latest version could not be checked right now.") ||
 		!strings.Contains(page, `href="https://github.com/JSP-IT/expense-calculator/releases/latest"`) {
 		t.Error("no network")

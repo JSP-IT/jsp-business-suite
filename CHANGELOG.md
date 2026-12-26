@@ -16,7 +16,12 @@ All notable changes to this project are documented in this file. The format is b
 
 - **Today** also shows what is overdue or waits for you, and what comes in the next seven days. Before, an overdue contract or task was only a number on the app's tile. With **Only my tasks** you leave out the matters of others. It needs the next versions of the apps to show everything.
 - The link back to the dashboard is in the same place in every app: first in the header, also on a phone. It needs the next versions of the apps.
+- The link back to the dashboard has the suite's full name, **JSP-IT Business Suite**, in every app and on every screen. Before, some apps and small screens said only *Suite*.
 - Every new app and connection between apps is assessed before it joins the suite; the [checklist](docs/new-app-checklist.md) is also for AI coding agents.
+
+### Fixed
+
+- One language in the whole suite: every app opens in the language you chose on the dashboard, and changing the language in an app changes it in the dashboard and the other apps too. Before, each app went by the browser's language or its own earlier choice. The suite remembers your language, also in another browser. It needs the next versions of the apps.
 
 ### Security
 

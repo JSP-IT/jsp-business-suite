@@ -627,7 +627,7 @@ The dashboard (`ghcr.io/jsp-it/jsp-business-suite`) reads environment variables;
 | `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` (or `_FILE`) | –, `suite-portal`, – | Keycloak realm and the dashboard's client. The secret also seals the calendar subscriptions in the database: after changing it, people create their subscription addresses again. |
 | `<APP>_URL` | – | Public address of an app; the app is shown only when this is set. `<APP>` is `CHECKLISTS`, `MEETINGS`, `BOOKING`, `CONTRACTS`, `DOCUMENTS`, `ONBOARDING`, `QUOTES`, `CALENDAR`, `PRICELISTS`, `EQUIPMENT`, `HANDOVERS`, `CASHFLOW`, `STAFF` or `TIMESHEET`. |
 | `<APP>_INTERNAL_URL` | `<APP>_URL` | Where the dashboard asks a server app for its numbers, its Today items and the calendar subscriptions' agenda (inside the Compose network). |
-| `SUITE_LANGUAGE` | `fi` | Default language when the browser does not ask for Finnish or English. |
+| `SUITE_LANGUAGE` | `fi` | Default language when the browser does not ask for Finnish or English. The language a person chooses on the dashboard, or in any app, is then their language everywhere ([contract](docs/integration.md#language)). |
 | `SUITE_ORGANIZATION` | – | Organization name in the header. |
 | `SUITE_TIME_ZONE` | `Europe/Helsinki` | Time zone that defines "today" for the Today feed and the calendar subscriptions. |
 | `PORTAL_DATABASE_PATH` | `/data/portal.db` | The dashboard's SQLite database: each person's layout, the default layout, the app set, the calendar subscriptions, the administrators' messages, each person's notification settings and marks, and the desktop and mobile apps' latest releases. |
@@ -742,6 +742,7 @@ scripts/journeys.sh --env journeys.env money meeting   # some of them
 scripts/journeys.sh --env journeys.env --write         # also the ones that add, approve and delete
 ```
 
+A journey that changes the person's language runs after the others, because the language is the same in the whole suite.
 A failed journey tells what it did not find and saves a picture of the page. Lines with `*` are not failures but
 things to improve, such as example data that does not match between two apps.
 

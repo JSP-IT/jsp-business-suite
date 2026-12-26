@@ -224,7 +224,7 @@ func TestCalendarPage(t *testing.T) {
 	if err := e.store.BreakSubscription(context.Background(), "sub-1", sub.TokenHash); err != nil {
 		t.Fatal(err)
 	}
-	_, page = b.get("/calendar", "Accept-Language", "en")
+	_, page = b.getIn("en", "/calendar")
 	for _, want := range []string{"has stopped working", "Create my subscription address", "Stop the subscription"} {
 		if !strings.Contains(page, want) {
 			t.Errorf("broken page lacks %q", want)

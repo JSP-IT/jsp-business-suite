@@ -749,7 +749,7 @@ func TestTransferAdminAPIRefused(t *testing.T) {
 	if resp.StatusCode != http.StatusOK || !strings.Contains(page, "keycloak/upgrade.sh") || !strings.Contains(page, "ei sallinut käyttäjien hallintaa") {
 		t.Errorf("refused page: %d", resp.StatusCode)
 	}
-	resp, page = b.get("/transfer?error=adminapi", "Accept-Language", "en")
+	resp, page = b.getIn("en", "/transfer?error=adminapi")
 	if !strings.Contains(page, "The sign-in service did not allow user management") {
 		t.Error("English message")
 	}

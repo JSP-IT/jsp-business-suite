@@ -149,8 +149,6 @@ func (s *Server) stateCookieName() string {
 	return "suite_signin"
 }
 
-const langCookie = "suite_lang"
-
 // Handler returns the routes wrapped in the common middleware.
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
@@ -197,6 +195,8 @@ func (s *Server) Handler() http.Handler {
 	// For the apps' suite bars: the person's own access token, and CORS for the suite's own app addresses.
 	mux.HandleFunc("GET /api/suite-bar", s.suiteBar)
 	mux.HandleFunc("OPTIONS /api/suite-bar", s.suiteBarPreflight)
+	mux.HandleFunc("PUT /api/suite-bar/language", s.suiteBarLanguage)
+	mux.HandleFunc("OPTIONS /api/suite-bar/language", s.suiteBarPreflight)
 	mux.HandleFunc("POST /api/suite-bar/messages/{id}/dismiss", s.suiteBarDismiss)
 	mux.HandleFunc("OPTIONS /api/suite-bar/messages/{id}/dismiss", s.suiteBarPreflight)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
@@ -226,14 +226,6 @@ func cacheStatic(next http.Handler) http.Handler {
 		w.Header().Set("Cache-Control", "public, max-age=3600")
 		next.ServeHTTP(w, r)
 	})
-}
-
-// lang picks the language: the cookie, then the browser's Accept-Language, then the default.
-func (s *Server) lang(r *http.Request) string {
-	if c, err := r.Cookie(langCookie); err == nil && i18n.Supported(c.Value) {
-		return c.Value
-	}
-	return i18n.FromAcceptLanguage(r.Header.Get("Accept-Language"), s.cfg.Language)
 }
 
 func (s *Server) session(r *http.Request) (*auth.Session, bool) {
@@ -301,7 +293,8 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	}
 	// The callback is a cross-site navigation from the provider, so this cookie must be SameSite=Lax.
 	s.setCookie(w, s.stateCookieName(), p.State, 600, http.SameSiteLaxMode)
-	http.Redirect(w, r, target, http.StatusSeeOther)
+	// The provider's page is in the same language: ui_locales of OpenID Connect.
+	http.Redirect(w, r, target+"&ui_locales="+s.lang(r), http.StatusSeeOther)
 }
 
 // restartSignIn sends the browser to start the sign-in again, marked as a retry.
@@ -402,6 +395,7 @@ func (s *Server) callback(w http.ResponseWriter, r *http.Request) {
 	}
 	sess := s.sessions.Create(t)
 	s.setCookie(w, s.cookieName(), sess.ID, 0, http.SameSiteLaxMode)
+	s.signedInLang(w, r, t.Subject)
 	s.log.Info("signed in", "subject", t.Subject)
 	http.Redirect(w, r, p.Next, http.StatusSeeOther)
 }
@@ -420,6 +414,7 @@ func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
 	if t := sess.Tokens(); t != nil {
 		idToken = t.IDToken
 	}
+	s.setLangCookie(w, s.lang(r)) // the signed-out page stays in the person's language
 	s.sessions.Delete(sess.ID)
 	s.forget(sess.ID)
 	s.setCookie(w, s.cookieName(), "", -1, http.SameSiteLaxMode)
@@ -469,14 +464,6 @@ func (s *Server) backchannelLogout(w http.ResponseWriter, r *http.Request) {
 	}
 	s.log.Info("signed out by the provider", "subject", out.Subject, "sessions", len(ended))
 	w.WriteHeader(http.StatusOK)
-}
-
-func (s *Server) language(w http.ResponseWriter, r *http.Request) {
-	if l := r.URL.Query().Get("lang"); i18n.Supported(l) {
-		http.SetCookie(w, &http.Cookie{Name: langCookie, Value: l, Path: "/", MaxAge: 365 * 24 * 3600,
-			Secure: s.cfg.CookieSecure, SameSite: http.SameSiteLaxMode})
-	}
-	http.Redirect(w, r, localPath(r.URL.Query().Get("next")), http.StatusSeeOther)
 }
 
 // tile is one module on the dashboard.
@@ -574,7 +561,7 @@ func (s *Server) summary(w http.ResponseWriter, r *http.Request) {
 		view.Items = make([]summary.Item, len(sum.Items))
 		for i, it := range sum.Items {
 			if it.URL != "" {
-				it.URL = m.SignInURL(it.URL)
+				it.URL = m.SignInURL(it.URL, lang)
 			}
 			view.Items[i] = it
 		}

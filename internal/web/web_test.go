@@ -336,6 +336,13 @@ func (b *browser) get(path string, header ...string) (*http.Response, string) {
 	return b.do(req)
 }
 
+// getIn is get in another language: the person's own choice, put back to Finnish afterwards.
+func (b *browser) getIn(lang, path string, header ...string) (*http.Response, string) {
+	b.get("/language?lang=" + lang)
+	defer b.get("/language?lang=fi")
+	return b.get(path, header...)
+}
+
 func (b *browser) post(path string, form url.Values) (*http.Response, string) {
 	req, _ := http.NewRequest(http.MethodPost, b.e.ts.URL+path, strings.NewReader(form.Encode()))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
@@ -409,7 +416,7 @@ func TestSignInAndDashboard(t *testing.T) {
 		}
 	}
 	// Server apps open through their single sign-on, so the app's own sign-in page is skipped.
-	if !strings.Contains(body, `href="https://contracts.example.test/auth/oidc/login?next=%2F"`) {
+	if !strings.Contains(body, `href="https://contracts.example.test/auth/oidc/login?next=%2F&amp;lang=fi"`) {
 		t.Error("the tile of a server app does not open through single sign-on")
 	}
 	if strings.Contains(body, `href="https://contracts.example.test/"`) {
@@ -429,18 +436,18 @@ func TestSignInAndDashboard(t *testing.T) {
 	}
 
 	// Numbers: escaped, cached, in the person's language.
-	resp, frag := b.get("/summary/contracts", "Accept-Language", "en")
+	resp, frag := b.getIn("en", "/summary/contracts")
 	if resp.StatusCode != http.StatusOK || !strings.Contains(frag, "Irtisanomisaika päättymässä") || !strings.Contains(frag, "tone-warning") ||
 		strings.Contains(frag, "<script>") || !strings.Contains(frag, "&lt;script&gt;") || !strings.Contains(frag, "(needs attention)") {
 		t.Errorf("summary fragment: %d %s", resp.StatusCode, frag)
 	}
-	if !strings.Contains(frag, `href="https://contracts.example.test/auth/oidc/login?next=%2Fcontracts"`) {
+	if !strings.Contains(frag, `href="https://contracts.example.test/auth/oidc/login?next=%2Fcontracts&amp;lang=en"`) {
 		t.Errorf("a number does not open its page through single sign-on: %s", frag)
 	}
 	if e.sums.lang != "en" || e.sums.token != "at" {
 		t.Errorf("summary request: lang %q token %q", e.sums.lang, e.sums.token)
 	}
-	b.get("/summary/contracts", "Accept-Language", "en")
+	b.getIn("en", "/summary/contracts")
 	if e.sums.calls != 1 {
 		t.Errorf("summary not cached: %d calls", e.sums.calls)
 	}
@@ -455,7 +462,7 @@ func TestSignInAndDashboard(t *testing.T) {
 	}
 	e.sums.errs["https://documents.example.test"] = summary.ErrForbidden
 	e.sums.byURL["https://documents.example.test"] = nil
-	if _, frag := b.get("/summary/documents", "Accept-Language", "en"); !strings.Contains(frag, "did not accept your sign-in") {
+	if _, frag := b.getIn("en", "/summary/documents"); !strings.Contains(frag, "did not accept your sign-in") {
 		t.Errorf("forbidden summary: %s", frag)
 	}
 

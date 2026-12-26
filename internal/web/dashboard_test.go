@@ -57,7 +57,7 @@ func TestFeed(t *testing.T) {
 		t.Fatalf("feed: %d", resp.StatusCode)
 	}
 	for _, want := range []string{"<h3>Tänään</h3>", "Päivän aikataulu", "Tänään tapahtunut", "Irtisanomisaika päättyy: Siivous", "10.00", "11.00",
-		"&lt;b&gt;Palaveri&lt;/b&gt;", "Neuvotteluhuone", `href="https://contracts.example.test/auth/oidc/login?next=%2Fcontracts%2F1"`,
+		"&lt;b&gt;Palaveri&lt;/b&gt;", "Neuvotteluhuone", `href="https://contracts.example.test/auth/oidc/login?next=%2Fcontracts%2F1&amp;lang=fi"`,
 		"Näistä ei saatu tietoja juuri nyt: Document Expiry Tracker", "(vaatii huomiota)"} {
 		if !strings.Contains(frag, want) {
 			t.Errorf("feed lacks %q:\n%s", want, frag)
@@ -190,7 +190,7 @@ func TestCashflowPlannerIsAServerApp(t *testing.T) {
 	b.signIn("/")
 	_, body = b.get("/")
 	for _, want := range []string{"Kassavirtasuunnittelu", `data-summary="/summary/cashflow"`,
-		`href="https://cashflow.example.test/auth/oidc/login?next=%2F"`} {
+		`href="https://cashflow.example.test/auth/oidc/login?next=%2F&amp;lang=fi"`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("home lacks %q", want)
 		}
