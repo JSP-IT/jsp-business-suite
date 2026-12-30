@@ -274,8 +274,10 @@ func localPath(next string) string {
 // isLocalURL tells whether next is a path on this server. Browsers read a backslash as a slash and leave tabs and line
 // breaks out of an address, so "/\host" and "/\t/host" would both mean "//host".
 func isLocalURL(next string) bool {
-	return strings.HasPrefix(next, "/") && !strings.HasPrefix(next, "//") && !strings.Contains(next, "\\") &&
-		!strings.ContainsFunc(next, unicode.IsControl)
+	if next == "" || next[0] != '/' || len(next) > 1 && (next[1] == '/' || next[1] == '\\') {
+		return false
+	}
+	return !strings.Contains(next, "\\") && !strings.ContainsFunc(next, unicode.IsControl)
 }
 
 func (s *Server) login(w http.ResponseWriter, r *http.Request) {
