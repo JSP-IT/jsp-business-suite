@@ -1928,6 +1928,359 @@ Response 201:
   missing reports keep `countId`; import restores both. Equipment Checkout's example data has one count from Stock
   Counter with a missing item.
 
+## Customers, projects and invoices
+
+> **Planned.** Customer Management (`customer-management`, *Asiakkuudenhallinta*), Project Management (`project-management`,
+> *Projektinhallinta*) and Invoicing (`invoicing`, *Laskutus*) have not been released, and no released app has the endpoints of this
+> section yet. The contract is agreed first, so that both ends of each connection are built to the same text. When an app is
+> released, it is registered, and its parts move to the sections above. The contract version stays **1**: everything here is an
+> addition, and an app ignores fields and records that it does not know.
+
+Hosts: `customers.SUITE_DOMAIN`, `projects.SUITE_DOMAIN` and `invoices.SUITE_DOMAIN`. Roles, least to most privileged:
+Customer Management `viewer`, `editor`, `admin`; Project Management `employee`, `manager`, `admin`; Invoicing `viewer`, `editor`,
+`admin`.
+
+For every endpoint below, unless it says otherwise:
+
+- Authentication, errors and headers are as for the [directory endpoint](#directory-endpoint): the person's own token, 401
+  `unauthorized` or `invalid_token`, 403 `forbidden`, 400 `validation`, 503 `unavailable`, 404 without single sign-on and in isolated
+  mode, `Cache-Control: no-store`. The rules of [calls between apps](#calls-between-apps) hold for the caller.
+- Ids match `^[A-Za-z0-9_.:-]{1,80}$` and never change or move to another record. Amounts and hours are decimal strings with a dot,
+  days are `YYYY-MM-DD`, `url` is `http` or `https` and at most 500 characters.
+- `ids` is a comma-separated list of at most 50 ids. Records that do not exist any more, or that the person may not see, are left out of the
+  answer without telling which of the two it was.
+- An app that does not answer, or has no such endpoint yet, is a normal state. The person's work continues with what they type.
+
+### A reference to a record of another app
+
+A record that was made or filled in from another app keeps where it came from:
+
+| Field | Content |
+| --- | --- |
+| `app` | The app's id, `^[a-z0-9-]{1,40}$` |
+| `id` | The record's id there, such as `customer:12` |
+| `title` | Its name at that moment, at most 200 characters |
+| `url` | Its page |
+
+The reference is a link and a way to ask for the current details. The copied details stay as they were. The [export and
+import](#export-and-import-endpoints) keep the reference and rewrite its `url`.
+
+### Additions to the directory endpoint
+
+Customer Management owns the customers when it is used, and gives them through the [directory endpoint](#directory-endpoint) with
+ids `customer:<id>`. The endpoint gets optional parts:
+
+- `ids`: the records with these ids, instead of a search. `limit` then defaults to 50. An older app ignores `ids`; the caller
+  sees it from an answer with a record that was not asked for, and then does not use the lookup.
+- In an item: `kind` `organization` (when missing) or `person`; `customerNumber`, at most 40 characters; `billingAddress`, at most
+  500 characters, empty when it is the same as `address`; `billingEmail`, at most 255; `paymentTermDays`, a whole number from 0 to 365,
+  or `null`.
+- `SUITE_DIRECTORY_URL` of a calling app may have several addresses separated by commas. The caller asks them in parallel and shows the
+  results by app in that order, so Customer Management comes first where it is installed, and the others still work without it.
+- Archived and merged customers are not given by a search. With `ids` an archived one is given with `"archived": true`. The id of a
+  customer that was merged into another gives the remaining customer, with `"mergedFrom": ["customer:12"]`, so old references keep
+  working.
+
+### Records of a customer
+
+Customer Management shows what the other apps have about a customer: quotations, contracts, projects, invoices and meetings. It reads
+them when the page is opened and stores nothing.
+
+```
+GET /api/suite/customer-records?customer=customer:12&businessId=1234567-8&limit=20
+```
+
+- `customer` is the id in Customer Management, required. `businessId` is optional, at most 50 characters. `limit` is from 1 to 50, by default 20.
+- A record belongs to the customer when it refers to `customer-management` and this id, or when its customer has the same business ID,
+  compared without spaces and case. A name alone is never enough: two customers may have the same one.
+- Only what the person may open in the app's own pages. Newest first, and `total` tells how many there are.
+
+```json
+{
+  "contract": 1,
+  "app": "quotation-calculator",
+  "name": "Quotation Calculator",
+  "total": 7,
+  "items": [
+    {
+      "id": "quote:42",
+      "kind": "quotation",
+      "title": "Q-2026-0042 Club room renovation",
+      "status": "accepted",
+      "statusText": "Accepted",
+      "date": "2026-12-14",
+      "url": "https://quotes.example.com/quotes/42"
+    }
+  ]
+}
+```
+
+- `kind` is `quotation`, `contract`, `project`, `invoice` or `meeting`. `status` is the app's own value and `statusText` the same in the language of
+  `Accept-Language`. No amounts: the person sees them in the app itself, by its rules.
+- The addresses are in Customer Management's setting `SUITE_CUSTOMER_RECORDS_URLS`.
+
+### People endpoint
+
+Staff Manager gives the people of its staff directory, so that Project Management can choose the members of a project.
+
+```
+GET /api/suite/people?q=aino&limit=20
+```
+
+```json
+{
+  "contract": 1,
+  "app": "staff-manager",
+  "name": "Staff Manager",
+  "items": [
+    { "id": "employee:7", "name": "Aino Example", "email": "aino@example.com", "team": "Facilities", "url": "https://staff.example.com/people/7" }
+  ]
+}
+```
+
+- `q`, `limit` and `ids` as in the directory. Any role, but only the people and details the person sees in Staff Manager's own
+  directory. `email` and `team` may be empty. **Nothing else** is given: no employment, absences, phone numbers or personal details.
+- People who no longer work are not given by a search. With `ids` they are given with `"active": false`.
+- The caller keeps the reference, the name and the email address. The email address, when it is the same as a user's, links the member to
+  their account. The setting is `SUITE_PEOPLE_URL`.
+
+### Projects endpoint
+
+Project Management gives projects to Timesheet, Meeting Minutes and Invoicing.
+
+```
+GET /api/suite/projects?q=club&limit=20
+```
+
+```json
+{
+  "contract": 1,
+  "app": "project-management",
+  "name": "Project Management",
+  "items": [
+    {
+      "id": "project:5",
+      "code": "P-2027-005",
+      "name": "Club room renovation",
+      "status": "active",
+      "startDate": "2027-01-04",
+      "endDate": "2027-03-31",
+      "billable": true,
+      "hourlyRate": "62.00",
+      "currency": "EUR",
+      "customer": { "app": "customer-management", "id": "customer:12", "name": "Asunto Oy Koivurinne", "businessId": "1234567-8" },
+      "origin": { "app": "quotation-calculator", "id": "quote:42" },
+      "url": "https://projects.example.com/projects/5"
+    }
+  ]
+}
+```
+
+- `q`, matched on the code, the name and the customer's name, `limit` and `ids` as in the directory. Only projects that the person may open. A
+  search gives planned and active projects; `ids` gives also finished and archived ones, with their `status`: `planned`, `active`, `on_hold`,
+  `completed` or `archived`.
+- `code` at most 30 characters and unique. `name` 1 to 200. The dates may be `null`. `customer` is `null` for internal work; its `app` and `id` are
+  missing when the customer was typed in Project Management. `origin` is the record the project was made from, or `null`.
+- `hourlyRate` is without VAT, and `null` when it is not set or the person may not see the project's money.
+- The setting of a caller is `SUITE_PROJECTS_URL`. Timesheet keeps its own projects. An administrator links one of them to a project here, or
+  takes a new one from here, and entries stay on Timesheet's project.
+
+### Hours of a project
+
+Timesheet gives sums for the comparison of planned and actual hours. It never gives single entries or people here.
+
+```
+GET /api/suite/project-hours?ids=project:5,project:6
+```
+
+```json
+{
+  "contract": 1,
+  "app": "timesheet",
+  "scope": "all",
+  "items": [
+    { "project": "project:5", "minutes": 5430, "approvedMinutes": 4800, "billableMinutes": 5100, "lastDate": "2027-01-29" }
+  ]
+}
+```
+
+- `ids` are Project Management's ids; Timesheet knows them from the links of its projects. A project that is not linked is left out, and a linked
+  one without hours has zeros and `lastDate` `null`.
+- `scope` is `all` for administrators, `team` when a supervisor gets the hours of the teams they lead, and `own` for others. The caller tells the
+  person when the sum is not of everybody.
+- The setting is `SUITE_HOURS_URL`.
+
+### Billable time
+
+Timesheet gives approved billable entries, so that Invoicing can make rows of them.
+
+```
+GET /api/suite/billable-time?from=2027-01-01&to=2027-01-31&project=project:5
+```
+
+```json
+{
+  "contract": 1,
+  "app": "timesheet",
+  "name": "Timesheet",
+  "more": false,
+  "items": [
+    {
+      "id": "entry:9b0c1b1e-3d55-4a57-9a35-2f6a6a4f1f10",
+      "version": 3,
+      "date": "2027-01-11",
+      "minutes": 450,
+      "person": "Aino Example",
+      "description": "Painting",
+      "project": { "id": "project:5", "app": "project-management", "code": "P-2027-005", "name": "Club room renovation" },
+      "customer": { "id": "customer:12", "app": "customer-management", "name": "Asunto Oy Koivurinne", "businessId": "1234567-8" }
+    }
+  ]
+}
+```
+
+- `from` and `to` are required, both included, at most 366 days. `project` and `customer` are optional ids; an id of Timesheet's own project or
+  customer is `timesheet-project:<id>` or `timesheet-customer:<id>`, and these are also in the answer, with `app` `timesheet`, when there is no link.
+- Only entries that are billable and belong to a week that **is approved now**. At most 1000, by day; `more` tells when there were more.
+- `ids` instead of the range gives the entries with these ids, for Invoicing to check before it issues the invoice. An entry that is no longer
+  approved is left out, and a changed one has a greater `version`.
+- Only administrators, and supervisors for the teams they lead. Others get 403 `forbidden`.
+- Timesheet has no prices. Invoicing uses the project's `hourlyRate`, or the rate that the person gives.
+- **Billing the same hours once is Invoicing's responsibility.** It keeps the id and version of each entry on its row, and one entry can be on
+  one invoice at a time. Deleting a draft frees its entries. A credit note frees them only when the person chooses it. Timesheet's
+  entries are never changed.
+- The setting is `SUITE_BILLABLE_TIME_URL`.
+
+### Project draft endpoint
+
+Project Management makes a planned project of an accepted quotation, in the same way as the [contract draft
+endpoint](#contract-draft-endpoint): the same errors, the same rules for `Idempotency-Key`, and 201 or 200 as the answer.
+
+```
+POST /api/suite/project-drafts
+Idempotency-Key: quotation-calculator:quote:42:project
+```
+
+```json
+{
+  "name": "Club room renovation",
+  "customer": { "app": "customer-management", "id": "customer:12", "name": "Asunto Oy Koivurinne", "businessId": "1234567-8", "contactPerson": "Anna Laine", "email": "anna.laine@example.com", "phone": "040 123 4567", "address": "Koivukuja 3\n00100 Helsinki" },
+  "startDate": "2027-01-04",
+  "endDate": null,
+  "budget": { "amount": "7460.00", "currency": "EUR" },
+  "tasks": [ { "title": "Painting the walls", "estimatedHours": "24.00" } ],
+  "notes": null,
+  "source": { "app": "quotation-calculator", "id": "quote:42", "title": "Q-2026-0042 Club room renovation", "url": "https://quotes.example.com/quotes/42" }
+}
+```
+
+- `name` (1 to 200 characters) and `source` with all of its fields are required. `customer` is optional and has the lengths of the directory.
+  `budget` is without VAT. `tasks` at most 100, `title` 1 to 200, `estimatedHours` from 0 to 100 000 or `null`. `notes` at most 10 000.
+- The roles `manager` and `admin` may post. The person becomes the project's owner. The status is `planned`.
+- When there already is a project with the same `source`, also one made by somebody else or with another key, the answer is 409
+  `already_exists` with `existing`: `{"id", "title", "url"}`, or without the field when the person may not see that project. The person can then post again
+  with `"repeat": true`.
+- The answer has `draft`: `{"id": "project:5", "title", "status": "planned", "url"}`.
+
+### Invoice draft endpoint
+
+Invoicing makes a draft of the rows that the person chose. It never issues or sends an invoice by itself.
+
+```
+POST /api/suite/invoice-drafts
+Idempotency-Key: quotation-calculator:quote:42:invoice:1
+```
+
+```json
+{
+  "title": "Club room renovation",
+  "reference": "Q-2026-0042",
+  "customer": { "app": "customer-management", "id": "customer:12", "name": "Asunto Oy Koivurinne", "businessId": "1234567-8", "contactPerson": "Anna Laine", "email": "anna.laine@example.com", "phone": "040 123 4567", "address": "Koivukuja 3\n00100 Helsinki", "billingAddress": "" },
+  "currency": "EUR",
+  "pricesIncludeVat": false,
+  "rows": [
+    { "id": "row:7", "name": "Painting", "description": "Two coats", "quantity": "24", "unit": "h", "unitPrice": "62.00", "discountPercent": "0", "vatRate": "25.5" }
+  ],
+  "project": { "app": "project-management", "id": "project:5", "title": "Club room renovation" },
+  "source": { "app": "quotation-calculator", "id": "quote:42", "title": "Q-2026-0042 Club room renovation", "url": "https://quotes.example.com/quotes/42" }
+}
+```
+
+- `customer.name`, `currency`, 1 to 200 `rows` and `source` with all of its fields are required. A row has `name` (1 to 200),
+  `description` (at most 2000), `quantity` and `unitPrice` (at most 4 decimals), `unit` (at most 30), `discountPercent` (0 to 100) and `vatRate`
+  (0 to 100, or `null` for the sender not knowing it; the person then chooses it). A discount of the whole quotation is given as the discount of
+  each row or as a row with a negative `unitPrice`, so that the VAT stays right.
+- `rows[].id` is the row in the source. Invoicing remembers which rows have been invoiced. When one already is on an invoice that has not been credited,
+  the answer is 409 `already_invoiced` with `rows`, the ids, and `existing`, the invoices that the person may see. The person can choose other rows, or post
+  again with `"repeat": true`, for example for the second instalment.
+- The roles `editor` and `admin` may post. The answer has `draft`: `{"id": "invoice:31", "title", "status": "draft", "url"}`.
+- The settings of the callers are `SUITE_PROJECT_DRAFT_URL` and `SUITE_INVOICE_DRAFT_URL`. The caller stores the links, and still offers the contract
+  draft as before: one accepted quotation may have a contract, a project and invoices.
+
+### Invoices of a project
+
+```
+GET /api/suite/project-invoices?ids=project:5
+```
+
+- Invoicing answers with `currency` and, for each project, `{"project": "project:5", "count": 2, "invoiced": "3720.00", "outstanding": "1240.00",
+  "drafts": 1}`. `invoiced` is without VAT and `outstanding` with it. Credit notes are subtracted. Any role that sees the invoices in Invoicing.
+- The setting of Project Management is `SUITE_PROJECT_INVOICES_URL`.
+
+### The same money once: additions to the cashflow endpoint
+
+One sale can be a quotation, then a contract, then one or more invoices. In the forecast it must be there once. Cashflow Planner never
+guesses this from names or amounts: a payment gives way to another only when the later record tells, by id, what it is about.
+
+- An item may have `origin`: `{"app": "quotation-calculator", "source": "quote:42"}`, the record that this one was made from. Contract Reminder
+  gives it for a contract made from a quotation.
+- The answer may have `covers`, a list beside `items`, at most 2000:
+
+```json
+{
+  "covers": [
+    { "by": "invoice:31", "app": "quotation-calculator", "source": "quote:42", "amount": "1860.00" },
+    { "by": "invoice:32", "app": "contract-reminder", "source": "contract:17", "item": "contract:17:2027-02-01", "amount": "1240.00" }
+  ]
+}
+```
+
+- A cover means: "`amount`, with VAT, of what that record promised is now on the invoice `by`". Invoicing gives one for every issued invoice that has a
+  verified source, **also when the invoice has been paid**, and regardless of `from` and `to`: otherwise the quotation would come back to the forecast. A credit note makes
+  the cover smaller, and a fully credited invoice has none. Drafts cover nothing.
+- Cashflow Planner subtracts the covers from the expected payments of the record, first from `item` when it is given, otherwise from the earliest payment
+  on. A cover also reaches a record whose `origin` is the covered one, when that record itself is not in the forecast: the invoice of a quotation
+  then takes the place of the contract that was made from it. A payment never goes under zero, and what remains is still expected.
+- The invoice itself is an ordinary item: `id` and `source` `invoice:<id>`, `direction` `in`, `date` the due date, or today when it has passed, and `amount`
+  what is still open after payments and credits. A paid invoice is not given. `status` is `issued`, `partially_paid` or `overdue`.
+- The person sees which payments were covered and by what, and can turn a cover off for a record. Plans, payments and records that the person
+  made themselves are never changed or left out.
+- When Invoicing does not answer, the last covers stay with the last items. **Take Invoicing to `SUITE_CASHFLOW_URLS` only with a Cashflow Planner
+  that knows covers**: an older one ignores them and counts the same money twice.
+
+### Project reference file
+
+Mileage Tracker works without a server, so it gets customers and projects as a file, which a person exports from Timesheet, Customer
+Management or Project Management.
+
+```json
+{
+  "format": "business-suite/project-references",
+  "version": 1,
+  "app": "project-management",
+  "exportedAt": "2027-01-29T12:00:00Z",
+  "customers": [ { "app": "customer-management", "id": "customer:12", "name": "Asunto Oy Koivurinne" } ],
+  "projects": [
+    { "app": "project-management", "id": "project:5", "code": "P-2027-005", "name": "Club room renovation", "customer": { "app": "customer-management", "id": "customer:12" } }
+  ]
+}
+```
+
+- UTF-8, at most 2 MB, 5000 customers and 5000 projects. The person chooses what goes to the file, and only names, codes and ids do: no addresses, contacts
+  or money. `customer` may be `null`. An unknown `version` is refused as a whole; unknown fields are ignored.
+- Importing again updates the names of the references with the same `app` and `id`, adds new ones and removes none. Journeys keep the name they were
+  recorded with.
+
 ## Industry app sets
 
 The dashboard groups the apps into industry app sets, so that a small business sees the apps that fit its field.

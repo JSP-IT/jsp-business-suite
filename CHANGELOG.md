@@ -6,6 +6,10 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+
+- The [contract](docs/integration.md#customers-projects-and-invoices) for the three coming apps, Customer Management, Project Management and Invoicing: how the other apps find customers, projects and people, how a quotation becomes a project or an invoice, how approved hours are invoiced once, and how the forecast counts the same money once. No released app has these yet.
+
 ### Changed
 
 - The instructions for a [closed network](docs/operating-modes.md#closed-network) have been tried with a whole suite without the internet, and now tell step by step how to use certificates of your own.
