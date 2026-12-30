@@ -1395,6 +1395,9 @@ Idempotency-Key: quotation-calculator:quote:42:contract
   `currency` ISO 4217, `period` `one_time` (the default), `monthly` or `annual`.
 - `source` is optional: `app` (`^[a-z0-9-]{1,40}$`), `title` (at most 200) and an `http` or `https` `url` (at most
   500). Unknown fields are ignored.
+- Two optional references tell the exact records: `source.id` (such as `quote:42`), from which the contract's payments get their `origin`, and
+  `partner.app` with `partner.id` (such as `customer-management` and `customer:12`), the customer in the directory. The caller sends them when it
+  knows them, and an older Contract Reminder ignores them.
 - The partner: an existing partner with the same business ID (compared without spaces and case) is used; otherwise
   one with the same name (without regard to case and extra spaces) and no other business ID; otherwise a new one is
   added. An existing partner is never changed, and example data is never used.
@@ -2228,8 +2231,8 @@ Idempotency-Key: quotation-calculator:quote:42:invoice:1
 GET /api/suite/project-invoices?ids=project:5
 ```
 
-- Invoicing answers with `currency` and, for each project, `{"project": "project:5", "count": 2, "invoiced": "3720.00", "outstanding": "1240.00",
-  "drafts": 1}`. `invoiced` is without VAT and `outstanding` with it. Credit notes are subtracted. Any role that sees the invoices in Invoicing.
+- Invoicing answers with `contract`, `app`, `name`, `currency` and `items`, which has for each project `{"project": "project:5", "count": 2,
+  "invoiced": "3720.00", "outstanding": "1240.00", "drafts": 1}`; a project without invoices has zeros. `invoiced` is without VAT and `outstanding` with it. Credit notes are subtracted. Any role that sees the invoices in Invoicing.
 - The setting of Project Management is `SUITE_PROJECT_INVOICES_URL`.
 
 ### The same money once: additions to the cashflow endpoint
