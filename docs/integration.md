@@ -2033,7 +2033,7 @@ GET /api/suite/people?q=aino&limit=20
   "app": "staff-manager",
   "name": "Staff Manager",
   "items": [
-    { "id": "employee:7", "name": "Aino Example", "email": "aino@example.com", "team": "Facilities", "url": "https://staff.example.com/people/7" }
+    { "id": "employee:7", "name": "Aino Example", "email": "aino@example.com", "team": "Facilities", "url": "https://staff.example.com/employees/7" }
   ]
 }
 ```
@@ -2141,9 +2141,14 @@ GET /api/suite/billable-time?from=2027-01-01&to=2027-01-31&project=project:5
 
 - `from` and `to` are required, both included, at most 366 days. `project` and `customer` are optional ids; an id of Timesheet's own project or
   customer is `timesheet-project:<id>` or `timesheet-customer:<id>`, and these are also in the answer, with `app` `timesheet`, when there is no link.
+- A `customer:<id>` in the request means a customer of **Customer Management**. Other apps with a directory have ids that look the same, so the
+  caller also compares `app` of the answer, never the id alone, before it makes a row for a customer.
+- `code`, `name` and `businessId` are Timesheet's own, where the time was recorded; `id` and `app` tell the linked record. A missing `code` or
+  `businessId` is an empty string. A supervisor who leads no team gets an empty list.
 - Only entries that are billable and belong to a week that **is approved now**. At most 1000, by day; `more` tells when there were more.
-- `ids` instead of the range gives the entries with these ids, for Invoicing to check before it issues the invoice. An entry that is no longer
-  approved is left out, and a changed one has a greater `version`.
+- `ids`, at most 50 in one request, instead of the range gives the entries with these ids, for Invoicing to check before it issues the
+  invoice. When `ids` is given, the other parameters are not used. An entry that is no longer approved is left out, and a changed one has a
+  greater `version`.
 - Only administrators, and supervisors for the teams they lead. Others get 403 `forbidden`.
 - Timesheet has no prices. Invoicing uses the project's `hourlyRate`, or the rate that the person gives.
 - **Billing the same hours once is Invoicing's responsibility.** It keeps the id and version of each entry on its row, and one entry can be on
