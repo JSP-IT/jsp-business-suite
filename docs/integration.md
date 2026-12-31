@@ -1399,7 +1399,7 @@ Idempotency-Key: quotation-calculator:quote:42:contract
   `partner.app` with `partner.id` (such as `customer-management` and `customer:12`), the customer in the directory. The caller sends them when it
   knows them, and an older Contract Reminder ignores them.
 - The partner: an existing partner with the same business ID (compared without spaces and case) is used; otherwise
-  one with the same name (without regard to case and extra spaces) and no other business ID; otherwise a new one is
+  one with the same name (without regard to case and extra spaces), no other business ID and no reference to another customer of the same app; otherwise a new one is
   added. An existing partner is never changed, and example data is never used.
 - The draft has the status `draft`: no deadlines, no reminders, and it is not counted as an active contract in the
   summary. Its owner is the caller. Its page shows the source ("From Quotation Calculator: Q-2026-0042 Club room
@@ -2189,6 +2189,8 @@ Idempotency-Key: quotation-calculator:quote:42:project
   `already_exists` with `existing`: `{"id", "title", "url"}`, or without the field when the person may not see that project. The person can then post again
   with `"repeat": true`.
 - The answer has `draft`: `{"id": "project:5", "title", "status": "planned", "url"}`.
+- The keys in these two examples are only examples. A caller that can post the same record again with other rows or with `repeat` makes the key different for
+  each different request, for example with a hash of the body, and the same for a retry.
 
 ### Invoice draft endpoint
 
@@ -2218,7 +2220,7 @@ Idempotency-Key: quotation-calculator:quote:42:invoice:1
   `description` (at most 2000), `quantity` and `unitPrice` (at most 4 decimals), `unit` (at most 30), `discountPercent` (0 to 100) and `vatRate`
   (0 to 100, or `null` for the sender not knowing it; the person then chooses it). A discount of the whole quotation is given as the discount of
   each row or as a row with a negative `unitPrice`, so that the VAT stays right.
-- `rows[].id` is the row in the source. Invoicing remembers which rows have been invoiced. When one already is on an invoice that has not been credited,
+- `rows[].id` is the row in the source, required on every row, also on a row for a discount, and always the same for the same row. Invoicing remembers which rows have been invoiced. When one already is on an invoice that has not been credited,
   the answer is 409 `already_invoiced` with `rows`, the ids, and `existing`, the invoices that the person may see. The person can choose other rows, or post
   again with `"repeat": true`, for example for the second instalment.
 - The roles `editor` and `admin` may post. The answer has `draft`: `{"id": "invoice:31", "title", "status": "draft", "url"}`.
@@ -2241,14 +2243,17 @@ One sale can be a quotation, then a contract, then one or more invoices. In the 
 guesses this from names or amounts: a payment gives way to another only when the later record tells, by id, what it is about.
 
 - An item may have `origin`: `{"app": "quotation-calculator", "source": "quote:42"}`, the record that this one was made from. Contract Reminder
-  gives it for a contract made from a quotation.
+  gives it for a contract made from a quotation. The later record then takes the place of the whole earlier one, except when its app gives `covers`:
+  an invoice can be for a part, so its covers tell how much.
 - The answer may have `covers`, a list beside `items`, at most 2000:
 
 ```json
 {
   "covers": [
-    { "by": "invoice:31", "app": "quotation-calculator", "source": "quote:42", "amount": "1860.00" },
-    { "by": "invoice:32", "app": "contract-reminder", "source": "contract:17", "item": "contract:17:2027-02-01", "amount": "1240.00" }
+    { "by": "invoice:31", "app": "quotation-calculator", "source": "quote:42", "amount": "1860.00", "date": "2027-02-14",
+      "title": "2027-0031 Asunto Oy Koivurinne", "url": "https://invoices.example.com/invoices/31" },
+    { "by": "invoice:32", "app": "contract-reminder", "source": "contract:17", "item": "contract:17:2027-02-01", "amount": "1240.00", "date": "2027-02-15",
+      "title": "2027-0032 Asunto Oy Koivurinne", "url": "https://invoices.example.com/invoices/32" }
   ]
 }
 ```
@@ -2256,8 +2261,12 @@ guesses this from names or amounts: a payment gives way to another only when the
 - A cover means: "`amount`, with VAT, of what that record promised is now on the invoice `by`". Invoicing gives one for every issued invoice that has a
   verified source, **also when the invoice has been paid**, and regardless of `from` and `to`: otherwise the quotation would come back to the forecast. A credit note makes
   the cover smaller, and a fully credited invoice has none. Drafts cover nothing.
+- `date` is the due date of the invoice. `title` and `url` let the person see which invoice it is, also when it has been paid. The three are
+  optional for the reader and always given by Invoicing.
 - Cashflow Planner subtracts the covers from the expected payments of the record, first from `item` when it is given, otherwise from the earliest payment
-  on. A cover also reaches a record whose `origin` is the covered one, when that record itself is not in the forecast: the invoice of a quotation
+  on. When the `item` is not in the answer, because it is outside the asked days, nothing else is subtracted for it. A cover without `item` whose `date`
+  is before the asked days is not subtracted from a payment that **repeats** (its `id` is not the same as its `source`): last month's
+  invoice was about last month, and next month is still expected. A cover also reaches a record whose `origin` is the covered one, when that record itself is not in the forecast: the invoice of a quotation
   then takes the place of the contract that was made from it. A payment never goes under zero, and what remains is still expected.
 - The invoice itself is an ordinary item: `id` and `source` `invoice:<id>`, `direction` `in`, `date` the due date, or today when it has passed, and `amount`
   what is still open after payments and credits. A paid invoice is not given. `status` is `issued`, `partially_paid` or `overdue`.
