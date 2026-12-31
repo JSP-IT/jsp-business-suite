@@ -554,7 +554,7 @@ docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh
 ```
 
 **From 0.19 to 0.20:** the commands above add Customer Management, Project Management and Invoicing with their addresses, secrets,
-clients and roles. The group Finance gets the role of an editor in Customer Management and Invoicing. If the DNS records of
+clients and roles. The script can take several minutes. The group Finance gets the role of an editor in Customer Management and Invoicing. If the DNS records of
 your domain name every address separately, add `customers`, `projects` and `invoices`. People see the new apps after their next
 sign-in to the dashboard. The customers of Quotation Calculator and Contract Reminder stay where they are. Bring them to Customer
 Management once on its page **Import**, and from then on new customers are added there.

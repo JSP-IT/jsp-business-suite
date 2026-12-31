@@ -682,8 +682,8 @@ Content-Type: application/json
 
 | Key | Record | Given by | Shown by |
 | --- | --- | --- | --- |
-| `quotation-clubroom` | the accepted quotation of the club room renovation | quotation-calculator | contract-reminder |
-| `contract-clubroom` | the contract draft made from it | contract-reminder | document-expiry-tracker |
+| `quotation-clubroom` | the accepted quotation of the club room renovation | quotation-calculator | contract-reminder, project-management, invoicing |
+| `contract-clubroom` | the contract draft made from it | contract-reminder | document-expiry-tracker, project-management |
 | `contract-maintenance` | the maintenance contract of Koivurinne | contract-reminder | meeting-minutes |
 | `document-clubroom-insurance` | the liability insurance certificate | document-expiry-tracker | contract-reminder |
 | `document-safety-card` | Antti Laine's occupational safety card | document-expiry-tracker | employee-onboarding |
@@ -691,7 +691,9 @@ Content-Type: application/json
 | `task-contract-deadline` | the task sent from Contract Reminder | business-checklists | contract-reminder |
 | `task-document-renewal` | the task sent from Document Expiry Tracker | business-checklists | document-expiry-tracker |
 | `handover-evening` | the evening shift's handover | handover-log | equipment-checkout |
-| `customer-koivurinne` | the customer Koivurinne in the common register | customer-management | none yet |
+| `customer-koivurinne` | the customer Koivurinne in the common register | customer-management | project-management, invoicing |
+| `project-clubroom` | the project of the club room renovation | project-management | invoicing |
+| `invoice-clubroom` | the draft of the invoice for the first part of it | invoicing | project-management |
 
 ## Export and import endpoints
 
