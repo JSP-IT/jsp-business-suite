@@ -2007,12 +2007,16 @@ Customer Management shows what the other apps have about a customer: quotations,
 them when the page is opened and stores nothing.
 
 ```
-GET /api/suite/customer-records?customer=customer:12&businessId=1234567-8&limit=20
+GET /api/suite/customer-records?customer=customer:12&businessId=1234567-8&refs=quotation-calculator/customer:3,contract-reminder/partner:5&limit=20
 ```
 
 - `customer` is the id in Customer Management, required. `businessId` is optional, at most 50 characters. `limit` is from 1 to 50, by default 20.
-- A record belongs to the customer when it refers to `customer-management` and this id, or when its customer has the same business ID,
-  compared without spaces and case. A name alone is never enough: two customers may have the same one.
+- `refs` is optional: the other records that Customer Management knows to be the same customer, as `<app>/<id>` separated by commas, at
+  most 50. They are the records that the customer was imported from or linked to, and with `customer-management` as the app the
+  customers that were merged into this one. A caller with more leaves the oldest ones out. An app that does not know `refs` yet ignores it.
+- A record belongs to the customer when it refers to `customer-management` and this id, when its customer has the same business ID,
+  compared without spaces and case, or when `refs` tells its customer: the customer is the app's own record of that id, or was copied
+  from that record of another app. A name alone is never enough: two customers may have the same one.
 - Only what the person may open in the app's own pages. Newest first, and `total` tells how many there are.
 
 ```json
