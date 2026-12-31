@@ -214,7 +214,7 @@ func benefits(r *modules.Registry) string {
 			label += " (file)"
 		}
 		if in.ID == "customer-lookup" {
-			label = names(to) + " (each other)"
+			label = names(to)
 		}
 		t.row(names(in.From), label, in.Benefit, status(in))
 	}
@@ -227,9 +227,10 @@ var columns = []struct {
 	title string
 	ids   []string
 }{
-	{"Tasks, meetings and time", []string{"checklists", "onboarding", "booking", "meetings", "calendar", "staff"}},
-	{"Sales and money", []string{"quotes", "contracts", "pricelists", "cashflow", "expenses"}},
-	{"Documents, equipment and shifts", []string{"documents", "equipment", "handovers"}},
+	{"Tasks and meetings", []string{"checklists", "onboarding", "booking", "meetings", "calendar", "staff"}},
+	{"Customers, sales and money", []string{"customers", "quotes", "contracts", "invoices", "pricelists", "cashflow", "expenses"}},
+	{"Projects, hours and journeys", []string{"projects", "timesheet", "mileage"}},
+	{"Documents, equipment, stock and shifts", []string{"documents", "equipment", "stock", "handovers"}},
 }
 
 // whoUsesWhom is one table for each group of apps that are used.

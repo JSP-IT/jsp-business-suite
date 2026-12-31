@@ -89,3 +89,18 @@
 	import common
 	reverse_proxy timesheet:8080
 }
+
+{$CUSTOMERS_URL} {
+	import common
+	reverse_proxy customers:8080
+}
+
+{$PROJECTS_URL} {
+	import common
+	reverse_proxy projects:3000
+}
+
+{$INVOICES_URL} {
+	import common
+	reverse_proxy invoices:8080
+}

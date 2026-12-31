@@ -43,7 +43,7 @@
     },
     "suite": {
       "status": "supported",
-      "note": "Single sign-on, summary, feed, agenda, notifications, suite bar, tasks to other apps, room bookings, agenda topics from other apps, example data, export and import.",
+      "note": "Single sign-on, summary, feed, agenda, notifications, suite bar, tasks to other apps, room bookings, agenda topics, the project and the customer of a meeting, example data, export and import.",
       "tests": [
         "server/test/sso.test.ts",
         "server/test/suite-tasks.test.ts",
@@ -71,6 +71,8 @@
     "Tasks sent to Business Checklists or Employee Onboarding: id, link and status; the task belongs to that app",
     "Room bookings of Office Booking: id, room, time and link; the booking belongs to Office Booking",
     "Agenda topics from other apps: the item's id, title at that time and link; the item belongs to its app",
+    "The project of a meeting (Project Management): id, name and link",
+    "The customer of a meeting (Customer Management, Quotation Calculator or Contract Reminder): id, name, business ID and link",
     "People: name, email and role come from the identity provider when single sign-on is used"
   ],
   "outbound": [
@@ -78,7 +80,9 @@
     "Dashboard: bell and messages (SUITE_URL, SUITE_INTERNAL_URL)",
     "Tasks: Business Checklists and Employee Onboarding (SUITE_TASK_URLS)",
     "Room bookings: Office Booking (SUITE_BOOKING_URL)",
-    "Agenda topics: other apps' coming items (SUITE_AGENDA_URLS)"
+    "Agenda topics: other apps' coming items (SUITE_AGENDA_URLS)",
+    "Projects: Project Management (SUITE_PROJECTS_URL)",
+    "Customers: SUITE_DIRECTORY_URL, one or more addresses"
   ],
   "sync": "None between installations or devices. A room booking follows its meeting one way; a done task marks its action item done once.",
   "backup": "Copy of the SQLite file (sqlite3 .backup or VACUUM INTO). In the suite also a JSON export and import into an empty app.",
@@ -95,6 +99,8 @@
     "SUITE_TASK_URLS",
     "SUITE_BOOKING_URL",
     "SUITE_AGENDA_URLS",
+    "SUITE_PROJECTS_URL (from version 0.12.0)",
+    "SUITE_DIRECTORY_URL (from version 0.12.0)",
     "ADMIN_EMAIL",
     "ADMIN_PASSWORD",
     "DATABASE_PATH",
@@ -133,7 +139,7 @@
     },
     {
       "when": "Isolated mode is turned on",
-      "then": "The app works with its own accounts. Tasks, rooms and topics of other apps are hidden; the links that are there stay."
+      "then": "The app works with its own accounts. Tasks, rooms, projects, customers and topics of other apps are hidden; the links that are there stay."
     },
     {
       "when": "A connection is turned off or lost",

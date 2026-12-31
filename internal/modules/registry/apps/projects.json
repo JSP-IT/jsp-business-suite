@@ -1,0 +1,158 @@
+{
+  "id": "projects",
+  "verified": "0.1.0",
+  "checked_on": "2026-12-31",
+  "stack": "TypeScript, Fastify on Node.js 24, React, PostgreSQL 18",
+  "platforms": "Any current browser; the server on Linux with Docker (amd64, arm64), or Node.js with your own PostgreSQL",
+  "install": "Docker Compose with its PostgreSQL, the image ghcr.io/jsp-it/project-management, or Node.js with your own PostgreSQL",
+  "default_mode": "Server, with the app's own accounts",
+  "modes": {
+    "standalone": {
+      "status": "supported",
+      "note": "Installed on its own server with its own accounts. Needs no other app.",
+      "tests": [
+        "server/test/accounts.test.ts",
+        "server/test/projects.test.ts",
+        "e2e/app.spec.ts"
+      ]
+    },
+    "server": {
+      "status": "supported",
+      "note": "The only way to run it: one server and its database, used with a browser by everyone.",
+      "tests": [
+        "server/test/projects.test.ts",
+        "server/test/access.test.ts"
+      ]
+    },
+    "local": {
+      "status": "not_applicable",
+      "note": "People share the same projects, so they are on a server and never only in one browser."
+    },
+    "offline": {
+      "status": "not_supported",
+      "note": "By design: the records are shared, so the browser needs the app's server. The internet is not needed."
+    },
+    "isolated": {
+      "status": "supported",
+      "note": "ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts.",
+      "tests": [
+        "server/test/isolated.test.ts"
+      ]
+    },
+    "headless": {
+      "status": "not_supported",
+      "note": "No command-line tool is needed. Projects are led by people in the browser, and lists come out as CSV."
+    },
+    "suite": {
+      "status": "supported",
+      "note": "Single sign-on, figures, the day, agenda, notifications, example data, export and import, and connections to customers, people, hours, invoices, quotations and tasks.",
+      "tests": [
+        "server/test/sso.test.ts",
+        "server/test/suite.test.ts",
+        "server/test/connections.test.ts",
+        "server/test/suite-bar.test.ts",
+        "server/test/transfer.test.ts"
+      ]
+    }
+  },
+  "data": "server",
+  "sign_in_kind": "shared",
+  "internet": "Nothing, when the provider of single sign-on is inside the organisation or not used.",
+  "network": "The people's browsers reach the server, and the server reaches its PostgreSQL.",
+  "accounts": "Own accounts with passwords by default. OpenID Connect next to them or alone. In isolated mode passwords only.",
+  "storage": "PostgreSQL, in the Compose volume of the database.",
+  "owns": [
+    "Projects, their members and milestones",
+    "Tasks of projects",
+    "Budgets, planned hours and costs of projects",
+    "Notes and links of projects"
+  ],
+  "references": [
+    "The customer of a project (Customer Management, Quotation Calculator or Contract Reminder): name, business ID, contact details and link are copied once",
+    "Members from the staff directory (Staff Manager): id, name and work email",
+    "The quotation that a project was made from (Quotation Calculator): title and link",
+    "Tasks sent to Business Checklists or Employee Onboarding: link and last known status",
+    "Hours (Timesheet) and invoices (Invoicing) of a project: sums, shown and never saved"
+  ],
+  "outbound": [
+    "Single sign-on provider: OIDC_ISSUER",
+    "The dashboard, for the bell and messages: SUITE_URL, SUITE_INTERNAL_URL",
+    "Customers: SUITE_DIRECTORY_URL, one or more addresses",
+    "People of Staff Manager: SUITE_PEOPLE_URL",
+    "Hours of Timesheet: SUITE_HOURS_URL",
+    "Invoices of Invoicing: SUITE_PROJECT_INVOICES_URL",
+    "Task apps: SUITE_TASK_URLS"
+  ],
+  "sync": "None. Hours and invoices are asked for when a page shows them, and a task that is done in the other app becomes done here once.",
+  "backup": "pg_dump and pg_restore, described in the README; administrators can also save and restore a backup file. In the suite also the suite's export and import.",
+  "settings": [
+    "DATABASE_URL",
+    "PUBLIC_URL",
+    "ISOLATED_MODE",
+    "OIDC_ISSUER",
+    "OIDC_CLIENT_ID",
+    "OIDC_CLIENT_SECRET",
+    "OIDC_CLIENT_SECRET_FILE",
+    "OIDC_PROVIDER_NAME",
+    "AUTH_LOCAL_LOGIN",
+    "SUITE_URL",
+    "SUITE_INTERNAL_URL",
+    "SUITE_DIRECTORY_URL",
+    "SUITE_PEOPLE_URL",
+    "SUITE_HOURS_URL",
+    "SUITE_PROJECT_INVOICES_URL",
+    "SUITE_TASK_URLS",
+    "TIME_ZONE"
+  ],
+  "files": [
+    "Projects and tasks as CSV, out",
+    "A project as a printed page, PDF through the browser's print dialog",
+    "Project reference file with the chosen projects for Mileage Tracker (JSON), out",
+    "Backup file of the app (JSON), both ways",
+    "Suite export and import document (JSON), both ways"
+  ],
+  "limits": [
+    "No Gantt charts, recurring tasks or attached files",
+    "No recording of hours: they are in Timesheet",
+    "No invoices of its own: they are in Invoicing",
+    "Copied customer details do not change when the customer changes",
+    "The hours are of the whole project only when the person may see everybody's hours in Timesheet; otherwise the page says whose they are",
+    "Sends no email"
+  ],
+  "situations": [
+    {
+      "when": "The internet is away",
+      "then": "No effect on the app itself."
+    },
+    {
+      "when": "The app's own server is away",
+      "then": "The pages do not work until the server answers."
+    },
+    {
+      "when": "The dashboard is away",
+      "then": "The bell and the messages are not shown; everything else works."
+    },
+    {
+      "when": "The shared sign-in (Keycloak) is away",
+      "then": "New sign-ins through single sign-on do not succeed. Passwords work, if they are on. Open sessions go on, but the calls to other apps stop when the access token has expired."
+    },
+    {
+      "when": "Another app is away",
+      "then": "The page names the app that does not answer within 5 seconds, and everything else works. Customers and members can always be typed."
+    },
+    {
+      "when": "Isolated mode is turned on",
+      "then": "The app works with its own accounts. The questions to other apps, the bell and the shared sign-in are off, and the other apps cannot read the projects. Links stay."
+    }
+  ],
+  "dashboard": [
+    "sign_in",
+    "summary",
+    "feed",
+    "agenda",
+    "notifications",
+    "suite_bar",
+    "demo",
+    "transfer"
+  ]
+}

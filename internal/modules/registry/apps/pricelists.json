@@ -34,8 +34,12 @@
       ]
     },
     "offline": {
-      "status": "partial",
-      "note": "A page that is open goes on working and saving without a network in local mode, but it cannot be opened without one."
+      "status": "supported",
+      "since": "0.9.0",
+      "note": "Local mode also starts without a network after the first visit, on an https address or on localhost. Server mode needs the server.",
+      "tests": [
+        "e2e/offline.spec.ts"
+      ]
     },
     "isolated": {
       "status": "partial",
@@ -98,7 +102,7 @@
   ],
   "limits": [
     "Local mode: one set of data per browser and device; clearing the site's data deletes it.",
-    "Server mode has no password sign-in.",
+    "Server mode has no password sign-in and does not work offline.",
     "At most 5,000 rows and 200 categories in a price list; CSV files at most 2 MB.",
     "The PDF shows Western European letters only; other characters become a question mark.",
     "Prices are not updated in quotations already made; Quotation Calculator tells when a price has changed."
@@ -110,7 +114,7 @@
     },
     {
       "when": "The app's own server is away",
-      "then": "Local mode: an open page works on, reloading fails until the web server is back; the data is safe in the browser. Server mode: an unsaved change stays visible in the open page and is sent again; the page cannot be opened."
+      "then": "Local mode: the page still opens and works after the first visit; the data is in the browser. Server mode: an unsaved change stays visible in the open page and is sent again; a page opened then says that the server cannot be reached."
     },
     {
       "when": "The dashboard is away",
@@ -130,7 +134,7 @@
     },
     {
       "when": "A connection is turned off or lost",
-      "then": "An open page in local mode keeps saving; reloading needs the web server."
+      "then": "Local mode works fully, also after a reload."
     }
   ],
   "dashboard": [

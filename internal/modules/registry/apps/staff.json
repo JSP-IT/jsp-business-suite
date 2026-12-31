@@ -45,7 +45,7 @@
     },
     "suite": {
       "status": "supported",
-      "note": "Single sign-on, figures, the day, agenda, notifications, example data, export and import, and the suite bar. Business Suite 0.16.0 or later.",
+      "note": "Single sign-on, figures, the day, agenda, notifications, people for projects, example data, export and import, and the suite bar. Business Suite 0.16.0 or later.",
       "tests": [
         "server/test/suite.test.ts",
         "server/test/suite-bar.test.ts",
@@ -70,7 +70,7 @@
     "Single sign-on provider: OIDC_ISSUER",
     "The dashboard, for the bell and messages: SUITE_URL, SUITE_INTERNAL_URL"
   ],
-  "sync": "None. Others read the absences when they need them, and nothing is copied back.",
+  "sync": "None. Others read the people and the absences when they need them, and nothing is copied back.",
   "backup": "pg_dump and pg_restore, described in the README. In the suite also the suite's export and import.",
   "settings": [
     "ISOLATED_MODE",
@@ -92,6 +92,7 @@
   "limits": [
     "No pay, no legal calculation of leave, no health information",
     "The type of an absence is never given to other apps",
+    "Project Management gets only the name, team and work email of the people that the person sees in the directory",
     "Employee Onboarding does not read or write its people",
     "Sends no email"
   ],

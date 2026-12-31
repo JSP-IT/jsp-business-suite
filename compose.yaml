@@ -41,6 +41,9 @@ services:
       CASHFLOW_URL: ${CASHFLOW_URL}
       STAFF_URL: ${STAFF_URL}
       TIMESHEET_URL: ${TIMESHEET_URL}
+      CUSTOMERS_URL: ${CUSTOMERS_URL}
+      PROJECTS_URL: ${PROJECTS_URL}
+      INVOICES_URL: ${INVOICES_URL}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - proxy-data:/data
@@ -66,6 +69,9 @@ services:
           - cashflow.${SUITE_DOMAIN}
           - staff.${SUITE_DOMAIN}
           - timesheet.${SUITE_DOMAIN}
+          - customers.${SUITE_DOMAIN}
+          - projects.${SUITE_DOMAIN}
+          - invoices.${SUITE_DOMAIN}
 
   keycloak-db:
     image: postgres:18.7-alpine
@@ -132,6 +138,12 @@ services:
       STAFF_CLIENT_SECRET: ${STAFF_CLIENT_SECRET}
       TIMESHEET_URL: ${TIMESHEET_URL}
       TIMESHEET_CLIENT_SECRET: ${TIMESHEET_CLIENT_SECRET}
+      CUSTOMERS_URL: ${CUSTOMERS_URL}
+      CUSTOMERS_CLIENT_SECRET: ${CUSTOMERS_CLIENT_SECRET}
+      PROJECTS_URL: ${PROJECTS_URL}
+      PROJECTS_CLIENT_SECRET: ${PROJECTS_CLIENT_SECRET}
+      INVOICES_URL: ${INVOICES_URL}
+      INVOICES_CLIENT_SECRET: ${INVOICES_CLIENT_SECRET}
     volumes:
       - ./keycloak:/opt/keycloak/data/import:ro
     networks: [suite]
@@ -187,6 +199,12 @@ services:
       STAFF_INTERNAL_URL: http://staff:3000
       TIMESHEET_URL: ${TIMESHEET_URL}
       TIMESHEET_INTERNAL_URL: http://timesheet:8080
+      CUSTOMERS_URL: ${CUSTOMERS_URL}
+      CUSTOMERS_INTERNAL_URL: http://customers:8080
+      PROJECTS_URL: ${PROJECTS_URL}
+      PROJECTS_INTERNAL_URL: http://projects:3000
+      INVOICES_URL: ${INVOICES_URL}
+      INVOICES_INTERNAL_URL: http://invoices:8080
     volumes:
       - portal-data:/data
 
@@ -232,7 +250,11 @@ services:
       # Meeting rooms for meetings ("Book a room").
       SUITE_BOOKING_URL: http://booking:8080
       # Apps whose upcoming items can become agenda topics ("Add from other apps").
-      SUITE_AGENDA_URLS: http://checklists:3000,http://booking:8080,http://contracts:8080,http://documents:8080,http://onboarding:8080,http://quotes:8080,http://pricelists:8080,http://equipment:8080,http://handovers:8080,http://cashflow:8080,http://staff:3000,http://calendar:8080
+      SUITE_AGENDA_URLS: http://checklists:3000,http://booking:8080,http://contracts:8080,http://documents:8080,http://onboarding:8080,http://quotes:8080,http://pricelists:8080,http://equipment:8080,http://handovers:8080,http://cashflow:8080,http://staff:3000,http://calendar:8080,http://projects:3000,http://invoices:8080
+      # The project that a meeting is about, from Project Management.
+      SUITE_PROJECTS_URL: http://projects:3000
+      # The customer that a meeting is about, from Customer Management or Quotation Calculator.
+      SUITE_DIRECTORY_URL: http://customers:8080,http://quotes:8080
       COOKIE_SECURE: ${SUITE_HTTPS:-false}
       TRUST_PROXY: "true"
       TZ: ${SUITE_TIME_ZONE:-Europe/Helsinki}
@@ -269,8 +291,8 @@ services:
       TRUSTED_PROXIES: "*"
       # Reminder emails: set MAIL_MAILER=smtp and the MAIL_* settings of the app's README.
       MAIL_MAILER: log
-      # Partners from Quotation Calculator's customers ("Find in another app").
-      SUITE_DIRECTORY_URL: http://quotes:8080
+      # Partners from the customers of Customer Management and Quotation Calculator ("Find in another app").
+      SUITE_DIRECTORY_URL: http://customers:8080,http://quotes:8080
       # Apps that take contract deadlines as tasks ("Send as a task") and report their status.
       SUITE_TASK_URLS: http://checklists:3000,http://onboarding:8080
       # Documents that a contract requires, such as an insurance certificate ("Add a document").
@@ -339,8 +361,11 @@ services:
       SUITE_CATALOG_URL: http://pricelists:8080
       # Contract drafts of accepted quotations ("Create a contract draft").
       SUITE_CONTRACT_URL: http://contracts:8080
-      # Customers from Contract Reminder's partners ("Find in another app").
-      SUITE_DIRECTORY_URL: http://contracts:8080
+      # Projects and invoice drafts of accepted quotations ("Make a project", "Make an invoice draft").
+      SUITE_PROJECT_DRAFT_URL: http://projects:3000
+      SUITE_INVOICE_DRAFT_URL: http://invoices:8080
+      # Customers from Customer Management and Contract Reminder's partners ("Find in another app").
+      SUITE_DIRECTORY_URL: http://customers:8080,http://contracts:8080
       QuotationCalculator__ForwardedHeaders: "true"
       QuotationCalculator__SecureCookies: ${SUITE_HTTPS:-false}
     volumes:
@@ -355,7 +380,7 @@ services:
       OIDC_CLIENT_SECRET: ${CALENDAR_CLIENT_SECRET}
       PUBLIC_URL: ${CALENDAR_URL}
       # Apps whose deadlines the calendar shows as a layer.
-      SUITE_AGENDA_URLS: http://checklists:3000,http://meetings:3000,http://booking:8080,http://contracts:8080,http://documents:8080,http://onboarding:8080,http://quotes:8080,http://pricelists:8080,http://equipment:8080,http://handovers:8080,http://cashflow:8080,http://staff:3000
+      SUITE_AGENDA_URLS: http://checklists:3000,http://meetings:3000,http://booking:8080,http://contracts:8080,http://documents:8080,http://onboarding:8080,http://quotes:8080,http://pricelists:8080,http://equipment:8080,http://handovers:8080,http://cashflow:8080,http://staff:3000,http://projects:3000,http://invoices:8080
       # Apps that take activities as tasks ("Send as a task") and report their status.
       SUITE_TASK_URLS: http://checklists:3000,http://onboarding:8080
       COOKIE_SECURE: ${SUITE_HTTPS:-false}
@@ -422,8 +447,8 @@ services:
       OIDC_CLIENT_ID: cashflow-planner
       OIDC_CLIENT_SECRET: ${CASHFLOW_CLIENT_SECRET}
       PUBLIC_URL: ${CASHFLOW_URL}
-      # Apps whose expected payments the forecast shows (quotations and contracts).
-      SUITE_CASHFLOW_URLS: http://quotes:8080,http://contracts:8080
+      # Apps whose expected payments the forecast shows (quotations, contracts and invoices).
+      SUITE_CASHFLOW_URLS: http://quotes:8080,http://contracts:8080,http://invoices:8080
       COOKIE_SECURE: ${SUITE_HTTPS:-false}
       TZ: ${SUITE_TIME_ZONE:-Europe/Helsinki}
     volumes:
@@ -475,10 +500,97 @@ services:
       Security__SecureCookies: ${SUITE_HTTPS:-false}
       # Only the proxy and the dashboard reach the app inside the suite network.
       Security__TrustedNetworks: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
-      # Customers for projects, from Quotation Calculator.
-      SUITE_DIRECTORY_URL: http://quotes:8080
+      # Projects that the administrator links to those of Project Management, or takes from there.
+      SUITE_PROJECTS_URL: http://projects:3000
+      # Customers for projects, from Customer Management and Quotation Calculator.
+      SUITE_DIRECTORY_URL: http://customers:8080,http://quotes:8080
     volumes:
       - timesheet-data:/data
+
+  customers:
+    <<: *app
+    image: ghcr.io/jsp-it/customer-management:0.1
+    environment:
+      <<: *oidc
+      OIDC_CLIENT_ID: customer-management
+      OIDC_CLIENT_SECRET: ${CUSTOMERS_CLIENT_SECRET}
+      APP_URL: ${CUSTOMERS_URL}
+      APP_LOCALE: ${SUITE_LANGUAGE}
+      APP_TIMEZONE: Europe/Helsinki
+      SESSION_SECURE_COOKIE: ${SUITE_HTTPS:-false}
+      # Only the proxy and the dashboard reach the app inside the suite network.
+      TRUSTED_PROXIES: "*"
+      # Customers that are brought here once from the apps where they were typed ("From the other apps directly").
+      SUITE_DIRECTORY_URLS: http://quotes:8080,http://contracts:8080
+      # Quotations, contracts, projects, invoices and meetings on a customer's page ("In the other apps").
+      SUITE_CUSTOMER_RECORDS_URLS: http://quotes:8080,http://contracts:8080,http://projects:3000,http://invoices:8080,http://meetings:3000
+    volumes:
+      - customers-data:/data
+
+  projects-db:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: projectmanagement
+      POSTGRES_USER: projectmanagement
+      POSTGRES_PASSWORD: ${PROJECTS_DB_PASSWORD}
+    volumes:
+      - projects-db:/var/lib/postgresql
+    networks: [suite]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "projectmanagement", "-d", "projectmanagement"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  projects:
+    <<: *app
+    image: ghcr.io/jsp-it/project-management:0.1
+    environment:
+      <<: *oidc
+      OIDC_CLIENT_ID: project-management
+      OIDC_CLIENT_SECRET: ${PROJECTS_CLIENT_SECRET}
+      PUBLIC_URL: ${PROJECTS_URL}
+      DATABASE_URL: postgres://projectmanagement:${PROJECTS_DB_PASSWORD}@projects-db:5432/projectmanagement
+      # Customers of projects, from Customer Management, Quotation Calculator and Contract Reminder.
+      SUITE_DIRECTORY_URL: http://customers:8080,http://quotes:8080,http://contracts:8080
+      # Members of projects, from Staff Manager's directory.
+      SUITE_PEOPLE_URL: http://staff:3000
+      # Recorded hours of a project, from Timesheet, and what has been invoiced, from Invoicing.
+      SUITE_HOURS_URL: http://timesheet:8080
+      SUITE_PROJECT_INVOICES_URL: http://invoices:8080
+      # Apps that take a project's tasks ("Send as a task") and report their status.
+      SUITE_TASK_URLS: http://checklists:3000,http://onboarding:8080
+      COOKIE_SECURE: ${SUITE_HTTPS:-false}
+      TRUST_PROXY: "true"
+      TIME_ZONE: ${SUITE_TIME_ZONE:-Europe/Helsinki}
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      projects-db:
+        condition: service_healthy
+
+  invoices:
+    <<: *app
+    image: ghcr.io/jsp-it/invoicing:0.1
+    environment:
+      <<: *oidc
+      OIDC_CLIENT_ID: invoicing
+      OIDC_CLIENT_SECRET: ${INVOICES_CLIENT_SECRET}
+      PUBLIC_URL: ${INVOICES_URL}
+      App__DefaultLanguage: ${SUITE_LANGUAGE}
+      Security__SecureCookies: ${SUITE_HTTPS:-false}
+      # Only the proxy and the dashboard reach the app inside the suite network.
+      Security__TrustedNetworks: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      # Customers from Customer Management, Quotation Calculator and Contract Reminder.
+      SUITE_DIRECTORY_URL: http://customers:8080,http://quotes:8080,http://contracts:8080
+      # Rows of an invoice: products of Price List Builder and approved hours of Timesheet.
+      SUITE_CATALOG_URL: http://pricelists:8080
+      SUITE_BILLABLE_TIME_URL: http://timesheet:8080
+      # Projects of invoices, from Project Management.
+      SUITE_PROJECTS_URL: http://projects:3000
+    volumes:
+      - invoices-data:/data
 
 networks:
   suite:
@@ -502,3 +614,6 @@ volumes:
   cashflow-data:
   staff-db:
   timesheet-data:
+  customers-data:
+  projects-db:
+  invoices-data:

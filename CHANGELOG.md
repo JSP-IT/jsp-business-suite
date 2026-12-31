@@ -8,10 +8,17 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Added
 
-- The [contract](docs/integration.md#customers-projects-and-invoices) for the three coming apps, Customer Management, Project Management and Invoicing: how the other apps find customers, projects and people, how a quotation becomes a project or an invoice, how approved hours are invoiced once, and how the forecast counts the same money once. No released app has these yet.
+- Three new apps join the suite. **Customer Management** (Asiakkuudenhallinta) is the common customer register, **Project Management** (Projektinhallinta) has the projects with their tasks, members and budgets, and **Invoicing** (Laskutus) makes the invoices as PDF and follows the payments. To an existing installation, add them with `env-update` and `upgrade.sh` as the [README](README.md#backup-restore-and-upgrades) tells.
+- One customer in every app: quotations, contracts, projects, meetings, working time and invoices take the customer from Customer Management, and the customer's page shows what the other apps have about the customer.
+- From a quotation to the money: an accepted quotation becomes a project and invoice drafts, the project shows the recorded hours and what has been invoiced, and approved hours become rows of an invoice, each hour once. The cash flow forecast also has the open invoices and counts the same sale once.
+- Meetings and working time are linked to a project of Project Management, and tasks of a project can be sent to Business Checklists and Employee Onboarding.
+- Files between the apps that work without a server: differences of a stock count become tasks in Business Checklists, unit costs of Expense Calculator become costs in a quotation, customers and projects can be picked for journeys in Mileage Tracker, and CSV and Excel Toolbox makes import files for six apps. They are listed in [how the apps work together](docs/app-connections.md).
+- Business Calendar and Price List Builder also open without a network in local mode, after the first visit.
 
 ### Changed
 
+- The group **Finance** gets the role of an editor in Customer Management and Invoicing. Someone in it who invoices everybody's hours also needs the administrator's role in Timesheet.
+- The [integration contract](docs/integration.md#customers-projects-and-invoices) describes customers, projects and invoices, and how several apps can be searched for a customer at once. Everything is an addition: older versions of the apps keep working.
 - The instructions for a [closed network](docs/operating-modes.md#closed-network) have been tried with a whole suite without the internet, and now tell step by step how to use certificates of your own.
 
 ## [0.19.0] - 2026-12-26

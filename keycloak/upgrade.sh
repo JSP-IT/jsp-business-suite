@@ -25,10 +25,11 @@ client_id() {
 }
 
 # add_client <client id> <name> <public URL> <client secret> <roles> <role of Administrators> <of Managers> <of Staff>
-# "-" is no role.
+#            [<group>:<role>...]
+# "-" is no role. The last one gives a role to other groups.
 add_client() {
   local cid=$1 name=$2 url=$3 secret=$4 roles=$5 id
-  local groups="Administrators:$6 Managers:$7 Staff:$8"
+  local groups="Administrators:$6 Managers:$7 Staff:$8 ${9:-}"
   if [ -z "$url" ] || [ -z "$secret" ]; then
     echo "$cid: its address or client secret is missing. Run suite-portal env-update and docker compose up -d first." >&2
     return 1
@@ -231,15 +232,23 @@ add_client staff-manager "Staff Manager" "${STAFF_URL:-}" "${STAFF_CLIENT_SECRET
   "employee supervisor admin" admin supervisor employee
 add_client timesheet "Timesheet" "${TIMESHEET_URL:-}" "${TIMESHEET_CLIENT_SECRET:-}" \
   "employee supervisor admin" admin supervisor employee
+# Apps that joined in 0.20.0.
+add_client customer-management "Customer Management" "${CUSTOMERS_URL:-}" "${CUSTOMERS_CLIENT_SECRET:-}" \
+  "viewer editor admin" admin editor viewer Finance:editor
+add_client project-management "Project Management" "${PROJECTS_URL:-}" "${PROJECTS_CLIENT_SECRET:-}" \
+  "employee manager admin" admin manager employee
+add_client invoicing "Invoicing" "${INVOICES_URL:-}" "${INVOICES_CLIENT_SECRET:-}" \
+  "viewer editor admin" admin editor - Finance:editor
 
 # Groups that joined in 0.18.0, for a person who takes care of the finances or the staff.
-add_group Finance suite-portal:user contract-reminder:editor quotation-calculator:user price-list-builder:editor cashflow-planner:editor
+add_group Finance suite-portal:user contract-reminder:editor quotation-calculator:user price-list-builder:editor cashflow-planner:editor \
+  customer-management:editor invoicing:editor
 add_group HR suite-portal:user employee-onboarding:admin document-expiry-tracker:editor staff-manager:admin
 
 # Since 0.16.0 the bell inside an app also counts the app's own notifications.
 for cid in business-checklists meeting-minutes office-booking contract-reminder document-expiry-tracker employee-onboarding \
   quotation-calculator business-calendar price-list-builder equipment-checkout handover-log cashflow-planner \
-  staff-manager timesheet; do
+  staff-manager timesheet customer-management project-management invoicing; do
   own_audience "$cid"
 done
 
@@ -271,6 +280,9 @@ sign_out_url handover-log handovers:8080
 sign_out_url cashflow-planner cashflow:8080
 sign_out_url staff-manager staff:3000
 sign_out_url timesheet timesheet:8080
+sign_out_url customer-management customers:8080
+sign_out_url project-management projects:3000
+sign_out_url invoicing invoices:8080
 
 # Since 0.18.0: the apps that each app calls, as in compose.yaml.
 app_audiences document-expiry-tracker business-checklists employee-onboarding
@@ -282,6 +294,16 @@ app_audiences business-calendar business-checklists meeting-minutes office-booki
 app_audiences handover-log equipment-checkout business-checklists employee-onboarding
 app_audiences cashflow-planner quotation-calculator contract-reminder
 app_audiences timesheet quotation-calculator
+# Since 0.20.0: customers, projects and invoices.
+app_audiences meeting-minutes customer-management project-management invoicing
+app_audiences contract-reminder customer-management
+app_audiences quotation-calculator customer-management project-management invoicing
+app_audiences business-calendar project-management invoicing
+app_audiences cashflow-planner invoicing
+app_audiences timesheet customer-management project-management
+app_audiences customer-management quotation-calculator contract-reminder project-management invoicing meeting-minutes
+app_audiences project-management customer-management quotation-calculator contract-reminder staff-manager timesheet invoicing business-checklists employee-onboarding
+app_audiences invoicing customer-management quotation-calculator contract-reminder price-list-builder timesheet project-management
 
 # Since 0.15.0 the phone app Stock Counter counts Equipment Checkout's items with the person's own token: a public
 # client with PKCE, whose access tokens carry Equipment Checkout's audience and the person's roles there.

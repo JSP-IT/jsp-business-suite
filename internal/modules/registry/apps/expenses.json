@@ -51,7 +51,8 @@
   "accounts": "None.",
   "storage": "One SQLite file, expense-calculator.db, in the user profile: %APPDATA%\\JSP-IT\\ExpenseCalculator, ~/Library/Application Support/ExpenseCalculator or ~/.local/share/expense-calculator. EXPENSE_CALCULATOR_DATA_DIR chooses another folder.",
   "owns": [
-    "Cost and break-even scenarios"
+    "Cost and break-even scenarios",
+    "Unit costs and hourly costs"
   ],
   "sync": "None. Two computers have separate data.",
   "backup": "Close the app and copy the database file; put it back to restore. Expenses of one scenario can also be exported and imported as CSV, without the scenario's own values.",
@@ -60,7 +61,8 @@
   ],
   "files": [
     "Expenses as CSV, both ways",
-    "Scenario and comparison summaries as PDF, out"
+    "Scenario and comparison summaries as PDF, out",
+    "Unit and hourly costs for Quotation Calculator (JSON), out (from version 0.2.0)"
   ],
   "limits": [
     "One person at a time; no sharing",
@@ -78,7 +80,7 @@
     },
     {
       "when": "Another app is away",
-      "then": "Cashflow Planner is not contacted. The CSV file waits until the person imports it."
+      "then": "Cashflow Planner and Quotation Calculator are not contacted. A file waits until the person imports it."
     }
   ],
   "dashboard": [

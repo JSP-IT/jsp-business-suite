@@ -7,7 +7,8 @@
       "contracts",
       "documents",
       "calendar",
-      "handovers"
+      "handovers",
+      "projects"
     ],
     "to": [
       "checklists",
@@ -22,7 +23,7 @@
     "entities": "A task: title, details, due date, the responsible person and a link to where it came from. Back: whether it is done.",
     "benefit": "What is agreed or falling due becomes a task where the work is done, and the app it came from shows when it is done.",
     "example": "An action item of the weekly meeting goes to Business Checklists as a checklist for Mikko. When he ticks it off, Meeting Minutes shows it as done.",
-    "owner": "The task belongs to the app that received it; the meeting, contract, document, activity or handover to the app that sent it.",
+    "owner": "The task belongs to the app that received it; the meeting, contract, document, activity, handover or project task to the app that sent it.",
     "method": "GET /api/suite/tasks/targets, POST /api/suite/tasks, GET /api/suite/tasks?ids=",
     "roles": "The right to edit the record in the sending app, and any role in Business Checklists or the care of an onboarding in progress in Employee Onboarding.",
     "trigger": "The person sends the task. The status is asked when the record is looked at.",
@@ -37,7 +38,8 @@
       "business-calendar:server/src/services/suite-tasks.ts",
       "contract-reminder:app/Tasks",
       "business-checklists:server/src/services/suite-tasks.ts",
-      "employee-onboarding:app/Http/Controllers/Api"
+      "employee-onboarding:app/Http/Controllers/Api",
+      "project-management:server/src/services/sent-tasks.ts"
     ],
     "tests": [
       "meeting-minutes:server/test/suite-tasks.test.ts",
@@ -45,7 +47,8 @@
       "handover-log:tests/HandoverLog.Tests/FollowUpTaskTests.cs",
       "contract-reminder:tests/Feature/SuiteTasksTest.php",
       "employee-onboarding:tests/Feature/SuiteTaskTest.php",
-      "business-checklists:server/test/sso.test.ts"
+      "business-checklists:server/test/sso.test.ts",
+      "project-management:server/test/connections.test.ts"
     ],
     "journeys": [
       "tasks",
@@ -74,7 +77,9 @@
       "handovers",
       "cashflow",
       "staff",
-      "calendar"
+      "calendar",
+      "projects",
+      "invoices"
     ],
     "kinds": [
       "lookup",
@@ -94,10 +99,14 @@
     "settings": "SUITE_AGENDA_URLS in Meeting Minutes",
     "contract": "integration.md#agenda-endpoint",
     "sources": [
-      "meeting-minutes:server/src/services/suite-calls.ts"
+      "meeting-minutes:server/src/services/suite-calls.ts",
+      "project-management:server/src/suite/items.ts",
+      "invoicing:src/Invoicing/Suite/SuiteReader.cs"
     ],
     "tests": [
-      "meeting-minutes:server/test/suite-agenda-topics.test.ts"
+      "meeting-minutes:server/test/suite-agenda-topics.test.ts",
+      "project-management:server/test/suite.test.ts",
+      "invoicing:tests/Invoicing.Tests/SuiteReadTests.cs"
     ],
     "journeys": [
       "meeting"
@@ -125,7 +134,9 @@
       "handovers",
       "cashflow",
       "staff",
-      "meetings"
+      "meetings",
+      "projects",
+      "invoices"
     ],
     "kinds": [
       "lookup"
@@ -144,11 +155,15 @@
     "settings": "SUITE_AGENDA_URLS in Business Calendar, server mode",
     "contract": "integration.md#agenda-endpoint",
     "sources": [
-      "business-calendar:server/src/services/suite-layer.ts"
+      "business-calendar:server/src/services/suite-layer.ts",
+      "project-management:server/src/suite/items.ts",
+      "invoicing:src/Invoicing/Suite/SuiteReader.cs"
     ],
     "tests": [
       "business-calendar:server/test/suite.test.ts",
-      "staff-manager:server/test/suite.test.ts"
+      "staff-manager:server/test/suite.test.ts",
+      "project-management:server/test/suite.test.ts",
+      "invoicing:tests/Invoicing.Tests/SuiteReadTests.cs"
     ],
     "journeys": [
       "calendar",
@@ -251,7 +266,8 @@
     "id": "price-list-products",
     "name": "Products from the price lists",
     "from": [
-      "quotes"
+      "quotes",
+      "invoices"
     ],
     "to": [
       "pricelists"
@@ -263,22 +279,24 @@
     "data_flow": "to_initiator",
     "mark": "product",
     "entities": "Products and services with their prices.",
-    "benefit": "Quotations take products and prices from the price lists, and tell when a price has changed since.",
+    "benefit": "Quotations and invoices take products and prices from the price lists, and a quotation tells when a price has changed since.",
     "example": "The salesperson searches for \"cleaning\" and adds the weekly cleaning at its list price to the quotation.",
-    "owner": "The price list belongs to Price List Builder. The quotation keeps the price of the day it was made.",
+    "owner": "The price list belongs to Price List Builder. The quotation or invoice keeps the price of the day it was made.",
     "method": "GET /api/suite/catalog?q=, ?ids=",
-    "roles": "User or admin in Quotation Calculator, any role in Price List Builder.",
-    "trigger": "The person searches. Price changes are checked when a draft quotation is opened.",
+    "roles": "User or admin in Quotation Calculator, editor or admin in Invoicing; any role in Price List Builder.",
+    "trigger": "The person searches. In Quotation Calculator price changes are checked when a draft quotation is opened.",
     "failure": "A note tells that the price lists cannot be reached; rows are typed by hand.",
     "duplicates": "Nothing is stored in the price list.",
-    "settings": "SUITE_CATALOG_URL in Quotation Calculator",
+    "settings": "SUITE_CATALOG_URL in Quotation Calculator and Invoicing",
     "contract": "integration.md#catalog-endpoint",
     "sources": [
-      "quotation-calculator:src/QuotationCalculator.Web/Suite/PriceListCatalog.cs"
+      "quotation-calculator:src/QuotationCalculator.Web/Suite/PriceListCatalog.cs",
+      "invoicing:src/Invoicing/Suite/SuiteCatalog.cs"
     ],
     "tests": [
       "quotation-calculator:tests/QuotationCalculator.Web.Tests/SuiteCatalogTests.cs",
-      "quotation-calculator:tests/QuotationCalculator.Web.Tests/CatalogPriceCheckTests.cs"
+      "quotation-calculator:tests/QuotationCalculator.Web.Tests/CatalogPriceCheckTests.cs",
+      "invoicing:tests/Invoicing.Tests/ConnectedAppsTests.cs"
     ],
     "journeys": [
       "prices",
@@ -334,14 +352,105 @@
     "status": "supported"
   },
   {
+    "id": "project-draft",
+    "name": "Quotation to project",
+    "from": [
+      "quotes"
+    ],
+    "to": [
+      "projects"
+    ],
+    "kinds": [
+      "submission",
+      "workflow"
+    ],
+    "data_flow": "to_provider",
+    "mark": "project draft",
+    "entities": "The name, customer, dates, total without VAT, the chosen rows as tasks and a link to the quotation. Back: the link of the project.",
+    "benefit": "An accepted quotation becomes a planned project with its customer, budget and tasks.",
+    "example": "The club room renovation is accepted. The salesperson makes a project of it, and the project manager finds the customer, the budget and the tasks there.",
+    "owner": "The project belongs to Project Management, the quotation to Quotation Calculator. Later changes in one do not change the other.",
+    "method": "POST /api/suite/project-drafts",
+    "roles": "User or admin in Quotation Calculator, manager or administrator in Project Management.",
+    "trigger": "The person makes the project from an accepted quotation.",
+    "failure": "A message tells that no project was made, and trying again is safe.",
+    "duplicates": "An idempotency key, and a second project of the same quotation only when the person confirms it.",
+    "settings": "SUITE_PROJECT_DRAFT_URL in Quotation Calculator",
+    "contract": "integration.md#project-draft-endpoint",
+    "sources": [
+      "quotation-calculator:src/QuotationCalculator.Web/Suite/QuoteDrafts.cs",
+      "project-management:server/src/suite/projects.ts"
+    ],
+    "tests": [
+      "quotation-calculator:tests/QuotationCalculator.Web.Tests/QuoteDraftTests.cs",
+      "project-management:server/test/suite.test.ts"
+    ],
+    "journeys": [
+      "delivery"
+    ],
+    "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
+    "network": "The calling app's server must reach the other app's server. The internet is not needed.",
+    "isolated": "Off in the app that is isolated. Existing links stay, but their status is not refreshed.",
+    "offline": "Not available without the connection. Nothing is queued.",
+    "status": "supported"
+  },
+  {
+    "id": "invoice-draft",
+    "name": "Quotation to invoice",
+    "from": [
+      "quotes"
+    ],
+    "to": [
+      "invoices"
+    ],
+    "kinds": [
+      "submission",
+      "workflow"
+    ],
+    "data_flow": "to_provider",
+    "mark": "invoice draft",
+    "entities": "The customer, the chosen rows with their prices, discounts and VAT, the project and a link to the quotation. Back: the link of the draft.",
+    "benefit": "The rows of an accepted quotation become an invoice draft, all at once or in parts, and the same row is not invoiced twice by mistake.",
+    "example": "Half of the renovation is invoiced now: the salesperson chooses the first rows, and the invoice is finished and issued in Invoicing.",
+    "owner": "The invoice belongs to Invoicing, the quotation to Quotation Calculator. A person always checks and issues the invoice.",
+    "method": "POST /api/suite/invoice-drafts",
+    "roles": "User or admin in Quotation Calculator, editor or administrator in Invoicing.",
+    "trigger": "The person chooses the rows of an accepted quotation.",
+    "failure": "A message tells that no draft was made, and trying again is safe.",
+    "duplicates": "An idempotency key, and Invoicing remembers which rows are on an invoice: the same row again only when the person confirms it.",
+    "settings": "SUITE_INVOICE_DRAFT_URL in Quotation Calculator",
+    "contract": "integration.md#invoice-draft-endpoint",
+    "sources": [
+      "quotation-calculator:src/QuotationCalculator.Web/Suite/QuoteDrafts.cs",
+      "invoicing:src/Invoicing/Suite/InvoiceDrafts.cs"
+    ],
+    "tests": [
+      "quotation-calculator:tests/QuotationCalculator.Web.Tests/QuoteDraftTests.cs",
+      "invoicing:tests/Invoicing.Tests/SuiteInvoiceTests.cs"
+    ],
+    "journeys": [
+      "delivery"
+    ],
+    "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
+    "network": "The calling app's server must reach the other app's server. The internet is not needed.",
+    "isolated": "Off in the app that is isolated. Existing links stay, but their status is not refreshed.",
+    "offline": "Not available without the connection. Nothing is queued.",
+    "status": "supported"
+  },
+  {
     "id": "customer-lookup",
     "name": "Customer and partner details",
     "from": [
+      "customers",
       "quotes",
       "contracts",
-      "timesheet"
+      "timesheet",
+      "meetings",
+      "projects",
+      "invoices"
     ],
     "to": [
+      "customers",
       "quotes",
       "contracts"
     ],
@@ -351,29 +460,313 @@
     ],
     "data_flow": "to_initiator",
     "mark": "customer",
-    "entities": "Name, business ID, contact person, email, phone and address.",
-    "benefit": "A customer that is already in one app is filled in from there instead of typing it again.",
-    "example": "The project for Koivurinne in Timesheet gets its customer from the quotations' customers.",
-    "owner": "Each app keeps its own copy of what it needs. Later changes are not followed, because there is no common customer register yet.",
-    "method": "GET /api/suite/directory?q=",
-    "roles": "User or admin in Quotation Calculator, the right to edit partners in Contract Reminder, administrator in Timesheet; any role in the app that is asked.",
-    "trigger": "The person searches and picks.",
-    "failure": "A note tells that the search did not succeed; the details are typed by hand.",
+    "entities": "Name, business ID, contact person, email, phone and address; from Customer Management also the billing details and the payment term.",
+    "benefit": "A customer is written once in the common customer register, and the other apps fill it in from there instead of typing it again.",
+    "example": "The invoice to Koivurinne gets the billing address and the payment term from Customer Management.",
+    "owner": "Customers belong to Customer Management when it is used. Each app keeps its own copy of what it needs, and later changes are not followed: a document that has been made does not change.",
+    "method": "GET /api/suite/directory?q=, ?ids=",
+    "roles": "User or admin in Quotation Calculator, the right to edit partners in Contract Reminder, administrator in Timesheet, editor in Customer Management and Invoicing, manager in Project Management, the right to edit the meeting in Meeting Minutes; any role in the app that is asked.",
+    "trigger": "The person searches and picks. Customer Management brings customers in only when an editor starts it.",
+    "failure": "A note tells which app did not answer, and the others are shown; the details can be typed by hand.",
     "duplicates": "The person picks one; the app keeps the id of the record it came from.",
-    "settings": "SUITE_DIRECTORY_URL in the asking app: one app at a time. In the suite Timesheet asks Quotation Calculator.",
+    "settings": "SUITE_DIRECTORY_URL in the asking app, one or more addresses separated by commas; in Customer Management SUITE_DIRECTORY_URLS. The first app is shown first.",
     "contract": "integration.md#directory-endpoint",
     "sources": [
+      "customer-management:app/Http/Controllers/Api/SuiteDirectoryController.php",
+      "customer-management:app/Directory",
       "quotation-calculator:src/QuotationCalculator.Web/Suite/SuiteDirectory.cs",
       "timesheet:src/Timesheet/Suite/SuiteDirectory.cs",
-      "contract-reminder:app/Directory"
+      "contract-reminder:app/Directory",
+      "meeting-minutes:server/src/services/suite-references.ts",
+      "project-management:server/src/services/connections.ts",
+      "invoicing:src/Invoicing/Suite/SuiteDirectory.cs"
     ],
     "tests": [
+      "customer-management:tests/Feature/SuiteDirectoryTest.php",
+      "customer-management:tests/Feature/SuiteCallsTest.php",
       "quotation-calculator:tests/QuotationCalculator.Web.Tests/SuiteDirectoryTests.cs",
-      "timesheet:tests/Timesheet.Tests/SuiteDataTests.cs"
+      "timesheet:tests/Timesheet.Tests/SuiteDataTests.cs",
+      "contract-reminder:tests/Feature/SuiteDirectoryTest.php",
+      "meeting-minutes:server/test/suite-references.test.ts",
+      "project-management:server/test/connections.test.ts",
+      "invoicing:tests/Invoicing.Tests/ConnectedAppsTests.cs"
     ],
     "journeys": [
       "customers",
       "projects"
+    ],
+    "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
+    "network": "The calling app's server must reach the other app's server. The internet is not needed.",
+    "isolated": "Off in the app that is isolated. Existing links stay, but their status is not refreshed.",
+    "offline": "Not available without the connection. Nothing is queued.",
+    "status": "supported"
+  },
+  {
+    "id": "customer-records",
+    "name": "Everything about a customer",
+    "from": [
+      "customers"
+    ],
+    "to": [
+      "quotes",
+      "contracts",
+      "projects",
+      "invoices",
+      "meetings"
+    ],
+    "kinds": [
+      "lookup"
+    ],
+    "data_flow": "to_initiator",
+    "mark": "records",
+    "entities": "The title, status, date and link of a customer's quotations, contracts, projects, invoices and meetings. No amounts.",
+    "benefit": "The customer's page shows what is going on with the customer in the other apps.",
+    "example": "Before a call to Koivurinne, Aino opens the customer and sees the accepted quotation, the project that goes on and the invoice that is open.",
+    "owner": "Every record belongs to its own app. Customer Management shows them and stores nothing.",
+    "method": "GET /api/suite/customer-records?customer=&businessId=",
+    "roles": "Any role in Customer Management; in the other app what the person may open there.",
+    "trigger": "When a customer's page is opened.",
+    "failure": "The page names the app that does not answer and shows the others.",
+    "duplicates": "Nothing is stored.",
+    "settings": "SUITE_CUSTOMER_RECORDS_URLS in Customer Management",
+    "contract": "integration.md#records-of-a-customer",
+    "sources": [
+      "customer-management:app/Records/CustomerRecords.php",
+      "quotation-calculator:src/QuotationCalculator.Web/Suite/CustomerRecords.cs",
+      "contract-reminder:app/Http/Controllers/Api/SuiteCustomerRecordsController.php",
+      "project-management:server/src/suite/projects.ts",
+      "invoicing:src/Invoicing/Suite/SuiteRecords.cs",
+      "meeting-minutes:server/src/services/suite-references.ts"
+    ],
+    "tests": [
+      "customer-management:tests/Feature/SuiteCallsTest.php",
+      "quotation-calculator:tests/QuotationCalculator.Web.Tests/CustomerSourceTests.cs",
+      "contract-reminder:tests/Feature/SuiteCustomerRecordsTest.php",
+      "project-management:server/test/suite.test.ts",
+      "invoicing:tests/Invoicing.Tests/SuiteInvoiceTests.cs",
+      "meeting-minutes:server/test/suite-references.test.ts"
+    ],
+    "journeys": [
+      "register"
+    ],
+    "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
+    "network": "The calling app's server must reach the other app's server. The internet is not needed.",
+    "isolated": "Off in the app that is isolated. Existing links stay, but their status is not refreshed.",
+    "offline": "Not available without the connection. Nothing is queued.",
+    "status": "supported"
+  },
+  {
+    "id": "project-people",
+    "name": "People for a project",
+    "from": [
+      "projects"
+    ],
+    "to": [
+      "staff"
+    ],
+    "kinds": [
+      "lookup",
+      "snapshot"
+    ],
+    "data_flow": "to_initiator",
+    "mark": "people",
+    "entities": "The name, team and work email of people in the staff directory. Nothing about employments or absences.",
+    "benefit": "The members of a project are chosen from the staff directory.",
+    "example": "The project manager writes \"aino\", and Aino comes to the project with her work email.",
+    "owner": "The person belongs to Staff Manager. The project keeps the name and the email.",
+    "method": "GET /api/suite/people?q=, ?ids=",
+    "roles": "The project's owner or an administrator in Project Management; any role in Staff Manager, with the people the person sees there.",
+    "trigger": "The person searches and picks.",
+    "failure": "A note tells that the search did not succeed; the member can be typed.",
+    "duplicates": "The project keeps the id of the person, and the same person is a member once.",
+    "settings": "SUITE_PEOPLE_URL in Project Management",
+    "contract": "integration.md#people-endpoint",
+    "sources": [
+      "project-management:server/src/services/connections.ts",
+      "staff-manager:server/src/routes/suite.ts"
+    ],
+    "tests": [
+      "project-management:server/test/connections.test.ts",
+      "staff-manager:server/test/suite.test.ts"
+    ],
+    "journeys": [
+      "delivery"
+    ],
+    "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
+    "network": "The calling app's server must reach the other app's server. The internet is not needed.",
+    "isolated": "Off in the app that is isolated. Existing links stay, but their status is not refreshed.",
+    "offline": "Not available without the connection. Nothing is queued.",
+    "status": "supported"
+  },
+  {
+    "id": "project-lookup",
+    "name": "The project of hours, meetings and invoices",
+    "from": [
+      "timesheet",
+      "meetings",
+      "invoices"
+    ],
+    "to": [
+      "projects"
+    ],
+    "kinds": [
+      "lookup",
+      "snapshot"
+    ],
+    "data_flow": "to_initiator",
+    "mark": "project",
+    "entities": "The code, name, status, dates and customer of a project; the hourly rate only for those who see it in Project Management.",
+    "benefit": "Hours, meetings and invoices are linked to the same project.",
+    "example": "Timesheet's \"Club house\" is linked to the project P-2027-005, and its hours are seen in the project.",
+    "owner": "The project belongs to Project Management. The other app keeps the name and the link; Timesheet keeps its own projects and entries.",
+    "method": "GET /api/suite/projects?q=, ?ids=",
+    "roles": "Administrator in Timesheet, the right to edit the meeting in Meeting Minutes, editor in Invoicing; the projects that the person may open in Project Management.",
+    "trigger": "The person searches and picks.",
+    "failure": "A note tells that the search did not succeed; the work goes on without the link.",
+    "duplicates": "One project is linked to at most one project of Timesheet.",
+    "settings": "SUITE_PROJECTS_URL in the asking app",
+    "contract": "integration.md#projects-endpoint",
+    "sources": [
+      "project-management:server/src/suite/projects.ts",
+      "timesheet:src/Timesheet/Suite/SuiteProjects.cs",
+      "meeting-minutes:server/src/services/suite-references.ts",
+      "invoicing:src/Invoicing/Suite/SuiteProjects.cs"
+    ],
+    "tests": [
+      "project-management:server/test/suite.test.ts",
+      "timesheet:tests/Timesheet.Tests/ConnectedAppsTests.cs",
+      "meeting-minutes:server/test/suite-references.test.ts",
+      "invoicing:tests/Invoicing.Tests/ConnectedAppsTests.cs"
+    ],
+    "journeys": [
+      "delivery"
+    ],
+    "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
+    "network": "The calling app's server must reach the other app's server. The internet is not needed.",
+    "isolated": "Off in the app that is isolated. Existing links stay, but their status is not refreshed.",
+    "offline": "Not available without the connection. Nothing is queued.",
+    "status": "supported"
+  },
+  {
+    "id": "project-hours",
+    "name": "Hours of a project",
+    "from": [
+      "projects"
+    ],
+    "to": [
+      "timesheet"
+    ],
+    "kinds": [
+      "lookup"
+    ],
+    "data_flow": "to_initiator",
+    "mark": "hours",
+    "entities": "Sums of recorded, approved and billable time. Never single entries or people.",
+    "benefit": "The project shows the actual hours next to the planned ones.",
+    "example": "The renovation was planned for 120 hours, and the project page tells that 90 have been used.",
+    "owner": "The hours belong to Timesheet. The project shows them and stores nothing.",
+    "method": "GET /api/suite/project-hours?ids=",
+    "roles": "Any role that sees the project; Timesheet gives everybody's hours to administrators, a team's to its supervisor and the person's own to others, and the page tells which.",
+    "trigger": "When the project is opened.",
+    "failure": "The project page tells that the hours cannot be read; everything else works.",
+    "duplicates": "Nothing is stored.",
+    "settings": "SUITE_HOURS_URL in Project Management",
+    "contract": "integration.md#hours-of-a-project",
+    "sources": [
+      "project-management:server/src/services/connections.ts",
+      "timesheet:src/Timesheet/Suite/SuiteTime.cs"
+    ],
+    "tests": [
+      "project-management:server/test/connections.test.ts",
+      "timesheet:tests/Timesheet.Tests/ConnectedAppsTests.cs"
+    ],
+    "journeys": [
+      "delivery"
+    ],
+    "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
+    "network": "The calling app's server must reach the other app's server. The internet is not needed.",
+    "isolated": "Off in the app that is isolated. Existing links stay, but their status is not refreshed.",
+    "offline": "Not available without the connection. Nothing is queued.",
+    "status": "supported"
+  },
+  {
+    "id": "billable-hours",
+    "name": "Approved hours to an invoice",
+    "from": [
+      "invoices"
+    ],
+    "to": [
+      "timesheet"
+    ],
+    "kinds": [
+      "lookup",
+      "snapshot"
+    ],
+    "data_flow": "to_initiator",
+    "mark": "billable hours",
+    "entities": "Approved billable entries: day, length, description, the person's name, project and customer. No prices.",
+    "benefit": "Approved hours become rows of an invoice, and the same hour is not invoiced twice.",
+    "example": "The hours of January for the club room become rows of the invoice at the project's hourly rate.",
+    "owner": "The hours belong to Timesheet and never change because of an invoice. The invoice keeps the ids and versions of its hours.",
+    "method": "GET /api/suite/billable-time?from=&to=, ?ids=",
+    "roles": "Editor or administrator in Invoicing, and administrator or supervisor in Timesheet.",
+    "trigger": "The person picks the hours. They are checked again before the invoice is issued.",
+    "failure": "The hours cannot be added. An invoice that has hours is issued only when they have been checked, or when the person confirms it.",
+    "duplicates": "One entry is on one invoice at a time. A deleted draft frees its entries; a credit note only when the person chooses it.",
+    "settings": "SUITE_BILLABLE_TIME_URL in Invoicing",
+    "contract": "integration.md#billable-time",
+    "sources": [
+      "invoicing:src/Invoicing/Suite/SuiteTime.cs",
+      "timesheet:src/Timesheet/Suite/SuiteTime.cs"
+    ],
+    "tests": [
+      "invoicing:tests/Invoicing.Tests/ConnectedAppsTests.cs",
+      "timesheet:tests/Timesheet.Tests/ConnectedAppsTests.cs"
+    ],
+    "journeys": [
+      "delivery"
+    ],
+    "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
+    "network": "The calling app's server must reach the other app's server. The internet is not needed.",
+    "isolated": "Off in the app that is isolated. Existing links stay, but their status is not refreshed.",
+    "offline": "Not available without the connection. Nothing is queued.",
+    "status": "supported"
+  },
+  {
+    "id": "project-invoices",
+    "name": "Invoices of a project",
+    "from": [
+      "projects"
+    ],
+    "to": [
+      "invoices"
+    ],
+    "kinds": [
+      "lookup"
+    ],
+    "data_flow": "to_initiator",
+    "mark": "invoices",
+    "entities": "The number of invoices and drafts, the invoiced sum without VAT and what is unpaid.",
+    "benefit": "The project shows how much has been invoiced and what is still unpaid.",
+    "example": "The project manager sees that half of the renovation's budget has been invoiced.",
+    "owner": "The invoices belong to Invoicing. The project shows the sums and stores nothing.",
+    "method": "GET /api/suite/project-invoices?ids=",
+    "roles": "Those who see the project's money in Project Management, with any role in Invoicing.",
+    "trigger": "When the project is opened.",
+    "failure": "The project page tells that the invoices cannot be read; everything else works.",
+    "duplicates": "Nothing is stored.",
+    "settings": "SUITE_PROJECT_INVOICES_URL in Project Management",
+    "contract": "integration.md#invoices-of-a-project",
+    "sources": [
+      "project-management:server/src/services/connections.ts",
+      "invoicing:src/Invoicing/Suite/SuiteRecords.cs"
+    ],
+    "tests": [
+      "project-management:server/test/connections.test.ts",
+      "invoicing:tests/Invoicing.Tests/SuiteInvoiceTests.cs"
+    ],
+    "journeys": [
+      "delivery"
     ],
     "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
     "network": "The calling app's server must reach the other app's server. The internet is not needed.",
@@ -479,31 +872,37 @@
     ],
     "to": [
       "quotes",
-      "contracts"
+      "contracts",
+      "invoices"
     ],
     "kinds": [
       "lookup"
     ],
     "data_flow": "to_initiator",
     "mark": "payment",
-    "entities": "Expected income of sent and accepted quotations, and the recurring payments of contracts: sum, day and link.",
-    "benefit": "The cash flow forecast shows what quotations and contracts are expected to bring in or cost, without typing them.",
-    "example": "The rent of the premises and the accepted renovation are in the forecast for next month as soon as they are in the other apps.",
-    "owner": "The quotation and the contract belong to their own apps. Cashflow Planner stores only the choices about them, such as leaving one out.",
+    "entities": "Expected income of sent and accepted quotations, the recurring payments of contracts and the open amounts of invoices: sum, day and link. From Invoicing also which quotation or contract each invoice is about.",
+    "benefit": "The cash flow forecast shows what quotations, contracts and invoices are expected to bring in or cost, without typing them, and the same sale is counted once.",
+    "example": "The accepted renovation is in the forecast for next month. When half of it has been invoiced, the forecast has the invoice and the other half of the quotation.",
+    "owner": "The quotation, the contract and the invoice belong to their own apps. Cashflow Planner stores only the choices about them, such as leaving one out.",
     "method": "GET /api/suite/cashflow?from=&to=",
     "roles": "Any role in Cashflow Planner and in the other app; editors choose what is counted.",
     "trigger": "Automatic when the plan is opened in server mode, and with Refresh.",
     "failure": "The last known payments stay, marked with their time.",
-    "duplicates": "Each record has one id and is counted once. A payment also typed by hand is counted twice until one is left out.",
-    "settings": "SUITE_CASHFLOW_URLS in Cashflow Planner, server mode",
+    "duplicates": "Each record has one id. A later record takes the place of the earlier one when it tells by id what it was made from; nothing is guessed from names or amounts. A payment also typed by hand is counted twice until one is left out. An invoice does not tell which period of a repeating contract it is for: when it is due inside the days of the forecast, it is taken from the earliest payment, also when it was for an earlier period. The person can count the contract in full.",
+    "settings": "SUITE_CASHFLOW_URLS in Cashflow Planner, server mode. Invoicing needs Cashflow Planner 0.7.0 or later.",
     "contract": "integration.md#cashflow-endpoint",
     "sources": [
       "cashflow-planner:server/src/services/suite-cashflow.ts",
-      "quotation-calculator:src/QuotationCalculator.Web/Suite/SuiteCashflow.cs"
+      "quotation-calculator:src/QuotationCalculator.Web/Suite/SuiteCashflow.cs",
+      "contract-reminder:app/Http/Controllers/Api/SuiteCashflowController.php",
+      "invoicing:src/Invoicing/Suite/SuiteRecords.cs"
     ],
     "tests": [
       "cashflow-planner:server/test/suite-cashflow.test.ts",
-      "quotation-calculator:tests/QuotationCalculator.Web.Tests/SuiteCashflowTests.cs"
+      "quotation-calculator:tests/QuotationCalculator.Web.Tests/SuiteCashflowTests.cs",
+      "cashflow-planner:test/covers.test.ts",
+      "contract-reminder:tests/Feature/SuiteCashflowTest.php",
+      "invoicing:tests/Invoicing.Tests/SuiteInvoiceTests.cs"
     ],
     "journeys": [
       "money",
@@ -627,6 +1026,177 @@
     ],
     "tests": [
       "cashflow-planner:e2e/app.spec.ts"
+    ],
+    "auth": "None: the person has the file.",
+    "network": "None.",
+    "isolated": "Works: a file is not a connection.",
+    "offline": "Works without a network.",
+    "status": "supported"
+  },
+  {
+    "id": "stock-discrepancies",
+    "name": "Differences of a stock count as tasks",
+    "from": [
+      "stock"
+    ],
+    "to": [
+      "checklists"
+    ],
+    "kinds": [
+      "file",
+      "workflow"
+    ],
+    "data_flow": "to_provider",
+    "mark": "file",
+    "entities": "The chosen differences: product code, name, location, unit, expected and counted quantity, and the name and time of the count.",
+    "benefit": "What does not match in a stock count becomes a task for the person who finds out why.",
+    "example": "The count of the storeroom misses four boxes of gloves. Mikko exports the difference, and the supervisor imports it in Business Checklists as a task for Jari.",
+    "owner": "The count belongs to Stock Counter, the task to Business Checklists. Changing one does not change the other.",
+    "method": "JSON file stock-counter-discrepancy-tasks, version 1, written by Stock Counter and read by Business Checklists",
+    "roles": "The holder of the phone in Stock Counter, manager or administrator in Business Checklists.",
+    "trigger": "The person exports and imports the file.",
+    "failure": "A file with a mistake is refused as a whole and nothing is created.",
+    "duplicates": "Importing the same file again tells which tasks were made from it already.",
+    "settings": "None",
+    "contract": "business-checklists#tasks-from-a-stock-count",
+    "sources": [
+      "stock-counter:app/src/main/java/fi/jspit/stockcounter/tasks/DiscrepancyTaskFile.kt",
+      "business-checklists:server/src/services/discrepancy-tasks.ts"
+    ],
+    "tests": [
+      "stock-counter:app/src/test/java/fi/jspit/stockcounter/tasks/DiscrepancyTaskFileTest.kt",
+      "business-checklists:server/test/discrepancy-tasks.test.ts"
+    ],
+    "auth": "None: the person has the file.",
+    "network": "None.",
+    "isolated": "Works: a file is not a connection.",
+    "offline": "Works without a network.",
+    "status": "supported"
+  },
+  {
+    "id": "unit-costs",
+    "name": "Unit costs into a quotation",
+    "from": [
+      "expenses"
+    ],
+    "to": [
+      "quotes"
+    ],
+    "kinds": [
+      "file",
+      "snapshot"
+    ],
+    "data_flow": "to_provider",
+    "mark": "file",
+    "entities": "The chosen unit and hourly costs: name, unit, cost, VAT and how each was counted.",
+    "benefit": "What an hour or a unit costs, worked out in Expense Calculator, becomes the cost of the rows of a quotation.",
+    "example": "The painter's hour costs 41 euros with the car and the tools. The cost comes to the quotation from the file, and the margin is right.",
+    "owner": "The calculation belongs to Expense Calculator, the row and its price to Quotation Calculator.",
+    "method": "JSON file of unit costs, version 1",
+    "roles": "The person who has the calculation in Expense Calculator, user or admin in Quotation Calculator.",
+    "trigger": "The person exports and imports the file.",
+    "failure": "A file with a mistake is refused, and nothing changes in the quotation.",
+    "duplicates": "The person chooses which costs become rows or replace the costs of rows.",
+    "settings": "None",
+    "contract": "quotation-calculator#integrations-with-other-jsp-it-applications",
+    "sources": [
+      "expense-calculator:src/main/kotlin/fi/jspit/expensecalculator/io/UnitCostFile.kt",
+      "quotation-calculator:src/QuotationCalculator.Web/Services/UnitCostFile.cs",
+      "quotation-calculator:docs/unit-cost-file.md"
+    ],
+    "tests": [
+      "expense-calculator:src/test/kotlin/fi/jspit/expensecalculator/UnitCostTest.kt",
+      "quotation-calculator:tests/QuotationCalculator.Web.Tests/UnitCostFileTests.cs",
+      "quotation-calculator:tests/QuotationCalculator.Web.Tests/CostImportTests.cs"
+    ],
+    "auth": "None: the person has the file.",
+    "network": "None.",
+    "isolated": "Works: a file is not a connection.",
+    "offline": "Works without a network.",
+    "status": "supported"
+  },
+  {
+    "id": "project-references",
+    "name": "Customers and projects for journeys",
+    "from": [
+      "customers",
+      "projects",
+      "timesheet"
+    ],
+    "to": [
+      "mileage"
+    ],
+    "kinds": [
+      "file",
+      "snapshot"
+    ],
+    "data_flow": "to_provider",
+    "mark": "file",
+    "entities": "The names, codes and ids of the chosen customers and projects. No addresses, contacts or money.",
+    "benefit": "The driver picks the customer and the project of a journey from a list instead of typing them.",
+    "example": "Aino exports the active projects, and Mikko imports the file on the phone. A drive to Koivurinne is written on the project P-2027-005.",
+    "owner": "Customers belong to Customer Management, projects to Project Management or Timesheet, and journeys to Mileage Tracker.",
+    "method": "JSON file business-suite/project-references, version 1",
+    "roles": "Any role in Customer Management; the projects the person may open in Project Management; administrator in Timesheet.",
+    "trigger": "The person exports and imports the file.",
+    "failure": "A file with a mistake or an unknown version is refused as a whole.",
+    "duplicates": "Importing again updates the names of the same ids, adds new ones and removes none. Journeys keep the name they were recorded with.",
+    "settings": "None. In Timesheet the file needs the shared sign-in.",
+    "contract": "integration.md#project-reference-file",
+    "sources": [
+      "customer-management:app/Http/Controllers/ProjectReferenceController.php",
+      "project-management:server/src/services/exports.ts",
+      "timesheet:src/Timesheet/Work/ReferenceFileService.cs",
+      "mileage-tracker:shared/src/commonMain/kotlin/fi/jspit/mileagetracker/io/ReferenceFile.kt"
+    ],
+    "tests": [
+      "customer-management:tests/Feature/ProjectReferenceTest.php",
+      "project-management:server/test/projects.test.ts",
+      "timesheet:tests/Timesheet.Tests/ConnectedAppsTests.cs",
+      "mileage-tracker:shared/src/jvmTest/kotlin/fi/jspit/mileagetracker/ReferencesTest.kt"
+    ],
+    "auth": "None: the person has the file.",
+    "network": "None.",
+    "isolated": "Works: a file is not a connection.",
+    "offline": "Works without a network.",
+    "status": "supported"
+  },
+  {
+    "id": "import-templates",
+    "name": "Any table into an app",
+    "from": [
+      "csvtoolbox"
+    ],
+    "to": [
+      "mileage",
+      "stock",
+      "pricelists",
+      "cashflow",
+      "expenses",
+      "equipment"
+    ],
+    "kinds": [
+      "file"
+    ],
+    "data_flow": "to_provider",
+    "mark": "file",
+    "entities": "The rows of the person's own table in the import format of the app: journeys, products, prices, payments, expenses, equipment or borrowers.",
+    "benefit": "A list from another program becomes a file that the app takes in, and mistakes are found before the import.",
+    "example": "The supplier's Excel price list becomes the rows of a price list: the template finds the columns, and a price that is not a number is told with its row.",
+    "owner": "The imported rows belong to the app that took them in. The toolbox keeps no data.",
+    "method": "CSV file in the import format of the app",
+    "roles": "Everyone on the computer in the toolbox; the right to import in the app.",
+    "trigger": "The person makes the file and imports it.",
+    "failure": "Rows with mistakes are listed, and nothing is exported before they are corrected or left out.",
+    "duplicates": "The app that imports decides, by its own rules.",
+    "settings": "None",
+    "contract": "csv-excel-toolbox#files-for-other-business-suite-apps",
+    "sources": [
+      "csv-excel-toolbox:src/CsvExcelToolbox.Core/Suite/SuiteTemplates.cs",
+      "csv-excel-toolbox:docs/suite-templates.md"
+    ],
+    "tests": [
+      "csv-excel-toolbox:tests/CsvExcelToolbox.Core.Tests/SuiteTemplateTests.cs"
     ],
     "auth": "None: the person has the file.",
     "network": "None.",

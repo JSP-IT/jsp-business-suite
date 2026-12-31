@@ -84,6 +84,9 @@ DEEP_PAGES = {
     "cashflow": ("/", True),
     "staff": ("/absences", True),
     "timesheet": ("/approvals", False),
+    "customers": ("/customers", False),
+    "projects": ("/deadlines", True),
+    "invoices": ("/customers", False),
 }
 
 

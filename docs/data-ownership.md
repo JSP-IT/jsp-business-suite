@@ -55,12 +55,26 @@ See also [operating modes](operating-modes.md) and [how the apps work together](
 | Weekly approvals | [Timesheet](https://github.com/JSP-IT/timesheet) | On the server |
 | Projects for working time | [Timesheet](https://github.com/JSP-IT/timesheet) | On the server |
 | Customers of working time projects | [Timesheet](https://github.com/JSP-IT/timesheet) | On the server |
+| Customers: organisations and people | [Customer Management](https://github.com/JSP-IT/customer-management) | On the server |
+| Contact persons and addresses of customers | [Customer Management](https://github.com/JSP-IT/customer-management) | On the server |
+| Notes, categories and tags of customers | [Customer Management](https://github.com/JSP-IT/customer-management) | On the server |
+| References from a customer to records in other systems | [Customer Management](https://github.com/JSP-IT/customer-management) | On the server |
+| Projects, their members and milestones | [Project Management](https://github.com/JSP-IT/project-management) | On the server |
+| Tasks of projects | [Project Management](https://github.com/JSP-IT/project-management) | On the server |
+| Budgets, planned hours and costs of projects | [Project Management](https://github.com/JSP-IT/project-management) | On the server |
+| Notes and links of projects | [Project Management](https://github.com/JSP-IT/project-management) | On the server |
+| Invoices and credit notes | [Invoicing](https://github.com/JSP-IT/invoicing) | On the server |
+| Payments of invoices | [Invoicing](https://github.com/JSP-IT/invoicing) | On the server |
+| VAT rates for invoices | [Invoicing](https://github.com/JSP-IT/invoicing) | On the server |
+| Customers on invoices | [Invoicing](https://github.com/JSP-IT/invoicing) | On the server |
 | Cost and break-even scenarios | [Expense Calculator](https://github.com/JSP-IT/expense-calculator) | On the device |
+| Unit costs and hourly costs | [Expense Calculator](https://github.com/JSP-IT/expense-calculator) | On the device |
 | Stock counts made from a product list | [Stock Counter](https://github.com/JSP-IT/stock-counter) | On the device |
 | An equipment count until it has been sent | [Stock Counter](https://github.com/JSP-IT/stock-counter) | On the device |
 | Vehicles and odometer readings | [Mileage Tracker](https://github.com/JSP-IT/mileage-tracker) | On the device |
 | Journeys | [Mileage Tracker](https://github.com/JSP-IT/mileage-tracker) | On the device |
 | Compensation rates | [Mileage Tracker](https://github.com/JSP-IT/mileage-tracker) | On the device |
+| The device's own list of customers and projects for journeys | [Mileage Tracker](https://github.com/JSP-IT/mileage-tracker) | On the device |
 <!-- /appdocs:owners -->
 
 CSV and Excel Toolbox owns nothing: it works on the person's own files.
@@ -74,12 +88,18 @@ employee in Staff Manager is a different thing from an account: a person may hav
 | --- | --- | --- |
 | The app's own records | The app | The app |
 | Who may sign in, and roles | The app | Keycloak |
-| A customer on a quotation, a contract or a working time project | The app where it was typed | The same: each app has its own customer. They can be filled in from each other, and there is no common register yet. |
-| People who have onboardings or loans, or who do handovers | The app where they were typed | The same today. Staff Manager owns the employee records, but the other apps do not read them yet, apart from the absences on the calendar. |
+| A customer | The app where it was typed | Customer Management. The others find the customer there and keep their own copy for the quotation, contract, project, hours or invoice. Without Customer Management each app has its own customers, and they can be filled in from each other. |
+| A project | The app where it was typed | Project Management. Timesheet keeps its own projects for the hours, and an administrator links them to the common ones. |
+| People who have onboardings or loans, or who do handovers | The app where they were typed | The same today. Staff Manager owns the employee records. Project Management finds the members of a project there and the calendar shows the absences, but the other apps do not read them yet. |
 
 When an app joins the suite, its records stay its own and only the sign-in changes hands. When a new app starts to own a kind
 of record, such as customers, moving the ownership is an explicit step: export, check, import, and only then the old place
 starts to refer to the new one. Until that has been done, the old place is the owner.
+
+**Moving the customers to Customer Management:** its page *Import* brings them from Quotation Calculator and Contract Reminder directly, and
+from the export file of these and Timesheet. It shows first what would be added, what is there already and what differs, and
+changes nothing in the other apps. Every customer remembers where it was brought from. After that new customers are added to Customer
+Management. The old quotations, contracts and projects keep the details they were made with; their customers can be linked to the new record.
 
 ### Planned apps
 
@@ -87,9 +107,6 @@ These apps do not exist. The owner is agreed on beforehand, so that nobody build
 
 | Record | Owner when the app exists | Until then |
 | --- | --- | --- |
-| Customers | Customer Management | Each app its own |
-| Projects | Project Management | Timesheet, for working time |
-| Invoices | Invoicing | Outside the suite |
 | Travel expense claims | Travel Expenses | Outside the suite; journeys come from Mileage Tracker as CSV |
 | Work shifts | Shift Planner | Outside the suite |
 | Work orders | Work Orders | Outside the suite |
@@ -98,8 +115,7 @@ These apps do not exist. The owner is agreed on beforehand, so that nobody build
 | Field reports | Field Reporting, on the device | Outside the suite |
 
 New shared business apps start as server apps that work alone, have isolated mode and an appropriate place in the suite, and have
-neither offline editing nor synchronization. Field Reporting suits offline use. A command-line tool for Invoicing is considered only
-when somebody has a concrete need to automate.
+neither offline editing nor synchronization. Field Reporting suits offline use.
 
 ## Synchronization
 

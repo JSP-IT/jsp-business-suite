@@ -34,12 +34,12 @@ func TestCheckFindsMistakes(t *testing.T) {
 		"business-checklists: an app with a server is assessed": func(r *Registry) { r.Apps[0].Modes[Isolated].Status = NotApplicable },
 		`business-checklists: data "device" does not fit`:       func(r *Registry) { r.Apps[0].Data = DataDevice },
 		"supported without a test":                              func(r *Registry) { r.Apps[0].Modes[ServerMode].Tests = nil },
-		"business-checklists: 7 connections":                    func(r *Registry) { r.Apps[0].NoIntegrations = "none" },
+		"business-checklists: 9 connections":                    func(r *Registry) { r.Apps[0].NoIntegrations = "none" },
 		"integration tasks is there twice":                      func(r *Registry) { r.Integrations = append(r.Integrations, r.Integrations[0]) },
 		`integration tasks: data_flow ""`:                       func(r *Registry) { r.Integrations[0].DataFlow = "" },
 		"integration tasks: owner is empty":                     func(r *Registry) { r.Integrations[0].Owner = "" },
 		`integration tasks: unknown app "crm"`:                  func(r *Registry) { r.Integrations[0].To = append(r.Integrations[0].To, "crm") },
-		"customer-management":                                   func(r *Registry) { r.Integrations[0].Tests = []string{"customer-management:test/a.ts"} },
+		"customer-register":                                     func(r *Registry) { r.Integrations[0].Tests = []string{"customer-register:test/a.ts"} },
 	} {
 		r, err := read()
 		if err != nil {
