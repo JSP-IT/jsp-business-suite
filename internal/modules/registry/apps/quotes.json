@@ -1,7 +1,7 @@
 {
   "id": "quotes",
-  "verified": "0.12.0",
-  "checked_on": "2026-12-26",
+  "verified": "0.13.0",
+  "checked_on": "2026-12-31",
   "stack": "C#, .NET 10, ASP.NET Core Blazor with interactive server rendering, Entity Framework Core, SQLite, PDFsharp/MigraDoc",
   "platforms": "A server with the ASP.NET Core Runtime 10, or a container for linux/amd64 and linux/arm64; used with a browser",
   "install": "docker compose up -d --build, or the release archive with the ASP.NET Core Runtime 10",

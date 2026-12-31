@@ -123,8 +123,8 @@ What the released versions do. [Why, and the details of each app](docs/operating
 | [Document Expiry Tracker](https://github.com/JSP-IT/document-expiry-tracker) | ✅ | ✅ | – | – | ✅ | – | ✅ |
 | [Employee Onboarding](https://github.com/JSP-IT/employee-onboarding) | ✅ | ✅ | – | – | ✅ | – | ✅ |
 | [Quotation Calculator](https://github.com/JSP-IT/quotation-calculator) | ✅ | ✅ | – | – | ✅ | – | ✅ |
-| [Business Calendar](https://github.com/JSP-IT/business-calendar) | ✅ | ✅ | ✅ | 🔜 | 🟡 | – | ✅ |
-| [Price List Builder](https://github.com/JSP-IT/price-list-builder) | ✅ | ✅ | ✅ | 🔜 | 🟡 | ✅ | ✅ |
+| [Business Calendar](https://github.com/JSP-IT/business-calendar) | ✅ | ✅ | ✅ | ✅ | 🟡 | – | ✅ |
+| [Price List Builder](https://github.com/JSP-IT/price-list-builder) | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ | ✅ |
 | [Equipment Checkout](https://github.com/JSP-IT/equipment-checkout) | ✅ | ✅ | – | – | ✅ | – | ✅ |
 | [Handover Log](https://github.com/JSP-IT/handover-log) | ✅ | ✅ | – | – | ✅ | – | ✅ |
 | [Cashflow Planner](https://github.com/JSP-IT/cashflow-planner) | ✅ | ✅ | ✅ | ✅ | 🟡 | – | ✅ |
@@ -138,7 +138,7 @@ What the released versions do. [Why, and the details of each app](docs/operating
 | [Stock Counter](https://github.com/JSP-IT/stock-counter) | ✅ | – | n/a | ✅ | n/a | – | ✅ |
 | [Mileage Tracker](https://github.com/JSP-IT/mileage-tracker) | ✅ | – | n/a | ✅ | n/a | – | 🟡 |
 
-✅ supported · 🟡 partially supported · 🔜 in the next version · – not supported · n/a not applicable
+✅ supported · 🟡 partially supported · – not supported · n/a not applicable
 <!-- /appdocs:matrix -->
 
 ### Which one to choose

@@ -1,7 +1,7 @@
 {
   "id": "stock",
-  "verified": "0.2.1",
-  "checked_on": "2026-12-26",
+  "verified": "0.3.0",
+  "checked_on": "2026-12-31",
   "stack": "Kotlin, Jetpack Compose, Room (SQLite)",
   "platforms": "Android 8.0 or later",
   "install": "An APK from the GitHub release. Not in Google Play.",

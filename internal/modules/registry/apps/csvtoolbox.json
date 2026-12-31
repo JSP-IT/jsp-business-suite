@@ -1,7 +1,7 @@
 {
   "id": "csvtoolbox",
-  "verified": "0.2.0",
-  "checked_on": "2026-12-26",
+  "verified": "0.3.0",
+  "checked_on": "2026-12-31",
   "stack": "C#, .NET 10, Avalonia 12 (desktop)",
   "platforms": "Windows x64, macOS 14 or later (Intel and Apple Silicon), Linux x64",
   "install": "A package from the GitHub release, extracted and started. The .NET runtime is included. No installer, no server.",

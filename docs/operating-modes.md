@@ -110,8 +110,8 @@ What the released versions do.
 | [Document Expiry Tracker](https://github.com/JSP-IT/document-expiry-tracker) | ✅ | ✅ | – | – | ✅ | – | ✅ |
 | [Employee Onboarding](https://github.com/JSP-IT/employee-onboarding) | ✅ | ✅ | – | – | ✅ | – | ✅ |
 | [Quotation Calculator](https://github.com/JSP-IT/quotation-calculator) | ✅ | ✅ | – | – | ✅ | – | ✅ |
-| [Business Calendar](https://github.com/JSP-IT/business-calendar) | ✅ | ✅ | ✅ | 🔜 | 🟡 | – | ✅ |
-| [Price List Builder](https://github.com/JSP-IT/price-list-builder) | ✅ | ✅ | ✅ | 🔜 | 🟡 | ✅ | ✅ |
+| [Business Calendar](https://github.com/JSP-IT/business-calendar) | ✅ | ✅ | ✅ | ✅ | 🟡 | – | ✅ |
+| [Price List Builder](https://github.com/JSP-IT/price-list-builder) | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ | ✅ |
 | [Equipment Checkout](https://github.com/JSP-IT/equipment-checkout) | ✅ | ✅ | – | – | ✅ | – | ✅ |
 | [Handover Log](https://github.com/JSP-IT/handover-log) | ✅ | ✅ | – | – | ✅ | – | ✅ |
 | [Cashflow Planner](https://github.com/JSP-IT/cashflow-planner) | ✅ | ✅ | ✅ | ✅ | 🟡 | – | ✅ |
@@ -125,7 +125,7 @@ What the released versions do.
 | [Stock Counter](https://github.com/JSP-IT/stock-counter) | ✅ | – | n/a | ✅ | n/a | – | ✅ |
 | [Mileage Tracker](https://github.com/JSP-IT/mileage-tracker) | ✅ | – | n/a | ✅ | n/a | – | 🟡 |
 
-✅ supported · 🟡 partially supported · 🔜 in the next version · – not supported · n/a not applicable
+✅ supported · 🟡 partially supported · – not supported · n/a not applicable
 <!-- /appdocs:matrix -->
 
 "Not supported" is mostly a decision; the reason is in the app's own section below. A mode that is made
@@ -134,27 +134,27 @@ but not yet released is marked 🔜, and the last column tells the version it co
 <!-- appdocs:versions -->
 | Application | Checked version | Checked on | Comes with the next version |
 | --- | --- | --- | --- |
-| Business Checklists | [0.9.0](https://github.com/JSP-IT/business-checklists/releases/tag/v0.9.0) | 2026-12-26 |  |
-| Meeting Minutes | [0.11.0](https://github.com/JSP-IT/meeting-minutes/releases/tag/v0.11.0) | 2026-12-26 |  |
+| Business Checklists | [0.10.0](https://github.com/JSP-IT/business-checklists/releases/tag/v0.10.0) | 2026-12-31 |  |
+| Meeting Minutes | [0.12.0](https://github.com/JSP-IT/meeting-minutes/releases/tag/v0.12.0) | 2026-12-31 |  |
 | Office Booking | [0.8.0](https://github.com/JSP-IT/office-booking/releases/tag/v0.8.0) | 2026-12-26 |  |
-| Contract Reminder | [0.12.0](https://github.com/JSP-IT/contract-reminder/releases/tag/v0.12.0) | 2026-12-26 |  |
+| Contract Reminder | [0.13.0](https://github.com/JSP-IT/contract-reminder/releases/tag/v0.13.0) | 2026-12-31 |  |
 | Document Expiry Tracker | [0.9.0](https://github.com/JSP-IT/document-expiry-tracker/releases/tag/v0.9.0) | 2026-12-26 |  |
 | Employee Onboarding | [0.10.0](https://github.com/JSP-IT/employee-onboarding/releases/tag/v0.10.0) | 2026-12-26 |  |
-| Quotation Calculator | [0.12.0](https://github.com/JSP-IT/quotation-calculator/releases/tag/v0.12.0) | 2026-12-26 |  |
-| Business Calendar | [0.8.0](https://github.com/JSP-IT/business-calendar/releases/tag/v0.8.0) | 2026-12-26 | Offline (0.9.0) |
-| Price List Builder | [0.8.0](https://github.com/JSP-IT/price-list-builder/releases/tag/v0.8.0) | 2026-12-26 | Offline (0.9.0) |
+| Quotation Calculator | [0.13.0](https://github.com/JSP-IT/quotation-calculator/releases/tag/v0.13.0) | 2026-12-31 |  |
+| Business Calendar | [0.9.0](https://github.com/JSP-IT/business-calendar/releases/tag/v0.9.0) | 2026-12-31 |  |
+| Price List Builder | [0.9.0](https://github.com/JSP-IT/price-list-builder/releases/tag/v0.9.0) | 2026-12-31 |  |
 | Equipment Checkout | [0.6.0](https://github.com/JSP-IT/equipment-checkout/releases/tag/v0.6.0) | 2026-12-26 |  |
 | Handover Log | [0.5.0](https://github.com/JSP-IT/handover-log/releases/tag/v0.5.0) | 2026-12-26 |  |
-| Cashflow Planner | [0.6.0](https://github.com/JSP-IT/cashflow-planner/releases/tag/v0.6.0) | 2026-12-26 |  |
-| Staff Manager | [0.2.0](https://github.com/JSP-IT/staff-manager/releases/tag/v0.2.0) | 2026-12-26 |  |
-| Timesheet | [0.2.0](https://github.com/JSP-IT/timesheet/releases/tag/v0.2.0) | 2026-12-26 |  |
+| Cashflow Planner | [0.7.0](https://github.com/JSP-IT/cashflow-planner/releases/tag/v0.7.0) | 2026-12-31 |  |
+| Staff Manager | [0.3.0](https://github.com/JSP-IT/staff-manager/releases/tag/v0.3.0) | 2026-12-31 |  |
+| Timesheet | [0.3.0](https://github.com/JSP-IT/timesheet/releases/tag/v0.3.0) | 2026-12-31 |  |
 | Customer Management | [0.1.0](https://github.com/JSP-IT/customer-management/releases/tag/v0.1.0) | 2026-12-31 |  |
 | Project Management | [0.1.0](https://github.com/JSP-IT/project-management/releases/tag/v0.1.0) | 2026-12-31 |  |
 | Invoicing | [0.1.0](https://github.com/JSP-IT/invoicing/releases/tag/v0.1.0) | 2026-12-31 |  |
-| Expense Calculator | [0.1.1](https://github.com/JSP-IT/expense-calculator/releases/tag/v0.1.1) | 2026-12-26 |  |
-| CSV and Excel Toolbox | [0.2.0](https://github.com/JSP-IT/csv-excel-toolbox/releases/tag/v0.2.0) | 2026-12-26 |  |
-| Stock Counter | [0.2.1](https://github.com/JSP-IT/stock-counter/releases/tag/v0.2.1) | 2026-12-26 |  |
-| Mileage Tracker | [0.1.1](https://github.com/JSP-IT/mileage-tracker/releases/tag/v0.1.1) | 2026-12-26 |  |
+| Expense Calculator | [0.2.0](https://github.com/JSP-IT/expense-calculator/releases/tag/v0.2.0) | 2026-12-31 |  |
+| CSV and Excel Toolbox | [0.3.0](https://github.com/JSP-IT/csv-excel-toolbox/releases/tag/v0.3.0) | 2026-12-31 |  |
+| Stock Counter | [0.3.0](https://github.com/JSP-IT/stock-counter/releases/tag/v0.3.0) | 2026-12-31 |  |
+| Mileage Tracker | [0.2.0](https://github.com/JSP-IT/mileage-tracker/releases/tag/v0.2.0) | 2026-12-31 |  |
 <!-- /appdocs:versions -->
 
 The dashboard, Keycloak, the proxy and the databases are the suite itself and not apps, so they are not in the table.
@@ -315,7 +315,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 <!-- appdocs:modes-by-app -->
 ### Business Checklists
 
-[JSP-IT/business-checklists](https://github.com/JSP-IT/business-checklists), checked in version 0.9.0. Made with: Node.js 24 (TypeScript, Fastify), React web client, SQLite (node:sqlite).
+[JSP-IT/business-checklists](https://github.com/JSP-IT/business-checklists), checked in version 0.10.0. Made with: Node.js 24 (TypeScript, Fastify), React web client, SQLite (node:sqlite).
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -358,7 +358,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Meeting Minutes
 
-[JSP-IT/meeting-minutes](https://github.com/JSP-IT/meeting-minutes), checked in version 0.11.0. Made with: Node.js 24 (TypeScript, Fastify), React web client, SQLite (node:sqlite).
+[JSP-IT/meeting-minutes](https://github.com/JSP-IT/meeting-minutes), checked in version 0.12.0. Made with: Node.js 24 (TypeScript, Fastify), React web client, SQLite (node:sqlite).
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -444,7 +444,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Contract Reminder
 
-[JSP-IT/contract-reminder](https://github.com/JSP-IT/contract-reminder), checked in version 0.12.0. Made with: Laravel 13, PHP 8.4+, Blade, Tailwind CSS 4, a little plain JavaScript.
+[JSP-IT/contract-reminder](https://github.com/JSP-IT/contract-reminder), checked in version 0.13.0. Made with: Laravel 13, PHP 8.4+, Blade, Tailwind CSS 4, a little plain JavaScript.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -572,7 +572,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Quotation Calculator
 
-[JSP-IT/quotation-calculator](https://github.com/JSP-IT/quotation-calculator), checked in version 0.12.0. Made with: C#, .NET 10, ASP.NET Core Blazor with interactive server rendering, Entity Framework Core, SQLite, PDFsharp/MigraDoc.
+[JSP-IT/quotation-calculator](https://github.com/JSP-IT/quotation-calculator), checked in version 0.13.0. Made with: C#, .NET 10, ASP.NET Core Blazor with interactive server rendering, Entity Framework Core, SQLite, PDFsharp/MigraDoc.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -615,14 +615,14 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Business Calendar
 
-[JSP-IT/business-calendar](https://github.com/JSP-IT/business-calendar), checked in version 0.8.0. Made with: Vue 3 in the browser; optional Node.js server (TypeScript, Fastify, SQLite through node:sqlite).
+[JSP-IT/business-calendar](https://github.com/JSP-IT/business-calendar), checked in version 0.9.0. Made with: Vue 3 in the browser; optional Node.js server (TypeScript, Fastify, SQLite through node:sqlite).
 
 | Mode | Support | In this app |
 | --- | --- | --- |
 | Standalone | ✅ Supported | Opened in the browser from any web server. Needs no other app and no account. |
 | Server | ✅ Supported | Optional: with OIDC_ISSUER the app's server keeps one shared set of data and signs people in with OpenID Connect, in the suite or without it. |
 | Local | ✅ Supported | The default: everything stays in the person's own browser, in its IndexedDB storage. |
-| Offline | 🔜 In the next version (0.9.0) | Local mode also starts without a network after the first visit, on an https address or on localhost. Server mode needs the server. |
+| Offline | ✅ Supported | Local mode also starts without a network after the first visit, on an https address or on localhost. Server mode needs the server. |
 | Isolated | 🟡 Partially supported | Local mode is isolated as it is. The shared server mode needs an outside sign-in, so ISOLATED_MODE=true stops its start with advice to use local mode. |
 | Headless | – Not supported | No command-line tool is needed. The plan is made by hand, and it already comes out as PDF, iCalendar and JSON. |
 | Suite | ✅ Supported | Server mode with the suite's Keycloak; the suite's compose file sets everything. |
@@ -658,14 +658,14 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Price List Builder
 
-[JSP-IT/price-list-builder](https://github.com/JSP-IT/price-list-builder), checked in version 0.8.0. Made with: React 19 in the browser; optional Node.js server (TypeScript, Fastify, SQLite through node:sqlite); PDF with pdf-lib.
+[JSP-IT/price-list-builder](https://github.com/JSP-IT/price-list-builder), checked in version 0.9.0. Made with: React 19 in the browser; optional Node.js server (TypeScript, Fastify, SQLite through node:sqlite); PDF with pdf-lib.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
 | Standalone | ✅ Supported | Opened in the browser from any web server. Needs no other app and no account. |
 | Server | ✅ Supported | Optional: with OIDC_ISSUER the app's server keeps one shared set of data and signs people in with OpenID Connect, in the suite or without it. |
 | Local | ✅ Supported | The default: everything stays in the person's own browser, in its IndexedDB storage. |
-| Offline | 🔜 In the next version (0.9.0) | Local mode also starts without a network after the first visit, on an https address or on localhost. Server mode needs the server. |
+| Offline | ✅ Supported | Local mode also starts without a network after the first visit, on an https address or on localhost. Server mode needs the server. |
 | Isolated | 🟡 Partially supported | Local mode is isolated as it is. The shared server mode needs an outside sign-in, so ISOLATED_MODE=true stops its start with advice to use local mode. |
 | Headless | ✅ Supported | A command-line tool makes the PDF price list from a backup file and, if wanted, new prices from a CSV file, for organisations whose prices come from another system. |
 | Suite | ✅ Supported | Server mode with the suite's Keycloak; the suite's compose file sets everything. |
@@ -787,7 +787,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Cashflow Planner
 
-[JSP-IT/cashflow-planner](https://github.com/JSP-IT/cashflow-planner), checked in version 0.6.0. Made with: React 19 in the browser; optional Node.js server (TypeScript, Fastify, SQLite through node:sqlite).
+[JSP-IT/cashflow-planner](https://github.com/JSP-IT/cashflow-planner), checked in version 0.7.0. Made with: React 19 in the browser; optional Node.js server (TypeScript, Fastify, SQLite through node:sqlite).
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -830,7 +830,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Staff Manager
 
-[JSP-IT/staff-manager](https://github.com/JSP-IT/staff-manager), checked in version 0.2.0. Made with: Node.js 24, TypeScript, Fastify, React 19, PostgreSQL 18.
+[JSP-IT/staff-manager](https://github.com/JSP-IT/staff-manager), checked in version 0.3.0. Made with: Node.js 24, TypeScript, Fastify, React 19, PostgreSQL 18.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -872,7 +872,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Timesheet
 
-[JSP-IT/timesheet](https://github.com/JSP-IT/timesheet), checked in version 0.2.0. Made with: C#, ASP.NET Core and Blazor Server on .NET 10, SQLite or PostgreSQL.
+[JSP-IT/timesheet](https://github.com/JSP-IT/timesheet), checked in version 0.3.0. Made with: C#, ASP.NET Core and Blazor Server on .NET 10, SQLite or PostgreSQL.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -1040,7 +1040,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Expense Calculator
 
-[JSP-IT/expense-calculator](https://github.com/JSP-IT/expense-calculator), checked in version 0.1.1. Made with: Kotlin, Compose Multiplatform for desktop, SQLite.
+[JSP-IT/expense-calculator](https://github.com/JSP-IT/expense-calculator), checked in version 0.2.0. Made with: Kotlin, Compose Multiplatform for desktop, SQLite.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -1079,7 +1079,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### CSV and Excel Toolbox
 
-[JSP-IT/csv-excel-toolbox](https://github.com/JSP-IT/csv-excel-toolbox), checked in version 0.2.0. Made with: C#, .NET 10, Avalonia 12 (desktop).
+[JSP-IT/csv-excel-toolbox](https://github.com/JSP-IT/csv-excel-toolbox), checked in version 0.3.0. Made with: C#, .NET 10, Avalonia 12 (desktop).
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -1117,7 +1117,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Stock Counter
 
-[JSP-IT/stock-counter](https://github.com/JSP-IT/stock-counter), checked in version 0.2.1. Made with: Kotlin, Jetpack Compose, Room (SQLite).
+[JSP-IT/stock-counter](https://github.com/JSP-IT/stock-counter), checked in version 0.3.0. Made with: Kotlin, Jetpack Compose, Room (SQLite).
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -1158,7 +1158,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Mileage Tracker
 
-[JSP-IT/mileage-tracker](https://github.com/JSP-IT/mileage-tracker), checked in version 0.1.1. Made with: Kotlin Multiplatform, Compose Multiplatform, SQLite.
+[JSP-IT/mileage-tracker](https://github.com/JSP-IT/mileage-tracker), checked in version 0.2.0. Made with: Kotlin Multiplatform, Compose Multiplatform, SQLite.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
