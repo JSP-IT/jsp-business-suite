@@ -1417,7 +1417,8 @@ Idempotency-Key: quotation-calculator:quote:42:contract
 - `source` is optional: `app` (`^[a-z0-9-]{1,40}$`), `title` (at most 200) and an `http` or `https` `url` (at most
   500). Unknown fields are ignored.
 - Two optional references tell the exact records: `source.id` (such as `quote:42`), from which the contract's payments get their `origin`, and
-  `partner.app` with `partner.id` (such as `customer-management` and `customer:12`), the customer in the directory. The caller sends them when it
+  `partner.app` with `partner.id` (such as `customer-management` and `customer:12`), the customer in the directory. A customer that was typed in the
+  caller is told as the caller's own record, such as `quotation-calculator` and `customer:3`. The caller sends them when it
   knows them, and an older Contract Reminder ignores them.
 - The partner: an existing partner with the same business ID (compared without spaces and case) is used; otherwise
   one with the same name (without regard to case and extra spaces), no other business ID and no reference to another customer of the same app; otherwise a new one is
@@ -2206,6 +2207,7 @@ Idempotency-Key: quotation-calculator:quote:42:project
 ```
 
 - `name` (1 to 200 characters) and `source` with all of its fields are required. `customer` is optional and has the lengths of the directory.
+  Its `app` and `id` are the record the customer was copied from, or the caller's own customer when it was typed there.
   `budget` is without VAT. `tasks` at most 100, `title` 1 to 200, `estimatedHours` from 0 to 100 000 or `null`. `notes` at most 10 000.
 - The roles `manager` and `admin` may post. The person becomes the project's owner. The status is `planned`.
 - When there already is a project with the same `source`, also one made by somebody else or with another key, the answer is 409
