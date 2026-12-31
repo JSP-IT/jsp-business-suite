@@ -180,6 +180,9 @@ const counted = [
   { app: 'handovers', numbers: ['to_acknowledge', 'overdue_followups'], rows: ['late', 'day'], least: true },
   { app: 'staff', numbers: ['absences_to_decide'], rows: ['late', 'day'], least: true },
   { app: 'timesheet', numbers: ['weeks_to_approve', 'weeks_to_submit'], rows: ['late', 'day'], least: true },
+  { app: 'projects', numbers: ['overdue'], rows: ['late'] },
+  { app: 'projects', numbers: ['due_today'], rows: ['day'] },
+  { app: 'invoices', numbers: ['overdue'], rows: ['late'] },
 ];
 
 // Runs in the page: what is wrong with its header at this width, or null. `home` is the dashboard's address, whose link
@@ -685,6 +688,7 @@ const journeys = {
         checklists: '/history', meetings: '/actions', booking: '/bookings', contracts: '/contracts', documents: '/documents',
         onboarding: '/plans', quotes: '/quotes', calendar: '/#/settings', pricelists: '/#/lists', equipment: '/equipment',
         handovers: '/history', cashflow: '/#/plan', staff: '/absences', timesheet: '/account',
+        customers: '/customers', projects: '/deadlines', invoices: '/customers',
       };
       await person.app('checklists');
       const lost = [];
@@ -789,7 +793,7 @@ const journeys = {
       const shown = tiles.map((t) => t.id);
       const host = new URL(first.href);
       const closed = [];
-      for (const id of ['contracts', 'cashflow'].filter((id) => !shown.includes(id))) {
+      for (const id of ['contracts', 'cashflow', 'invoices'].filter((id) => !shown.includes(id))) {
         const url = first.href.replace(host.host, host.host.replace(/^[^.]+/, id));
         const response = await page.goto(url).catch(() => null);
         await person.settle();
@@ -959,10 +963,78 @@ const journeys = {
       const name = (await (await person.see(page.getByRole('rowheader'), 'a customer')).innerText()).split('\n')[0].trim();
       await person.open('timesheet', '/admin/projects');
       await page.waitForTimeout(1500);
-      await page.getByRole('searchbox').fill(name);
-      await person.button(/^(Hae|Search)$/).click();
+      // The page has two searches: the customers first, and the projects of Project Management.
+      await page.getByRole('searchbox').first().fill(name);
+      await person.button(/^(Hae|Search)$/).first().click();
       await person.see(person.button(new RegExp(`^${escape(name)}`)), `the customer ${name} of Quotation Calculator`);
       await person.step(`A project of Timesheet finds the customer ${name} of Quotation Calculator`);
+    },
+  },
+
+  register: {
+    who: ['finance'],
+    async run({ finance: person }) {
+      const { page } = person;
+      await person.open('customers', '/customers?q=Koivurinne');
+      const link = await person.see(page.locator('main a[href*="/customers/"]').filter({ hasText: /Koivurinne/ }), 'the customer Koivurinne of the example data');
+      const name = (await link.innerText()).trim();
+      await link.click();
+      await person.settle();
+      // The apps are asked when the page is open, and each has a part of its own, also when it has nothing.
+      const parts = page.locator('[data-records-app]');
+      await person.see(parts, "the other apps on the customer's page");
+      const failed = await parts.filter({ has: page.locator('.alert-warning') }).evaluateAll((all) => all.map((e) => e.innerText.trim().replace(/\s+/g, ' ')));
+      // Finance has no role in some apps; the page says so.
+      if (failed.length) person.note(`On the page of ${name}: ${failed.join('; ')}`);
+      check(failed.length < (await parts.count()), `No app gave its records of ${name}: ${failed.join('; ')}`);
+      await person.step(`The page of ${name} shows the records of ${(await parts.count()) - failed.length} apps`);
+
+      await person.open('quotes', '/customers');
+      await page.waitForTimeout(1000);
+      await person.button(/^(Uusi asiakas|New customer)$/).click();
+      const search = page.getByRole('search', { name: /Hae toisesta sovelluksesta|Find in another app/ });
+      await person.see(search, 'the search in the other apps');
+      await search.getByRole('searchbox').fill(name);
+      await search.getByRole('button').click();
+      const found = page.getByRole('list', { name: /Asiakkuudenhallinta|Customer Management/ });
+      await person.see(found.getByRole('button', { name: new RegExp(escape(name)) }), `${name} of Customer Management in the results`);
+      await person.step(`A new customer of Quotation Calculator finds ${name} of Customer Management`);
+    },
+  },
+
+  delivery: {
+    who: ['admin'],
+    async run({ admin: person }) {
+      const { page } = person;
+      // Only searches and views: nothing is saved.
+      await person.open('projects', '/projects/new');
+      await (await person.see(person.button(/^(Asiakasprojekti|Customer project)$/), 'the choice of a customer project')).click();
+      await page.getByRole('searchbox', { name: /^(Etsi asiakas|Search for a customer)/ }).fill('Koivurinne');
+      await person.see(page.getByRole('listitem').getByRole('button', { name: /Koivurinne/ }), 'the customer Koivurinne in a new project');
+      await person.step('A new project finds the customer in the other apps');
+
+      await person.open('projects', '/projects?status=active');
+      const link = await person.see(page.locator('main a[href*="/projects/"]').filter({ hasText: /Kerhohuoneen remontti|Club room renovation/ }), 'the club room renovation of the example data');
+      const project = (await link.innerText()).split('\n')[0].trim();
+      const title = /Kerhohuoneen remontti|Club room renovation/.exec(project)[0];
+
+      const find = async (app, path, what) => {
+        await person.open(app, path);
+        await page.waitForTimeout(1500);
+        await (await person.see(page.locator('#m-find'), `the search of projects in ${what}`)).fill(title);
+        await page.locator('#m-search').click();
+        await person.see(page.locator('#m-found').getByRole('button', { name: new RegExp(escape(title)) }), `the project "${title}" in ${what}`);
+        await person.step(`${what} finds the project "${title}"`);
+      };
+      await find('timesheet', '/admin/projects', 'Timesheet');
+      await find('invoices', '/invoices/new', 'Invoicing');
+
+      await page.locator('#add-hours').click();
+      await page.locator('#h-search').click();
+      // Either a table of hours or the sentence that there are none on these days. Any other sentence is a problem.
+      const none = page.getByText(/^(Näille päiville ei ole|Näiltä päiviltä ei ole|Ei hyväksyttyjä|No approved billable hours)/);
+      await person.see(page.locator('#h-found').or(none), 'the approved hours of Timesheet in Invoicing');
+      await person.step('Invoicing gets the approved hours of Timesheet');
     },
   },
 
