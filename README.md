@@ -199,6 +199,7 @@ connections on.
 | Stock Counter | Business Checklists (file) | What does not match in a stock count becomes a task for the person who finds out why. | ✅ Supported |
 | Expense Calculator | Quotation Calculator (file) | What an hour or a unit costs, worked out in Expense Calculator, becomes the cost of the rows of a quotation. | ✅ Supported |
 | Customer Management, Project Management, Timesheet | Mileage Tracker (file) | The driver picks the customer and the project of a journey from a list instead of typing them. | ✅ Supported |
+| Mileage Tracker | Invoicing (file) | The kilometres driven for a customer become rows of an invoice, and the same journey is not invoiced twice. | ✅ Supported |
 | CSV and Excel Toolbox | most of the other apps (file) | A list from another program becomes a file that the app takes in, and mistakes are found before the import. | ✅ Supported |
 <!-- /appdocs:benefits -->
 

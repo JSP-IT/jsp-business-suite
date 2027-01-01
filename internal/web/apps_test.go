@@ -37,7 +37,7 @@ func TestAppsPage(t *testing.T) {
 		"staff":    {"Tarvitaan. Se voi olla organisaation oma.", "Palvelimella, sovelluksen omassa tietokannassa", "Kokousmuistio, Perehdytys, Projektinhallinta, Tuntikirjaus, Vuosikello"},
 		"cashflow": {"Suitessa palvelimella. Yksin käytettynä omassa selaimessasi.", "ensimmäisen käynnin jälkeen", "Kululaskuri", "Nimi englanniksi", "Cashflow Planner"},
 		"calendar": {"ensimmäisen käynnin jälkeen", "Tarvitaan suitessa."},
-		"mileage":  {"Omalla laitteellasi.", "Asiakkuudenhallinta, CSV- ja Excel-työkalut, Projektinhallinta, Tuntikirjaus", "Ei kirjautumista", "Vain sovelluksen lataamiseen"},
+		"mileage":  {"Omalla laitteellasi.", "Asiakkuudenhallinta, CSV- ja Excel-työkalut, Laskutus, Projektinhallinta, Tuntikirjaus", "Ei kirjautumista", "Vain sovelluksen lataamiseen"},
 		"stock":    {"Vain yhteydessä toiseen sovellukseen", "Lainausrekisteri"},
 	} {
 		for _, w := range want {

@@ -70,6 +70,7 @@
     "The quotation and the rows that a draft was made from (Quotation Calculator)",
     "Products of the price lists (Price List Builder): name, unit, price and VAT are copied",
     "Approved hours (Timesheet): id, version, day and length on the invoice row",
+    "Journeys (Mileage Tracker): id, version and day on the invoice row",
     "The project of an invoice (Project Management): name and link"
   ],
   "outbound": [
@@ -103,6 +104,7 @@
   "files": [
     "Invoices and credit notes as PDF in Finnish or English, out",
     "Invoices and payments of a period as CSV for accounting, out",
+    "Journeys made for customers, from Mileage Tracker (JSON), in (from version 0.3.0)",
     "Suite export and import document (JSON), both ways"
   ],
   "limits": [
@@ -112,7 +114,8 @@
     "Does not promise that an invoice follows the law; the README lists what to check",
     "Made for Finnish invoices in euros",
     "Hours can be taken only by administrators and supervisors of Timesheet",
-    "An invoice does not tell which period of a repeating contract it is for",
+    "Only an invoice made from the payments of a contract tells which period of it the invoice is for",
+    "Journeys are not checked again before the invoice is issued, because Mileage Tracker has no server to ask",
     "The PDF files of issued invoices are in the suite's export, about 60 kB each; the dashboard's limit of 100 MB for one app comes at roughly 1,600 to 2,000 invoices, and then the database itself is moved"
   ],
   "situations": [
