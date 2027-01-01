@@ -11,6 +11,7 @@ All notable changes to this project are documented in this file. The format is b
 - Timesheet shows which approved hours have been invoiced and which have not, so that none are forgotten. Invoicing tells it, and Timesheet's entries do not change.
 - A project made from a quotation can be opened in Timesheet at the same time, when the person chooses it.
 - Projects and invoice drafts tell when the customer's details have changed in Customer Management. The person decides whether to take them, and an issued invoice never changes.
+- Two new connections between apps, from Timesheet to Invoicing and from Quotation Calculator to Timesheet, tell a person without a role in the other app so, instead of asking to sign in again. An existing installation gets this from `upgrade.sh`.
 
 ### Changed
 
