@@ -1,7 +1,7 @@
 {
   "id": "timesheet",
-  "verified": "0.3.0",
-  "checked_on": "2026-12-31",
+  "verified": "0.4.0",
+  "checked_on": "2027-01-01",
   "stack": "C#, ASP.NET Core and Blazor Server on .NET 10, SQLite or PostgreSQL",
   "platforms": "Any browser; the server on Linux with Docker (amd64, arm64), or packages for Linux, Windows and macOS on Apple silicon",
   "install": "Docker Compose (SQLite by default, PostgreSQL with a second file), the image ghcr.io/jsp-it/timesheet, or a release package that includes the .NET runtime.",

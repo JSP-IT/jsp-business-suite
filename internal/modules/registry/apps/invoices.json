@@ -1,7 +1,7 @@
 {
   "id": "invoices",
-  "verified": "0.1.0",
-  "checked_on": "2026-12-31",
+  "verified": "0.2.0",
+  "checked_on": "2027-01-01",
   "stack": "C#, ASP.NET Core and Blazor Server on .NET 10, SQLite or PostgreSQL",
   "platforms": "Any browser; the server on Linux with Docker (amd64, arm64) or the .NET runtime",
   "install": "Docker Compose (SQLite by default, PostgreSQL with a second file), or the image ghcr.io/jsp-it/invoicing",

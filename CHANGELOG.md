@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.21.0] - 2027-01-01
+
 ### Added
 
 - Timesheet shows which approved hours have been invoiced and which have not, so that none are forgotten. Invoicing tells it, and Timesheet's entries do not change.
@@ -17,6 +19,12 @@ All notable changes to this project are documented in this file. The format is b
 
 - The [table of connections](docs/app-connections.md) tells for every connection which journeys try it in a running suite. An employee can also import the tasks of a stock count, to their own checklists.
 - `scripts/journeys.sh` has 23 new journeys, so that they now cover most of the paths of every app and every connection in all roles, also refusals and doing the same thing twice. `--coverage` writes down what they opened and changed.
+
+### Fixed
+
+- Two quick presses of "Report" make one equipment problem of a handover, and a quotation number is never given twice, also when the newest quotation has been deleted.
+- Business Calendar names only the apps that really do not answer.
+- Single sign-on of Contract Reminder, Customer Management and Employee Onboarding lets in a large office behind one network address.
 
 ## [0.20.0] - 2027-01-01
 
@@ -428,7 +436,8 @@ First release.
 - Container image for `linux/amd64` and `linux/arm64` on GitHub Container Registry
   (`ghcr.io/jsp-it/jsp-business-suite`) and an installation bundle in every release.
 
-[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.20.0...HEAD
+[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.21.0...HEAD
+[0.21.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.17.0...v0.18.0

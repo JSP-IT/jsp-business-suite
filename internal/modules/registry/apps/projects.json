@@ -1,7 +1,7 @@
 {
   "id": "projects",
-  "verified": "0.1.0",
-  "checked_on": "2026-12-31",
+  "verified": "0.2.0",
+  "checked_on": "2027-01-01",
   "stack": "TypeScript, Fastify on Node.js 24, React, PostgreSQL 18",
   "platforms": "Any current browser; the server on Linux with Docker (amd64, arm64), or Node.js with your own PostgreSQL",
   "install": "Docker Compose with its PostgreSQL, the image ghcr.io/jsp-it/project-management, or Node.js with your own PostgreSQL",

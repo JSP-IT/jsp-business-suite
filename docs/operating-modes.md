@@ -134,23 +134,23 @@ but not yet released is marked 🔜, and the last column tells the version it co
 <!-- appdocs:versions -->
 | Application | Checked version | Checked on | Comes with the next version |
 | --- | --- | --- | --- |
-| Business Checklists | [0.10.0](https://github.com/JSP-IT/business-checklists/releases/tag/v0.10.0) | 2026-12-31 |  |
+| Business Checklists | [0.10.1](https://github.com/JSP-IT/business-checklists/releases/tag/v0.10.1) | 2027-01-01 |  |
 | Meeting Minutes | [0.12.0](https://github.com/JSP-IT/meeting-minutes/releases/tag/v0.12.0) | 2026-12-31 |  |
 | Office Booking | [0.8.0](https://github.com/JSP-IT/office-booking/releases/tag/v0.8.0) | 2026-12-26 |  |
-| Contract Reminder | [0.13.0](https://github.com/JSP-IT/contract-reminder/releases/tag/v0.13.0) | 2026-12-31 |  |
+| Contract Reminder | [0.13.1](https://github.com/JSP-IT/contract-reminder/releases/tag/v0.13.1) | 2027-01-01 |  |
 | Document Expiry Tracker | [0.9.0](https://github.com/JSP-IT/document-expiry-tracker/releases/tag/v0.9.0) | 2026-12-26 |  |
-| Employee Onboarding | [0.10.0](https://github.com/JSP-IT/employee-onboarding/releases/tag/v0.10.0) | 2026-12-26 |  |
-| Quotation Calculator | [0.13.0](https://github.com/JSP-IT/quotation-calculator/releases/tag/v0.13.0) | 2026-12-31 |  |
-| Business Calendar | [0.9.0](https://github.com/JSP-IT/business-calendar/releases/tag/v0.9.0) | 2026-12-31 |  |
+| Employee Onboarding | [0.10.1](https://github.com/JSP-IT/employee-onboarding/releases/tag/v0.10.1) | 2027-01-01 |  |
+| Quotation Calculator | [0.14.0](https://github.com/JSP-IT/quotation-calculator/releases/tag/v0.14.0) | 2027-01-01 |  |
+| Business Calendar | [0.9.1](https://github.com/JSP-IT/business-calendar/releases/tag/v0.9.1) | 2027-01-01 |  |
 | Price List Builder | [0.9.0](https://github.com/JSP-IT/price-list-builder/releases/tag/v0.9.0) | 2026-12-31 |  |
 | Equipment Checkout | [0.6.0](https://github.com/JSP-IT/equipment-checkout/releases/tag/v0.6.0) | 2026-12-26 |  |
-| Handover Log | [0.5.0](https://github.com/JSP-IT/handover-log/releases/tag/v0.5.0) | 2026-12-26 |  |
-| Cashflow Planner | [0.7.0](https://github.com/JSP-IT/cashflow-planner/releases/tag/v0.7.0) | 2026-12-31 |  |
+| Handover Log | [0.5.2](https://github.com/JSP-IT/handover-log/releases/tag/v0.5.2) | 2027-01-01 |  |
+| Cashflow Planner | [0.7.1](https://github.com/JSP-IT/cashflow-planner/releases/tag/v0.7.1) | 2027-01-01 |  |
 | Staff Manager | [0.3.0](https://github.com/JSP-IT/staff-manager/releases/tag/v0.3.0) | 2026-12-31 |  |
-| Timesheet | [0.3.0](https://github.com/JSP-IT/timesheet/releases/tag/v0.3.0) | 2026-12-31 |  |
-| Customer Management | [0.1.0](https://github.com/JSP-IT/customer-management/releases/tag/v0.1.0) | 2026-12-31 |  |
-| Project Management | [0.1.0](https://github.com/JSP-IT/project-management/releases/tag/v0.1.0) | 2026-12-31 |  |
-| Invoicing | [0.1.0](https://github.com/JSP-IT/invoicing/releases/tag/v0.1.0) | 2026-12-31 |  |
+| Timesheet | [0.4.0](https://github.com/JSP-IT/timesheet/releases/tag/v0.4.0) | 2027-01-01 |  |
+| Customer Management | [0.1.1](https://github.com/JSP-IT/customer-management/releases/tag/v0.1.1) | 2027-01-01 |  |
+| Project Management | [0.2.0](https://github.com/JSP-IT/project-management/releases/tag/v0.2.0) | 2027-01-01 |  |
+| Invoicing | [0.2.0](https://github.com/JSP-IT/invoicing/releases/tag/v0.2.0) | 2027-01-01 |  |
 | Expense Calculator | [0.2.0](https://github.com/JSP-IT/expense-calculator/releases/tag/v0.2.0) | 2026-12-31 |  |
 | CSV and Excel Toolbox | [0.3.0](https://github.com/JSP-IT/csv-excel-toolbox/releases/tag/v0.3.0) | 2026-12-31 |  |
 | Stock Counter | [0.3.0](https://github.com/JSP-IT/stock-counter/releases/tag/v0.3.0) | 2026-12-31 |  |
@@ -315,7 +315,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 <!-- appdocs:modes-by-app -->
 ### Business Checklists
 
-[JSP-IT/business-checklists](https://github.com/JSP-IT/business-checklists), checked in version 0.10.0. Made with: Node.js 24 (TypeScript, Fastify), React web client, SQLite (node:sqlite).
+[JSP-IT/business-checklists](https://github.com/JSP-IT/business-checklists), checked in version 0.10.1. Made with: Node.js 24 (TypeScript, Fastify), React web client, SQLite (node:sqlite).
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -444,7 +444,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Contract Reminder
 
-[JSP-IT/contract-reminder](https://github.com/JSP-IT/contract-reminder), checked in version 0.13.0. Made with: Laravel 13, PHP 8.4+, Blade, Tailwind CSS 4, a little plain JavaScript.
+[JSP-IT/contract-reminder](https://github.com/JSP-IT/contract-reminder), checked in version 0.13.1. Made with: Laravel 13, PHP 8.4+, Blade, Tailwind CSS 4, a little plain JavaScript.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -529,7 +529,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Employee Onboarding
 
-[JSP-IT/employee-onboarding](https://github.com/JSP-IT/employee-onboarding), checked in version 0.10.0. Made with: Laravel 13, PHP 8.4+, Blade, Tailwind CSS 4, a little plain JavaScript.
+[JSP-IT/employee-onboarding](https://github.com/JSP-IT/employee-onboarding), checked in version 0.10.1. Made with: Laravel 13, PHP 8.4+, Blade, Tailwind CSS 4, a little plain JavaScript.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -572,7 +572,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Quotation Calculator
 
-[JSP-IT/quotation-calculator](https://github.com/JSP-IT/quotation-calculator), checked in version 0.13.0. Made with: C#, .NET 10, ASP.NET Core Blazor with interactive server rendering, Entity Framework Core, SQLite, PDFsharp/MigraDoc.
+[JSP-IT/quotation-calculator](https://github.com/JSP-IT/quotation-calculator), checked in version 0.14.0. Made with: C#, .NET 10, ASP.NET Core Blazor with interactive server rendering, Entity Framework Core, SQLite, PDFsharp/MigraDoc.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -615,7 +615,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Business Calendar
 
-[JSP-IT/business-calendar](https://github.com/JSP-IT/business-calendar), checked in version 0.9.0. Made with: Vue 3 in the browser; optional Node.js server (TypeScript, Fastify, SQLite through node:sqlite).
+[JSP-IT/business-calendar](https://github.com/JSP-IT/business-calendar), checked in version 0.9.1. Made with: Vue 3 in the browser; optional Node.js server (TypeScript, Fastify, SQLite through node:sqlite).
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -744,7 +744,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Handover Log
 
-[JSP-IT/handover-log](https://github.com/JSP-IT/handover-log), checked in version 0.5.0. Made with: C#, .NET 10, ASP.NET Core Blazor with interactive server rendering, Entity Framework Core.
+[JSP-IT/handover-log](https://github.com/JSP-IT/handover-log), checked in version 0.5.2. Made with: C#, .NET 10, ASP.NET Core Blazor with interactive server rendering, Entity Framework Core.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -787,7 +787,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Cashflow Planner
 
-[JSP-IT/cashflow-planner](https://github.com/JSP-IT/cashflow-planner), checked in version 0.7.0. Made with: React 19 in the browser; optional Node.js server (TypeScript, Fastify, SQLite through node:sqlite).
+[JSP-IT/cashflow-planner](https://github.com/JSP-IT/cashflow-planner), checked in version 0.7.1. Made with: React 19 in the browser; optional Node.js server (TypeScript, Fastify, SQLite through node:sqlite).
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -872,7 +872,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Timesheet
 
-[JSP-IT/timesheet](https://github.com/JSP-IT/timesheet), checked in version 0.3.0. Made with: C#, ASP.NET Core and Blazor Server on .NET 10, SQLite or PostgreSQL.
+[JSP-IT/timesheet](https://github.com/JSP-IT/timesheet), checked in version 0.4.0. Made with: C#, ASP.NET Core and Blazor Server on .NET 10, SQLite or PostgreSQL.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -914,7 +914,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Customer Management
 
-[JSP-IT/customer-management](https://github.com/JSP-IT/customer-management), checked in version 0.1.0. Made with: Laravel 13, PHP 8.4+, Blade, Tailwind CSS 4, a little plain JavaScript.
+[JSP-IT/customer-management](https://github.com/JSP-IT/customer-management), checked in version 0.1.1. Made with: Laravel 13, PHP 8.4+, Blade, Tailwind CSS 4, a little plain JavaScript.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -956,7 +956,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Project Management
 
-[JSP-IT/project-management](https://github.com/JSP-IT/project-management), checked in version 0.1.0. Made with: TypeScript, Fastify on Node.js 24, React, PostgreSQL 18.
+[JSP-IT/project-management](https://github.com/JSP-IT/project-management), checked in version 0.2.0. Made with: TypeScript, Fastify on Node.js 24, React, PostgreSQL 18.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -998,7 +998,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Invoicing
 
-[JSP-IT/invoicing](https://github.com/JSP-IT/invoicing), checked in version 0.1.0. Made with: C#, ASP.NET Core and Blazor Server on .NET 10, SQLite or PostgreSQL.
+[JSP-IT/invoicing](https://github.com/JSP-IT/invoicing), checked in version 0.2.0. Made with: C#, ASP.NET Core and Blazor Server on .NET 10, SQLite or PostgreSQL.
 
 | Mode | Support | In this app |
 | --- | --- | --- |

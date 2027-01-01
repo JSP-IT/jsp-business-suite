@@ -1,7 +1,7 @@
 {
   "id": "checklists",
-  "verified": "0.10.0",
-  "checked_on": "2026-12-31",
+  "verified": "0.10.1",
+  "checked_on": "2027-01-01",
   "stack": "Node.js 24 (TypeScript, Fastify), React web client, SQLite (node:sqlite)",
   "platforms": "Any server with Docker (linux/amd64, linux/arm64) or Node.js 24; used with a browser on a computer or phone",
   "install": "One container (docker compose or ghcr.io/jsp-it/business-checklists), from source, or from the release archive. No database server.",
