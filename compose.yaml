@@ -333,6 +333,8 @@ services:
       SUITE_BOOKING_URL: http://booking:8080
       # A newcomer's documents that expire, such as a work permit ("Add a document").
       SUITE_DOCUMENTS_URL: http://documents:8080
+      # New employees without an onboarding plan, from Staff Manager.
+      SUITE_NEWCOMERS_URL: http://staff:3000
     volumes:
       - onboarding-data:/data
 

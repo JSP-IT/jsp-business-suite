@@ -45,6 +45,7 @@ Journeys (all of them without a name):
   week          supervisor, employee, admin  a week of hours is sent, returned, corrected and approved, and shows in the project and for an invoice
   staffing      hr, supervisor, employee  a new person with employment, team and leave balance; an absence is refused with a reason
   away          supervisor, employee, admin  an approved absence shows in the week of Timesheet, without its reason and not as hours
+  arrival       hr, supervisor, employee  a new person of Staff Manager gets an onboarding plan, one and not two, and a plan made by hand is connected
   newcomer      hr, supervisor, employee, admin  an onboarding plan from a template, its tasks, a desk and a document
   checklist     supervisor, employee, admin  a checklist from a template is ticked, completed and reopened; a schedule is added and deleted
   references    admin, employee  the customer and project files of three apps for Mileage Tracker agree with each other

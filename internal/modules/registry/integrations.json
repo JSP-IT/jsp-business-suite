@@ -925,6 +925,49 @@
     "status": "supported"
   },
   {
+    "id": "new-employees",
+    "name": "Onboarding plan of a new employee",
+    "from": [
+      "onboarding"
+    ],
+    "to": [
+      "staff"
+    ],
+    "kinds": [
+      "lookup",
+      "snapshot"
+    ],
+    "data_flow": "to_initiator",
+    "mark": "new employees",
+    "entities": "People whose first employment begins soon or began lately: name, work email, job title, team, first day, supervisor and a link.",
+    "benefit": "A new employee gets an onboarding plan without typing the details twice, and nobody starts without one unnoticed.",
+    "example": "HR adds a new installer to Staff Manager. The front page of Employee Onboarding tells the supervisor, who opens the filled-in form, chooses the templates and saves the plan.",
+    "owner": "The person belongs to Staff Manager and the plan to Employee Onboarding. The plan keeps a copy of the details, the reference and the link.",
+    "method": "GET /api/suite/newcomers?from=&to=",
+    "roles": "A supervisor or an administrator in both apps. A supervisor sees the own reports and an administrator everyone.",
+    "trigger": "The list of new employees is opened, or the front page counts those without a plan. A person makes each plan.",
+    "failure": "The list tells why the new employees are not known: no answer or no access. Plans can be made by hand as before, and connected later.",
+    "duplicates": "Each person has one plan: a second try opens the plan that there is, and the database refuses another. A deleted plan frees the person.",
+    "settings": "SUITE_NEWCOMERS_URL in Employee Onboarding. Employee Onboarding 0.11.0 and Staff Manager 0.4.0 or later.",
+    "contract": "integration.md#new-employees",
+    "sources": [
+      "staff-manager:server/src/services/employees.ts",
+      "employee-onboarding:app/Newcomers/StaffNewcomers.php"
+    ],
+    "tests": [
+      "staff-manager:server/test/suite.test.ts",
+      "employee-onboarding:tests/Feature/NewcomersTest.php"
+    ],
+    "journeys": [
+      "arrival"
+    ],
+    "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
+    "network": "The calling app's server must reach the other app's server. The internet is not needed.",
+    "isolated": "Off in the app that is isolated. Existing links stay, but their status is not refreshed.",
+    "offline": "Not available without the connection. Nothing is queued.",
+    "status": "supported"
+  },
+  {
     "id": "invoiced-payments",
     "name": "Payments that have been invoiced",
     "from": [

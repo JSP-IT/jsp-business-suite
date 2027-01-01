@@ -34,7 +34,7 @@ func TestAppsPage(t *testing.T) {
 		return s
 	}
 	for id, want := range map[string][]string{
-		"staff":    {"Tarvitaan. Se voi olla organisaation oma.", "Palvelimella, sovelluksen omassa tietokannassa", "Kokousmuistio, Projektinhallinta, Tuntikirjaus, Vuosikello"},
+		"staff":    {"Tarvitaan. Se voi olla organisaation oma.", "Palvelimella, sovelluksen omassa tietokannassa", "Kokousmuistio, Perehdytys, Projektinhallinta, Tuntikirjaus, Vuosikello"},
 		"cashflow": {"Suitessa palvelimella. Yksin käytettynä omassa selaimessasi.", "ensimmäisen käynnin jälkeen", "Kululaskuri", "Nimi englanniksi", "Cashflow Planner"},
 		"calendar": {"ensimmäisen käynnin jälkeen", "Tarvitaan suitessa."},
 		"mileage":  {"Omalla laitteellasi.", "Asiakkuudenhallinta, CSV- ja Excel-työkalut, Projektinhallinta, Tuntikirjaus", "Ei kirjautumista", "Vain sovelluksen lataamiseen"},
