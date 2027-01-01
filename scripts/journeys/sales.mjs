@@ -50,7 +50,9 @@ async function closed(person, url, mark) {
   const response = await page.goto(url).catch(() => null);
   await person.settle();
   const text = await page.locator('body').innerText();
-  check(response && (response.status() >= 400 || /pääsy|oikeu|access|permission/i.test(text)), `${url} opened to ${person.role}`);
+  // An app either says that the page is not for the person or takes them to its front page.
+  const sentAway = !url.includes('#') && new URL(page.url()).pathname === '/' && new URL(url).pathname !== '/' && !url.includes('/auth/');
+  check(response && (response.status() >= 400 || sentAway || /pääsy|oikeu|access|permission/i.test(text)), `${url} opened to ${person.role ?? 'a person without the right'}`);
   check(!text.includes(mark), `${url} shows "${mark}" to ${person.role}`);
 }
 
@@ -292,7 +294,7 @@ export default {
       let issued = false;
       const links = page.locator('[data-links=invoicing]');
       const form = page.locator('[data-draft-form=invoice]');
-      const make = form.getByRole('button', { name: /^(Tee luonnos 1 rivistä|Make a draft of 1 rows)$/ });
+      const make = form.getByRole('button', { name: /^(Tee luonnos 1 rivistä|Make a draft of 1 rows?)$/ });
       const box = (name) => form.getByRole('checkbox', { name });
       const openForm = async () => {
         await links.getByRole('button', { name: /^(Tee (toinen )?laskuluonnos…|Make an(other)? invoice draft…)$/ }).click();
@@ -923,6 +925,7 @@ export default {
         const gross = await detail(page.locator('dl.totals'), grossTotal);
         const number = (await page.getByRole('heading', { level: 1 }).innerText()).match(/[A-Z][A-Z0-9-]*\d/)[0];
         await closed(employee, `${await person.app('quotes')}/settings`, 'settings/export');
+        await closed(employee, `${await person.app('quotes')}/settings/export`, 'settings/export');
         await admin.open('quotes', '/settings');
         const [download] = await Promise.all([admin.page.waitForEvent('download'), admin.page.locator('a[href="settings/export"]').click()]);
         check(/^quotation-calculator-\d{4}-\d\d-\d\d\.json$/.test(download.suggestedFilename()), `The file is named ${download.suggestedFilename()}`);
