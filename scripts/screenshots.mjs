@@ -336,7 +336,7 @@ async function together(page, lang) {
   const save = async (repository, name, { element, height = 900 } = {}) => {
     const out = join(repositories, repository, 'docs', 'screenshots', fi ? 'fi' : '');
     await mkdir(out, { recursive: true });
-    if (!element) return shot(page, out, name, height, true);
+    if (!element) return shot(page, out, name, height);
     await page.setViewportSize({ width: 1280, height });
     await page.waitForTimeout(400);
     await element.screenshot({ path: join(out, name) });
@@ -360,10 +360,10 @@ async function together(page, lang) {
   }
   if (wanted('invoiced-time.png') || wanted('projects.png')) {
     const origin = await enterApp(page, 'timesheet', lang);
-    for (const [path, file] of [['/invoiced-time', 'invoiced-time.png'], ['/admin/projects', 'projects.png'], ['/admin/customers', 'customers.png'], ['/admin/references', 'references.png']]) {
+    for (const [path, file, height] of [['/invoiced-time', 'invoiced-time.png', 905], ['/admin/projects', 'projects.png', 945]]) {
       await go(page, `${origin}${path}`);
       await page.waitForTimeout(1500);
-      if (wanted(file)) await save('timesheet', file);
+      if (wanted(file)) await save('timesheet', file, { height });
     }
   }
   if (wanted('customer-changed.png')) await changedCustomer(page, lang, save, button);
@@ -414,10 +414,10 @@ async function changedCustomer(page, lang, save, button) {
     await page.waitForURL(/\/customers\/\d+$/);
     await go(page, project);
     await page.locator('.customer-now').filter({ hasText: 'Hämeenkatu' }).waitFor();
-    await save('project-management', 'customer-changed.png');
+    await save('project-management', 'customer-changed.png', { height: 745 });
     await go(page, `${invoice}/edit`);
     await page.locator('#buyer-check').filter({ hasText: 'Hämeenkatu' }).waitFor();
-    await save('invoicing', 'customer-changed.png');
+    await save('invoicing', 'customer-changed.png', { height: 890 });
   } finally {
     if (invoice) {
       await go(page, invoice);
