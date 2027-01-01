@@ -2011,6 +2011,8 @@ compare the copy with the directory by its id (`ids`), and tell the person when 
 
 - Only a copy that has the record's `app` and `id` is compared, and only with the answer of that app. Nothing is guessed from a name.
 - Only the details that the app keeps are compared. Line breaks and spaces at the ends are not a difference.
+- An empty detail cannot be told from one that the other app does not have. Project Management and Invoicing do not count it as a difference and keep
+  their own; the comparison that a person starts in Quotation Calculator shows it too.
 - The person sees the earlier and the current details and decides. Nothing changes without the person, and a record that was merged is told by
   `mergedFrom`.
 - Invoicing compares drafts only. **An issued invoice never changes.** Project Management compares projects that are not archived.
@@ -2289,7 +2291,8 @@ POST /api/suite/time-projects
 - The customer is the one that is linked to the same record. Otherwise it is the one with the same business ID, when there is exactly one and it is not
   linked to another record; its own details do not change. Otherwise a new customer is made. A customer is never chosen by name alone.
 - When the code is missing or already in use, Timesheet gives a free one.
-- The answer has `project`: `{"id": "timesheet-project:8", "title", "url"}`.
+- The answer is `{"contract": 1, "app": "timesheet", "name": "Timesheet", "project": {"id": "timesheet-project:8", "title", "url"}}`.
+- 400 when the request does not fit the contract. There is no 409: a project that is already linked is a success.
 - The setting of Quotation Calculator is `SUITE_TIME_PROJECT_URL`.
 
 ### Invoice draft endpoint
