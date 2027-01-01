@@ -493,6 +493,49 @@
     "status": "supported"
   },
   {
+    "id": "contract-invoice",
+    "name": "Contract to invoice",
+    "from": [
+      "contracts"
+    ],
+    "to": [
+      "invoices"
+    ],
+    "kinds": [
+      "submission",
+      "workflow"
+    ],
+    "data_flow": "to_provider",
+    "mark": "invoice draft",
+    "entities": "The customer, a row for each chosen payment with its period, sum without VAT and VAT rate, and a link to the contract. Back: the link of the draft.",
+    "benefit": "The months of a maintenance or rental contract become an invoice draft without typing, and no month is invoiced twice.",
+    "example": "At the end of February the office chooses February on the maintenance contract, and the invoice is checked and issued in Invoicing.",
+    "owner": "The invoice belongs to Invoicing, the contract and its payments to Contract Reminder. A person always checks and issues the invoice.",
+    "method": "POST /api/suite/invoice-drafts",
+    "roles": "Editor or administrator in Contract Reminder, for the contracts that the person sees, and in Invoicing.",
+    "trigger": "The person chooses the payments of a contract that brings income.",
+    "failure": "A message tells that no draft was made, and trying again is safe.",
+    "duplicates": "An idempotency key, and Invoicing remembers which payments are on an invoice. A second try shows the invoice. Deleting the draft or crediting the invoice frees the payment.",
+    "settings": "SUITE_INVOICE_DRAFT_URL in Contract Reminder",
+    "contract": "integration.md#invoice-draft-endpoint",
+    "sources": [
+      "contract-reminder:app/Invoices/SuiteInvoices.php",
+      "invoicing:src/Invoicing/Suite/InvoiceDrafts.cs"
+    ],
+    "tests": [
+      "contract-reminder:tests/Feature/SuiteInvoicesTest.php",
+      "invoicing:tests/Invoicing.Tests/SuiteInvoiceTests.cs"
+    ],
+    "journeys": [
+      "billing"
+    ],
+    "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
+    "network": "The calling app's server must reach the other app's server. The internet is not needed.",
+    "isolated": "Off in the app that is isolated. Existing links stay, but their status is not refreshed.",
+    "offline": "Not available without the connection. Nothing is queued.",
+    "status": "supported"
+  },
+  {
     "id": "customer-lookup",
     "name": "Customer and partner details",
     "from": [
@@ -840,6 +883,48 @@
     "status": "supported"
   },
   {
+    "id": "invoiced-payments",
+    "name": "Payments that have been invoiced",
+    "from": [
+      "contracts"
+    ],
+    "to": [
+      "invoices"
+    ],
+    "kinds": [
+      "lookup"
+    ],
+    "data_flow": "to_initiator",
+    "mark": "invoiced payments",
+    "entities": "Which payments of a contract are on an invoice, and the name, status and link of the invoice. No amounts.",
+    "benefit": "The contract shows which months are still to be invoiced, so that none are forgotten.",
+    "example": "The office sees that January has been paid, February is on a draft and March is still without an invoice.",
+    "owner": "Invoicing knows what has been invoiced. Contract Reminder shows it and stores nothing.",
+    "method": "GET /api/suite/source-invoices?app=&id=",
+    "roles": "Editor or administrator in Contract Reminder, and any role in Invoicing.",
+    "trigger": "When the payments to invoice are opened on the contract's page.",
+    "failure": "The page tells that it is not known what has been invoiced, and nothing can be chosen.",
+    "duplicates": "Nothing is stored.",
+    "settings": "SUITE_INVOICE_DRAFT_URL in Contract Reminder",
+    "contract": "integration.md#invoices-of-a-record",
+    "sources": [
+      "invoicing:src/Invoicing/Suite/SuiteRecords.cs",
+      "contract-reminder:app/Invoices/SuiteInvoices.php"
+    ],
+    "tests": [
+      "invoicing:tests/Invoicing.Tests/SuiteInvoiceTests.cs",
+      "contract-reminder:tests/Feature/SuiteInvoicesTest.php"
+    ],
+    "journeys": [
+      "billing"
+    ],
+    "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
+    "network": "The calling app's server must reach the other app's server. The internet is not needed.",
+    "isolated": "Off in the app that is isolated. Existing links stay, but their status is not refreshed.",
+    "offline": "Not available without the connection. Nothing is queued.",
+    "status": "supported"
+  },
+  {
     "id": "project-invoices",
     "name": "Invoices of a project",
     "from": [
@@ -1018,7 +1103,8 @@
       "money",
       "sale",
       "contract",
-      "invoice"
+      "invoice",
+      "billing"
     ],
     "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
     "network": "The calling app's server must reach the other app's server. The internet is not needed.",

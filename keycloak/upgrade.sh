@@ -296,7 +296,7 @@ app_audiences cashflow-planner quotation-calculator contract-reminder
 app_audiences timesheet quotation-calculator
 # Since 0.20.0: customers, projects and invoices.
 app_audiences meeting-minutes customer-management project-management invoicing
-app_audiences contract-reminder customer-management
+app_audiences contract-reminder customer-management invoicing
 app_audiences quotation-calculator customer-management project-management invoicing
 app_audiences business-calendar project-management invoicing
 app_audiences cashflow-planner invoicing

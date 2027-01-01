@@ -2231,6 +2231,39 @@ GET /api/suite/invoiced-time?from=2027-01-01&to=2027-01-31
   that it is not known what has been invoiced.
 - The setting of Timesheet is `SUITE_INVOICED_TIME_URL`.
 
+### Invoices of a record
+
+Invoicing tells which rows of a record of another app are on an invoice now. Contract Reminder asks it about a contract, so that a person sees
+which months are still to be invoiced.
+
+```
+GET /api/suite/source-invoices?app=contract-reminder&id=contract:17
+```
+
+```json
+{
+  "contract": 1,
+  "app": "invoicing",
+  "name": "Invoicing",
+  "more": false,
+  "items": [
+    {
+      "row": "contract:17:2027-02-01",
+      "status": "issued",
+      "invoice": { "id": "invoice:32", "title": "2027-0032 Asunto Oy Koivurinne", "url": "https://invoices.example.com/invoices/32" }
+    }
+  ]
+}
+```
+
+- `app` and `id` are required, and the same as `source.app` and `source.id` in the [invoice draft endpoint](#invoice-draft-endpoint). `row` is the
+  `rows[].id` that the other app gave there. The newest invoice comes first, and there are at most 2000 rows.
+- `status` is `draft`, `issued`, `partially_paid`, `overdue` or `paid`. A row whose draft was deleted, or that has been credited in full, is left out
+  and can be invoiced again.
+- Any role that sees the invoices in Invoicing. Others get 403 `forbidden`. No amounts or customers.
+- Contract Reminder stores nothing of the answer. When it is not known what has been invoiced, it offers nothing to invoice and says why. It also asks
+  about the quotation that a contract was made from, and warns when that one has invoices of its own.
+
 ### Project draft endpoint
 
 Project Management makes a planned project of an accepted quotation, in the same way as the [contract draft
@@ -2329,6 +2362,9 @@ Idempotency-Key: quotation-calculator:quote:42:invoice:1
   the answer is 409 `already_invoiced` with `rows`, the ids, and `existing`, the invoices that the person may see. The person can choose other rows, or post
   again with `"repeat": true`, for example for the second instalment.
 - The roles `editor` and `admin` may post. The answer has `draft`: `{"id": "invoice:31", "title", "status": "draft", "url"}`.
+- **A contract's payments** come from Contract Reminder in the same way, one row for each payment that the person chose. `rows[].id` is the `id` of the
+  payment in the [cashflow endpoint](#cashflow-endpoint), such as `contract:17:2027-02-01`, and `description` tells the period. Contract Reminder never posts with
+  `repeat`: the answer `already_invoiced` is shown with the invoice that has the payment.
 - The settings of the callers are `SUITE_PROJECT_DRAFT_URL` and `SUITE_INVOICE_DRAFT_URL`. The caller stores the links, and still offers the contract
   draft as before: one accepted quotation may have a contract, a project and invoices.
 
@@ -2375,9 +2411,9 @@ guesses this from names or amounts: a payment gives way to another only when the
   then takes the place of the contract that was made from it. A payment never goes under zero, and what remains is still expected.
 - The invoice itself is an ordinary item: `id` and `source` `invoice:<id>`, `direction` `in`, `date` the due date, or today when it has passed, and `amount`
   what is still open after payments and credits. A paid invoice is not given. `status` is `issued`, `partially_paid` or `overdue`.
-- **A known limit:** no app gives `item` for an invoice yet, because nothing tells Invoicing which period of a repeating contract an
-  invoice is for. The cover of such an invoice whose `date` is inside the asked days is therefore subtracted from the earliest payment of the
-  contract in them, also when the invoice was for an earlier period. The person can turn the cover off, as the next point tells.
+- Invoicing gives `item` when the `rows[].id` of the invoice was the id of a payment: the same as `source`, or `source`, a colon and something more. An
+  invoice for two months has two covers. A cover without `item` whose `date` is inside the asked days, for example of an invoice that was made with an
+  older version, is subtracted from the earliest payment in them. The person can turn a cover off, as the next point tells.
 - The person sees which payments were covered and by what, and can turn a cover off for a record. Plans, payments and records that the person
   made themselves are never changed or left out.
 - When Invoicing does not answer, the last covers stay with the last items. **Take Invoicing to `SUITE_CASHFLOW_URLS` only with a Cashflow Planner

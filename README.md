@@ -177,6 +177,7 @@ connections on.
 | Quotation Calculator | Project Management | An accepted quotation becomes a planned project with its customer, budget and tasks. | ✅ Supported |
 | Quotation Calculator | Timesheet | The project made from a quotation is opened for recording hours at the same time. | ✅ Supported |
 | Quotation Calculator | Invoicing | The rows of an accepted quotation become an invoice draft, all at once or in parts, and the same row is not invoiced twice by mistake. | ✅ Supported |
+| Contract Reminder | Invoicing | The months of a maintenance or rental contract become an invoice draft without typing, and no month is invoiced twice. | ✅ Supported |
 | Customer Management, Quotation Calculator, Contract Reminder, Timesheet, Meeting Minutes, Project Management, Invoicing | Customer Management, Quotation Calculator, Contract Reminder | A customer is written once in the common customer register, and the other apps fill it in from there instead of typing it again. | ✅ Supported |
 | Customer Management | most of the other apps | The customer's page shows what is going on with the customer in the other apps. | ✅ Supported |
 | Project Management | Staff Manager | The members of a project are chosen from the staff directory. | ✅ Supported |
@@ -184,6 +185,7 @@ connections on.
 | Project Management | Timesheet | The project shows the actual hours next to the planned ones. | ✅ Supported |
 | Invoicing | Timesheet | Approved hours become rows of an invoice, and the same hour is not invoiced twice. | ✅ Supported |
 | Timesheet | Invoicing | Timesheet shows which approved hours have not been invoiced yet, so that none are forgotten. | ✅ Supported |
+| Contract Reminder | Invoicing | The contract shows which months are still to be invoiced, so that none are forgotten. | ✅ Supported |
 | Project Management | Invoicing | The project shows how much has been invoiced and what is still unpaid. | ✅ Supported |
 | Contract Reminder, Employee Onboarding | Document Expiry Tracker | A contract's insurance certificate or a newcomer's safety card is followed in one place, and the app it belongs to shows how it is. | ✅ Supported |
 | Handover Log | Equipment Checkout | Broken equipment noted at the end of a shift goes straight to those who look after the equipment. | ✅ Supported |

@@ -613,6 +613,122 @@ export default {
     },
   },
 
+  billing: {
+    who: ['finance', 'admin', 'employee'],
+    writes: true,
+    async run({ finance: person, admin, employee }) {
+      const { page } = person;
+      const mark = newMark();
+      const name = `${mark} Oy`;
+      let contract = null;
+      const invoices = [];
+      let issued = false;
+      await go(person, 'contracts', '/partners/create');
+      await page.locator('[name=name]').fill(name);
+      await page.locator('[name=address]').fill('Koekuja 1\n00100 Helsinki');
+      await page.locator('form:has([name=name]) button[type=submit]').click();
+      await page.waitForURL(/\/partners\/\d+$/, { timeout: 12_000 }).catch(() => { throw new Failure('The partner was not saved'); });
+      const partner = new URL(page.url()).pathname;
+      const row = (i, at = page) => at.locator('[data-payment]').nth(i);
+      const boxes = page.locator('[data-payment] input[type=checkbox]');
+      const make = (at = person) => at.button(/^(Tee laskuluonnos|Make an invoice draft)$/);
+      const choose = () => go(person, 'contracts', `${contract}?invoice=choose`);
+      // Chooses a payment, makes the draft and returns its path.
+      const draft = async (i) => {
+        await choose();
+        await row(i).locator('input').check();
+        await send(person, make());
+        const link = await person.see(page.locator('[data-invoice-draft] a'), 'the link to the draft');
+        const path = new URL(await link.getAttribute('href')).pathname;
+        invoices.push(path);
+        return path;
+      };
+      await tidily(person, async () => {
+        await page.locator(`a[href*="/contracts/create?partner="]`).click();
+        await page.waitForURL(/\/contracts\/create/);
+        await page.locator('[name=title]').fill(mark);
+        await page.locator('[name=renewal_type]').selectOption('fixed');
+        // Three payments before the end, whatever the lengths of the months.
+        await page.locator('[name=start_date]').fill(inDays(0));
+        await page.locator('[name=end_date]').fill(inDays(85));
+        await page.locator('[name=reminders][value=none]').check();
+        for (const [field, value] of [['value_amount', '100'], ['value_vat_rate', '25,5']]) await page.locator(`[name=${field}]`).fill(value);
+        await page.locator('[name=value_period]').selectOption('monthly');
+        await page.locator('[name=value_direction]').selectOption('cost');
+        await person.button(/^(Luo sopimus|Create contract)$/).click();
+        await page.waitForURL(/\/contracts\/\d+$/, { timeout: 12_000 }).catch(() => { throw new Failure('The contract was not saved'); });
+        contract = new URL(page.url()).pathname;
+        check(!(await page.locator('[data-invoice-payments]').count()), 'A contract that is a cost is offered to be invoiced');
+        await go(person, 'contracts', `${contract}/edit`);
+        await page.locator('[name=value_direction]').selectOption('income');
+        await send(person, page.locator('form:has([name=value_direction]) button[type=submit]').first());
+
+        await go(person, 'contracts', contract);
+        await send(person, page.locator('[data-choose-payments]'));
+        check((await boxes.count()) === 3, `${await boxes.count()} payments are offered, not 3`);
+        await send(person, make());
+        check(await page.locator('[data-invoice-failure=choose]').count(), 'A draft without a payment was not refused');
+        // The same form is open in another tab, as it was before the draft.
+        const other = await page.context().newPage();
+        await other.goto(page.url());
+        await row(1, other).locator('input').check();
+        const first = await draft(1);
+        check((await boxes.count()) === 2 && (await row(1).locator(`a[href$="${first}"]`).count()), 'The payment on the draft is not shown with its invoice');
+        check(/\((luonnos|draft)\)/.test(await row(1).innerText()), 'The payment is not told to be on a draft');
+        await other.getByRole('button', { name: /^(Tee laskuluonnos|Make an invoice draft)$/ }).click();
+        const refusal = other.locator('[data-invoice-failure=invoiced]');
+        await refusal.waitFor({ timeout: 12_000 }).catch(() => { throw new Failure('The same payment was not refused the second time'); });
+        check(await refusal.locator(`a[href$="${first}"]`).count(), 'The refusal has no link to the invoice');
+        await other.close();
+        await person.step('The second month went to an invoice draft. The same month again was refused, with a link to the draft');
+
+        await go(person, 'invoices', first);
+        const names = page.locator('main table').first().locator('tbody tr');
+        check((await names.count()) === 1 && (await names.first().innerText()).includes(mark), 'The draft has other rows');
+        check(amount(await page.locator('.totals .total-row td').last().innerText()) === 125.5, 'The draft is not 125.50 €');
+        check(await page.locator(`main aside a[href$="${contract}"]`).count(), 'The draft does not link to its contract');
+        await undoInvoice(person, first, false);
+        invoices.pop();
+        await choose();
+        check((await boxes.count()) === 3, 'The payment of a deleted draft is not free again');
+        const second = await draft(1);
+        check(second !== first, 'The deleted draft was given again');
+        await person.step('Deleting the draft freed the month, and it went to a new draft');
+
+        await expectForecast(person, { [contract]: [376.5, 376.5], [second]: null }, 'with a draft');
+        await go(person, 'invoices', second);
+        await page.waitForTimeout(1500);
+        issued = await issueInvoice(person);
+        if (issued) {
+          await expectForecast(person, { [contract]: [376.5, 251], [second]: [125.5, 125.5] }, 'after the invoice');
+          const covers = await page.evaluate(async () => (await (await fetch('/api/linked-payments')).json()).sources.flatMap((s) => s.covers ?? []));
+          const ours = covers.filter((c) => `/contracts/${c.source.split(':')[1]}` === contract && c.app === 'contract-reminder');
+          const asked = `contract:${contract.split('/').pop()}:`;
+          check(ours.length === 1 && ours[0].item?.startsWith(asked) && ours[0].item !== `${asked}${inDays(0)}`, `The invoice is not told to be for the second month: ${JSON.stringify(ours)}`);
+          await choose();
+          check(/\((laadittu|issued)\)/.test(await row(1).innerText()), 'The payment is not told to be on an issued invoice');
+          await person.step('The invoice was issued: the forecast has it in the place of the second month');
+          await undoInvoice(person, second, true);
+          issued = 'credited';
+          await choose();
+          check((await boxes.count()) === 3, 'The payment of a credited invoice is not free again');
+          await expectForecast(person, { [contract]: [376.5, 376.5], [second]: null }, 'after the credit note');
+          await person.step('The credit note freed the month, and the forecast expects it from the contract again');
+        }
+        await closed(employee, `${await person.app('contracts')}${contract}?invoice=choose`, mark);
+      }, async () => {
+        for (const path of invoices) if (issued !== 'credited') await undoInvoice(person, path, issued);
+        if (contract) {
+          await go(admin, 'contracts', contract);
+          await send(admin, admin.button(/^(Poista sopimus|Delete contract)$/));
+        }
+        await go(admin, 'contracts', partner);
+        await send(admin, admin.button(/^(Poista kumppani|Delete partner)$/));
+      }, `The contract "${mark}", its partner or its invoices are left: delete them, and credit the invoice if it was issued`);
+      await admin.step(`The contract and its partner were deleted${issued ? '. The credited invoice and its credit note stay' : ''}`);
+    },
+  },
+
   customer: {
     who: ['finance', 'admin', 'employee'],
     writes: true,

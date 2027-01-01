@@ -297,6 +297,8 @@ services:
       SUITE_TASK_URLS: http://checklists:3000,http://onboarding:8080
       # Documents that a contract requires, such as an insurance certificate ("Add a document").
       SUITE_DOCUMENTS_URL: http://documents:8080
+      # An invoice draft of the payments of a contract that brings income ("Choose payments to invoice").
+      SUITE_INVOICE_DRAFT_URL: http://invoices:8080
     volumes:
       - contracts-data:/data
 
