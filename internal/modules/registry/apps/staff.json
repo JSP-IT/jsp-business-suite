@@ -1,7 +1,7 @@
 {
   "id": "staff",
-  "verified": "0.3.0",
-  "checked_on": "2026-12-31",
+  "verified": "0.4.0",
+  "checked_on": "2027-01-01",
   "stack": "Node.js 24, TypeScript, Fastify, React 19, PostgreSQL 18",
   "platforms": "Any browser; the server on Linux with Docker (amd64, arm64) or Node.js 24",
   "install": "Docker Compose with its own PostgreSQL, the image ghcr.io/jsp-it/staff-manager, or the release package with Node.js and your own PostgreSQL.",

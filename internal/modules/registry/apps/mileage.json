@@ -1,7 +1,7 @@
 {
   "id": "mileage",
-  "verified": "0.2.0",
-  "checked_on": "2026-12-31",
+  "verified": "0.3.0",
+  "checked_on": "2027-01-01",
   "stack": "Kotlin Multiplatform, Compose Multiplatform, SQLite",
   "platforms": "Android 8.0 or later, Windows 10 and 11, macOS on Apple Silicon, Linux x64",
   "install": "A package or an APK from the GitHub release. No server exists.",
