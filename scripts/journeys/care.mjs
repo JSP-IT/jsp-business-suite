@@ -23,6 +23,12 @@ function written(date, { year = true } = {}) {
   return new RegExp(`(?<!\\d)(${fi}|0?${+d} ${month('en-GB').slice(0, 3)}[a-z]*${year ? ` ${y}` : ''}${year ? `|${d}/${m}/${y}|${date}` : ''})(?!\\d)`);
 }
 
+// Gives a page the content as the file that another application has saved.
+const giver = (page, name) => (content) => page.locator('input[type=file]').setInputFiles({
+  name: `${name}.json`, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(content, null, 2)),
+});
+const exportedNow = () => new Date().toISOString().replace(/\.\d+Z/, 'Z');
+
 // The value beside a name in a list of details.
 const fact = (page, name) => page.locator('dt').filter({ hasText: name }).first().locator('xpath=following-sibling::dd[1]');
 
@@ -874,6 +880,190 @@ export default {
         if (checklist) await deleteChecklist(admin, checklist);
       }, `The checklist of "${mark}" is left in Business Checklists: delete it there`);
       await admin.step('The administrator deleted the checklist. Nothing stays');
+    },
+  },
+
+  remediation: {
+    who: ['supervisor', 'employee', 'admin'],
+    writes: true,
+    async run({ supervisor, employee, admin }) {
+      const { page } = supervisor;
+      const mark = newMark();
+      const due = dayFromNow(30);
+      const later = dayFromNow(45);
+      const action = (title, severity, dueOn, number, url = `https://audit.example.com/o/1/risks/${number}`) => ({
+        id: randomUUID(), title: `${mark} ${title}`, instructions: 'Agree on the cost first.', dueOn, severity,
+        risk: { number, title: `${mark} risk ${number}` }, url,
+      });
+      // The file as Security Audit Toolkit writes it: project-management/docs/corrective-actions.md.
+      const good = {
+        format: 'business-suite/corrective-actions', version: 1, source: 'security-audit-toolkit', exportedAt: exportedNow(),
+        actions: [action('backups elsewhere', 'critical', due, 12), action('new firewall', 'high', null, 15, null), action('old accounts', 'low', due, 16)],
+      };
+      const give = giver(page, mark);
+      const main = page.locator('main');
+      const offered = main.locator('form .task-list > li');
+      const create = supervisor.button(/^(Luo projekti|Create project)$/);
+      const open = async () => {
+        await supervisor.open('projects', '/projects');
+        await (await supervisor.see(page.getByRole('link', { name: /(Tuo korjaavat toimenpiteet|Import corrective actions)$/ }), 'the link to import corrective actions')).click();
+        await supervisor.see(page.locator('input[type=file]'), 'the field for the file');
+      };
+      const tasks = main.locator('.task-list > li');
+      const made = (title) => tasks.filter({ hasText: title });
+      let project = null;
+
+      await tidily(supervisor, async () => {
+        await open();
+        await give({ ...good, format: 'business-suite/stock-discrepancies' });
+        await supervisor.see(main.getByRole('alert'), 'the refusal of another kind of file');
+        await give({ ...good, version: 2 });
+        await supervisor.see(main.getByRole('alert').filter({ hasText: /uudem|newer/ }), 'the refusal of a file of a newer version');
+        await give({ ...good, actions: [good.actions[0], { ...good.actions[1], severity: 'terrible' }] });
+        await supervisor.see(main.getByText(/(Toimenpide|Action) 2: .*critical, high, medium/), 'what is wrong with a changed file, and where');
+        check(!(await create.count()), 'A project is offered from a file that was refused');
+        await supervisor.step('Another kind of file, a file of a newer version and a changed file were refused as a whole');
+
+        await give(good);
+        await supervisor.see(offered, 'the actions of the file');
+        check((await offered.count()) === 3, `The file of 3 actions shows ${await offered.count()}`);
+        await shows(supervisor, offered.nth(0), /(Vakavuus: kriittinen|Severity: critical)/, 'the severity of the action');
+        await shows(supervisor, offered.nth(0), /(Riski|Risk) R-12/, 'the risk of the action');
+        await offered.nth(1).getByLabel(/^(Tehtävän 2 otsikko|Title of task 2)/).fill(`${mark} firewall of the office`);
+        await offered.nth(1).getByLabel(/^(Tehtävän 2 määräpäivä|Due date of task 2)/).fill(later);
+        await offered.nth(2).getByRole('checkbox').uncheck();
+        await main.getByLabel(/^(Nimi|Name)/).fill(mark);
+        await supervisor.see(main.getByText(new RegExp(`(tulee 2 tehtävää|^2 tasks in the new project .${mark})`)), 'what will be made');
+        await supervisor.step('The actions show their severity, risk and due date. One was corrected and one left out');
+
+        await create.click();
+        await page.waitForURL(/\/projects\/\d+$/, { timeout: 12_000 }).catch(() => { throw new Failure('The project was not made'); });
+        project = new URL(page.url()).pathname;
+        await shows(supervisor, page.getByRole('heading', { level: 1 }), mark, 'the new project');
+        await supervisor.see(made('backups elsewhere'), 'the first task');
+        check((await tasks.count()) === 2, `The project has ${await tasks.count()} tasks, not 2`);
+        await shows(supervisor, made('backups elsewhere'), written(due), `the due date ${due}`);
+        await shows(supervisor, made('firewall of the office'), written(later), `the corrected due date ${later}`);
+        const back = made('backups elsewhere').locator('a[href="https://audit.example.com/o/1/risks/12"]');
+        await supervisor.see(back, 'the link to the risk');
+        check(/noopener/.test((await back.getAttribute('rel')) ?? ''), 'The link to the risk gives the other page a hold of this one');
+        await shows(supervisor, made('firewall of the office'), 'R-15', 'the risk without an address');
+        check(!(await made('firewall of the office').locator('a[href^="https://audit"]').count()), 'A risk without an address has a link');
+        await supervisor.step('A planned project was made with two tasks, and a task links to its risk');
+
+        await open();
+        await give(good);
+        const before = main.locator('.task-list > li').filter({ has: page.locator(`a[href="${project}"]`) });
+        await supervisor.see(before, 'the actions that are tasks already');
+        check((await before.count()) === 2, `The file shows ${await before.count()} actions as tasks already, not 2`);
+        check((await offered.count()) === 1, `The file offers ${await offered.count()} actions again, not only the one that was left out`);
+        const where = main.getByLabel(/^(Projekti|Project)$/);
+        await where.selectOption(project.split('/').at(-1));
+        await supervisor.button(/^(Lisää projektiin|Add to the project)$/).click();
+        await page.waitForURL((u) => u.pathname === project, { timeout: 12_000 }).catch(() => { throw new Failure('The task was not added to the project'); });
+        await supervisor.see(made('old accounts'), 'the third task');
+        check((await tasks.count()) === 3, `The project has ${await tasks.count()} tasks, not 3`);
+        await open();
+        await give(good);
+        await supervisor.see(before, 'the actions that are tasks already');
+        check(!(await offered.count()), 'A file whose actions are all tasks can be imported again');
+        await supervisor.step('The one that was left out was added to the same project. After that the file had nothing to import');
+
+        await employee.open('projects', '/projects');
+        check(!(await employee.page.locator('a[href="/projects/import"]').count()), 'A person who cannot make projects is offered the import');
+        check(!(await employee.page.getByText(mark).count()), 'A person outside the project sees it in the list');
+        await employee.step('An employee outside the project sees neither the project nor the import');
+      }, async () => {
+        if (project) await deleteProject(admin, project);
+      }, `The project "${mark}" is left in Project Management: delete it there`);
+      await admin.step('The administrator deleted the project. Nothing stays');
+    },
+  },
+
+  transcript: {
+    who: ['supervisor', 'employee', 'admin'],
+    writes: true,
+    async run({ supervisor, employee, admin }) {
+      const { page } = supervisor;
+      const mark = newMark();
+      const day = dayFromNow(-1);
+      const due = dayFromNow(6);
+      const name = await nameOf(employee);
+      // The file as AI Workflow Toolkit writes it: meeting-minutes/docs/minutes-draft.md.
+      const good = {
+        format: 'business-suite/meeting-minutes-draft', version: 1, source: 'ai-workflow-toolkit', exportedAt: exportedNow(), id: randomUUID(),
+        title: mark, date: null, summary: `${mark} summary`, participants: [name, `${mark} guest`],
+        topics: [{ title: `${mark} line`, notes: 'It handled 1,200 parcels.' }, { title: `${mark} shift`, notes: '' }],
+        decisions: [`${mark} the shift is decided next week`, `${mark} never said`],
+        actions: [{ title: `${mark} order numbers`, assignee: name, dueOn: due }, { title: `${mark} sensor`, assignee: `${mark} guest`, dueOn: null }],
+      };
+      const give = giver(page, mark);
+      const main = page.locator('main');
+      const panel = page.getByRole('tabpanel');
+      const create = supervisor.button(/^(Luo kokous|Create the meeting)$/);
+      const row = (words) => main.locator('.editor-item').filter({ has: page.getByRole('checkbox', { name: words }) });
+      const open = async () => {
+        await supervisor.open('meetings', '/meetings');
+        await (await supervisor.see(page.getByRole('link', { name: /(Tuo luonnos|Import a draft)$/ }), 'the link to import a draft')).click();
+        await supervisor.see(page.locator('input[type=file]'), 'the field for the file');
+      };
+      let meeting = null;
+
+      await tidily(supervisor, async () => {
+        await open();
+        await give({ ...good, version: 2 });
+        await supervisor.see(main.getByText(/uudemmasta Tekoälytyönkulut-sovelluksen versiosta|newer version of AI Workflow Toolkit/), 'the refusal of a file of a newer version');
+        await give({ ...good, actions: [{ ...good.actions[0], dueOn: '2027-02-30' }] });
+        await supervisor.see(main.getByText(/(Toimenpide|Action item) 1:/), 'what is wrong with a changed file, and where');
+        check(!(await create.count()), 'A meeting is offered from a file that was refused');
+        await supervisor.step('A file of a newer version and a file with an impossible day were refused as a whole');
+
+        await give(good);
+        await supervisor.see(main.getByText(/Luonnoksen on kirjoittanut kielimalli|A language model has written the draft/), 'that a language model has written the draft');
+        check(await create.isDisabled(), 'A meeting can be made without its day');
+        await main.getByLabel(/^(Päivämäärä|Date)/).fill(day);
+        await row(/^(Päätös 2|Decision 2)$/).getByRole('checkbox').uncheck();
+        await row(/^(Asiakohta 2|Topic 2)$/).getByRole('textbox').nth(1).fill(`${mark} one more person`);
+        await supervisor.see(main.getByText(/(yhdistettyjä nimiä|connected to people of the app): 0\./), 'that no name was connected by itself');
+        await supervisor.button(new RegExp(`^(Yhdistä:|Connect to) ${escape(name)}$`)).click();
+        await supervisor.see(main.getByText(/(päätöksiä|decisions): 1, .*(yhdistettyjä nimiä|connected to people of the app): 1\./), 'what will be made');
+        await supervisor.step('The draft was corrected: a day, a note, one decision left out, and one name connected to a person');
+
+        await create.click();
+        await page.waitForURL((u) => /^\/meetings\/\d+$/.test(u.pathname), { timeout: 12_000 }).catch(() => { throw new Failure('The meeting was not made'); });
+        meeting = new URL(page.url()).pathname;
+        await shows(supervisor, page.locator('.meeting-header__facts'), written(day), `the day ${day} of the meeting`);
+        const tab = (words) => page.getByRole('tab', { name: words }).click();
+        await tab(/^(Esityslista|Agenda)/);
+        const topics = panel.locator('.editor-item');
+        await supervisor.see(topics, 'the topics of the meeting');
+        check((await topics.count()) === 2, `The meeting has ${await topics.count()} topics, not 2`);
+        check((await topics.nth(1).getByLabel(/^(Muistiinpanot|Minutes)/).inputValue()) === `${mark} one more person`, 'The corrected note is not in the meeting');
+        await tab(/^(Päätökset|Decisions)/);
+        await supervisor.see(panel.getByLabel(/^(Päätös 1|Decision 1)/), 'the decision of the meeting');
+        check((await panel.locator('.editor-item').count()) === 1, 'The decision that was left out is in the meeting');
+        await tab(/^(Toimenpiteet|Action items)/);
+        await shows(supervisor, panel.locator('.action-card').filter({ hasText: 'order numbers' }), name, 'the responsible person of the action');
+        await supervisor.step('The meeting has the topics, the decision and the actions as they were left');
+
+        await employee.open('meetings', '/actions?mine=1');
+        const mine = employee.page.locator('.action-card').filter({ hasText: mark });
+        await shows(employee, mine, written(due), "the action among the employee's own");
+        check((await mine.count()) === 1, `The employee has ${await mine.count()} actions of the meeting, not the one with their name`);
+        await employee.step('The connected employee has the action among their own');
+
+        await open();
+        await give({ ...good, exportedAt: exportedNow(), title: `${mark} again` });
+        await supervisor.see(main.locator(`a[href="${meeting}"]`), 'the meeting that was made of the draft');
+        check(!(await create.count()), 'The same draft can be imported again');
+        await supervisor.step('The same draft, saved again with another title, showed the meeting and made nothing');
+      }, async () => {
+        if (!meeting) return;
+        await admin.open('meetings', meeting);
+        await admin.button(/^(Poista kokous|Delete meeting)$/).click();
+        await admin.page.waitForURL((u) => u.pathname === '/meetings', { timeout: 8000 });
+      }, `The meeting "${mark}" is left in Meeting Minutes: delete it there`);
+      await admin.step('The administrator deleted the meeting. Nothing stays');
     },
   },
 

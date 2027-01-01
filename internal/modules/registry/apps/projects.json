@@ -1,6 +1,6 @@
 {
   "id": "projects",
-  "verified": "0.2.0",
+  "verified": "0.3.0",
   "checked_on": "2027-01-01",
   "stack": "TypeScript, Fastify on Node.js 24, React, PostgreSQL 18",
   "platforms": "Any current browser; the server on Linux with Docker (amd64, arm64), or Node.js with your own PostgreSQL",
@@ -108,6 +108,7 @@
     "Projects and tasks as CSV, out",
     "A project as a printed page, PDF through the browser's print dialog",
     "Project reference file with the chosen projects for Mileage Tracker (JSON), out",
+    "Corrective actions of a security review from Security Audit Toolkit, which is not part of the suite (JSON), in (from version 0.3.0)",
     "Backup file of the app (JSON), both ways",
     "Suite export and import document (JSON), both ways"
   ],

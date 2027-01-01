@@ -1,4 +1,5 @@
 // Journeys: from a quotation to the money. Each has the form that scripts/journeys.mjs runs.
+import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { amount, check, deleteProject, deleteQuotation, escape, Failure, issueInvoice, tidily, undoInvoice } from './tools.mjs';
 
@@ -1462,6 +1463,102 @@ export default {
         await deletePriceList(person, mark);
       }, `The price list "${mark}" or its quotation is left: delete them in their apps`);
       await person.step('The quotation and the price list were deleted');
+    },
+  },
+
+  proposal: {
+    who: ['finance'],
+    writes: true,
+    async run({ finance: person }) {
+      const { page } = person;
+      const mark = newMark();
+      const deadline = inDays(40);
+      // The file as AI Workflow Toolkit writes it: quotation-calculator/docs/quotation-draft-file.md.
+      const good = {
+        format: 'business-suite/quotation-draft', version: 1, source: 'ai-workflow-toolkit', exportedAt: new Date().toISOString().replace(/\.\d+Z/, 'Z'),
+        id: randomUUID(), title: mark, customer: '', description: `${mark} introduction`, deadline,
+        rows: [
+          { description: `${mark} design`, kind: 'hour', quantity: '40', unit: 'h' },
+          { description: `${mark} training`, kind: 'hour', quantity: '2.5', unit: 'h' },
+          { description: `${mark} not asked for`, kind: 'unit', quantity: '1', unit: 'kpl' },
+        ],
+      };
+      const open = async () => {
+        await go(person, 'quotes', '/quotes');
+        await (await person.see(page.getByRole('link', { name: /(Avaa luonnostiedosto|Open a draft file)$/ }), 'the link to open a draft file')).click();
+        await person.see(page.locator('#draft-file'), 'the field for the file');
+        // The page is drawn by the server and takes the file only after its connection is up.
+        await page.waitForTimeout(1500);
+      };
+      const give = (content) => page.locator('#draft-file')
+        .setInputFiles({ name: `${mark}.json`, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(content, null, 2)) });
+      const problem = (words, what) => until(person, async () => words.test(await page.locator('#draft-file-error').innerText()), true, what);
+      const make = page.locator('.draft-preview .button-row button.primary');
+      const number = async (locator) => Number((await locator.inputValue()).replace(',', '.'));
+      const quotes = [];
+
+      await tidily(person, async () => {
+        await go(person, 'quotes', '/quotes/new');
+        await page.waitForTimeout(1500);
+        good.customer = (await page.locator('#customer option').nth(1).textContent()).trim();
+
+        await open();
+        await give({ ...good, format: 'business-suite/meeting-minutes-draft' });
+        await problem(/ei ole Tekoälytyönkulut-sovelluksessa tehty tarjouksen luonnos|not a draft of a quotation/, 'The refusal of another kind of file');
+        await give({ ...good, version: 2 });
+        await problem(/ei tunne tiedoston versiota|does not know the version/, 'The refusal of a file of a newer version');
+        await give({ ...good, rows: [good.rows[0], { ...good.rows[1], quantity: '-2' }] });
+        await problem(/(Kohta|The place): .*rows.*quantity/, 'What is wrong with a changed file, and where');
+        check(!(await make.count()), 'A quotation is offered from a file that was refused');
+        await person.step('Another kind of file, a file of a newer version and a changed file were refused as a whole');
+
+        await give(good);
+        await person.see(make, 'the draft to check');
+        check((await page.locator('#draft-customer').inputValue()) === '', 'The customer was chosen without the person');
+        await person.button(new RegExp(`^(Valitse|Choose) ${escape(good.customer)}$`)).click();
+        await until(person, async () => (await page.locator('#draft-customer').inputValue()) !== '', true, 'The chosen customer');
+        await page.locator('#d1-qty').fill('3.5');
+        await page.locator('#d2-include').uncheck();
+        await until(person, async () => /\(2 (riviä|rows)\)/.test(await make.innerText()), true, 'The number of the chosen rows');
+        await person.step('The draft was corrected: the customer with the same name was chosen, a quantity changed and a row left out');
+
+        await make.click();
+        await page.waitForURL(/\/quotes\/\d+$/, { timeout: 12_000 }).catch(() => { throw new Failure('The quotation was not made'); });
+        quotes.push(page.url());
+        await openQuotation(person, quotes[0]);
+        check((await page.locator('#title').inputValue()) === mark, 'The quotation does not have the title of the draft');
+        check(/^(Luonnos|Draft)$/.test((await page.locator('#status option:checked').innerText()).trim()), 'The quotation is not a draft');
+        await until(person, () => page.locator('li.line-item').count(), 2, 'The rows of the quotation');
+        check((await number(page.locator('#l0-qty'))) === 40 && (await number(page.locator('#l1-qty'))) === 3.5, 'The quantities are not those that were left');
+        check((await number(page.locator('#l0-cost'))) === 0, 'The file brought a cost');
+        const unpriced = page.locator('[data-unpriced]');
+        await until(person, async () => (await unpriced.innerText()).startsWith('2 '), true, 'The two rows without a price');
+        for (const i of [0, 1]) {
+          await page.locator(`#l${i}-pricing`).selectOption('FixedPrice');
+          await page.locator(`#l${i}-value`).fill('90');
+          await page.locator(`#l${i}-value`).press('Tab');
+        }
+        await until(person, () => unpriced.count(), 0, 'The notice of the rows without a price, after the prices');
+        await saveQuotation(person);
+        await openQuotation(person, quotes[0]);
+        check((await number(page.locator('#l1-value'))) === 90, 'The price was not saved');
+        await person.step('A draft quotation was made without prices, and it told so until the prices were filled in');
+
+        await open();
+        await give({ ...good, title: `${mark} again` });
+        await person.see(page.locator(`.draft-preview a[href$="quotes/${quotes[0].split('/').at(-1)}"]`), 'the quotation that was made of the draft');
+        check(await make.isDisabled(), 'The same draft can be used again without asking');
+        await page.locator('#draft-another').check();
+        await until(person, () => make.isEnabled(), true, 'Another quotation from the same draft when the person wants it');
+        await make.click();
+        await page.waitForURL((u) => /\/quotes\/\d+$/.test(u.pathname), { timeout: 12_000 }).catch(() => { throw new Failure('The second quotation was not made'); });
+        quotes.push(page.url());
+        check(quotes[1] !== quotes[0], 'The second quotation replaced the first one');
+        await person.step('The same draft showed what had been made of it, and made another one only when the person wanted it');
+      }, async () => {
+        for (const url of quotes) await deleteQuotation(person, url);
+      }, `The quotations "${mark}" are left in Quotation Calculator: delete them there`);
+      await person.step('The quotations were deleted. Nothing stays');
     },
   },
 

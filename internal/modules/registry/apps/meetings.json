@@ -1,7 +1,7 @@
 {
   "id": "meetings",
-  "verified": "0.12.0",
-  "checked_on": "2026-12-31",
+  "verified": "0.13.0",
+  "checked_on": "2027-01-01",
   "stack": "Node.js 24 (TypeScript, Fastify), React web client, SQLite (node:sqlite)",
   "platforms": "Any server with Docker (linux/amd64, linux/arm64) or Node.js 24; used with a browser on a computer or phone",
   "install": "One container (docker compose or ghcr.io/jsp-it/meeting-minutes), from source, or from the release archive. No database server.",
@@ -108,7 +108,8 @@
   ],
   "files": [
     "PDF and Markdown of the minutes (export)",
-    "No file import in the app itself; the JSON document of the suite's export and import"
+    "Draft minutes from AI Workflow Toolkit, which is not part of the suite (JSON), in (from version 0.13.0)",
+    "The JSON document of the suite's export and import, both ways"
   ],
   "limits": [
     "No email, invitations, reminders or webhooks",

@@ -6,13 +6,18 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.23.0] - 2027-01-01
+
 ### Added
 
 - Business Checklists makes tasks of the corrective actions of a security review. Security Audit Toolkit, which is not part of the suite, saves them to a file, and a person checks them before they are made. Each action becomes a task once, and nothing is sent back. Nothing is connected, so there is no setting. `scripts/journeys.sh` has the journey `corrections` for it.
+- Larger corrections of a security review become a project instead: Project Management opens the same file, a person chooses and corrects the actions, and each becomes a task that links to its risk. Each action is a task once. `scripts/journeys.sh` has the journey `remediation` for it.
+- Quotation Calculator opens a quotation draft and Meeting Minutes opens draft minutes that a person has approved and saved in AI Workflow Toolkit, which is not part of the suite. The quotation has no prices until a person gives them, and names in the minutes are connected to people only by a person's choice. `scripts/journeys.sh` has the journeys `proposal` and `transcript` for them.
 
 ### Changed
 
-- Business Checklists 0.11.
+- Business Checklists 0.11, Meeting Minutes 0.13, Project Management 0.3 and Quotation Calculator 0.15.
+- Keycloak 26.8.4-2.
 
 ## [0.22.0] - 2027-01-01
 
@@ -455,7 +460,8 @@ First release.
 - Container image for `linux/amd64` and `linux/arm64` on GitHub Container Registry
   (`ghcr.io/jsp-it/jsp-business-suite`) and an installation bundle in every release.
 
-[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.22.0...HEAD
+[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.23.0...HEAD
+[0.23.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.19.0...v0.20.0

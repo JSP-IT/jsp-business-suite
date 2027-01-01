@@ -1,6 +1,6 @@
 {
   "id": "quotes",
-  "verified": "0.14.0",
+  "verified": "0.15.0",
   "checked_on": "2027-01-01",
   "stack": "C#, .NET 10, ASP.NET Core Blazor with interactive server rendering, Entity Framework Core, SQLite, PDFsharp/MigraDoc",
   "platforms": "A server with the ASP.NET Core Runtime 10, or a container for linux/amd64 and linux/arm64; used with a browser",
@@ -103,7 +103,8 @@
     "exports a quotation as PDF (Finnish or English)",
     "imports a logo (PNG or JPEG)",
     "exports and imports the suite's export document (JSON) through the dashboard",
-    "imports unit costs of Expense Calculator (JSON), from version 0.13.0"
+    "imports unit costs of Expense Calculator (JSON), from version 0.13.0",
+    "opens a quotation draft of AI Workflow Toolkit, which is not part of the suite (JSON), from version 0.15.0"
   ],
   "limits": [
     "Sends no email: the PDF is downloaded and sent by the person",
