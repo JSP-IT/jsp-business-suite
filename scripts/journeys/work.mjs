@@ -1171,7 +1171,7 @@ export default {
         const save = admin.button(/^(Tallenna valitut|Save the chosen ones)$/);
         await send(admin, save);
         await admin.see(page.getByText(/^(Valitse vähintään yksi asiakas|Choose at least one customer)\.$/), 'the notice that nothing was chosen');
-        await page.getByRole('checkbox', { name: customer, exact: true }).check();
+        await page.getByRole('checkbox', { name: customer, exact: true }).first().check();
         const ofCustomers = references(await download(page, save), 'customer-management', secrets);
         check(ofCustomers.customers.length === 1 && ofCustomers.customers[0].name === customer && !ofCustomers.projects.length,
           `One customer was chosen, and the file has ${ofCustomers.customers.map((c) => c.name).join(', ')}`);
