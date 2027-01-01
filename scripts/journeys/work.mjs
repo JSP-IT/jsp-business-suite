@@ -118,7 +118,7 @@ async function inDialog(person, button, fill, submit) {
 
 // Makes a project under way and returns its address. The code is given, because a code that Timesheet has kept from a
 // deleted project would not be free there.
-async function newProject(person, name, { budget, rate, planned, customer, billable = false }) {
+export async function newProject(person, name, { budget, rate, planned, customer, billable = false }) {
   const { page } = person;
   await person.open('projects', '/projects/new');
   await (await person.see(field(page, 'Nimi|Name'), 'the form for a project')).fill(name);

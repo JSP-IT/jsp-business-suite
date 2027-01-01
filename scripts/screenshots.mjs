@@ -328,8 +328,9 @@ async function run(lang) {
   }
 }
 
-// What two apps do together: the forms of an accepted quotation, the hours that have not been invoiced, and a customer whose
-// details have changed. The forms are only opened, and the customer, its project and its draft are deleted at the end.
+// What two apps do together: the forms of an accepted quotation, the hours that have not been invoiced, the payments of a
+// contract, recorded payments, absences, a new employee, journeys on an invoice, and a customer whose details have changed.
+// The forms are only opened, and the customer, its project and its draft are deleted at the end.
 async function together(page, lang) {
   await page.emulateMedia({ colorScheme: 'light' });
   const fi = lang === 'fi';
@@ -366,7 +367,78 @@ async function together(page, lang) {
       if (wanted(file)) await save('timesheet', file, { height });
     }
   }
+  if (wanted('week-absences.png')) {
+    // The installer of the example data is away from today, and Timesheet has the hours of the days before it.
+    const origin = await enterApp(page, 'timesheet', lang);
+    await go(page, `${origin}/admin/users`);
+    const data = await page.locator('tbody tr').filter({ hasText: 'Oskari Heikkinen' }).locator('a[href$="/personal-data.json"]').getAttribute('href');
+    await go(page, new URL(data.replace(/personal-data\.json$/, isoWeek(new Date())), `${origin}/`).href);
+    await page.locator('#week-absences li').first().waitFor();
+    await save('timesheet', 'week-absences.png', { height: 990 });
+  }
+  if (wanted('invoice-payments.png')) {
+    const origin = await enterApp(page, 'contracts', lang);
+    await go(page, `${origin}/contracts`);
+    const contract = await page.getByRole('link', { name: /^(Property maintenance agreement|Kiinteistön huoltosopimus)/ }).first().getAttribute('href');
+    await go(page, `${new URL(contract, origin).href}?invoice=choose`);
+    await page.locator('[data-payment] input[type=checkbox]').first().check();
+    await save('contract-reminder', 'invoice-payments.png', { element: page.locator('#invoice-payments') });
+  }
+  if (wanted('received-payments.png')) {
+    const origin = await enterApp(page, 'cashflow', lang);
+    await go(page, `${origin}/#/actuals`);
+    await page.locator('.received-payments [data-payment]').first().waitFor();
+    await save('cashflow-planner', 'received-payments.png', { element: page.locator('.received-payments') });
+  }
+  if (wanted('newcomers.png')) {
+    const origin = await enterApp(page, 'onboarding', lang);
+    await go(page, `${origin}/newcomers`);
+    await page.locator('[data-newcomer]').first().waitFor();
+    // The first three. The next one is led by a real supervisor of the installation, whose name does not belong in a picture.
+    const end = await page.locator('[data-newcomer]').nth(3).evaluate((el) => Math.floor(el.getBoundingClientRect().top + window.scrollY));
+    await save('employee-onboarding', 'newcomers.png', { height: end });
+  }
+  if (wanted('journeys.png')) {
+    const origin = await enterApp(page, 'invoices', lang);
+    await go(page, `${origin}/invoices/new`);
+    await page.waitForTimeout(1500);
+    await page.click('#add-journeys');
+    await page.setInputFiles('#j-file', { name: 'journeys.json', mimeType: 'application/json', buffer: Buffer.from(journeysFile(fi)) });
+    await page.locator('#j-found tbody tr').nth(3).waitFor();
+    await page.selectOption('#j-target', 'c:customer-management/customer:900001');
+    await page.locator('#j-found tbody tr').nth(3).waitFor({ state: 'detached' });
+    await page.locator('#j-found thead input[type=checkbox]').check();
+    await page.fill('#j-price', fi ? '0,80' : '0.80');
+    await page.locator('#j-price').blur();
+    await save('invoicing', 'journeys.png', { element: page.locator('section[aria-labelledby=j-title]') });
+  }
   if (wanted('customer-changed.png')) await changedCustomer(page, lang, save, button);
+}
+
+// "2027-W01" of the day.
+function isoWeek(day) {
+  const d = new Date(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()));
+  d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+  return `${d.getUTCFullYear()}-W${String(Math.ceil(((d - Date.UTC(d.getUTCFullYear(), 0, 1)) / 86_400_000 + 1) / 7)).padStart(2, '0')}`;
+}
+
+// The file that Mileage Tracker makes, with journeys to two customers of the example data.
+function journeysFile(fi) {
+  const day = (back) => new Date(Date.now() - back * 86_400_000).toISOString().slice(0, 10);
+  const customer = (id, name) => ({ app: 'customer-management', id: `customer:${id}`, name });
+  const [housing, cafe] = [customer(900_001, fi ? 'Asunto Oy Koivurinne' : 'Koivurinne Housing Company'), customer(900_002, fi ? 'Kahvila Kaneli Oy' : 'Cinnamon Café Ltd')];
+  const journey = (id, back, destination, purpose, meters, of) => ({
+    id: `example-${id}`, version: 1, date: day(back), origin: fi ? 'Toimisto' : 'Office', destination, purpose, meters, customer: of, project: null,
+  });
+  return JSON.stringify({
+    format: 'business-suite/customer-journeys', version: 1, app: 'mileage-tracker', exportedAt: `${new Date().toISOString().slice(0, 19)}Z`, from: day(30), to: day(0),
+    journeys: [
+      journey(1, 24, 'Koivurinne', fi ? 'Huoltokäynti' : 'Maintenance visit', 12_400, housing),
+      journey(2, 17, 'Koivurinne', fi ? 'Kattojen tarkastus' : 'Inspection of the roofs', 12_400, housing),
+      journey(3, 11, fi ? 'Satamakatu' : 'Harbour Street', fi ? 'Mittaus' : 'Measuring', 8_200, cafe),
+      journey(4, 4, 'Koivurinne', fi ? 'Huoltokäynti' : 'Maintenance visit', 14_900, housing),
+    ],
+  });
 }
 
 async function changedCustomer(page, lang, save, button) {
