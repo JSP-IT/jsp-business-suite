@@ -66,6 +66,7 @@ Journeys (all of them without a name):
   minutes       supervisor, employee, admin  a meeting from a template with topics, project, customer, decision and action; files, deletion
   yearplan      supervisor, employee, admin  a deadline in Business Calendar is moved, sent as a task, done, deleted (over a minute)
   discrepancies supervisor, employee, admin  a task file of Stock Counter is imported to Business Checklists once; damaged files are refused
+  corrections   supervisor, admin  the corrective actions of a security review are imported to Business Checklists once; a changed file is refused
   notices       admin, supervisor, employee  a message to everyone is written, seen, closed, changed and ended; the bell counts right
   example       admin       example data is removed from every app and added again (the organisation's own data stays)
 

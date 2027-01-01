@@ -1,5 +1,5 @@
 // Journeys: the office, the equipment and the files. Each has the form that scripts/journeys.mjs runs.
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { inflateSync } from 'node:zlib';
 import { check, deleteProject, escape, Failure, tidily } from './tools.mjs';
@@ -705,7 +705,7 @@ export default {
       const broken = [
         ['{"format": "stock-counter', /Tiedostoa ei voitu lukea|The file could not be read/, 'a file that is cut off'],
         [{ ...good, format: 'something-else' },
-          /Tämä ei ole Inventaariolaskurin tehtävätiedosto|This is not a task file from Stock Counter/, 'another kind of file'],
+          /Tämä ei ole Inventaariolaskurin( eikä Tietoturvakatselmuksen)? tehtävätiedosto|This is not a task file from Stock Counter/, 'another kind of file'],
         [{ ...good, formatVersion: 2 }, /uudemmalla versiolla|newer version of Stock Counter/, 'a file of a newer version'],
         [{ ...good, tasks: [good.tasks[0], { ...good.tasks[1], difference: '4' }] }
           , /Tiedosto on vioittunut|The file is damaged/, 'a file whose numbers have been changed'],
@@ -794,6 +794,82 @@ export default {
         await shows(employee, employee.page.locator('main'), /(Valmistui|Completed) .*(The gloves were on shelf B)/s, 'the completed checklist with its note');
         check(!(await employee.button(/^(Poista|Delete|Avaa uudelleen|Reopen)$/).count()), 'An employee may delete or reopen a completed checklist');
         await employee.step('The employee did the tasks and completed the checklist');
+      }, async () => {
+        if (checklist) await deleteChecklist(admin, checklist);
+      }, `The checklist of "${mark}" is left in Business Checklists: delete it there`);
+      await admin.step('The administrator deleted the checklist. Nothing stays');
+    },
+  },
+
+  corrections: {
+    who: ['supervisor', 'admin'],
+    writes: true,
+    async run({ supervisor, admin }) {
+      const { page } = supervisor;
+      const mark = newMark();
+      const due = dayFromNow(5);
+      const action = (id, title, severity, dueOn, number) => ({
+        id, title: `${mark} ${title}`, instructions: 'Try it with one person first.', dueOn, severity,
+        risk: { number, title: `${mark} risk ${number}` }, url: `https://audit.example.com/o/1/risks/${number}`,
+      });
+      // The file as Security Audit Toolkit writes it: business-checklists/docs/corrective-actions.md.
+      const good = {
+        format: 'business-suite/corrective-actions', version: 1, source: 'security-audit-toolkit',
+        exportedAt: new Date(Date.now() - 3_600_000).toISOString().replace(/\.\d+Z/, 'Z'),
+        actions: [
+          action(randomUUID(), 'two-step sign-in', 'critical', due, 12),
+          action(randomUUID(), 'keys to the server room', 'low', null, 15),
+        ],
+      };
+      const give = (content) => page.locator('input[type=file]').setInputFiles({
+        name: `${mark}.json`, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(content, null, 2)),
+      });
+      const proposed = page.locator('.editor-item');
+      const create = supervisor.button(/^(Luo|Create) \d+ (tehtävää|tehtävä|tasks?)$/);
+      const open = async () => {
+        await supervisor.open('checklists', '/checklists');
+        await page.getByRole('link', { name: /^(Tuo tehtäviä|Import tasks)$/ }).click();
+        await supervisor.see(page.locator('input[type=file]'), 'the field for the file');
+      };
+
+      await open();
+      await give({ ...good, version: 2 });
+      await supervisor.see(page.getByText(/uudemmalla versiolla|newer version of Security Audit Toolkit/), 'the refusal of a file of a newer version');
+      await give({ ...good, actions: [good.actions[0], { ...good.actions[1], severity: 'terrible' }] });
+      await supervisor.see(page.getByText(/Mitään ei tuotu|Nothing was imported/), 'the refusal of a file that has been changed');
+      check(!(await proposed.count()), 'Tasks are offered from a file that was refused');
+      await supervisor.step('A file of a newer version and a changed file were refused as a whole');
+
+      await give(good);
+      await supervisor.see(proposed, 'the proposed tasks');
+      check((await proposed.count()) === 2, `The file of 2 actions shows ${await proposed.count()}`);
+      await shows(supervisor, proposed.nth(0), /(Vakavuus: kriittinen|Severity: critical)/, 'the severity of the action');
+      await shows(supervisor, proposed.nth(0), /(Riski|Risk) R-12/, 'the risk of the action');
+      check((await page.locator('input[type=date]').inputValue()) === due, 'The due date of the action is not proposed for the checklist');
+      await supervisor.step('The preview shows the two actions with their severity, risk and due date');
+
+      let checklist = null;
+      await tidily(supervisor, async () => {
+        await create.click();
+        await supervisor.see(page.getByText(/^(2 tehtävää luotiin|2 tasks were created)\.$/), 'that two tasks were created');
+        await page.getByRole('link', { name: /^(Avaa tarkistuslista|Open the checklist)$/ }).click();
+        await supervisor.see(page.locator('.run-header__facts'), 'the new checklist');
+        checklist = new URL(page.url()).pathname;
+        const items = page.locator('.check-item');
+        check((await items.count()) === 2, `The checklist has ${await items.count()} tasks, not 2`);
+        await shows(supervisor, page.locator('.run-header__facts'), written(due), `the due date ${due}`);
+        await items.first().locator('summary').click();
+        const back = items.first().locator('a[href="https://audit.example.com/o/1/risks/12"]');
+        await supervisor.see(back, 'the link to the risk');
+        check(/noopener/.test((await back.getAttribute('rel')) ?? ''), 'The link to the risk gives the other page a hold of this one');
+        await supervisor.step('They were made into a checklist, and a task has a link to its risk');
+
+        await open();
+        await give(good);
+        await supervisor.see(page.getByText(/^(Aiemmin tuodut|Imported earlier)$/), 'the actions that were imported earlier');
+        check((await page.locator('.compact-list li').count()) === 2, 'The file does not show both actions as imported');
+        check(!(await create.count()), 'A file whose actions are all in the app can be imported again');
+        await supervisor.step('The same file had nothing to import the second time');
       }, async () => {
         if (checklist) await deleteChecklist(admin, checklist);
       }, `The checklist of "${mark}" is left in Business Checklists: delete it there`);

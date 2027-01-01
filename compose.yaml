@@ -225,7 +225,7 @@ services:
 
   checklists:
     <<: *app
-    image: ghcr.io/jsp-it/business-checklists:0.10
+    image: ghcr.io/jsp-it/business-checklists:0.11
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: business-checklists
