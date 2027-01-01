@@ -83,7 +83,7 @@
     "Invoices of Invoicing: SUITE_PROJECT_INVOICES_URL",
     "Task apps: SUITE_TASK_URLS"
   ],
-  "sync": "None. Hours and invoices are asked for when a page shows them, and a task that is done in the other app becomes done here once.",
+  "sync": "None. Hours and invoices are asked for when a page shows them, and a task that is done in the other app becomes done here once. A project tells when its customer's details have changed in the register, and the person decides whether to take them.",
   "backup": "pg_dump and pg_restore, described in the README; administrators can also save and restore a backup file. In the suite also the suite's export and import.",
   "settings": [
     "DATABASE_URL",

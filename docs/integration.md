@@ -973,7 +973,7 @@ from a server.
   `SUITE_CATALOG_URL`, `SUITE_CONTRACT_URL`, `SUITE_DIRECTORY_URL`, `SUITE_TASK_URLS`, `SUITE_BOOKING_URL`,
   `SUITE_EQUIPMENT_URL`, `SUITE_DOCUMENTS_URL`, `SUITE_CASHFLOW_URLS`, `SUITE_CUSTOMER_RECORDS_URLS`, `SUITE_PEOPLE_URL`,
   `SUITE_PROJECTS_URL`, `SUITE_HOURS_URL`, `SUITE_BILLABLE_TIME_URL`, `SUITE_PROJECT_INVOICES_URL`, `SUITE_PROJECT_DRAFT_URL`,
-  `SUITE_INVOICE_DRAFT_URL`); `compose.yaml` sets them. Without the
+  `SUITE_INVOICE_DRAFT_URL`, `SUITE_TIME_PROJECT_URL`, `SUITE_INVOICED_TIME_URL`); `compose.yaml` sets them. Without the
   setting, or without single sign-on, the feature is hidden and the app works alone.
 - Answers are untrusted input: the calling app checks `contract`, field types and lengths, shows text escaped and
   links only `http` and `https` addresses.
@@ -2004,6 +2004,18 @@ ids `customer:<id>`. The endpoint gets optional parts:
   customer that was merged into another gives the remaining customer, with `"mergedFrom": ["customer:12"]`, so old references keep
   working.
 
+### Changed details of a customer
+
+Each app keeps its own copy of a customer, so a document that has been made does not change. Project Management, Quotation Calculator and Invoicing
+compare the copy with the directory by its id (`ids`), and tell the person when the details are no longer the same.
+
+- Only a copy that has the record's `app` and `id` is compared, and only with the answer of that app. Nothing is guessed from a name.
+- Only the details that the app keeps are compared. Line breaks and spaces at the ends are not a difference.
+- The person sees the earlier and the current details and decides. Nothing changes without the person, and a record that was merged is told by
+  `mergedFrom`.
+- Invoicing compares drafts only. **An issued invoice never changes.** Project Management compares projects that are not archived.
+- When the directory does not answer, the page works as before and says that the details could not be compared.
+
 ### Records of a customer
 
 Customer Management shows what the other apps have about a customer: quotations, contracts, projects, invoices and meetings. It reads
@@ -2183,6 +2195,40 @@ GET /api/suite/billable-time?from=2027-01-01&to=2027-01-31&project=project:5
   entries are never changed.
 - The setting is `SUITE_BILLABLE_TIME_URL`.
 
+### Invoiced time
+
+Invoicing tells which entries of Timesheet are on an invoice, so that Timesheet can show what has not been invoiced yet.
+
+```
+GET /api/suite/invoiced-time?from=2027-01-01&to=2027-01-31
+```
+
+```json
+{
+  "contract": 1,
+  "app": "invoicing",
+  "name": "Invoicing",
+  "more": false,
+  "items": [
+    {
+      "entry": "entry:9b0c1b1e-3d55-4a57-9a35-2f6a6a4f1f10",
+      "version": 3,
+      "status": "issued",
+      "invoice": { "id": "invoice:31", "title": "2027-0031 Asunto Oy Koivurinne", "url": "https://invoices.example.com/invoices/31" }
+    }
+  ]
+}
+```
+
+- `from` and `to` are required, both included, at most 366 days, and mean the day of the work. At most 5000 entries, by day; `more` tells when there
+  were more. The caller then asks for a shorter period, and never shows the missing entries as not invoiced.
+- `status` is `draft` when the entry is on a draft, and `issued` when the invoice has been issued. An entry that was freed, by deleting the draft or
+  by a credit note, is left out. `version` is the entry's version when it was taken to the invoice.
+- Any role that sees the invoices in Invoicing. Others get 403 `forbidden`. No amounts, names of people or descriptions.
+- Timesheet stores nothing of the answer and changes no entry. When Invoicing does not answer, or the person has no role there, Timesheet says
+  that it is not known what has been invoiced.
+- The setting of Timesheet is `SUITE_INVOICED_TIME_URL`.
+
 ### Project draft endpoint
 
 Project Management makes a planned project of an accepted quotation, in the same way as the [contract draft
@@ -2213,9 +2259,38 @@ Idempotency-Key: quotation-calculator:quote:42:project
 - When there already is a project with the same `source`, also one made by somebody else or with another key, the answer is 409
   `already_exists` with `existing`: `{"id", "title", "url"}`, or without the field when the person may not see that project. The person can then post again
   with `"repeat": true`.
-- The answer has `draft`: `{"id": "project:5", "title", "status": "planned", "url"}`.
+- The answer has `draft`: `{"id": "project:5", "code": "P-2027-005", "title", "status": "planned", "url"}`. `code` is an addition: a caller must manage
+  without it.
 - The keys in these two examples are only examples. A caller that can post the same record again with other rows or with `repeat` makes the key different for
   each different request, for example with a hash of the body, and the same for a retry.
+
+### Opening a project in Timesheet
+
+Quotation Calculator can open the project that it just made also in Timesheet, when the person chose it. Hours can then be recorded at once.
+
+```
+POST /api/suite/time-projects
+```
+
+```json
+{
+  "project": { "app": "project-management", "id": "project:5", "code": "P-2027-005", "name": "Club room renovation" },
+  "customer": { "app": "customer-management", "id": "customer:12", "name": "Asunto Oy Koivurinne", "businessId": "1234567-8" },
+  "billable": true
+}
+```
+
+- `project.app` is `project-management`, and `project.id` and `project.name` (1 to 200 characters) are required. `code` at most 30 characters, and may be
+  missing. `customer` is optional, and has the lengths of the directory.
+- Only administrators of Timesheet, as on its own page. Others get 403 `forbidden`, and the caller tells that an administrator can take the project from
+  Project Management.
+- One project there is linked to at most one in Timesheet. When it already is, nothing is made or changed, and the answer is 200 with that
+  project. This makes trying again safe, so no `Idempotency-Key` is needed. A new one is answered with 201.
+- The customer is the one that is linked to the same record. Otherwise it is the one with the same business ID, when there is exactly one and it is not
+  linked to another record; its own details do not change. Otherwise a new customer is made. A customer is never chosen by name alone.
+- When the code is missing or already in use, Timesheet gives a free one.
+- The answer has `project`: `{"id": "timesheet-project:8", "title", "url"}`.
+- The setting of Quotation Calculator is `SUITE_TIME_PROJECT_URL`.
 
 ### Invoice draft endpoint
 

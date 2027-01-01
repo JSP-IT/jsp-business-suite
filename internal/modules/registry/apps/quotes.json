@@ -76,6 +76,7 @@
     "Contract Reminder for drafts (SUITE_CONTRACT_URL)",
     "Apps with a directory of customers: Customer Management, Contract Reminder (SUITE_DIRECTORY_URL, from version 0.13.0 one or more addresses)",
     "Project Management for drafts (SUITE_PROJECT_DRAFT_URL)",
+    "Timesheet for opening a project (SUITE_TIME_PROJECT_URL)",
     "Invoicing for drafts (SUITE_INVOICE_DRAFT_URL)"
   ],
   "sync": "None. Products and customers are copied once; a draft quotation can check whether a price has changed since.",
@@ -95,7 +96,8 @@
     "SUITE_CONTRACT_URL",
     "SUITE_DIRECTORY_URL",
     "SUITE_PROJECT_DRAFT_URL (from version 0.13.0)",
-    "SUITE_INVOICE_DRAFT_URL (from version 0.13.0)"
+    "SUITE_INVOICE_DRAFT_URL (from version 0.13.0)",
+    "SUITE_TIME_PROJECT_URL (from version 0.14.0)"
   ],
   "files": [
     "exports a quotation as PDF (Finnish or English)",

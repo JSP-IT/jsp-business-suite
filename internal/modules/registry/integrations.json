@@ -395,6 +395,49 @@
     "status": "supported"
   },
   {
+    "id": "project-to-timesheet",
+    "name": "Quotation project to Timesheet",
+    "from": [
+      "quotes"
+    ],
+    "to": [
+      "timesheet"
+    ],
+    "kinds": [
+      "submission",
+      "workflow"
+    ],
+    "data_flow": "to_provider",
+    "mark": "project",
+    "entities": "The project's id, code and name in Project Management, and the customer. Back: the link of the project in Timesheet.",
+    "benefit": "The project made from a quotation is opened for recording hours at the same time.",
+    "example": "The salesperson makes the project of the club room renovation and ticks that it is opened in Timesheet too. Hours can be recorded the same day.",
+    "owner": "The hours and Timesheet's own project belong to Timesheet. It is linked to the project of Project Management, and later changes in one do not change the other.",
+    "method": "POST /api/suite/time-projects",
+    "roles": "User or admin in Quotation Calculator, and administrator in Timesheet.",
+    "trigger": "The person ticks it when making the project, or opens it later from the quotation.",
+    "failure": "The project in Project Management stays. A message tells that it was not opened in Timesheet, and trying again is safe.",
+    "duplicates": "One project of Project Management is linked to at most one in Timesheet; asking again gives the same one.",
+    "settings": "SUITE_TIME_PROJECT_URL in Quotation Calculator",
+    "contract": "integration.md#opening-a-project-in-timesheet",
+    "sources": [
+      "quotation-calculator:src/QuotationCalculator.Web/Suite/QuoteDrafts.cs",
+      "timesheet:src/Timesheet/Suite/SuiteProjects.cs"
+    ],
+    "tests": [
+      "quotation-calculator:tests/QuotationCalculator.Web.Tests/QuoteDraftTests.cs",
+      "timesheet:tests/Timesheet.Tests/ConnectedAppsTests.cs"
+    ],
+    "journeys": [
+      "delivery"
+    ],
+    "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
+    "network": "The calling app's server must reach the other app's server. The internet is not needed.",
+    "isolated": "Off in the app that is isolated. Existing links stay, but their status is not refreshed.",
+    "offline": "Not available without the connection. Nothing is queued.",
+    "status": "supported"
+  },
+  {
     "id": "invoice-draft",
     "name": "Quotation to invoice",
     "from": [
@@ -463,7 +506,7 @@
     "entities": "Name, business ID, contact person, email, phone and address; from Customer Management also the billing details and the payment term.",
     "benefit": "A customer is written once in the common customer register, and the other apps fill it in from there instead of typing it again.",
     "example": "The invoice to Koivurinne gets the billing address and the payment term from Customer Management.",
-    "owner": "Customers belong to Customer Management when it is used. Each app keeps its own copy of what it needs, and later changes are not followed: a document that has been made does not change.",
+    "owner": "Customers belong to Customer Management when it is used. Each app keeps its own copy of what it needs, and a document that has been made does not change by itself. Quotation Calculator, Project Management and the invoice drafts of Invoicing can show what has changed in the register since, and the person decides whether to take it.",
     "method": "GET /api/suite/directory?q=, ?ids=",
     "roles": "User or admin in Quotation Calculator, the right to edit partners in Contract Reminder, administrator in Timesheet, editor in Customer Management and Invoicing, manager in Project Management, the right to edit the meeting in Meeting Minutes; any role in the app that is asked.",
     "trigger": "The person searches and picks. Customer Management brings customers in only when an editor starts it.",
@@ -718,6 +761,48 @@
     "sources": [
       "invoicing:src/Invoicing/Suite/SuiteTime.cs",
       "timesheet:src/Timesheet/Suite/SuiteTime.cs"
+    ],
+    "tests": [
+      "invoicing:tests/Invoicing.Tests/ConnectedAppsTests.cs",
+      "timesheet:tests/Timesheet.Tests/ConnectedAppsTests.cs"
+    ],
+    "journeys": [
+      "delivery"
+    ],
+    "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
+    "network": "The calling app's server must reach the other app's server. The internet is not needed.",
+    "isolated": "Off in the app that is isolated. Existing links stay, but their status is not refreshed.",
+    "offline": "Not available without the connection. Nothing is queued.",
+    "status": "supported"
+  },
+  {
+    "id": "invoiced-hours",
+    "name": "Hours that have been invoiced",
+    "from": [
+      "timesheet"
+    ],
+    "to": [
+      "invoices"
+    ],
+    "kinds": [
+      "lookup"
+    ],
+    "data_flow": "to_initiator",
+    "mark": "invoiced hours",
+    "entities": "The id and version of each entry on an invoice, whether the invoice is a draft or issued, and its name and link. No amounts.",
+    "benefit": "Timesheet shows which approved hours have not been invoiced yet, so that none are forgotten.",
+    "example": "At the end of January the supervisor sees that six hours of the club room are still without an invoice.",
+    "owner": "Invoicing knows what has been invoiced. Timesheet shows it, stores nothing and changes no entry.",
+    "method": "GET /api/suite/invoiced-time?from=&to=",
+    "roles": "Administrator or supervisor in Timesheet, and any role in Invoicing.",
+    "trigger": "When the page of billable hours is opened.",
+    "failure": "The page tells that it is not known what has been invoiced. Hours are never shown as not invoiced by guessing.",
+    "duplicates": "Nothing is stored.",
+    "settings": "SUITE_INVOICED_TIME_URL in Timesheet",
+    "contract": "integration.md#invoiced-time",
+    "sources": [
+      "invoicing:src/Invoicing/Suite/SuiteRecords.cs",
+      "timesheet:src/Timesheet/Suite/SuiteSettings.cs"
     ],
     "tests": [
       "invoicing:tests/Invoicing.Tests/ConnectedAppsTests.cs",

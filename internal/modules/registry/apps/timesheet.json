@@ -72,7 +72,8 @@
     "Single sign-on provider: OIDC_ISSUER",
     "The dashboard, for the bell and messages: SUITE_URL, SUITE_INTERNAL_URL",
     "Customers of other apps: SUITE_DIRECTORY_URL, from version 0.3.0 one or more addresses",
-    "Project Management, for linking projects: SUITE_PROJECTS_URL"
+    "Project Management, for linking projects: SUITE_PROJECTS_URL",
+    "Invoicing, for what has been invoiced: SUITE_INVOICED_TIME_URL"
   ],
   "sync": "None. A customer or a project is copied once, and later changes in either app stay there. The hours are read by the other apps when they need them.",
   "backup": "Copy the volume data (SQLite) or pg_dump (PostgreSQL), described in the README. In the suite also the suite's export and import.",
@@ -88,7 +89,8 @@
     "SUITE_URL",
     "SUITE_INTERNAL_URL",
     "SUITE_DIRECTORY_URL",
-    "SUITE_PROJECTS_URL (from version 0.3.0)"
+    "SUITE_PROJECTS_URL (from version 0.3.0)",
+    "SUITE_INVOICED_TIME_URL (from version 0.4.0)"
   ],
   "files": [
     "A week as CSV and PDF, out",

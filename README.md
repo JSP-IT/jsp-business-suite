@@ -175,6 +175,7 @@ connections on.
 | Quotation Calculator, Invoicing | Price List Builder | Quotations and invoices take products and prices from the price lists, and a quotation tells when a price has changed since. | ✅ Supported |
 | Quotation Calculator | Contract Reminder | An accepted quotation becomes a contract draft without typing it again. | ✅ Supported |
 | Quotation Calculator | Project Management | An accepted quotation becomes a planned project with its customer, budget and tasks. | ✅ Supported |
+| Quotation Calculator | Timesheet | The project made from a quotation is opened for recording hours at the same time. | ✅ Supported |
 | Quotation Calculator | Invoicing | The rows of an accepted quotation become an invoice draft, all at once or in parts, and the same row is not invoiced twice by mistake. | ✅ Supported |
 | Customer Management, Quotation Calculator, Contract Reminder, Timesheet, Meeting Minutes, Project Management, Invoicing | Customer Management, Quotation Calculator, Contract Reminder | A customer is written once in the common customer register, and the other apps fill it in from there instead of typing it again. | ✅ Supported |
 | Customer Management | most of the other apps | The customer's page shows what is going on with the customer in the other apps. | ✅ Supported |
@@ -182,6 +183,7 @@ connections on.
 | Timesheet, Meeting Minutes, Invoicing | Project Management | Hours, meetings and invoices are linked to the same project. | ✅ Supported |
 | Project Management | Timesheet | The project shows the actual hours next to the planned ones. | ✅ Supported |
 | Invoicing | Timesheet | Approved hours become rows of an invoice, and the same hour is not invoiced twice. | ✅ Supported |
+| Timesheet | Invoicing | Timesheet shows which approved hours have not been invoiced yet, so that none are forgotten. | ✅ Supported |
 | Project Management | Invoicing | The project shows how much has been invoiced and what is still unpaid. | ✅ Supported |
 | Contract Reminder, Employee Onboarding | Document Expiry Tracker | A contract's insurance certificate or a newcomer's safety card is followed in one place, and the app it belongs to shows how it is. | ✅ Supported |
 | Handover Log | Equipment Checkout | Broken equipment noted at the end of a shift goes straight to those who look after the equipment. | ✅ Supported |
@@ -507,11 +509,12 @@ Remove the app's address also from the other apps' integration settings, or they
   Management;
 - `SUITE_BOOKING_URL` of Meeting Minutes and Employee Onboarding;
 - `SUITE_CATALOG_URL` of Quotation Calculator and Invoicing;
-- `SUITE_CONTRACT_URL`, `SUITE_PROJECT_DRAFT_URL` and `SUITE_INVOICE_DRAFT_URL` of Quotation Calculator;
+- `SUITE_CONTRACT_URL`, `SUITE_PROJECT_DRAFT_URL`, `SUITE_INVOICE_DRAFT_URL` and `SUITE_TIME_PROJECT_URL` of Quotation Calculator;
 - `SUITE_DIRECTORY_URL` of Quotation Calculator, Contract Reminder, Timesheet, Meeting Minutes, Project Management and Invoicing,
   and `SUITE_DIRECTORY_URLS` of Customer Management;
 - `SUITE_CUSTOMER_RECORDS_URLS` of Customer Management;
 - `SUITE_PROJECTS_URL` of Timesheet, Meeting Minutes and Invoicing;
+- `SUITE_INVOICED_TIME_URL` of Timesheet;
 - `SUITE_PEOPLE_URL`, `SUITE_HOURS_URL` and `SUITE_PROJECT_INVOICES_URL` of Project Management;
 - `SUITE_BILLABLE_TIME_URL` of Invoicing;
 - `SUITE_EQUIPMENT_URL` of Handover Log;

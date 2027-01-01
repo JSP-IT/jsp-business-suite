@@ -6,6 +6,12 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+
+- Timesheet shows which approved hours have been invoiced and which have not, so that none are forgotten. Invoicing tells it, and Timesheet's entries do not change.
+- A project made from a quotation can be opened in Timesheet at the same time, when the person chooses it.
+- Projects and invoice drafts tell when the customer's details have changed in Customer Management. The person decides whether to take them, and an issued invoice never changes.
+
 ## [0.20.0] - 2027-01-01
 
 ### Added
