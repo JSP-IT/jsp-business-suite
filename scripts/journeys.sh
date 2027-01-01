@@ -59,6 +59,7 @@ Journeys (all of them without a name):
   customer      finance, admin, employee  a customer with a contact person and a note, a duplicate merged, archived, restored, deleted
   import        finance, admin, employee  customers of two apps are imported to Customer Management, and not twice
   pricing       finance, employee  a new price goes to a new quotation and not to a saved one
+  proposal      finance     a quotation draft of AI Workflow Toolkit is corrected and becomes a draft quotation without prices; wrong files are refused
   forecast      finance, admin, employee  payments added by hand and from files to the plan, and unit costs to a quotation
   loan          admin, supervisor, employee  an item is lent to a new borrower, extended, shown in Today and returned; no second loan
   problem       supervisor, employee, admin  a handover with a follow-up is acknowledged, and a problem is reported to Equipment Checkout once
@@ -67,6 +68,8 @@ Journeys (all of them without a name):
   yearplan      supervisor, employee, admin  a deadline in Business Calendar is moved, sent as a task, done, deleted (over a minute)
   discrepancies supervisor, employee, admin  a task file of Stock Counter is imported to Business Checklists once; damaged files are refused
   corrections   supervisor, admin  the corrective actions of a security review are imported to Business Checklists once; a changed file is refused
+  remediation   supervisor, employee, admin  the corrective actions of a security review become a project, each once; wrong files are refused
+  transcript    supervisor, employee, admin  draft minutes of AI Workflow Toolkit are corrected and become a meeting, once; names are not connected by themselves
   notices       admin, supervisor, employee  a message to everyone is written, seen, closed, changed and ended; the bell counts right
   example       admin       example data is removed from every app and added again (the organisation's own data stays)
 

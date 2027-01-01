@@ -1,6 +1,6 @@
 {
   "id": "checklists",
-  "verified": "0.10.1",
+  "verified": "0.11.0",
   "checked_on": "2027-01-01",
   "stack": "Node.js 24 (TypeScript, Fastify), React web client, SQLite (node:sqlite)",
   "platforms": "Any server with Docker (linux/amd64, linux/arm64) or Node.js 24; used with a browser on a computer or phone",
@@ -92,6 +92,7 @@
     "PDF of a checklist (export)",
     "CSV of a checklist and of the filtered history (export)",
     "Follow-up tasks of a stock count from Stock Counter (JSON), in (from version 0.10.0)",
+    "Corrective actions of a security review from Security Audit Toolkit, which is not part of the suite (JSON), in (from version 0.11.0)",
     "The JSON document of the suite's export and import, both ways"
   ],
   "limits": [
