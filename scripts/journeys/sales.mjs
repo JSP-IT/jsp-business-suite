@@ -241,6 +241,44 @@ async function deletePlanned(person, text) {
   await person.settle();
 }
 
+// --- Invoicing
+
+const openAmount = (page) => page.locator('#open-amount');
+
+// Records a payment on an issued invoice. `left` is what is open after it.
+async function pay(person, path, sum, left, note) {
+  const { page } = person;
+  await go(person, 'invoices', path);
+  await page.waitForTimeout(1500);
+  await page.locator('#p-amount').fill(sum);
+  await page.locator('#p-note').fill(note);
+  await page.locator('#payment-form button[type=submit]').click();
+  await until(person, async () => amount(await openAmount(page).innerText()), left, 'The open amount after a payment');
+}
+
+// Removes the payment of the sum, or all of them, for example because a credited invoice keeps its payments.
+async function removePayment(person, path, reason, sum = null) {
+  const { page } = person;
+  await go(person, 'invoices', path);
+  await page.waitForTimeout(1500);
+  const button = (at) => at.getByRole('button', { name: /^(Poista maksu|Remove the payment) / });
+  const buttons = button(page.locator('#payments'));
+  const chosen = async () => {
+    if (sum === null) return buttons.last();
+    const rows = page.locator('#payments > li');
+    for (let i = 0; i < (await rows.count()); i++) if (amount(await rows.nth(i).locator('strong').innerText()) === sum) return button(rows.nth(i));
+    throw new Failure(`The invoice has no payment of ${sum} €`);
+  };
+  for (let left = sum === null ? await buttons.count() : 1; left > 0; left--) {
+    const before = await buttons.count();
+    await (await chosen()).click();
+    await page.locator('#p-reason').fill(reason);
+    await page.locator('#payments form button[type=submit]').click();
+    await until(person, () => page.locator('#p-reason').count(), 0, 'The open forms for the reason');
+    check((await buttons.count()) === before - 1, 'The payment was not removed');
+  }
+}
+
 // --- Customer Management
 
 // A Finnish business ID with a right check digit, so that the app has nothing to say about it.
@@ -300,19 +338,7 @@ export default {
         await links.getByRole('button', { name: /^(Tee (toinen )?laskuluonnos…|Make an(other)? invoice draft…)$/ }).click();
         await person.see(form, 'the form for an invoice draft');
       };
-      // A credited invoice keeps its payments, so they are taken away first.
-      const removePayments = async () => {
-        await go(person, 'invoices', invoices[0]);
-        await page.waitForTimeout(1500);
-        const buttons = page.locator('#payments').getByRole('button', { name: /^(Poista maksu|Remove the payment) / });
-        for (let left = await buttons.count(); left > 0; left--) {
-          await buttons.last().click();
-          await page.locator('#p-reason').fill(mark);
-          await page.locator('#payments form button[type=submit]').click();
-          await until(person, () => page.locator('#p-reason').count(), 0, 'The open forms for the reason');
-          check((await buttons.count()) === left - 1, 'The payment was not removed');
-        }
-      };
+      const removePayments = () => removePayment(person, invoices[0], mark);
       await tidily(person, async () => {
         await quoteProduct(person, mark);
         await person.button(/^(Kopioi rivi 1|Copy row 1)$/).click();
@@ -389,20 +415,12 @@ export default {
 
         const facts = page.locator('main');
         const invoiced = async () => `${await detail(facts, /^(Laskutettu, ilman|Invoiced, without)/)} / ${await detail(facts, /^(Maksamatta|Unpaid)/)}`;
-        const pay = async (sum, left) => {
-          await go(person, 'invoices', invoices[0]);
-          await page.waitForTimeout(1500);
-          await page.locator('#p-amount').fill(sum);
-          await page.locator('#p-note').fill(mark);
-          await page.locator('#payment-form button[type=submit]').click();
-          await until(person, async () => amount(await open.innerText()), left, 'The open amount after a payment');
-        };
-        await pay('25,50', 100);
+        await pay(person, invoices[0], '25,50', 100, mark);
         await go(person, 'projects', project);
         await person.see(page.getByText(/^(Laskutettu, ilman|Invoiced, without)/), 'what has been invoiced of the project');
         await until(person, invoiced, '100 / 100', 'Invoiced without VAT / unpaid with VAT in the project');
         await expectForecast(person, { [path]: [376.5, 251], [invoices[0]]: [100, 100] }, 'after a part was paid');
-        await pay('100', 0);
+        await pay(person, invoices[0], '100', 0, mark);
         check(await page.getByText(/^(Maksettu|Paid)$/).count(), 'The paid invoice is not told to be paid');
         await person.step('It was paid in two parts: the forecast expects only what is left, and the project shows 100.00 € invoiced');
 
@@ -726,6 +744,158 @@ export default {
         await send(admin, admin.button(/^(Poista kumppani|Delete partner)$/));
       }, `The contract "${mark}", its partner or its invoices are left: delete them, and credit the invoice if it was issued`);
       await admin.step(`The contract and its partner were deleted${issued ? '. The credited invoice and its credit note stay' : ''}`);
+    },
+  },
+
+  payments: {
+    who: ['finance', 'employee'],
+    writes: true,
+    async run({ finance: person, employee }) {
+      const { page } = person;
+      const mark = newMark();
+      const [buyer, transfer] = [`${mark} Oy`, `${mark} transfer`];
+      let invoice = null;
+      let issued = false;
+      const section = (at = page) => at.getByRole('region', { name: /^(Laskutukseen kirjatut maksut|Payments recorded in Invoicing)$/ });
+      const select = (row) => row.locator('select');
+      const save = (at = page) => section(at).getByRole('button', { name: /^(Tallenna valinnat|Save choices)$/ });
+      const ofInvoice = (rows) => rows.filter({ has: page.locator(`a[href$="${invoice}"]`) });
+      const waiting = () => ofInvoice(section().locator('[data-payment]'));
+      // The payment of the sum: the texts are in the person's language, so the amounts are read one by one.
+      const ofSum = async (rows, cell, sum) => {
+        for (let i = 0; i < (await rows.count()); i++) if (amount(await rows.nth(i).locator(cell).innerText()) === sum) return rows.nth(i);
+        throw new Failure(`There is no payment of ${sum} € on ${page.url()}`);
+      };
+      const offered = (sum) => ofSum(waiting(), 'td.num', sum);
+      // The other payments that wait are not the journey's to decide.
+      const leaveOthers = async (at = page) => {
+        const all = section(at).locator('[data-payment]');
+        for (let i = 0; i < (await all.count()); i++) {
+          if (!(await all.nth(i).locator(`a[href$="${invoice}"]`).count())) await select(all.nth(i)).selectOption('later');
+        }
+      };
+      // Invoicing is asked at most once in ten seconds, so a change that was just made may take that long.
+      const expectRows = async (rows, wanted, what) => {
+        await go(person, 'cashflow', '/#/actuals');
+        await person.see(section(), 'the payments recorded in Invoicing');
+        for (let left = 6; (await rows().count()) !== wanted; left--) {
+          check(left > 0, `${what}: expected ${wanted}, got ${await rows().count()}`);
+          await page.waitForTimeout(2500);
+          const again = section().getByRole('button', { name: /^(Päivitä|Refresh)$/ });
+          await Promise.all([page.waitForResponse((r) => r.url().includes('/api/received-payments?refresh=1')), again.click()]);
+          await until(person, () => section().getAttribute('aria-busy'), null, 'The recorded payments are still being read');
+        }
+      };
+      const entries = () => page.locator('main table').last().locator('tbody tr').filter({ hasText: mark });
+      const entry = (sum) => ofSum(entries(), 'td.num', sum);
+      const saved = async () => {
+        await person.settle();
+        await save().click();
+        await person.see(page.getByText(/^(Valinnat tallennettiin\.|The choices were saved\.)$/), 'that the choices were saved');
+        await person.settle();
+      };
+      const dialog = page.getByRole('dialog');
+      await tidily(person, async () => {
+        await go(person, 'invoices', '/invoices/new');
+        await page.waitForTimeout(1500);
+        for (const [field, value] of [['name', mark], ['quantity', '1'], ['price', '100']]) await page.locator(`#r-${field}-0`).fill(value);
+        await page.locator('#r-vat-0').selectOption('25.5');
+        await page.locator('#e-name').fill(buyer);
+        await page.locator('#e-address').fill('Koekuja 1\n00100 Helsinki');
+        await page.locator('#e-title').fill(mark);
+        await page.locator('#save').click();
+        await page.waitForURL(/\/invoices\/\d+$/, { timeout: 12_000 }).catch(() => { throw new Failure('The invoice draft was not saved'); });
+        invoice = new URL(page.url()).pathname;
+        await page.waitForTimeout(1500);
+        issued = await issueInvoice(person);
+        if (!issued) return;
+        check(amount(await openAmount(page).innerText()) === 125.5, 'The issued invoice is not 125.50 €');
+        await pay(person, invoice, '25,50', 100, mark);
+        await pay(person, invoice, '40,16', 59.84, mark);
+        await pay(person, invoice, '10', 49.84, mark);
+
+        // The bank statement was there first: an entry of the same amount as one of the payments.
+        await go(person, 'cashflow', '/#/actuals');
+        await person.button(/^(Lisää toteutunut maksu|Add actual payment)$/).click();
+        await dialog.getByLabel(/^(Nimi|Name)$/).fill(transfer);
+        await dialog.getByLabel(/^(Summa|Amount) \(/).fill('40,16');
+        await dialog.getByRole('button', { name: /^(Tallenna|Save)$/ }).click();
+        await until(person, () => entries().count(), 1, 'The entry made by hand');
+        await person.settle();
+
+        await expectRows(waiting, 3, 'The payments of the invoice that wait for a choice');
+        await go(person, 'cashflow', '/#/forecast');
+        await (await person.see(page.getByRole('link', { name: /^(Avaa toteuma|Open actuals)$/ }), 'the notice of the payments that wait')).click();
+        await person.see(waiting(), 'the payments that wait, opened from the notice');
+        check((await select(await offered(25.5)).inputValue()) === 'add', 'A payment without an entry of the same amount is not offered as a new one');
+        const same = select(await offered(40.16)).locator('option:checked');
+        check((await same.innerText()).includes(transfer), 'The entry of the same amount is not suggested to be the same money');
+        await person.step('Three payments of an invoice wait for a choice, and the entry that was there already is suggested for one of them');
+
+        // The same list is open in another tab, as it was before the choices.
+        const other = await page.context().newPage();
+        await other.goto(page.url());
+        await section(other).locator('[data-payment]').first().waitFor({ timeout: 15_000 });
+        await leaveOthers(other);
+        await leaveOthers();
+        await select(await offered(10)).selectOption('leave');
+        await saved();
+        await until(person, () => waiting().count(), 0, 'The payments of the invoice that wait after the choices');
+        check((await entries().count()) === 2, `The plan has ${await entries().count()} entries of the three payments, not 2`);
+        const tagged = async (sum) => (await (await entry(sum)).locator('.tag').count()) === 1;
+        check((await tagged(25.5)) && (await tagged(40.16)), 'The entries do not tell that they are payments of Invoicing');
+        check((await (await entry(40.16)).innerText()).includes(transfer), 'The entry from the bank statement lost its name');
+        await save(other).click();
+        const refused = other.getByText(/^(Joku muu muutti suunnitelmaa samaan aikaan|Someone else changed the plan at the same time)/);
+        await refused.first().waitFor({ timeout: 12_000 }).catch(() => { throw new Failure('The same payments were not refused the second time'); });
+        await other.close();
+        await expectRows(waiting, 0, 'The payments that wait after the second try');
+        check((await entries().count()) === 2, 'The same payment went to the plan twice');
+        await person.step('One became an entry, one joined the entry of the bank statement and one was left out. The same choices from another tab were refused');
+
+        await expectForecast(person, { [invoice]: [49.84, 49.84] }, 'after the payments');
+        const leftOut = () => ofInvoice(section().locator('[data-left-out]'));
+        await expectRows(leftOut, 1, 'The payments that were left out');
+        await section().locator('details summary').click();
+        await leftOut().getByRole('button', { name: /^(Valitse uudelleen|Choose again)/ }).click();
+        await until(person, () => waiting().count(), 1, 'The payment that was taken back');
+        await leaveOthers();
+        await select(await offered(10)).selectOption('add');
+        await saved();
+        check((await entries().count()) === 3, 'The payment that was taken back is not in the plan');
+        await person.step('The forecast expects what is left of the invoice, 49.84 €. The payment that was left out was taken back');
+
+        await removePayment(person, invoice, mark, 10);
+        await removePayment(person, invoice, mark, 40.16);
+        const removed = () => section().locator('[data-removed]').filter({ hasText: mark });
+        await expectRows(removed, 2, 'The payments that have been removed in Invoicing');
+        await (await ofSum(removed(), '.flow-amount', 10)).getByRole('button', { name: /^(Poista suunnitelmasta|Delete from the plan)/ }).click();
+        await until(person, () => removed().count(), 1, 'The removed payments after deleting one from the plan');
+        await person.settle();
+        await removed().getByRole('button', { name: /^(Säilytä omana maksuna|Keep as own payment)/ }).click();
+        await until(person, () => removed().count(), 0, 'The removed payments after keeping one');
+        await person.settle();
+        check((await entries().count()) === 2, 'The plan has another number of entries after the removed payments');
+        check(!(await tagged(40.16)), 'The entry that was kept still tells that it is a payment of Invoicing');
+        await person.step('Two payments were removed in Invoicing: one was deleted from the plan, and the entry of the bank statement stayed');
+
+        await closed(employee, `${await person.app('cashflow')}/#/actuals`, mark);
+        const status = await employee.page.evaluate(async () => (await fetch('/api/received-payments')).status);
+        check(status === 401 || status === 403, `The recorded payments answered ${status} to an employee`);
+      }, async () => {
+        await go(person, 'cashflow', '/#/actuals');
+        await person.see(section(), 'the payments recorded in Invoicing');
+        for (let left = await entries().count(); left > 0; left--) {
+          await entries().first().getByRole('button', { name: /^(Poista|Delete): / }).click();
+          await dialog.getByRole('button', { name: /^(Poista|Delete)$/ }).click();
+          await until(person, () => entries().count(), left - 1, 'The entries of the journey in the plan');
+          await person.settle();
+        }
+        if (!invoice) return;
+        if (issued) await removePayment(person, invoice, mark);
+        await undoInvoice(person, invoice, issued);
+      }, `The invoice "${mark}" or its payments in the plan are left: delete the entries, remove the payments and credit the invoice`);
+      await person.step(`An employee saw nothing of them. The entries were deleted${issued ? '. The credited invoice and its credit note stay' : ''}`);
     },
   },
 

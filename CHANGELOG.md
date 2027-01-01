@@ -9,7 +9,8 @@ All notable changes to this project are documented in this file. The format is b
 ### Added
 
 - The months, quarters or years of a contract that brings income become an invoice draft in Invoicing. A person chooses them on the contract's page in Contract Reminder, which shows what has been invoiced already, and checks and issues the draft in Invoicing. Each payment is invoiced once, and a deleted draft or a credited invoice frees it. The forecast of Cashflow Planner puts the invoice in the place of the right month. An existing installation gets the connection from `upgrade.sh`.
-- `scripts/journeys.sh` has the journey `billing` for it.
+- The payments recorded in Invoicing can be taken to the actual payments of Cashflow Planner. A person chooses what each payment is: a new entry, the same money as an entry that came from a bank statement or by hand, or nothing. Each payment is in the plan at most once, and a payment that is removed in Invoicing is told.
+- `scripts/journeys.sh` has the journeys `billing` and `payments` for these.
 
 ## [0.21.0] - 2027-01-01
 

@@ -46,6 +46,7 @@ interfaces, [data ownership](data-ownership.md) the rules for records, and
 | Contract Reminder, Employee Onboarding | Document Expiry Tracker | A contract's insurance certificate or a newcomer's safety card is followed in one place, and the app it belongs to shows how it is. | ✅ Supported |
 | Handover Log | Equipment Checkout | Broken equipment noted at the end of a shift goes straight to those who look after the equipment. | ✅ Supported |
 | Cashflow Planner | Quotation Calculator, Contract Reminder, Invoicing | The cash flow forecast shows what quotations, contracts and invoices are expected to bring in or cost, without typing them, and the same sale is counted once. | ✅ Supported |
+| Cashflow Planner | Invoicing | The money that has come in is in the plan without typing it again, and the forecast does not fall when an invoice has been paid. | ✅ Supported |
 | Stock Counter | Equipment Checkout | Equipment is counted by its QR labels with a phone, also in a cellar without a network, and the result updates the register. | ✅ Supported |
 | Cashflow Planner | Expense Calculator (file) | The running costs worked out in Expense Calculator are brought into the cash flow plan from a file. | ✅ Supported |
 | Cashflow Planner | Quotation Calculator (file) | Without the shared sign-in, the income from quotations is brought into the cash flow plan from a file. | ✅ Supported |
@@ -131,7 +132,7 @@ the row:
 | **Contract Reminder** | customer ← | customer ← |  | invoice draft →<br>invoiced payments ← |  |  |  |
 | **Quotation Calculator** | customer ← |  | contract draft →<br>customer ← | invoice draft → | product ← |  |  |
 | **Business Calendar** |  | day ← | day ← | day ← |  | day ← |  |
-| **Cashflow Planner** |  | payment ←<br>file ← | payment ← | payment ← |  |  | file ⇄ |
+| **Cashflow Planner** |  | payment ←<br>file ← | payment ← | payment ←<br>recorded payment ← |  |  | file ⇄ |
 | **Timesheet** | customer ← | customer ← | customer ← | invoiced hours ← |  |  |  |
 | **Customer Management** |  | customer ←<br>records ← | customer ←<br>records ← | records ← |  |  |  |
 | **Project Management** | customer ← | customer ← | customer ← | invoices ← |  |  |  |
@@ -228,6 +229,7 @@ Who asks is a different thing from where the information goes: Cashflow Planner 
 | Contract Reminder, Employee Onboarding | Contract Reminder, Employee Onboarding | Document Expiry Tracker; the answer or status back | GET /api/suite/documents/targets, POST /api/suite/documents, GET /api/suite/documents?ids= | [Documents that expire](#documents-that-expire) | ✅ Supported |
 | Handover Log | Handover Log | Equipment Checkout; the answer or status back | GET /api/suite/equipment?q=, POST /api/suite/equipment/{id}/problems | [Broken or missing equipment](#broken-or-missing-equipment) | ✅ Supported |
 | Cashflow Planner | Quotation Calculator, Contract Reminder, Invoicing | Cashflow Planner | GET /api/suite/cashflow?from=&to= | [Expected payments in the forecast](#expected-payments-in-the-forecast) | ✅ Supported |
+| Cashflow Planner | Invoicing | Cashflow Planner | GET /api/suite/recorded-payments?from=&to= | [Recorded payments as actual payments](#recorded-payments-as-actual-payments) | ✅ Supported |
 | Stock Counter | Stock Counter | Equipment Checkout; the answer or status back | GET /api/v1/inventory/items, POST /api/v1/inventory/counts | [Counting equipment with a phone](#counting-equipment-with-a-phone) | ✅ Supported |
 | Cashflow Planner | Cashflow Planner | Expense Calculator; the answer or status back | CSV file of Expense Calculator, read and written by both | [Running costs into the forecast](#running-costs-into-the-forecast) | ✅ Supported |
 | Cashflow Planner | Quotation Calculator | Cashflow Planner | Quotation Calculator's export document (JSON) | [Quotations into the forecast from a file](#quotations-into-the-forecast-from-a-file) | ✅ Supported |
@@ -932,7 +934,36 @@ The cash flow forecast shows what quotations, contracts and invoices are expecte
 | **Settings** | SUITE_CASHFLOW_URLS in Cashflow Planner, server mode. Invoicing needs Cashflow Planner 0.7.0 or later. |
 | **Code** | [cashflow-planner: suite-cashflow.ts](https://github.com/JSP-IT/cashflow-planner/blob/main/server/src/services/suite-cashflow.ts), [quotation-calculator: SuiteCashflow.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/src/QuotationCalculator.Web/Suite/SuiteCashflow.cs), [contract-reminder: SuiteCashflowController.php](https://github.com/JSP-IT/contract-reminder/blob/main/app/Http/Controllers/Api/SuiteCashflowController.php), [invoicing: SuiteRecords.cs](https://github.com/JSP-IT/invoicing/blob/main/src/Invoicing/Suite/SuiteRecords.cs) |
 | **Tests** | [cashflow-planner: suite-cashflow.test.ts](https://github.com/JSP-IT/cashflow-planner/blob/main/server/test/suite-cashflow.test.ts), [quotation-calculator: SuiteCashflowTests.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/tests/QuotationCalculator.Web.Tests/SuiteCashflowTests.cs), [cashflow-planner: covers.test.ts](https://github.com/JSP-IT/cashflow-planner/blob/main/test/covers.test.ts), [contract-reminder: SuiteCashflowTest.php](https://github.com/JSP-IT/contract-reminder/blob/main/tests/Feature/SuiteCashflowTest.php), [invoicing: SuiteInvoiceTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/SuiteInvoiceTests.cs) |
-| **Journeys** | `money`, `sale`, `contract`, `invoice`, `billing` |
+| **Journeys** | `money`, `sale`, `contract`, `invoice`, `billing`, `payments` |
+
+### Recorded payments as actual payments
+
+The money that has come in is in the plan without typing it again, and the forecast does not fall when an invoice has been paid.
+
+*Example:* The customer pays half of the renovation. The payment is recorded in Invoicing, and the office takes it to the plan. The forecast still expects the other half.
+
+|  |  |
+| --- | --- |
+| **Identifier** | `recorded-payments` |
+| **Initiating app** | Cashflow Planner |
+| **Other app** | Invoicing |
+| **Type** | Read-only lookup, Historical snapshot |
+| **Data** | The day, amount and direction of each payment, and the name, customer and link of its invoice. Not the note of the payment. |
+| **Direction of the data** | From the other app to the initiating app |
+| **Owner** | The payment belongs to Invoicing. The entry in the plan belongs to Cashflow Planner, and nothing is added before a person chooses. |
+| **Method** | GET /api/suite/recorded-payments?from=&to= ([integration contract](integration.md#recorded-payments)) |
+| **Sign-in** | The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts. |
+| **Roles** | Editor or administrator in Cashflow Planner, and any role in Invoicing. |
+| **Started by** | Automatic when the plan is opened in server mode, and with Refresh. A person chooses what each payment is. |
+| **If it fails** | The page tells that the payments are not known, and offers nothing. Actual payments can be added by hand and from a bank statement. |
+| **Duplicates** | Each payment has an id that never changes, and can be in the plan once, also when two people save at the same time. An entry of the same amount within a week is suggested to be the same money. A payment that was removed in Invoicing is told, and a person deletes the entry or keeps it. |
+| **Network** | The calling app's server must reach the other app's server. The internet is not needed. |
+| **Isolated mode** | Off in the app that is isolated. Existing links stay, but their status is not refreshed. |
+| **Without a connection** | Not available without the connection. Nothing is queued. |
+| **Settings** | SUITE_RECORDED_PAYMENTS_URL in Cashflow Planner, server mode. Cashflow Planner 0.8.0 and Invoicing 0.3.0 or later. |
+| **Code** | [cashflow-planner: received-payments.ts](https://github.com/JSP-IT/cashflow-planner/blob/main/server/src/services/received-payments.ts), [cashflow-planner: received.ts](https://github.com/JSP-IT/cashflow-planner/blob/main/src/forecast/received.ts), [invoicing: SuiteRecords.cs](https://github.com/JSP-IT/invoicing/blob/main/src/Invoicing/Suite/SuiteRecords.cs) |
+| **Tests** | [cashflow-planner: received-payments.test.ts](https://github.com/JSP-IT/cashflow-planner/blob/main/server/test/received-payments.test.ts), [cashflow-planner: received.test.ts](https://github.com/JSP-IT/cashflow-planner/blob/main/test/received.test.ts), [cashflow-planner: received.test.tsx](https://github.com/JSP-IT/cashflow-planner/blob/main/test/received.test.tsx), [invoicing: SuiteInvoiceTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/SuiteInvoiceTests.cs) |
+| **Journeys** | `payments` |
 
 ### Counting equipment with a phone
 
@@ -1395,6 +1426,7 @@ Every connection is optional, and the app works without the others.
 **Uses**
 
 - [Expected payments in the forecast](#expected-payments-in-the-forecast), with Quotation Calculator, Contract Reminder, Invoicing. Expected income of sent and accepted quotations, the recurring payments of contracts and the open amounts of invoices: sum, day and link. From Invoicing also which quotation or contract each invoice is about.
+- [Recorded payments as actual payments](#recorded-payments-as-actual-payments), with Invoicing. The day, amount and direction of each payment, and the name, customer and link of its invoice. Not the note of the payment.
 - [Running costs into the forecast](#running-costs-into-the-forecast), with Expense Calculator. The fixed expenses of a scenario, as recurring payments; and back as expenses.
 - [Quotations into the forecast from a file](#quotations-into-the-forecast-from-a-file), with Quotation Calculator. Accepted and, if wanted, sent quotations as expected income.
 
@@ -1528,6 +1560,7 @@ Every connection is optional, and the app works without the others.
 - [Payments that have been invoiced](#payments-that-have-been-invoiced), with Contract Reminder. Which payments of a contract are on an invoice, and the name, status and link of the invoice. No amounts.
 - [Invoices of a project](#invoices-of-a-project), with Project Management. The number of invoices and drafts, the invoiced sum without VAT and what is unpaid.
 - [Expected payments in the forecast](#expected-payments-in-the-forecast), with Cashflow Planner. Expected income of sent and accepted quotations, the recurring payments of contracts and the open amounts of invoices: sum, day and link. From Invoicing also which quotation or contract each invoice is about.
+- [Recorded payments as actual payments](#recorded-payments-as-actual-payments), with Cashflow Planner. The day, amount and direction of each payment, and the name, customer and link of its invoice. Not the note of the payment.
 
 |  |  |
 | --- | --- |

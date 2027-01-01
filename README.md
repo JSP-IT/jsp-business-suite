@@ -190,6 +190,7 @@ connections on.
 | Contract Reminder, Employee Onboarding | Document Expiry Tracker | A contract's insurance certificate or a newcomer's safety card is followed in one place, and the app it belongs to shows how it is. | ✅ Supported |
 | Handover Log | Equipment Checkout | Broken equipment noted at the end of a shift goes straight to those who look after the equipment. | ✅ Supported |
 | Cashflow Planner | Quotation Calculator, Contract Reminder, Invoicing | The cash flow forecast shows what quotations, contracts and invoices are expected to bring in or cost, without typing them, and the same sale is counted once. | ✅ Supported |
+| Cashflow Planner | Invoicing | The money that has come in is in the plan without typing it again, and the forecast does not fall when an invoice has been paid. | ✅ Supported |
 | Stock Counter | Equipment Checkout | Equipment is counted by its QR labels with a phone, also in a cellar without a network, and the result updates the register. | ✅ Supported |
 | Cashflow Planner | Expense Calculator (file) | The running costs worked out in Expense Calculator are brought into the cash flow plan from a file. | ✅ Supported |
 | Cashflow Planner | Quotation Calculator (file) | Without the shared sign-in, the income from quotations is brought into the cash flow plan from a file. | ✅ Supported |
@@ -521,7 +522,7 @@ Remove the app's address also from the other apps' integration settings, or they
 - `SUITE_BILLABLE_TIME_URL` of Invoicing;
 - `SUITE_EQUIPMENT_URL` of Handover Log;
 - `SUITE_DOCUMENTS_URL` of Contract Reminder and Employee Onboarding;
-- `SUITE_CASHFLOW_URLS` of Cashflow Planner.
+- `SUITE_CASHFLOW_URLS` and `SUITE_RECORDED_PAYMENTS_URL` of Cashflow Planner.
 
 Its Keycloak client can stay. To only hide apps from the dashboard, choose an
 [app set](#the-apps-for-your-field) instead.

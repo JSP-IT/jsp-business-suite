@@ -77,13 +77,15 @@
   "references": [
     "expected payments of quotations (Quotation Calculator owns them)",
     "recurring payments of contracts (Contract Reminder owns them)",
-    "open invoices, and what they replace in quotations and contracts (Invoicing owns them)"
+    "open invoices, and what they replace in quotations and contracts (Invoicing owns them)",
+    "recorded payments of invoices (Invoicing owns them): an actual payment keeps the id, the invoice and the day"
   ],
   "outbound": [
     "Local mode: none",
     "Single sign-on provider: OIDC_ISSUER",
     "Dashboard, suite bar: SUITE_URL, SUITE_INTERNAL_URL",
-    "Other apps' expected payments: SUITE_CASHFLOW_URLS"
+    "Other apps' expected payments: SUITE_CASHFLOW_URLS",
+    "Payments recorded in Invoicing: SUITE_RECORDED_PAYMENTS_URL, from version 0.8.0"
   ],
   "sync": "None. Local mode: each browser has its own plan. Server mode: one shared plan; every record has a version, and a change based on an old version is refused as a whole.",
   "backup": "One JSON backup file from Settings, the same format in both modes. Restoring checks the whole file first and replaces everything. In server mode also a copy of the SQLite database in /data.",
@@ -96,7 +98,8 @@
     "SUITE_INTERNAL_URL",
     "DATABASE_PATH",
     "TZ",
-    "SUITE_CASHFLOW_URLS"
+    "SUITE_CASHFLOW_URLS",
+    "SUITE_RECORDED_PAYMENTS_URL (from version 0.8.0)"
   ],
   "files": [
     "in and out: CSV of planned payments",
