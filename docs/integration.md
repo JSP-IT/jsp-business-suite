@@ -974,7 +974,7 @@ from a server.
   `SUITE_EQUIPMENT_URL`, `SUITE_DOCUMENTS_URL`, `SUITE_CASHFLOW_URLS`, `SUITE_CUSTOMER_RECORDS_URLS`, `SUITE_PEOPLE_URL`,
   `SUITE_PROJECTS_URL`, `SUITE_HOURS_URL`, `SUITE_BILLABLE_TIME_URL`, `SUITE_PROJECT_INVOICES_URL`, `SUITE_PROJECT_DRAFT_URL`,
   `SUITE_INVOICE_DRAFT_URL`, `SUITE_TIME_PROJECT_URL`, `SUITE_INVOICED_TIME_URL`, `SUITE_RECORDED_PAYMENTS_URL`,
-  `SUITE_ABSENCES_URL`); `compose.yaml` sets them. Without the setting, or without single sign-on, the feature is hidden and the app works alone.
+  `SUITE_ABSENCES_URL`, `SUITE_NEWCOMERS_URL`); `compose.yaml` sets them. Without the setting, or without single sign-on, the feature is hidden and the app works alone.
 - Answers are untrusted input: the calling app checks `contract`, field types and lengths, shows text escaped and
   links only `http` and `https` addresses.
 
@@ -2118,6 +2118,49 @@ GET /api/suite/absences?from=2027-02-01&to=2027-02-07&email=aino@example.com
 - Timesheet shows the days and stores nothing of them. They do not become entries, and the hours of the week do not change. When hours have been
   recorded on a day of absence, the week tells it and a person decides what is right.
 - The setting of Timesheet is `SUITE_ABSENCES_URL`. It needs Timesheet 0.5.0 and Staff Manager 0.4.0.
+
+### New employees
+
+Staff Manager tells whose work begins in a period, so that Employee Onboarding can make their onboarding plans.
+
+```
+GET /api/suite/newcomers?from=2027-01-01&to=2027-06-30
+```
+
+```json
+{
+  "contract": 1,
+  "app": "staff-manager",
+  "name": "Staff Manager",
+  "from": "2027-01-01",
+  "to": "2027-06-30",
+  "more": false,
+  "items": [
+    {
+      "id": "employee:7",
+      "name": "Helmi Ojala",
+      "email": "helmi@example.com",
+      "title": "Installer",
+      "team": "Installation",
+      "start": "2027-02-01",
+      "supervisor": { "name": "Mikko Nieminen", "email": "mikko@example.com" },
+      "url": "https://staff.example.com/employees/7"
+    }
+  ]
+}
+```
+
+- `from` and `to` are required, both included, at most 366 days. A new employee is a person whose **first** employment begins in the period and who is
+  neither archived nor already gone. At most 200 people, by the first day; `more` tells that there are others.
+- `supervisor` is `null` when the person has none. `email`, `title` and `team` can be empty.
+- The caller must be a supervisor or an administrator in Staff Manager: a supervisor gets the own reports and an administrator everyone. Others get 403.
+  Pay, the type of the employment, notes and absences are never given.
+- Employee Onboarding shows the people who start within 180 days or started at most 30 days ago. Supervisors and administrators open
+  the form for a plan from there, with the details filled in, and check them, choose the templates and save. Nothing is made by itself.
+- The plan keeps the reference `employee:7` and the link. **Each person has one plan**: a second form opens the plan that there is, and the
+  database refuses another. A plan that is deleted frees the person. A plan made by hand can be connected to the person once.
+- After that the two are separate. A change in Staff Manager does not change the plan, and an archived person's plan stays until someone closes or deletes it.
+- The setting of Employee Onboarding is `SUITE_NEWCOMERS_URL`. It needs Employee Onboarding 0.11.0 and Staff Manager 0.4.0.
 
 ### Projects endpoint
 

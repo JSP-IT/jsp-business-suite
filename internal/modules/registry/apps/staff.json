@@ -93,7 +93,7 @@
     "No pay, no legal calculation of leave, no health information",
     "The type of an absence is never given to other apps",
     "Project Management gets only the name, team and work email of the people that the person sees in the directory",
-    "Employee Onboarding does not read or write its people",
+    "Employee Onboarding gets only the people whose work begins, and never writes here",
     "Sends no email"
   ],
   "situations": [

@@ -11,7 +11,8 @@ All notable changes to this project are documented in this file. The format is b
 - The months, quarters or years of a contract that brings income become an invoice draft in Invoicing. A person chooses them on the contract's page in Contract Reminder, which shows what has been invoiced already, and checks and issues the draft in Invoicing. Each payment is invoiced once, and a deleted draft or a credited invoice frees it. The forecast of Cashflow Planner puts the invoice in the place of the right month. An existing installation gets the connection from `upgrade.sh`.
 - The payments recorded in Invoicing can be taken to the actual payments of Cashflow Planner. A person chooses what each payment is: a new entry, the same money as an entry that came from a bank statement or by hand, or nothing. Each payment is in the plan at most once, and a payment that is removed in Invoicing is told.
 - The week in Timesheet tells on which days the person is away, from the approved absences of Staff Manager, without the type or the reason. An absence does not become hours, and hours recorded on a day of absence are told. An existing installation gets the connection from `upgrade.sh`.
-- `scripts/journeys.sh` has the journeys `billing`, `payments` and `away` for these.
+- A new employee of Staff Manager gets an onboarding plan in Employee Onboarding with one click: the name, the job title, the team, the supervisor and the first day are filled in, and a person checks them. Each employee has one plan, a plan made by hand can be connected, and the front page tells of new employees without a plan. An existing installation gets the connection from `upgrade.sh`.
+- `scripts/journeys.sh` has the journeys `billing`, `payments`, `away` and `arrival` for these.
 
 ## [0.21.0] - 2027-01-01
 

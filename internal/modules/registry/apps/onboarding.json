@@ -65,16 +65,18 @@
   "references": [
     "Bookings in Office Booking (resource, times, link, last known status)",
     "Documents in Document Expiry Tracker (title, link, last known expiry and status)",
-    "The record another app sent a task from (title and link)"
+    "The record another app sent a task from (title and link)",
+    "A new employee in Staff Manager (reference and link)"
   ],
   "outbound": [
     "OpenID Connect provider (OIDC_ISSUER)",
     "Suite dashboard, for the suite bar (SUITE_URL, SUITE_INTERNAL_URL)",
     "Office Booking (SUITE_BOOKING_URL)",
     "Document Expiry Tracker (SUITE_DOCUMENTS_URL)",
+    "Staff Manager, for new employees: SUITE_NEWCOMERS_URL, from version 0.11.0",
     "Remote log channels only if chosen (LOG_CHANNEL or LOG_STACK with slack or papertrail)"
   ],
-  "sync": "None. Bookings and documents are sent once; their status is read when a plan's page is opened.",
+  "sync": "None. Bookings and documents are sent once; their status is read when a plan's page is opened. The details of a new employee are copied once to the plan.",
   "backup": "Copy of the SQLite database with VACUUM INTO, or pg_dump, and the application key. The suite's export moves all data to an empty installation.",
   "settings": [
     "APP_URL",
@@ -87,6 +89,7 @@
     "SUITE_INTERNAL_URL",
     "SUITE_BOOKING_URL",
     "SUITE_DOCUMENTS_URL",
+    "SUITE_NEWCOMERS_URL (from version 0.11.0)",
     "TRUSTED_PROXIES",
     "ISOLATED_MODE (from version 0.10.0)"
   ],
@@ -120,11 +123,11 @@
     },
     {
       "when": "Another app is away",
-      "then": "Booking and adding documents say so after at most 5 seconds; booked days and typed details are kept. The plan, its tasks and the PDF report work."
+      "then": "Booking, adding documents and the list of new employees say so after at most 5 seconds; booked days and typed details are kept. The plan, its tasks and the PDF report work."
     },
     {
       "when": "Isolated mode is turned on",
-      "then": "The app works with its own accounts. Desk bookings and the follow-up of documents are off; links stay."
+      "then": "The app works with its own accounts. Desk bookings, the follow-up of documents and the new employees of Staff Manager are off; links stay."
     },
     {
       "when": "A connection is turned off or lost",

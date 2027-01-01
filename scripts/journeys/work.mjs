@@ -1306,6 +1306,154 @@ export default {
     },
   },
 
+  // A new person of Staff Manager gets an onboarding plan, one and not two.
+  arrival: {
+    who: ['hr', 'supervisor', 'employee'],
+    writes: true,
+    async run({ hr, supervisor, employee }) {
+      const { page } = hr;
+      const { page: lead } = supervisor;
+      const mark = newMark('r');
+      const other = `${mark} other`;
+      const boss = await whoIs(supervisor);
+      const start = inDays(20 + Math.floor(Math.random() * 60));
+      const people = [];
+      const plans = '/plans?status=all&q=';
+      const rows = (at) => at.locator('tbody').getByRole('link', { name: new RegExp(`^${escape(mark)}$`) });
+      const offered = (at, name) => at.locator('[data-newcomer]').filter({ has: at.getByText(new RegExp(`^${escape(name)}( ↗.*)?$`)) });
+      const make = /^(Tee suunnitelma|Make a plan)/;
+      const list = async (person) => {
+        await person.open('onboarding', '/newcomers');
+        await person.see(person.page.getByRole('heading', { level: 1, name: /^(Uudet työntekijät|New employees)$/ }), 'the new employees');
+        check(!(await person.page.locator('#newcomers-unknown').count()), `The new employees are not known: ${await person.page.locator('main').innerText()}`);
+      };
+      const deletePlans = async () => {
+        await hr.open('onboarding', `${plans}${encodeURIComponent(mark)}`);
+        while (await rows(page).count()) {
+          await hr.visit(new URL(await rows(page).first().getAttribute('href'), page.url()).href);
+          await send(hr, hr.button(/^(Poista pysyvästi|Delete permanently)$/));
+          await hr.open('onboarding', `${plans}${encodeURIComponent(mark)}`);
+        }
+      };
+
+      await tidily(all({ hr, supervisor, employee }), async () => {
+        // Two people in Staff Manager: one of the supervisor's own, and one without a supervisor.
+        for (const name of [mark, other]) {
+          await hr.open('staff', '/employees/new');
+          await (await hr.see(field(page, 'Nimi|Name'), 'the form for a person')).fill(name);
+          await field(page, 'Tehtävänimike|Job title').fill('Painter');
+          if (name === mark) await field(page, 'Esihenkilö|Supervisor').selectOption({ label: boss.name });
+          await hr.button(/^(Tallenna|Save)$/).click();
+          await page.waitForURL(/\/employees\/\d+$/, { timeout: 12_000 }).catch(() => { throw new Failure('The person was not saved'); });
+          people.push(page.url());
+          if (name === mark) {
+            await list(hr);
+            check(!(await offered(page, mark).count()), 'A person without an employment is offered as a new employee');
+            await hr.visit(people[0]);
+          }
+          const employments = card(page, 'Työsuhteet|Employments');
+          await employments.getByRole('button', { name: /^(Lisää työsuhde|Add employment)$/ }).click();
+          await field(employments, 'Alkamispäivä|Start date').fill(iso(start));
+          await employments.getByRole('button', { name: /^(Tallenna|Save)$/ }).click();
+          await hr.see(employments.getByRole('listitem').filter({ hasText: shownDay(start) }), 'the employment');
+        }
+        await hr.step(`HR added two people to Staff Manager, who start on ${iso(start)}. They are new employees only with an employment`);
+
+        // Who sees whom.
+        await employee.open('onboarding', '/');
+        check(!(await employee.page.locator('a[href$="/newcomers"]').count()), 'An employee is offered the new employees');
+        const answer = await employee.page.goto(`${new URL(employee.page.url()).origin}/newcomers`);
+        check(answer.status() === 403, `The new employees answered ${answer.status()} to an employee`);
+        await list(hr);
+        check(await offered(page, mark).count() === 1 && await offered(page, other).count() === 1, 'HR does not see both new employees');
+        await supervisor.open('onboarding', '/');
+        await supervisor.see(lead.locator('[data-newcomers]:not([hidden])').getByText(/(ilman perehdytyssuunnitelmaa|onboarding plan)\.$/), 'the notice of the front page');
+        await lead.locator('[data-newcomers] a').click();
+        await supervisor.see(offered(lead, mark).filter({ hasText: shownDay(start) }).filter({ hasText: 'Painter' }), "the supervisor's own new employee");
+        check(!(await offered(lead, other).count()), 'The supervisor sees a new employee of someone else');
+        await supervisor.step('The front page of Employee Onboarding told the supervisor of a new employee. The supervisor sees the own one, HR both, and an employee none');
+
+        // The same form on two pages. A mistake does not lose the person.
+        const form = new URL(await offered(lead, mark).getByRole('link', { name: make }).getAttribute('href'), lead.url()).href;
+        const older = await olderPage(supervisor, form);
+        await offered(lead, mark).getByRole('link', { name: make }).click();
+        const name = lead.locator('[name=employee_name]');
+        await until(lead, () => name.inputValue(), mark, 'The name in the form for a plan');
+        check(await lead.locator('[name=job_title]').inputValue() === 'Painter' && await lead.locator('[name=start_date]').inputValue() === iso(start),
+          'The form does not have the job title and the first day');
+        await name.fill('');
+        await lead.locator('[name=team]').fill('Painting');
+        const create = (at) => at.getByRole('button', { name: /^(Luo suunnitelma|Create plan)$/ });
+        await send(supervisor, create(lead));
+        await supervisor.see(lead.locator('.field-error'), 'the notice that the name is missing');
+        check(await lead.locator('[name=team]').inputValue() === 'Painting', 'What was typed is lost after a mistake');
+        await name.fill(mark);
+        const template = lead.locator('label').filter({ has: lead.locator('input[name="templates[]"]') }).filter({ hasText: /Ensimmäinen työpäivä|First working day/ });
+        await (await supervisor.see(template, 'the template of the first working day (is the example data there?)')).getByRole('checkbox').check();
+        await send(supervisor, create(lead));
+        check(/\/plans\/\d+$/.test(new URL(lead.url()).pathname), 'The plan was not made');
+        const plan = lead.url();
+        check(await lead.locator('li.task-item').count() > 0, 'The plan has no tasks of the template');
+        await supervisor.step('The supervisor made a plan from a template, with the details of Staff Manager');
+
+        // The second try, from the older page, from the address of the form and by HR.
+        await Promise.all([older.waitForURL(/\/plans\/\d+$/, { timeout: 12_000 }).catch(() => { throw new Failure(`The second form stayed on ${older.url()}`); }), create(older).click()]);
+        check(older.url() === plan, `The second form opened ${older.url()} and not the plan that there is`);
+        await supervisor.see(older.getByText(/^(Henkilöllä on jo suunnitelma|This person already has a plan)/), 'the notice that there is a plan already');
+        await older.close();
+        await hr.visit(form);
+        check(page.url() === plan, `The form opened ${page.url()} to HR and not the plan that there is`);
+        await hr.open('onboarding', `${plans}${encodeURIComponent(mark)}`);
+        check(await rows(page).count() === 1, `The person has ${await rows(page).count()} plans`);
+        await list(hr);
+        check(!(await offered(page, mark).getByRole('link', { name: make }).count()), 'A person with a plan is still offered for a plan');
+        await hr.see(offered(page, mark).getByRole('link', { name: /^(Avaa suunnitelma|Open the plan)/ }), 'the link to the plan');
+        const staff = await supervisor.newTab(lead.locator(`a[href="${people[0]}"]`));
+        await supervisor.arrived(new URL(people[0]).origin, null, staff);
+        await supervisor.see(staff.getByRole('heading', { level: 1, name: mark }), 'the person in Staff Manager, from the link of the plan');
+        await staff.close();
+        await hr.step('A second form, and HR, got the same plan. The person has one plan, which links to Staff Manager');
+
+        // A plan that is deleted frees the person, and a plan made by hand is connected.
+        await deletePlans();
+        await supervisor.open('onboarding', '/plans/create');
+        await lead.locator('[name=employee_name]').fill(mark);
+        await lead.locator('[name=start_date]').fill(iso(start));
+        await send(supervisor, create(lead));
+        const byHand = lead.url();
+        await list(supervisor);
+        await supervisor.see(offered(lead, mark).getByRole('link', { name: make }), 'the person without a plan, after the plan was deleted');
+        await send(supervisor, offered(lead, mark).getByRole('button', { name: /^(Suunnitelma on samasta henkilöstä|The plan of .* is of the same person)/ }));
+        check(lead.url() === byHand, `Connecting opened ${lead.url()}`);
+        await list(supervisor);
+        check(!(await offered(lead, mark).getByRole('link', { name: make }).count()), 'The person is without a plan after the plan was connected');
+        await supervisor.step('The deleted plan freed the person. A plan made by hand was connected to the person');
+
+        // Someone who does not come is not a new employee, and the plan stays for a person to decide.
+        await hr.visit(people[0]);
+        await hr.button(/^(Arkistoi|Archive)$/).click();
+        await hr.see(hr.button(/^(Poista pysyvästi|Delete for good)$/), 'the archived person');
+        await list(supervisor);
+        check(!(await offered(lead, mark).count()), 'An archived person is still a new employee');
+        await supervisor.visit(byHand);
+        await supervisor.see(lead.getByRole('heading', { level: 1, name: new RegExp(escape(mark)) }), 'the plan of the archived person');
+        await hr.step('HR archived the person, who is no longer among the new employees. The plan stays');
+      }, async () => {
+        await deletePlans();
+        for (const url of people) {
+          await hr.visit(url);
+          const archive = hr.button(/^(Arkistoi|Archive)$/);
+          const remove = hr.button(/^(Poista pysyvästi|Delete for good)$/);
+          await hr.see(archive.or(remove), 'the button to archive or delete the person');
+          if (await archive.count()) await archive.click();
+          await remove.click();
+          await page.waitForURL((u) => u.pathname === '/employees', { timeout: 8000 }).catch(() => { throw new Failure('The person was not deleted'); });
+        }
+      }, `The plan of "${mark}" in Employee Onboarding, or the people "${mark}" and "${other}" in Staff Manager, are left: delete them there`);
+      await hr.step('HR deleted the plan and both people');
+    },
+  },
+
   references: {
     who: ['admin', 'employee'],
     writes: true,

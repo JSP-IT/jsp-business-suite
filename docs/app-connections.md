@@ -42,6 +42,7 @@ interfaces, [data ownership](data-ownership.md) the rules for records, and
 | Invoicing | Timesheet | Approved hours become rows of an invoice, and the same hour is not invoiced twice. | ✅ Supported |
 | Timesheet | Invoicing | Timesheet shows which approved hours have not been invoiced yet, so that none are forgotten. | ✅ Supported |
 | Timesheet | Staff Manager | A day without hours explains itself, and hours recorded on a day of absence are noticed before the week is approved. | ✅ Supported |
+| Employee Onboarding | Staff Manager | A new employee gets an onboarding plan without typing the details twice, and nobody starts without one unnoticed. | ✅ Supported |
 | Contract Reminder | Invoicing | The contract shows which months are still to be invoiced, so that none are forgotten. | ✅ Supported |
 | Project Management | Invoicing | The project shows how much has been invoiced and what is still unpaid. | ✅ Supported |
 | Contract Reminder, Employee Onboarding | Document Expiry Tracker | A contract's insurance certificate or a newcomer's safety card is followed in one place, and the app it belongs to shows how it is. | ✅ Supported |
@@ -118,7 +119,7 @@ the row:
 | **Meeting Minutes** | task ⇄<br>topic ← | task ⇄<br>topic ← | topic ←<br>room ⇄ |  | topic ← | topic ← |
 | **Contract Reminder** | task ⇄ | task ⇄ |  |  |  |  |
 | **Document Expiry Tracker** | task ⇄ | task ⇄ |  |  |  |  |
-| **Employee Onboarding** |  |  | desk ⇄ |  |  |  |
+| **Employee Onboarding** |  |  | desk ⇄ |  |  | new employees ← |
 | **Business Calendar** | task ⇄<br>day ← | task ⇄<br>day ← | day ← | day ← |  | day ← |
 | **Handover Log** | task ⇄ | task ⇄ |  |  |  |  |
 | **Timesheet** |  |  |  |  |  | absences ← |
@@ -178,14 +179,14 @@ the row:
 | [Office Booking](https://github.com/JSP-IT/office-booking) | – | Meeting Minutes, Business Calendar, Employee Onboarding | exports iCalendar (.ics): one booking, own bookings, a resource; a personal feed address; exports a person's data as JSON; exports and imports the suite's export document (JSON) through the dashboard | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Contract Reminder](https://github.com/JSP-IT/contract-reminder) | Business Checklists, Employee Onboarding, Invoicing, Customer Management, Quotation Calculator, Document Expiry Tracker | Meeting Minutes, Business Calendar, Quotation Calculator, Customer Management, Timesheet, Project Management, Invoicing, Cashflow Planner | Export: contract list as CSV; Export and import: the suite's JSON document contract-reminder-suite-export (through the suite only) | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Document Expiry Tracker](https://github.com/JSP-IT/document-expiry-tracker) | Business Checklists, Employee Onboarding | Meeting Minutes, Business Calendar, Contract Reminder, Employee Onboarding | CSV export of the filtered document list; PDF status report; JSON export and import through the suite (document-expiry-tracker-suite-export, version 1); SQLite backup | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
-| [Employee Onboarding](https://github.com/JSP-IT/employee-onboarding) | Office Booking, Document Expiry Tracker | Meeting Minutes, Contract Reminder, Document Expiry Tracker, Business Calendar, Handover Log, Project Management | Export: completion report as PDF; Export: a person's or a plan's data as JSON; Export and import: the suite's JSON document employee-onboarding-suite-export (through the suite only) | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
+| [Employee Onboarding](https://github.com/JSP-IT/employee-onboarding) | Office Booking, Staff Manager, Document Expiry Tracker | Meeting Minutes, Contract Reminder, Document Expiry Tracker, Business Calendar, Handover Log, Project Management | Export: completion report as PDF; Export: a person's or a plan's data as JSON; Export and import: the suite's JSON document employee-onboarding-suite-export (through the suite only) | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Quotation Calculator](https://github.com/JSP-IT/quotation-calculator) | Price List Builder, Contract Reminder, Project Management, Timesheet, Invoicing, Customer Management | Meeting Minutes, Business Calendar, Customer Management, Contract Reminder, Timesheet, Project Management, Invoicing, Cashflow Planner, Expense Calculator | exports a quotation as PDF (Finnish or English); imports a logo (PNG or JPEG); exports and imports the suite's export document (JSON) through the dashboard; imports unit costs of Expense Calculator (JSON), from version 0.13.0 | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Business Calendar](https://github.com/JSP-IT/business-calendar) | Business Checklists, Employee Onboarding, Office Booking, Contract Reminder, Document Expiry Tracker, Quotation Calculator, Equipment Checkout, Handover Log, Cashflow Planner, Staff Manager, Meeting Minutes, Project Management, Invoicing | Meeting Minutes | out: PDF (wheel and activity list); out: iCalendar .ics (RFC 5545) for Outlook, Google Calendar and Apple Calendar; in and out: JSON backup (business-calendar-backup version 1) | shared sign-in, figures, today, calendar, bell in the app, example data, moving to another server |
 | [Price List Builder](https://github.com/JSP-IT/price-list-builder) | – | Quotation Calculator, Invoicing, CSV and Excel Toolbox | out: PDF price list; in and out: CSV of rows (Finnish and English columns); in and out: JSON backup (price-list-builder-backup version 1); in: PNG or JPEG logo | shared sign-in, figures, today, bell in the app, example data, moving to another server |
 | [Equipment Checkout](https://github.com/JSP-IT/equipment-checkout) | – | Meeting Minutes, Business Calendar, Handover Log, Stock Counter, CSV and Excel Toolbox | CSV export of equipment, borrowers and loans; CSV import of equipment and borrowers with a preview; QR-code label sheets to print; JSON export and import through the suite (equipment-checkout-suite-export, version 1); SQLite backup | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Handover Log](https://github.com/JSP-IT/handover-log) | Business Checklists, Employee Onboarding, Equipment Checkout | Meeting Minutes, Business Calendar | exports handovers as PDF and CSV and follow-ups as CSV; exports a person's data as JSON; exports and imports the suite's export document (JSON) through the dashboard | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Cashflow Planner](https://github.com/JSP-IT/cashflow-planner) | Quotation Calculator, Contract Reminder, Invoicing, Expense Calculator | Meeting Minutes, Business Calendar, CSV and Excel Toolbox | in and out: CSV of planned payments; in: CSV of actual payments, for example a bank statement; out: CSV of the forecast; in: Expense Calculator CSV and Quotation Calculator JSON; out: Expense Calculator CSV; in and out: JSON backup (cashflow-planner-backup version 1); out: printed report, PDF through the browser's print dialog | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
-| [Staff Manager](https://github.com/JSP-IT/staff-manager) | – | Meeting Minutes, Business Calendar, Project Management, Timesheet | People and approved absences as CSV, out; Everything about a person as JSON, out; Suite export and import document (JSON), both ways | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
+| [Staff Manager](https://github.com/JSP-IT/staff-manager) | – | Meeting Minutes, Business Calendar, Project Management, Timesheet, Employee Onboarding | People and approved absences as CSV, out; Everything about a person as JSON, out; Suite export and import document (JSON), both ways | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Timesheet](https://github.com/JSP-IT/timesheet) | Customer Management, Quotation Calculator, Contract Reminder, Project Management, Invoicing, Staff Manager, Mileage Tracker | Quotation Calculator, Project Management, Invoicing | A week as CSV and PDF, out; Everything about a person as JSON, out; Project reference file with the chosen projects for Mileage Tracker (JSON), out (from version 0.3.0, with single sign-on); Suite export and import document (JSON), both ways | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Customer Management](https://github.com/JSP-IT/customer-management) | Quotation Calculator, Contract Reminder, Project Management, Invoicing, Meeting Minutes, Mileage Tracker | Quotation Calculator, Contract Reminder, Timesheet, Meeting Minutes, Project Management, Invoicing | Customers and their main contacts as CSV, both ways; Customers from the export documents of Quotation Calculator, Contract Reminder and Timesheet, in; Project reference file with the chosen customers for Mileage Tracker (JSON), out; Suite export and import document (JSON), both ways | shared sign-in, figures, today, bell in the app, example data, moving to another server |
 | [Project Management](https://github.com/JSP-IT/project-management) | Business Checklists, Employee Onboarding, Customer Management, Quotation Calculator, Contract Reminder, Staff Manager, Timesheet, Invoicing, Mileage Tracker | Meeting Minutes, Business Calendar, Quotation Calculator, Customer Management, Timesheet, Invoicing | Projects and tasks as CSV, out; A project as a printed page, PDF through the browser's print dialog; Project reference file with the chosen projects for Mileage Tracker (JSON), out; Backup file of the app (JSON), both ways; Suite export and import document (JSON), both ways | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
@@ -227,6 +228,7 @@ Who asks is a different thing from where the information goes: Cashflow Planner 
 | Invoicing | Timesheet | Invoicing | GET /api/suite/billable-time?from=&to=, ?ids= | [Approved hours to an invoice](#approved-hours-to-an-invoice) | ✅ Supported |
 | Timesheet | Invoicing | Timesheet | GET /api/suite/invoiced-time?from=&to= | [Hours that have been invoiced](#hours-that-have-been-invoiced) | ✅ Supported |
 | Timesheet | Staff Manager | Timesheet | GET /api/suite/absences?from=&to=&email= | [Absences in the week of Timesheet](#absences-in-the-week-of-timesheet) | ✅ Supported |
+| Employee Onboarding | Staff Manager | Employee Onboarding | GET /api/suite/newcomers?from=&to= | [Onboarding plan of a new employee](#onboarding-plan-of-a-new-employee) | ✅ Supported |
 | Contract Reminder | Invoicing | Contract Reminder | GET /api/suite/source-invoices?app=&id= | [Payments that have been invoiced](#payments-that-have-been-invoiced) | ✅ Supported |
 | Project Management | Invoicing | Project Management | GET /api/suite/project-invoices?ids= | [Invoices of a project](#invoices-of-a-project) | ✅ Supported |
 | Contract Reminder, Employee Onboarding | Contract Reminder, Employee Onboarding | Document Expiry Tracker; the answer or status back | GET /api/suite/documents/targets, POST /api/suite/documents, GET /api/suite/documents?ids= | [Documents that expire](#documents-that-expire) | ✅ Supported |
@@ -823,6 +825,35 @@ A day without hours explains itself, and hours recorded on a day of absence are 
 | **Tests** | [staff-manager: suite.test.ts](https://github.com/JSP-IT/staff-manager/blob/main/server/test/suite.test.ts), [timesheet: WeekAbsencesTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/WeekAbsencesTests.cs) |
 | **Journeys** | `away` |
 
+### Onboarding plan of a new employee
+
+A new employee gets an onboarding plan without typing the details twice, and nobody starts without one unnoticed.
+
+*Example:* HR adds a new installer to Staff Manager. The front page of Employee Onboarding tells the supervisor, who opens the filled-in form, chooses the templates and saves the plan.
+
+|  |  |
+| --- | --- |
+| **Identifier** | `new-employees` |
+| **Initiating app** | Employee Onboarding |
+| **Other app** | Staff Manager |
+| **Type** | Read-only lookup, Historical snapshot |
+| **Data** | People whose first employment begins soon or began lately: name, work email, job title, team, first day, supervisor and a link. |
+| **Direction of the data** | From the other app to the initiating app |
+| **Owner** | The person belongs to Staff Manager and the plan to Employee Onboarding. The plan keeps a copy of the details, the reference and the link. |
+| **Method** | GET /api/suite/newcomers?from=&to= ([integration contract](integration.md#new-employees)) |
+| **Sign-in** | The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts. |
+| **Roles** | A supervisor or an administrator in both apps. A supervisor sees the own reports and an administrator everyone. |
+| **Started by** | The list of new employees is opened, or the front page counts those without a plan. A person makes each plan. |
+| **If it fails** | The list tells why the new employees are not known: no answer or no access. Plans can be made by hand as before, and connected later. |
+| **Duplicates** | Each person has one plan: a second try opens the plan that there is, and the database refuses another. A deleted plan frees the person. |
+| **Network** | The calling app's server must reach the other app's server. The internet is not needed. |
+| **Isolated mode** | Off in the app that is isolated. Existing links stay, but their status is not refreshed. |
+| **Without a connection** | Not available without the connection. Nothing is queued. |
+| **Settings** | SUITE_NEWCOMERS_URL in Employee Onboarding. Employee Onboarding 0.11.0 and Staff Manager 0.4.0 or later. |
+| **Code** | [staff-manager: employees.ts](https://github.com/JSP-IT/staff-manager/blob/main/server/src/services/employees.ts), [employee-onboarding: StaffNewcomers.php](https://github.com/JSP-IT/employee-onboarding/blob/main/app/Newcomers/StaffNewcomers.php) |
+| **Tests** | [staff-manager: suite.test.ts](https://github.com/JSP-IT/staff-manager/blob/main/server/test/suite.test.ts), [employee-onboarding: NewcomersTest.php](https://github.com/JSP-IT/employee-onboarding/blob/main/tests/Feature/NewcomersTest.php) |
+| **Journeys** | `arrival` |
+
 ### Payments that have been invoiced
 
 The contract shows which months are still to be invoiced, so that none are forgotten.
@@ -1324,6 +1355,7 @@ Every connection is optional, and the app works without the others.
 **Uses**
 
 - [A desk for a newcomer](#a-desk-for-a-newcomer), with Office Booking. Free desks and rooms, and a booking for a day of the onboarding.
+- [Onboarding plan of a new employee](#onboarding-plan-of-a-new-employee), with Staff Manager. People whose first employment begins soon or began lately: name, work email, job title, team, first day, supervisor and a link.
 - [Documents that expire](#documents-that-expire), with Document Expiry Tracker. A document to follow: title, category, expiry date, the responsible person and a link. Back: whether it is valid, expiring or expired.
 
 **Is used**
@@ -1336,9 +1368,9 @@ Every connection is optional, and the app works without the others.
 | --- | --- |
 | **Owns** | Onboarding plans and their tasks; Onboarding confirmations and completion reports; Onboarding templates |
 | **Files** | Export: completion report as PDF; Export: a person's or a plan's data as JSON; Export and import: the suite's JSON document employee-onboarding-suite-export (through the suite only) |
-| **When another app is away** | Booking and adding documents say so after at most 5 seconds; booked days and typed details are kept. The plan, its tasks and the PDF report work. |
-| **In isolated mode** | The app works with its own accounts. Desk bookings and the follow-up of documents are off; links stay. |
-| **Synchronization** | None. Bookings and documents are sent once; their status is read when a plan's page is opened. |
+| **When another app is away** | Booking, adding documents and the list of new employees say so after at most 5 seconds; booked days and typed details are kept. The plan, its tasks and the PDF report work. |
+| **In isolated mode** | The app works with its own accounts. Desk bookings, the follow-up of documents and the new employees of Staff Manager are off; links stay. |
+| **Synchronization** | None. Bookings and documents are sent once; their status is read when a plan's page is opened. The details of a new employee are copied once to the plan. |
 
 ### Quotation Calculator
 
@@ -1486,6 +1518,7 @@ Every connection is optional, and the app works without the others.
 - [Other apps' days on the calendar](#other-apps-days-on-the-calendar), with Business Calendar. The person's deadlines, bookings, meetings, loans, payments and absences: title, day and link.
 - [People for a project](#people-for-a-project), with Project Management. The name, team and work email of people in the staff directory. Nothing about employments or absences.
 - [Absences in the week of Timesheet](#absences-in-the-week-of-timesheet), with Timesheet. The approved days away of the person whose week is open, and a link. Not the type, the note or the reason.
+- [Onboarding plan of a new employee](#onboarding-plan-of-a-new-employee), with Employee Onboarding. People whose first employment begins soon or began lately: name, work email, job title, team, first day, supervisor and a link.
 
 |  |  |
 | --- | --- |
