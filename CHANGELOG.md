@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+
+- The months, quarters or years of a contract that brings income become an invoice draft in Invoicing. A person chooses them on the contract's page in Contract Reminder, which shows what has been invoiced already, and checks and issues the draft in Invoicing. Each payment is invoiced once, and a deleted draft or a credited invoice frees it. The forecast of Cashflow Planner puts the invoice in the place of the right month. An existing installation gets the connection from `upgrade.sh`.
+- `scripts/journeys.sh` has the journey `billing` for it.
+
 ## [0.21.0] - 2027-01-01
 
 ### Added

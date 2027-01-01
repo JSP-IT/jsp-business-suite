@@ -33,6 +33,7 @@ interfaces, [data ownership](data-ownership.md) the rules for records, and
 | Quotation Calculator | Project Management | An accepted quotation becomes a planned project with its customer, budget and tasks. | ✅ Supported |
 | Quotation Calculator | Timesheet | The project made from a quotation is opened for recording hours at the same time. | ✅ Supported |
 | Quotation Calculator | Invoicing | The rows of an accepted quotation become an invoice draft, all at once or in parts, and the same row is not invoiced twice by mistake. | ✅ Supported |
+| Contract Reminder | Invoicing | The months of a maintenance or rental contract become an invoice draft without typing, and no month is invoiced twice. | ✅ Supported |
 | Customer Management, Quotation Calculator, Contract Reminder, Timesheet, Meeting Minutes, Project Management, Invoicing | Customer Management, Quotation Calculator, Contract Reminder | A customer is written once in the common customer register, and the other apps fill it in from there instead of typing it again. | ✅ Supported |
 | Customer Management | most of the other apps | The customer's page shows what is going on with the customer in the other apps. | ✅ Supported |
 | Project Management | Staff Manager | The members of a project are chosen from the staff directory. | ✅ Supported |
@@ -40,6 +41,7 @@ interfaces, [data ownership](data-ownership.md) the rules for records, and
 | Project Management | Timesheet | The project shows the actual hours next to the planned ones. | ✅ Supported |
 | Invoicing | Timesheet | Approved hours become rows of an invoice, and the same hour is not invoiced twice. | ✅ Supported |
 | Timesheet | Invoicing | Timesheet shows which approved hours have not been invoiced yet, so that none are forgotten. | ✅ Supported |
+| Contract Reminder | Invoicing | The contract shows which months are still to be invoiced, so that none are forgotten. | ✅ Supported |
 | Project Management | Invoicing | The project shows how much has been invoiced and what is still unpaid. | ✅ Supported |
 | Contract Reminder, Employee Onboarding | Document Expiry Tracker | A contract's insurance certificate or a newcomer's safety card is followed in one place, and the app it belongs to shows how it is. | ✅ Supported |
 | Handover Log | Equipment Checkout | Broken equipment noted at the end of a shift goes straight to those who look after the equipment. | ✅ Supported |
@@ -126,7 +128,7 @@ the row:
 | Uses ↓ / is used → | Customer Management | Quotation Calculator | Contract Reminder | Invoicing | Price List Builder | Cashflow Planner | Expense Calculator |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | **Meeting Minutes** | customer ← | topic ←<br>customer ← | topic ←<br>customer ← | topic ← |  | topic ← |  |
-| **Contract Reminder** | customer ← | customer ← |  |  |  |  |  |
+| **Contract Reminder** | customer ← | customer ← |  | invoice draft →<br>invoiced payments ← |  |  |  |
 | **Quotation Calculator** | customer ← |  | contract draft →<br>customer ← | invoice draft → | product ← |  |  |
 | **Business Calendar** |  | day ← | day ← | day ← |  | day ← |  |
 | **Cashflow Planner** |  | payment ←<br>file ← | payment ← | payment ← |  |  | file ⇄ |
@@ -171,7 +173,7 @@ the row:
 | [Business Checklists](https://github.com/JSP-IT/business-checklists) | – | Meeting Minutes, Contract Reminder, Document Expiry Tracker, Business Calendar, Handover Log, Project Management, Stock Counter | PDF of a checklist (export); CSV of a checklist and of the filtered history (export); Follow-up tasks of a stock count from Stock Counter (JSON), in (from version 0.10.0); The JSON document of the suite's export and import, both ways | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Meeting Minutes](https://github.com/JSP-IT/meeting-minutes) | Business Checklists, Employee Onboarding, Office Booking, Contract Reminder, Document Expiry Tracker, Quotation Calculator, Equipment Checkout, Handover Log, Cashflow Planner, Staff Manager, Business Calendar, Project Management, Invoicing, Customer Management | Business Calendar, Customer Management | PDF and Markdown of the minutes (export); No file import in the app itself; the JSON document of the suite's export and import | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Office Booking](https://github.com/JSP-IT/office-booking) | – | Meeting Minutes, Business Calendar, Employee Onboarding | exports iCalendar (.ics): one booking, own bookings, a resource; a personal feed address; exports a person's data as JSON; exports and imports the suite's export document (JSON) through the dashboard | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
-| [Contract Reminder](https://github.com/JSP-IT/contract-reminder) | Business Checklists, Employee Onboarding, Customer Management, Quotation Calculator, Document Expiry Tracker | Meeting Minutes, Business Calendar, Quotation Calculator, Customer Management, Timesheet, Project Management, Invoicing, Cashflow Planner | Export: contract list as CSV; Export and import: the suite's JSON document contract-reminder-suite-export (through the suite only) | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
+| [Contract Reminder](https://github.com/JSP-IT/contract-reminder) | Business Checklists, Employee Onboarding, Invoicing, Customer Management, Quotation Calculator, Document Expiry Tracker | Meeting Minutes, Business Calendar, Quotation Calculator, Customer Management, Timesheet, Project Management, Invoicing, Cashflow Planner | Export: contract list as CSV; Export and import: the suite's JSON document contract-reminder-suite-export (through the suite only) | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Document Expiry Tracker](https://github.com/JSP-IT/document-expiry-tracker) | Business Checklists, Employee Onboarding | Meeting Minutes, Business Calendar, Contract Reminder, Employee Onboarding | CSV export of the filtered document list; PDF status report; JSON export and import through the suite (document-expiry-tracker-suite-export, version 1); SQLite backup | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Employee Onboarding](https://github.com/JSP-IT/employee-onboarding) | Office Booking, Document Expiry Tracker | Meeting Minutes, Contract Reminder, Document Expiry Tracker, Business Calendar, Handover Log, Project Management | Export: completion report as PDF; Export: a person's or a plan's data as JSON; Export and import: the suite's JSON document employee-onboarding-suite-export (through the suite only) | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Quotation Calculator](https://github.com/JSP-IT/quotation-calculator) | Price List Builder, Contract Reminder, Project Management, Timesheet, Invoicing, Customer Management | Meeting Minutes, Business Calendar, Customer Management, Contract Reminder, Timesheet, Project Management, Invoicing, Cashflow Planner, Expense Calculator | exports a quotation as PDF (Finnish or English); imports a logo (PNG or JPEG); exports and imports the suite's export document (JSON) through the dashboard; imports unit costs of Expense Calculator (JSON), from version 0.13.0 | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
@@ -184,7 +186,7 @@ the row:
 | [Timesheet](https://github.com/JSP-IT/timesheet) | Customer Management, Quotation Calculator, Contract Reminder, Project Management, Invoicing, Mileage Tracker | Quotation Calculator, Project Management, Invoicing | A week as CSV and PDF, out; Everything about a person as JSON, out; Project reference file with the chosen projects for Mileage Tracker (JSON), out (from version 0.3.0, with single sign-on); Suite export and import document (JSON), both ways | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Customer Management](https://github.com/JSP-IT/customer-management) | Quotation Calculator, Contract Reminder, Project Management, Invoicing, Meeting Minutes, Mileage Tracker | Quotation Calculator, Contract Reminder, Timesheet, Meeting Minutes, Project Management, Invoicing | Customers and their main contacts as CSV, both ways; Customers from the export documents of Quotation Calculator, Contract Reminder and Timesheet, in; Project reference file with the chosen customers for Mileage Tracker (JSON), out; Suite export and import document (JSON), both ways | shared sign-in, figures, today, bell in the app, example data, moving to another server |
 | [Project Management](https://github.com/JSP-IT/project-management) | Business Checklists, Employee Onboarding, Customer Management, Quotation Calculator, Contract Reminder, Staff Manager, Timesheet, Invoicing, Mileage Tracker | Meeting Minutes, Business Calendar, Quotation Calculator, Customer Management, Timesheet, Invoicing | Projects and tasks as CSV, out; A project as a printed page, PDF through the browser's print dialog; Project reference file with the chosen projects for Mileage Tracker (JSON), out; Backup file of the app (JSON), both ways; Suite export and import document (JSON), both ways | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
-| [Invoicing](https://github.com/JSP-IT/invoicing) | Price List Builder, Customer Management, Quotation Calculator, Contract Reminder, Project Management, Timesheet | Meeting Minutes, Business Calendar, Quotation Calculator, Customer Management, Timesheet, Project Management, Cashflow Planner | Invoices and credit notes as PDF in Finnish or English, out; Invoices and payments of a period as CSV for accounting, out; Suite export and import document (JSON), both ways | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
+| [Invoicing](https://github.com/JSP-IT/invoicing) | Price List Builder, Customer Management, Quotation Calculator, Contract Reminder, Project Management, Timesheet | Meeting Minutes, Business Calendar, Quotation Calculator, Contract Reminder, Customer Management, Timesheet, Project Management, Cashflow Planner | Invoices and credit notes as PDF in Finnish or English, out; Invoices and payments of a period as CSV for accounting, out; Suite export and import document (JSON), both ways | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Expense Calculator](https://github.com/JSP-IT/expense-calculator) | Quotation Calculator | Cashflow Planner, CSV and Excel Toolbox | Expenses as CSV, both ways; Scenario and comparison summaries as PDF, out; Unit and hourly costs for Quotation Calculator (JSON), out (from version 0.2.0) | download page |
 | [CSV and Excel Toolbox](https://github.com/JSP-IT/csv-excel-toolbox) | Mileage Tracker, Stock Counter, Price List Builder, Cashflow Planner, Expense Calculator, Equipment Checkout | – | Reads CSV, TSV, TXT, XLSX and XLSM; Writes CSV and XLSX; Imports and exports presets as JSON; Writes the import files of six apps with ready templates (from version 0.3.0) | download page |
 | [Stock Counter](https://github.com/JSP-IT/stock-counter) | Equipment Checkout, Business Checklists | CSV and Excel Toolbox | Product lists as CSV, in; Discrepancy report as CSV, out; Chosen differences of a product count as follow-up tasks for Business Checklists (JSON), out (from version 0.3.0) | download page, shared sign-in |
@@ -213,6 +215,7 @@ Who asks is a different thing from where the information goes: Cashflow Planner 
 | Quotation Calculator | Quotation Calculator | Project Management | POST /api/suite/project-drafts | [Quotation to project](#quotation-to-project) | ✅ Supported |
 | Quotation Calculator | Quotation Calculator | Timesheet | POST /api/suite/time-projects | [Quotation project to Timesheet](#quotation-project-to-timesheet) | ✅ Supported |
 | Quotation Calculator | Quotation Calculator | Invoicing | POST /api/suite/invoice-drafts | [Quotation to invoice](#quotation-to-invoice) | ✅ Supported |
+| Contract Reminder | Contract Reminder | Invoicing | POST /api/suite/invoice-drafts | [Contract to invoice](#contract-to-invoice) | ✅ Supported |
 | Customer Management, Quotation Calculator, Contract Reminder, Timesheet, Meeting Minutes, Project Management, Invoicing | Customer Management, Quotation Calculator, Contract Reminder | Customer Management, Quotation Calculator, Contract Reminder, Timesheet, Meeting Minutes, Project Management, Invoicing | GET /api/suite/directory?q=, ?ids= | [Customer and partner details](#customer-and-partner-details) | ✅ Supported |
 | Customer Management | Quotation Calculator, Contract Reminder, Project Management, Invoicing, Meeting Minutes | Customer Management | GET /api/suite/customer-records?customer=&businessId= | [Everything about a customer](#everything-about-a-customer) | ✅ Supported |
 | Project Management | Staff Manager | Project Management | GET /api/suite/people?q=, ?ids= | [People for a project](#people-for-a-project) | ✅ Supported |
@@ -220,6 +223,7 @@ Who asks is a different thing from where the information goes: Cashflow Planner 
 | Project Management | Timesheet | Project Management | GET /api/suite/project-hours?ids= | [Hours of a project](#hours-of-a-project) | ✅ Supported |
 | Invoicing | Timesheet | Invoicing | GET /api/suite/billable-time?from=&to=, ?ids= | [Approved hours to an invoice](#approved-hours-to-an-invoice) | ✅ Supported |
 | Timesheet | Invoicing | Timesheet | GET /api/suite/invoiced-time?from=&to= | [Hours that have been invoiced](#hours-that-have-been-invoiced) | ✅ Supported |
+| Contract Reminder | Invoicing | Contract Reminder | GET /api/suite/source-invoices?app=&id= | [Payments that have been invoiced](#payments-that-have-been-invoiced) | ✅ Supported |
 | Project Management | Invoicing | Project Management | GET /api/suite/project-invoices?ids= | [Invoices of a project](#invoices-of-a-project) | ✅ Supported |
 | Contract Reminder, Employee Onboarding | Contract Reminder, Employee Onboarding | Document Expiry Tracker; the answer or status back | GET /api/suite/documents/targets, POST /api/suite/documents, GET /api/suite/documents?ids= | [Documents that expire](#documents-that-expire) | ✅ Supported |
 | Handover Log | Handover Log | Equipment Checkout; the answer or status back | GET /api/suite/equipment?q=, POST /api/suite/equipment/{id}/problems | [Broken or missing equipment](#broken-or-missing-equipment) | ✅ Supported |
@@ -553,6 +557,35 @@ The rows of an accepted quotation become an invoice draft, all at once or in par
 | **Tests** | [quotation-calculator: QuoteDraftTests.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/tests/QuotationCalculator.Web.Tests/QuoteDraftTests.cs), [invoicing: SuiteInvoiceTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/SuiteInvoiceTests.cs) |
 | **Journeys** | `delivery`, `invoice` |
 
+### Contract to invoice
+
+The months of a maintenance or rental contract become an invoice draft without typing, and no month is invoiced twice.
+
+*Example:* At the end of February the office chooses February on the maintenance contract, and the invoice is checked and issued in Invoicing.
+
+|  |  |
+| --- | --- |
+| **Identifier** | `contract-invoice` |
+| **Initiating app** | Contract Reminder |
+| **Other app** | Invoicing |
+| **Type** | Data submission, Workflow integration |
+| **Data** | The customer, a row for each chosen payment with its period, sum without VAT and VAT rate, and a link to the contract. Back: the link of the draft. |
+| **Direction of the data** | From the initiating app to the other |
+| **Owner** | The invoice belongs to Invoicing, the contract and its payments to Contract Reminder. A person always checks and issues the invoice. |
+| **Method** | POST /api/suite/invoice-drafts ([integration contract](integration.md#invoice-draft-endpoint)) |
+| **Sign-in** | The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts. |
+| **Roles** | Editor or administrator in Contract Reminder, for the contracts that the person sees, and in Invoicing. |
+| **Started by** | The person chooses the payments of a contract that brings income. |
+| **If it fails** | A message tells that no draft was made, and trying again is safe. |
+| **Duplicates** | An idempotency key, and Invoicing remembers which payments are on an invoice. A second try shows the invoice. Deleting the draft or crediting the invoice frees the payment. |
+| **Network** | The calling app's server must reach the other app's server. The internet is not needed. |
+| **Isolated mode** | Off in the app that is isolated. Existing links stay, but their status is not refreshed. |
+| **Without a connection** | Not available without the connection. Nothing is queued. |
+| **Settings** | SUITE_INVOICE_DRAFT_URL in Contract Reminder |
+| **Code** | [contract-reminder: SuiteInvoices.php](https://github.com/JSP-IT/contract-reminder/blob/main/app/Invoices/SuiteInvoices.php), [invoicing: InvoiceDrafts.cs](https://github.com/JSP-IT/invoicing/blob/main/src/Invoicing/Suite/InvoiceDrafts.cs) |
+| **Tests** | [contract-reminder: SuiteInvoicesTest.php](https://github.com/JSP-IT/contract-reminder/blob/main/tests/Feature/SuiteInvoicesTest.php), [invoicing: SuiteInvoiceTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/SuiteInvoiceTests.cs) |
+| **Journeys** | `billing` |
+
 ### Customer and partner details
 
 A customer is written once in the common customer register, and the other apps fill it in from there instead of typing it again.
@@ -756,6 +789,35 @@ Timesheet shows which approved hours have not been invoiced yet, so that none ar
 | **Tests** | [invoicing: SuiteInvoiceTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/SuiteInvoiceTests.cs), [timesheet: InvoicedTimeTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/InvoicedTimeTests.cs) |
 | **Journeys** | `invoiced` |
 
+### Payments that have been invoiced
+
+The contract shows which months are still to be invoiced, so that none are forgotten.
+
+*Example:* The office sees that January has been paid, February is on a draft and March is still without an invoice.
+
+|  |  |
+| --- | --- |
+| **Identifier** | `invoiced-payments` |
+| **Initiating app** | Contract Reminder |
+| **Other app** | Invoicing |
+| **Type** | Read-only lookup |
+| **Data** | Which payments of a contract are on an invoice, and the name, status and link of the invoice. No amounts. |
+| **Direction of the data** | From the other app to the initiating app |
+| **Owner** | Invoicing knows what has been invoiced. Contract Reminder shows it and stores nothing. |
+| **Method** | GET /api/suite/source-invoices?app=&id= ([integration contract](integration.md#invoices-of-a-record)) |
+| **Sign-in** | The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts. |
+| **Roles** | Editor or administrator in Contract Reminder, and any role in Invoicing. |
+| **Started by** | When the payments to invoice are opened on the contract's page. |
+| **If it fails** | The page tells that it is not known what has been invoiced, and nothing can be chosen. |
+| **Duplicates** | Nothing is stored. |
+| **Network** | The calling app's server must reach the other app's server. The internet is not needed. |
+| **Isolated mode** | Off in the app that is isolated. Existing links stay, but their status is not refreshed. |
+| **Without a connection** | Not available without the connection. Nothing is queued. |
+| **Settings** | SUITE_INVOICE_DRAFT_URL in Contract Reminder |
+| **Code** | [invoicing: SuiteRecords.cs](https://github.com/JSP-IT/invoicing/blob/main/src/Invoicing/Suite/SuiteRecords.cs), [contract-reminder: SuiteInvoices.php](https://github.com/JSP-IT/contract-reminder/blob/main/app/Invoices/SuiteInvoices.php) |
+| **Tests** | [invoicing: SuiteInvoiceTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/SuiteInvoiceTests.cs), [contract-reminder: SuiteInvoicesTest.php](https://github.com/JSP-IT/contract-reminder/blob/main/tests/Feature/SuiteInvoicesTest.php) |
+| **Journeys** | `billing` |
+
 ### Invoices of a project
 
 The project shows how much has been invoiced and what is still unpaid.
@@ -870,7 +932,7 @@ The cash flow forecast shows what quotations, contracts and invoices are expecte
 | **Settings** | SUITE_CASHFLOW_URLS in Cashflow Planner, server mode. Invoicing needs Cashflow Planner 0.7.0 or later. |
 | **Code** | [cashflow-planner: suite-cashflow.ts](https://github.com/JSP-IT/cashflow-planner/blob/main/server/src/services/suite-cashflow.ts), [quotation-calculator: SuiteCashflow.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/src/QuotationCalculator.Web/Suite/SuiteCashflow.cs), [contract-reminder: SuiteCashflowController.php](https://github.com/JSP-IT/contract-reminder/blob/main/app/Http/Controllers/Api/SuiteCashflowController.php), [invoicing: SuiteRecords.cs](https://github.com/JSP-IT/invoicing/blob/main/src/Invoicing/Suite/SuiteRecords.cs) |
 | **Tests** | [cashflow-planner: suite-cashflow.test.ts](https://github.com/JSP-IT/cashflow-planner/blob/main/server/test/suite-cashflow.test.ts), [quotation-calculator: SuiteCashflowTests.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/tests/QuotationCalculator.Web.Tests/SuiteCashflowTests.cs), [cashflow-planner: covers.test.ts](https://github.com/JSP-IT/cashflow-planner/blob/main/test/covers.test.ts), [contract-reminder: SuiteCashflowTest.php](https://github.com/JSP-IT/contract-reminder/blob/main/tests/Feature/SuiteCashflowTest.php), [invoicing: SuiteInvoiceTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/SuiteInvoiceTests.cs) |
-| **Journeys** | `money`, `sale`, `contract`, `invoice` |
+| **Journeys** | `money`, `sale`, `contract`, `invoice`, `billing` |
 
 ### Counting equipment with a phone
 
@@ -1148,7 +1210,9 @@ Every connection is optional, and the app works without the others.
 **Uses**
 
 - [Follow-ups as tasks](#follow-ups-as-tasks), with Business Checklists, Employee Onboarding. A task: title, details, due date, the responsible person and a link to where it came from. Back: whether it is done.
+- [Contract to invoice](#contract-to-invoice), with Invoicing. The customer, a row for each chosen payment with its period, sum without VAT and VAT rate, and a link to the contract. Back: the link of the draft.
 - [Customer and partner details](#customer-and-partner-details), with Customer Management, Quotation Calculator. Name, business ID, contact person, email, phone and address; from Customer Management also the billing details and the payment term.
+- [Payments that have been invoiced](#payments-that-have-been-invoiced), with Invoicing. Which payments of a contract are on an invoice, and the name, status and link of the invoice. No amounts.
 - [Documents that expire](#documents-that-expire), with Document Expiry Tracker. A document to follow: title, category, expiry date, the responsible person and a link. Back: whether it is valid, expiring or expired.
 
 **Is used**
@@ -1458,8 +1522,10 @@ Every connection is optional, and the app works without the others.
 - [Topics for a meeting](#topics-for-a-meeting), with Meeting Minutes. The person's coming items in the other app: title, day and link.
 - [Other apps' days on the calendar](#other-apps-days-on-the-calendar), with Business Calendar. The person's deadlines, bookings, meetings, loans, payments and absences: title, day and link.
 - [Quotation to invoice](#quotation-to-invoice), with Quotation Calculator. The customer, the chosen rows with their prices, discounts and VAT, the project and a link to the quotation. Back: the link of the draft.
+- [Contract to invoice](#contract-to-invoice), with Contract Reminder. The customer, a row for each chosen payment with its period, sum without VAT and VAT rate, and a link to the contract. Back: the link of the draft.
 - [Everything about a customer](#everything-about-a-customer), with Customer Management. The title, status, date and link of a customer's quotations, contracts, projects, invoices and meetings. No amounts.
 - [Hours that have been invoiced](#hours-that-have-been-invoiced), with Timesheet. The id and version of each entry on an invoice, whether the invoice is a draft or issued, and its name and link. No amounts.
+- [Payments that have been invoiced](#payments-that-have-been-invoiced), with Contract Reminder. Which payments of a contract are on an invoice, and the name, status and link of the invoice. No amounts.
 - [Invoices of a project](#invoices-of-a-project), with Project Management. The number of invoices and drafts, the invoiced sum without VAT and what is unpaid.
 - [Expected payments in the forecast](#expected-payments-in-the-forecast), with Cashflow Planner. Expected income of sent and accepted quotations, the recurring payments of contracts and the open amounts of invoices: sum, day and link. From Invoicing also which quotation or contract each invoice is about.
 
