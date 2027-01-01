@@ -789,7 +789,12 @@ scripts/journeys.sh --env journeys.env money meeting   # some of them
 scripts/journeys.sh --env journeys.env --write         # also the ones that add, approve and delete
 ```
 
-The journeys that change something for everyone, such as the language or the example data, run after the others. With
+Together they walk most of the paths of every app and every connection between two apps: the work from beginning to end,
+what the person has no right to, and the same thing tried twice. With `--coverage FILE` the script writes down which pages
+it opened and what it changed, so that you can see what is still missing.
+
+The journeys that only look run first, then those that write. The ones that change something for everyone, such as the
+language or the example data, run last, one at a time. With
 `--write`, the journey `example` removes the example data from every app and adds it again; your own data stays.
 A failed journey tells what it did not find and saves a picture of the page. Lines with `*` are not failures but
 things to improve, such as example data that does not match between two apps.

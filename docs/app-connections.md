@@ -290,7 +290,7 @@ What is agreed or falling due becomes a task where the work is done, and the app
 | **Settings** | SUITE_TASK_URLS in the sending app |
 | **Code** | [meeting-minutes: suite-tasks.ts](https://github.com/JSP-IT/meeting-minutes/blob/main/server/src/services/suite-tasks.ts), [document-expiry-tracker: client.go](https://github.com/JSP-IT/document-expiry-tracker/blob/main/internal/suitetasks/client.go), [handover-log: SuiteTasks.cs](https://github.com/JSP-IT/handover-log/blob/main/src/HandoverLog/Suite/SuiteTasks.cs), [business-calendar: suite-tasks.ts](https://github.com/JSP-IT/business-calendar/blob/main/server/src/services/suite-tasks.ts), [contract-reminder: Tasks](https://github.com/JSP-IT/contract-reminder/blob/main/app/Tasks), [business-checklists: suite-tasks.ts](https://github.com/JSP-IT/business-checklists/blob/main/server/src/services/suite-tasks.ts), [employee-onboarding: Api](https://github.com/JSP-IT/employee-onboarding/blob/main/app/Http/Controllers/Api), [project-management: sent-tasks.ts](https://github.com/JSP-IT/project-management/blob/main/server/src/services/sent-tasks.ts) |
 | **Tests** | [meeting-minutes: suite-tasks.test.ts](https://github.com/JSP-IT/meeting-minutes/blob/main/server/test/suite-tasks.test.ts), [document-expiry-tracker: tasks_test.go](https://github.com/JSP-IT/document-expiry-tracker/blob/main/internal/web/tasks_test.go), [handover-log: FollowUpTaskTests.cs](https://github.com/JSP-IT/handover-log/blob/main/tests/HandoverLog.Tests/FollowUpTaskTests.cs), [contract-reminder: SuiteTasksTest.php](https://github.com/JSP-IT/contract-reminder/blob/main/tests/Feature/SuiteTasksTest.php), [employee-onboarding: SuiteTaskTest.php](https://github.com/JSP-IT/employee-onboarding/blob/main/tests/Feature/SuiteTaskTest.php), [business-checklists: sso.test.ts](https://github.com/JSP-IT/business-checklists/blob/main/server/test/sso.test.ts), [project-management: connections.test.ts](https://github.com/JSP-IT/project-management/blob/main/server/test/connections.test.ts) |
-| **Journeys** | `tasks`, `task` |
+| **Journeys** | `tasks`, `task`, `project`, `document`, `yearplan` |
 
 ### Topics for a meeting
 
@@ -319,7 +319,7 @@ Coming deadlines, bookings and other matters of the other apps are picked as top
 | **Settings** | SUITE_AGENDA_URLS in Meeting Minutes |
 | **Code** | [meeting-minutes: suite-calls.ts](https://github.com/JSP-IT/meeting-minutes/blob/main/server/src/services/suite-calls.ts), [project-management: items.ts](https://github.com/JSP-IT/project-management/blob/main/server/src/suite/items.ts), [invoicing: SuiteReader.cs](https://github.com/JSP-IT/invoicing/blob/main/src/Invoicing/Suite/SuiteReader.cs) |
 | **Tests** | [meeting-minutes: suite-agenda-topics.test.ts](https://github.com/JSP-IT/meeting-minutes/blob/main/server/test/suite-agenda-topics.test.ts), [project-management: suite.test.ts](https://github.com/JSP-IT/project-management/blob/main/server/test/suite.test.ts), [invoicing: SuiteReadTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/SuiteReadTests.cs) |
-| **Journeys** | `meeting` |
+| **Journeys** | `meeting`, `minutes` |
 
 ### Other apps' days on the calendar
 
@@ -348,7 +348,7 @@ Every app's deadlines, and who is away, are seen on one business year.
 | **Settings** | SUITE_AGENDA_URLS in Business Calendar, server mode |
 | **Code** | [business-calendar: suite-layer.ts](https://github.com/JSP-IT/business-calendar/blob/main/server/src/services/suite-layer.ts), [project-management: items.ts](https://github.com/JSP-IT/project-management/blob/main/server/src/suite/items.ts), [invoicing: SuiteReader.cs](https://github.com/JSP-IT/invoicing/blob/main/src/Invoicing/Suite/SuiteReader.cs) |
 | **Tests** | [business-calendar: suite.test.ts](https://github.com/JSP-IT/business-calendar/blob/main/server/test/suite.test.ts), [staff-manager: suite.test.ts](https://github.com/JSP-IT/staff-manager/blob/main/server/test/suite.test.ts), [project-management: suite.test.ts](https://github.com/JSP-IT/project-management/blob/main/server/test/suite.test.ts), [invoicing: SuiteReadTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/SuiteReadTests.cs) |
-| **Journeys** | `calendar`, `absence` |
+| **Journeys** | `calendar`, `absence`, `contract`, `document` |
 
 ### A room for a meeting
 
@@ -406,7 +406,7 @@ A newcomer's desk or the room of the first meeting is booked from the onboarding
 | **Settings** | SUITE_BOOKING_URL in Employee Onboarding |
 | **Code** | [employee-onboarding: Booking](https://github.com/JSP-IT/employee-onboarding/blob/main/app/Booking), [office-booking: SuiteBookings.cs](https://github.com/JSP-IT/office-booking/blob/main/src/OfficeBooking/Suite/SuiteBookings.cs) |
 | **Tests** | [employee-onboarding: WorkspaceBookingTest.php](https://github.com/JSP-IT/employee-onboarding/blob/main/tests/Feature/WorkspaceBookingTest.php), [office-booking: SuiteBookingsTests.cs](https://github.com/JSP-IT/office-booking/blob/main/tests/OfficeBooking.Tests/SuiteBookingsTests.cs) |
-| **Journeys** | `hr` |
+| **Journeys** | `hr`, `newcomer` |
 
 ### Products from the price lists
 
@@ -435,7 +435,7 @@ Quotations and invoices take products and prices from the price lists, and a quo
 | **Settings** | SUITE_CATALOG_URL in Quotation Calculator and Invoicing |
 | **Code** | [quotation-calculator: PriceListCatalog.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/src/QuotationCalculator.Web/Suite/PriceListCatalog.cs), [invoicing: SuiteCatalog.cs](https://github.com/JSP-IT/invoicing/blob/main/src/Invoicing/Suite/SuiteCatalog.cs) |
 | **Tests** | [quotation-calculator: SuiteCatalogTests.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/tests/QuotationCalculator.Web.Tests/SuiteCatalogTests.cs), [quotation-calculator: CatalogPriceCheckTests.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/tests/QuotationCalculator.Web.Tests/CatalogPriceCheckTests.cs), [invoicing: ConnectedAppsTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/ConnectedAppsTests.cs) |
-| **Journeys** | `prices`, `sale` |
+| **Journeys** | `prices`, `sale`, `catalog`, `pricing` |
 
 ### A contract from a quotation
 
@@ -493,7 +493,7 @@ An accepted quotation becomes a planned project with its customer, budget and ta
 | **Settings** | SUITE_PROJECT_DRAFT_URL in Quotation Calculator |
 | **Code** | [quotation-calculator: QuoteDrafts.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/src/QuotationCalculator.Web/Suite/QuoteDrafts.cs), [project-management: projects.ts](https://github.com/JSP-IT/project-management/blob/main/server/src/suite/projects.ts) |
 | **Tests** | [quotation-calculator: QuoteDraftTests.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/tests/QuotationCalculator.Web.Tests/QuoteDraftTests.cs), [project-management: suite.test.ts](https://github.com/JSP-IT/project-management/blob/main/server/test/suite.test.ts) |
-| **Journeys** | `delivery` |
+| **Journeys** | `delivery`, `opening`, `invoice` |
 
 ### Quotation project to Timesheet
 
@@ -520,9 +520,9 @@ The project made from a quotation is opened for recording hours at the same time
 | **Isolated mode** | Off in the app that is isolated. Existing links stay, but their status is not refreshed. |
 | **Without a connection** | Not available without the connection. Nothing is queued. |
 | **Settings** | SUITE_TIME_PROJECT_URL in Quotation Calculator |
-| **Code** | [quotation-calculator: QuoteDrafts.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/src/QuotationCalculator.Web/Suite/QuoteDrafts.cs), [timesheet: SuiteProjects.cs](https://github.com/JSP-IT/timesheet/blob/main/src/Timesheet/Suite/SuiteProjects.cs) |
-| **Tests** | [quotation-calculator: QuoteDraftTests.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/tests/QuotationCalculator.Web.Tests/QuoteDraftTests.cs), [timesheet: ConnectedAppsTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/ConnectedAppsTests.cs) |
-| **Journeys** | `delivery` |
+| **Code** | [quotation-calculator: QuoteDrafts.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/src/QuotationCalculator.Web/Suite/QuoteDrafts.cs), [timesheet: SuiteTimeProjects.cs](https://github.com/JSP-IT/timesheet/blob/main/src/Timesheet/Suite/SuiteTimeProjects.cs) |
+| **Tests** | [quotation-calculator: QuoteDraftTests.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/tests/QuotationCalculator.Web.Tests/QuoteDraftTests.cs), [timesheet: TimeProjectTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/TimeProjectTests.cs) |
+| **Journeys** | `opening` |
 
 ### Quotation to invoice
 
@@ -551,7 +551,7 @@ The rows of an accepted quotation become an invoice draft, all at once or in par
 | **Settings** | SUITE_INVOICE_DRAFT_URL in Quotation Calculator |
 | **Code** | [quotation-calculator: QuoteDrafts.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/src/QuotationCalculator.Web/Suite/QuoteDrafts.cs), [invoicing: InvoiceDrafts.cs](https://github.com/JSP-IT/invoicing/blob/main/src/Invoicing/Suite/InvoiceDrafts.cs) |
 | **Tests** | [quotation-calculator: QuoteDraftTests.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/tests/QuotationCalculator.Web.Tests/QuoteDraftTests.cs), [invoicing: SuiteInvoiceTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/SuiteInvoiceTests.cs) |
-| **Journeys** | `delivery` |
+| **Journeys** | `delivery`, `invoice` |
 
 ### Customer and partner details
 
@@ -579,8 +579,8 @@ A customer is written once in the common customer register, and the other apps f
 | **Without a connection** | Not available without the connection. Nothing is queued. |
 | **Settings** | SUITE_DIRECTORY_URL in the asking app, one or more addresses separated by commas; in Customer Management SUITE_DIRECTORY_URLS. The first app is shown first. |
 | **Code** | [customer-management: SuiteDirectoryController.php](https://github.com/JSP-IT/customer-management/blob/main/app/Http/Controllers/Api/SuiteDirectoryController.php), [customer-management: Directory](https://github.com/JSP-IT/customer-management/blob/main/app/Directory), [quotation-calculator: SuiteDirectory.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/src/QuotationCalculator.Web/Suite/SuiteDirectory.cs), [timesheet: SuiteDirectory.cs](https://github.com/JSP-IT/timesheet/blob/main/src/Timesheet/Suite/SuiteDirectory.cs), [contract-reminder: Directory](https://github.com/JSP-IT/contract-reminder/blob/main/app/Directory), [meeting-minutes: suite-references.ts](https://github.com/JSP-IT/meeting-minutes/blob/main/server/src/services/suite-references.ts), [project-management: connections.ts](https://github.com/JSP-IT/project-management/blob/main/server/src/services/connections.ts), [invoicing: SuiteDirectory.cs](https://github.com/JSP-IT/invoicing/blob/main/src/Invoicing/Suite/SuiteDirectory.cs) |
-| **Tests** | [customer-management: SuiteDirectoryTest.php](https://github.com/JSP-IT/customer-management/blob/main/tests/Feature/SuiteDirectoryTest.php), [customer-management: SuiteCallsTest.php](https://github.com/JSP-IT/customer-management/blob/main/tests/Feature/SuiteCallsTest.php), [quotation-calculator: SuiteDirectoryTests.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/tests/QuotationCalculator.Web.Tests/SuiteDirectoryTests.cs), [timesheet: SuiteDataTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/SuiteDataTests.cs), [contract-reminder: SuiteDirectoryTest.php](https://github.com/JSP-IT/contract-reminder/blob/main/tests/Feature/SuiteDirectoryTest.php), [meeting-minutes: suite-references.test.ts](https://github.com/JSP-IT/meeting-minutes/blob/main/server/test/suite-references.test.ts), [project-management: connections.test.ts](https://github.com/JSP-IT/project-management/blob/main/server/test/connections.test.ts), [invoicing: ConnectedAppsTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/ConnectedAppsTests.cs) |
-| **Journeys** | `customers`, `projects` |
+| **Tests** | [customer-management: SuiteDirectoryTest.php](https://github.com/JSP-IT/customer-management/blob/main/tests/Feature/SuiteDirectoryTest.php), [customer-management: SuiteCallsTest.php](https://github.com/JSP-IT/customer-management/blob/main/tests/Feature/SuiteCallsTest.php), [quotation-calculator: SuiteDirectoryTests.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/tests/QuotationCalculator.Web.Tests/SuiteDirectoryTests.cs), [timesheet: SuiteDataTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/SuiteDataTests.cs), [contract-reminder: SuiteDirectoryTest.php](https://github.com/JSP-IT/contract-reminder/blob/main/tests/Feature/SuiteDirectoryTest.php), [meeting-minutes: suite-references.test.ts](https://github.com/JSP-IT/meeting-minutes/blob/main/server/test/suite-references.test.ts), [project-management: connections.test.ts](https://github.com/JSP-IT/project-management/blob/main/server/test/connections.test.ts), [invoicing: ConnectedAppsTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/ConnectedAppsTests.cs), [invoicing: BuyerCheckTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/BuyerCheckTests.cs) |
+| **Journeys** | `customers`, `projects`, `details`, `customer`, `minutes` |
 
 ### Everything about a customer
 
@@ -638,7 +638,7 @@ The members of a project are chosen from the staff directory.
 | **Settings** | SUITE_PEOPLE_URL in Project Management |
 | **Code** | [project-management: connections.ts](https://github.com/JSP-IT/project-management/blob/main/server/src/services/connections.ts), [staff-manager: suite.ts](https://github.com/JSP-IT/staff-manager/blob/main/server/src/routes/suite.ts) |
 | **Tests** | [project-management: connections.test.ts](https://github.com/JSP-IT/project-management/blob/main/server/test/connections.test.ts), [staff-manager: suite.test.ts](https://github.com/JSP-IT/staff-manager/blob/main/server/test/suite.test.ts) |
-| **Journeys** | `delivery` |
+| **Journeys** | `delivery`, `project` |
 
 ### The project of hours, meetings and invoices
 
@@ -667,7 +667,7 @@ Hours, meetings and invoices are linked to the same project.
 | **Settings** | SUITE_PROJECTS_URL in the asking app |
 | **Code** | [project-management: projects.ts](https://github.com/JSP-IT/project-management/blob/main/server/src/suite/projects.ts), [timesheet: SuiteProjects.cs](https://github.com/JSP-IT/timesheet/blob/main/src/Timesheet/Suite/SuiteProjects.cs), [meeting-minutes: suite-references.ts](https://github.com/JSP-IT/meeting-minutes/blob/main/server/src/services/suite-references.ts), [invoicing: SuiteProjects.cs](https://github.com/JSP-IT/invoicing/blob/main/src/Invoicing/Suite/SuiteProjects.cs) |
 | **Tests** | [project-management: suite.test.ts](https://github.com/JSP-IT/project-management/blob/main/server/test/suite.test.ts), [timesheet: ConnectedAppsTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/ConnectedAppsTests.cs), [meeting-minutes: suite-references.test.ts](https://github.com/JSP-IT/meeting-minutes/blob/main/server/test/suite-references.test.ts), [invoicing: ConnectedAppsTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/ConnectedAppsTests.cs) |
-| **Journeys** | `delivery` |
+| **Journeys** | `delivery`, `minutes`, `week` |
 
 ### Hours of a project
 
@@ -696,7 +696,7 @@ The project shows the actual hours next to the planned ones.
 | **Settings** | SUITE_HOURS_URL in Project Management |
 | **Code** | [project-management: connections.ts](https://github.com/JSP-IT/project-management/blob/main/server/src/services/connections.ts), [timesheet: SuiteTime.cs](https://github.com/JSP-IT/timesheet/blob/main/src/Timesheet/Suite/SuiteTime.cs) |
 | **Tests** | [project-management: connections.test.ts](https://github.com/JSP-IT/project-management/blob/main/server/test/connections.test.ts), [timesheet: ConnectedAppsTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/ConnectedAppsTests.cs) |
-| **Journeys** | `delivery` |
+| **Journeys** | `delivery`, `week` |
 
 ### Approved hours to an invoice
 
@@ -725,7 +725,7 @@ Approved hours become rows of an invoice, and the same hour is not invoiced twic
 | **Settings** | SUITE_BILLABLE_TIME_URL in Invoicing |
 | **Code** | [invoicing: SuiteTime.cs](https://github.com/JSP-IT/invoicing/blob/main/src/Invoicing/Suite/SuiteTime.cs), [timesheet: SuiteTime.cs](https://github.com/JSP-IT/timesheet/blob/main/src/Timesheet/Suite/SuiteTime.cs) |
 | **Tests** | [invoicing: ConnectedAppsTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/ConnectedAppsTests.cs), [timesheet: ConnectedAppsTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/ConnectedAppsTests.cs) |
-| **Journeys** | `delivery` |
+| **Journeys** | `delivery`, `week`, `invoiced` |
 
 ### Hours that have been invoiced
 
@@ -752,9 +752,9 @@ Timesheet shows which approved hours have not been invoiced yet, so that none ar
 | **Isolated mode** | Off in the app that is isolated. Existing links stay, but their status is not refreshed. |
 | **Without a connection** | Not available without the connection. Nothing is queued. |
 | **Settings** | SUITE_INVOICED_TIME_URL in Timesheet |
-| **Code** | [invoicing: SuiteRecords.cs](https://github.com/JSP-IT/invoicing/blob/main/src/Invoicing/Suite/SuiteRecords.cs), [timesheet: SuiteSettings.cs](https://github.com/JSP-IT/timesheet/blob/main/src/Timesheet/Suite/SuiteSettings.cs) |
-| **Tests** | [invoicing: ConnectedAppsTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/ConnectedAppsTests.cs), [timesheet: ConnectedAppsTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/ConnectedAppsTests.cs) |
-| **Journeys** | `delivery` |
+| **Code** | [invoicing: SuiteRecords.cs](https://github.com/JSP-IT/invoicing/blob/main/src/Invoicing/Suite/SuiteRecords.cs), [timesheet: SuiteInvoicedTime.cs](https://github.com/JSP-IT/timesheet/blob/main/src/Timesheet/Suite/SuiteInvoicedTime.cs) |
+| **Tests** | [invoicing: SuiteInvoiceTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/SuiteInvoiceTests.cs), [timesheet: InvoicedTimeTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/InvoicedTimeTests.cs) |
+| **Journeys** | `invoiced` |
 
 ### Invoices of a project
 
@@ -783,7 +783,7 @@ The project shows how much has been invoiced and what is still unpaid.
 | **Settings** | SUITE_PROJECT_INVOICES_URL in Project Management |
 | **Code** | [project-management: connections.ts](https://github.com/JSP-IT/project-management/blob/main/server/src/services/connections.ts), [invoicing: SuiteRecords.cs](https://github.com/JSP-IT/invoicing/blob/main/src/Invoicing/Suite/SuiteRecords.cs) |
 | **Tests** | [project-management: connections.test.ts](https://github.com/JSP-IT/project-management/blob/main/server/test/connections.test.ts), [invoicing: SuiteInvoiceTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/SuiteInvoiceTests.cs) |
-| **Journeys** | `delivery` |
+| **Journeys** | `delivery`, `invoice` |
 
 ### Documents that expire
 
@@ -812,7 +812,7 @@ A contract's insurance certificate or a newcomer's safety card is followed in on
 | **Settings** | SUITE_DOCUMENTS_URL in the sending app |
 | **Code** | [contract-reminder: SuiteDocuments.php](https://github.com/JSP-IT/contract-reminder/blob/main/app/Documents/SuiteDocuments.php), [employee-onboarding: NewcomerDocuments.php](https://github.com/JSP-IT/employee-onboarding/blob/main/app/Documents/NewcomerDocuments.php), [document-expiry-tracker: suite_documents.go](https://github.com/JSP-IT/document-expiry-tracker/blob/main/internal/web/suite_documents.go) |
 | **Tests** | [contract-reminder: SuiteDocumentsTest.php](https://github.com/JSP-IT/contract-reminder/blob/main/tests/Feature/SuiteDocumentsTest.php), [employee-onboarding: NewcomerDocumentsTest.php](https://github.com/JSP-IT/employee-onboarding/blob/main/tests/Feature/NewcomerDocumentsTest.php), [document-expiry-tracker: suite_documents_test.go](https://github.com/JSP-IT/document-expiry-tracker/blob/main/internal/web/suite_documents_test.go) |
-| **Journeys** | `certificates`, `hr` |
+| **Journeys** | `certificates`, `hr`, `newcomer` |
 
 ### Broken or missing equipment
 
@@ -841,7 +841,7 @@ Broken equipment noted at the end of a shift goes straight to those who look aft
 | **Settings** | SUITE_EQUIPMENT_URL in Handover Log |
 | **Code** | [handover-log: EquipmentCheckout.cs](https://github.com/JSP-IT/handover-log/blob/main/src/HandoverLog/Suite/EquipmentCheckout.cs), [equipment-checkout: suite_equipment.go](https://github.com/JSP-IT/equipment-checkout/blob/main/internal/web/suite_equipment.go) |
 | **Tests** | [handover-log: EquipmentProblemTests.cs](https://github.com/JSP-IT/handover-log/blob/main/tests/HandoverLog.Tests/EquipmentProblemTests.cs), [equipment-checkout: suite_equipment_test.go](https://github.com/JSP-IT/equipment-checkout/blob/main/internal/web/suite_equipment_test.go) |
-| **Journeys** | `handover` |
+| **Journeys** | `handover`, `problem` |
 
 ### Expected payments in the forecast
 
@@ -870,7 +870,7 @@ The cash flow forecast shows what quotations, contracts and invoices are expecte
 | **Settings** | SUITE_CASHFLOW_URLS in Cashflow Planner, server mode. Invoicing needs Cashflow Planner 0.7.0 or later. |
 | **Code** | [cashflow-planner: suite-cashflow.ts](https://github.com/JSP-IT/cashflow-planner/blob/main/server/src/services/suite-cashflow.ts), [quotation-calculator: SuiteCashflow.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/src/QuotationCalculator.Web/Suite/SuiteCashflow.cs), [contract-reminder: SuiteCashflowController.php](https://github.com/JSP-IT/contract-reminder/blob/main/app/Http/Controllers/Api/SuiteCashflowController.php), [invoicing: SuiteRecords.cs](https://github.com/JSP-IT/invoicing/blob/main/src/Invoicing/Suite/SuiteRecords.cs) |
 | **Tests** | [cashflow-planner: suite-cashflow.test.ts](https://github.com/JSP-IT/cashflow-planner/blob/main/server/test/suite-cashflow.test.ts), [quotation-calculator: SuiteCashflowTests.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/tests/QuotationCalculator.Web.Tests/SuiteCashflowTests.cs), [cashflow-planner: covers.test.ts](https://github.com/JSP-IT/cashflow-planner/blob/main/test/covers.test.ts), [contract-reminder: SuiteCashflowTest.php](https://github.com/JSP-IT/contract-reminder/blob/main/tests/Feature/SuiteCashflowTest.php), [invoicing: SuiteInvoiceTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/SuiteInvoiceTests.cs) |
-| **Journeys** | `money`, `sale` |
+| **Journeys** | `money`, `sale`, `contract`, `invoice` |
 
 ### Counting equipment with a phone
 
@@ -928,6 +928,7 @@ The running costs worked out in Expense Calculator are brought into the cash flo
 | **Settings** | None |
 | **Code** | [cashflow-planner: expense-calculator.ts](https://github.com/JSP-IT/cashflow-planner/blob/main/src/io/expense-calculator.ts) |
 | **Tests** | [cashflow-planner: integrations.test.ts](https://github.com/JSP-IT/cashflow-planner/blob/main/test/integrations.test.ts), [cashflow-planner: app.spec.ts](https://github.com/JSP-IT/cashflow-planner/blob/main/e2e/app.spec.ts) |
+| **Journeys** | `forecast` |
 
 ### Quotations into the forecast from a file
 
@@ -956,6 +957,7 @@ Without the shared sign-in, the income from quotations is brought into the cash 
 | **Settings** | None |
 | **Code** | [cashflow-planner: quotation-calculator.ts](https://github.com/JSP-IT/cashflow-planner/blob/main/src/io/quotation-calculator.ts) |
 | **Tests** | [cashflow-planner: app.spec.ts](https://github.com/JSP-IT/cashflow-planner/blob/main/e2e/app.spec.ts) |
+| **Journeys** | `forecast` |
 
 ### Differences of a stock count as tasks
 
@@ -974,7 +976,7 @@ What does not match in a stock count becomes a task for the person who finds out
 | **Owner** | The count belongs to Stock Counter, the task to Business Checklists. Changing one does not change the other. |
 | **Method** | JSON file stock-counter-discrepancy-tasks, version 1, written by Stock Counter and read by Business Checklists ([README of business-checklists](https://github.com/JSP-IT/business-checklists#tasks-from-a-stock-count)) |
 | **Sign-in** | None: the person has the file. |
-| **Roles** | The holder of the phone in Stock Counter, manager or administrator in Business Checklists. |
+| **Roles** | The holder of the phone in Stock Counter. In Business Checklists a manager or an administrator, and an employee for their own checklists. |
 | **Started by** | The person exports and imports the file. |
 | **If it fails** | A file with a mistake is refused as a whole and nothing is created. |
 | **Duplicates** | Importing the same file again tells which tasks were made from it already. |
@@ -984,6 +986,7 @@ What does not match in a stock count becomes a task for the person who finds out
 | **Settings** | None |
 | **Code** | [stock-counter: DiscrepancyTaskFile.kt](https://github.com/JSP-IT/stock-counter/blob/main/app/src/main/java/fi/jspit/stockcounter/tasks/DiscrepancyTaskFile.kt), [business-checklists: discrepancy-tasks.ts](https://github.com/JSP-IT/business-checklists/blob/main/server/src/services/discrepancy-tasks.ts) |
 | **Tests** | [stock-counter: DiscrepancyTaskFileTest.kt](https://github.com/JSP-IT/stock-counter/blob/main/app/src/test/java/fi/jspit/stockcounter/tasks/DiscrepancyTaskFileTest.kt), [business-checklists: discrepancy-tasks.test.ts](https://github.com/JSP-IT/business-checklists/blob/main/server/test/discrepancy-tasks.test.ts) |
+| **Journeys** | `discrepancies` |
 
 ### Unit costs into a quotation
 
@@ -1012,6 +1015,7 @@ What an hour or a unit costs, worked out in Expense Calculator, becomes the cost
 | **Settings** | None |
 | **Code** | [expense-calculator: UnitCostFile.kt](https://github.com/JSP-IT/expense-calculator/blob/main/src/main/kotlin/fi/jspit/expensecalculator/io/UnitCostFile.kt), [quotation-calculator: UnitCostFile.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/src/QuotationCalculator.Web/Services/UnitCostFile.cs), [quotation-calculator: unit-cost-file.md](https://github.com/JSP-IT/quotation-calculator/blob/main/docs/unit-cost-file.md) |
 | **Tests** | [expense-calculator: UnitCostTest.kt](https://github.com/JSP-IT/expense-calculator/blob/main/src/test/kotlin/fi/jspit/expensecalculator/UnitCostTest.kt), [quotation-calculator: UnitCostFileTests.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/tests/QuotationCalculator.Web.Tests/UnitCostFileTests.cs), [quotation-calculator: CostImportTests.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/tests/QuotationCalculator.Web.Tests/CostImportTests.cs) |
+| **Journeys** | `forecast` |
 
 ### Customers and projects for journeys
 
@@ -1040,6 +1044,7 @@ The driver picks the customer and the project of a journey from a list instead o
 | **Settings** | None. In Timesheet the file needs the shared sign-in. |
 | **Code** | [customer-management: ProjectReferenceController.php](https://github.com/JSP-IT/customer-management/blob/main/app/Http/Controllers/ProjectReferenceController.php), [project-management: exports.ts](https://github.com/JSP-IT/project-management/blob/main/server/src/services/exports.ts), [timesheet: ReferenceFileService.cs](https://github.com/JSP-IT/timesheet/blob/main/src/Timesheet/Work/ReferenceFileService.cs), [mileage-tracker: ReferenceFile.kt](https://github.com/JSP-IT/mileage-tracker/blob/main/shared/src/commonMain/kotlin/fi/jspit/mileagetracker/io/ReferenceFile.kt) |
 | **Tests** | [customer-management: ProjectReferenceTest.php](https://github.com/JSP-IT/customer-management/blob/main/tests/Feature/ProjectReferenceTest.php), [project-management: projects.test.ts](https://github.com/JSP-IT/project-management/blob/main/server/test/projects.test.ts), [timesheet: ConnectedAppsTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/ConnectedAppsTests.cs), [mileage-tracker: ReferencesTest.kt](https://github.com/JSP-IT/mileage-tracker/blob/main/shared/src/jvmTest/kotlin/fi/jspit/mileagetracker/ReferencesTest.kt) |
+| **Journeys** | `references` |
 
 ### Any table into an app
 

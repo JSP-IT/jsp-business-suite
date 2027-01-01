@@ -2276,14 +2276,16 @@ POST /api/suite/time-projects
 
 ```json
 {
-  "project": { "app": "project-management", "id": "project:5", "code": "P-2027-005", "name": "Club room renovation" },
-  "customer": { "app": "customer-management", "id": "customer:12", "name": "Asunto Oy Koivurinne", "businessId": "1234567-8" },
+  "project": { "app": "project-management", "id": "project:5", "code": "P-2027-005", "name": "Club room renovation", "url": "https://projects.example.com/projects/5" },
+  "customer": { "app": "customer-management", "id": "customer:12", "name": "Asunto Oy Koivurinne", "businessId": "1234567-8", "url": "https://customers.example.com/customers/12" },
   "billable": true
 }
 ```
 
 - `project.app` is `project-management`, and `project.id` and `project.name` (1 to 200 characters) are required. `code` at most 30 characters, and may be
   missing. `customer` is optional, and has the lengths of the directory.
+- `url` of the project and of the customer are the links back that Timesheet shows. They may be missing, and an address that is not `http` or `https`
+  is left out without refusing the rest.
 - Only administrators of Timesheet, as on its own page. Others get 403 `forbidden`, and the caller tells that an administrator can take the project from
   Project Management.
 - One project there is linked to at most one in Timesheet. When it already is, nothing is made or changed, and the answer is 200 with that

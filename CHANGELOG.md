@@ -12,6 +12,11 @@ All notable changes to this project are documented in this file. The format is b
 - A project made from a quotation can be opened in Timesheet at the same time, when the person chooses it.
 - Projects and invoice drafts tell when the customer's details have changed in Customer Management. The person decides whether to take them, and an issued invoice never changes.
 
+### Changed
+
+- The [table of connections](docs/app-connections.md) tells for every connection which journeys try it in a running suite. An employee can also import the tasks of a stock count, to their own checklists.
+- `scripts/journeys.sh` has 23 new journeys, so that they now cover most of the paths of every app and every connection in all roles, also refusals and doing the same thing twice. `--coverage` writes down what they opened and changed.
+
 ## [0.20.0] - 2027-01-01
 
 ### Added

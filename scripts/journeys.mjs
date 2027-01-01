@@ -4,10 +4,14 @@
 // and checks what they would see: the right page, the right record, and no "sign in again" on the way. The texts are
 // looked up in Finnish and English, because the apps remember each person's own language.
 import { createHash, randomBytes } from 'node:crypto';
-import { mkdir, mkdtemp } from 'node:fs/promises';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import care from './journeys/care.mjs';
+import sales from './journeys/sales.mjs';
+import { acceptedQuotation, amount, check, deleteProject, deleteQuotation, escape, Failure, issueInvoice, tidily, undoInvoice } from './journeys/tools.mjs';
+import work from './journeys/work.mjs';
 
 const names = [];
 let modules = process.cwd();
@@ -15,6 +19,7 @@ let pictures = null;
 let write = false;
 let headed = false;
 let list = false;
+let coverage = null;
 const args = process.argv.slice(2);
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--modules') modules = args[++i];
@@ -22,6 +27,7 @@ for (let i = 0; i < args.length; i++) {
   else if (args[i] === '--write') write = true;
   else if (args[i] === '--headed') headed = true;
   else if (args[i] === '--list') list = true;
+  else if (args[i] === '--coverage') coverage = args[++i] ?? stop('--coverage needs a file');
   else if (args[i].startsWith('-')) stop(`Unknown option: ${args[i]}`);
   else names.push(args[i]);
 }
@@ -39,12 +45,6 @@ const people = Object.fromEntries(roles.map((role) => {
 }));
 
 const signInAgain = /kirjaudu uudelleen|sign in again|kirjautumisesi .* (päättynyt|vanhentunut)|your sign-in .* (ended|expired)/i;
-const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-class Failure extends Error {}
-function check(ok, message) {
-  if (!ok) throw new Failure(message);
-}
 
 // One person's browser. The sign-in is done once and shared by the journeys of the same person.
 class Person {
@@ -142,25 +142,6 @@ class Person {
   note(text) {
     this.journey.notes.push(text);
   }
-}
-
-// Does the work and tidies up after it in any case. When both fail, the failure of the work is the one that is told.
-async function tidily(person, work, tidy, left) {
-  try {
-    await work();
-  } catch (e) {
-    // The picture is of what failed, not of the tidying after it.
-    e.pictures = await person.pictures(`${person.journey.name}-failed`);
-    await tidy().catch(() => person.note(left));
-    throw e;
-  }
-  await tidy();
-}
-
-// The money amounts of the apps are written in the person's language: 5 661,05 € or €5,661.05.
-function amount(text) {
-  const digits = text.match(/\d[\d\s\u00a0\u202f.,]*[.,]\d{2}(?!\d)/)?.[0].replace(/\D/g, '');
-  return digits ? Number(digits) / 100 : null;
 }
 
 // The numbers on the apps' tiles that count open matters, and the rows of Today that must agree with them: `late` are the
@@ -811,6 +792,11 @@ const journeys = {
         const actions = await page.locator('main').getByRole('button', { name: /^(Hyväksy|Approve|Tallenna|Save)/ }).count();
         check(!actions, `${id}${path} offers actions to an employee`);
       }
+      if (shown.includes('timesheet')) {
+        await page.goto(`${await person.app('timesheet')}/invoiced-time`);
+        await person.settle();
+        check(!(await page.locator('#i-from, #i-entries').count()), 'Timesheet shows an employee what has been invoiced');
+      }
       await person.step("The supervisor's and the administrator's pages of the apps offer nothing");
     },
   },
@@ -1229,15 +1215,237 @@ const journeys = {
           await ((await remove.count()) ? remove : person.button(/^(Arkistoi|Archive)$/)).click({ timeout: 6000 });
           await person.settle();
         }
-        await person.visit(quote);
-        await page.waitForTimeout(1500);
-        const remove = person.button(/^(Poista|Delete)$/);
-        await remove.first().click({ timeout: 6000 });
-        // The question opens below the buttons, with a button of the same name.
-        await remove.nth(1).click({ timeout: 6000 });
-        await page.waitForURL((u) => !/\/quotes\/\d+/.test(u.pathname), { timeout: 8000 });
+        await deleteQuotation(person, quote);
       }, `The quotation "${mark}" or its contract draft is left: delete them in their apps`);
       await person.step('The quotation was deleted and its contract draft is out of the way');
+    },
+  },
+
+  opening: {
+    who: ['supervisor', 'admin'],
+    writes: true,
+    async run({ supervisor, admin }) {
+      const mark = `Journey ${Date.now().toString(36)}`;
+      const quote = await acceptedQuotation(supervisor, mark);
+      const { page } = supervisor;
+      let project = null;
+      let opened = false;
+      await tidily(supervisor, async () => {
+        // A manager may make the project, but only an administrator of Timesheet opens projects there.
+        await supervisor.button(/^(Tee projekti…|Make a project…)$/).click();
+        const form = page.locator('[data-draft-form=project]');
+        await (await supervisor.see(form.locator('#project-time'), 'the choice to open the project in Timesheet too')).check();
+        await form.getByRole('button', { name: /^(Tee projekti|Make the project)$/ }).click();
+        const made = await supervisor.see(page.locator('[data-links=project-management] li a'), 'the link to the project');
+        project = new URL(await made.getAttribute('href')).pathname;
+        const warning = await (await supervisor.see(page.locator('[data-time-warning]'), 'the notice that Timesheet did not open the project')).innerText();
+        check(/ylläpitäjä|administrator/i.test(warning), `The notice does not tell who can open it: ${warning}`);
+        check(!(await page.locator('[data-time-link]').count()), 'A project that was not opened in Timesheet has a link to it');
+        await supervisor.step('The project was made, and the supervisor was told that only an administrator of Timesheet can open it there');
+
+        // The administrator has the quotation open twice, and presses the button in both.
+        const { page: first } = admin;
+        await admin.open('quotes', new URL(quote).pathname);
+        const second = await admin.context.newPage();
+        await admin.visit(quote, new URL(quote).origin, second);
+        await first.waitForTimeout(1500);
+        opened = true;
+        await (await admin.see(first.locator('[data-time-open]'), 'the button to open the project in Timesheet')).click();
+        const link = await (await admin.see(first.locator('[data-time-link]'), 'the link to the project in Timesheet')).getAttribute('href');
+        await second.locator('[data-time-open]').click();
+        await second.waitForTimeout(2500);
+        const again = second.locator('[data-time-link]');
+        if (await again.count()) check((await again.first().getAttribute('href')) === link, 'The second time gave another project');
+        await second.close();
+        await admin.open('timesheet', `${new URL(link).pathname}${new URL(link).search}`);
+        await admin.see(first.locator('#p-link a'), 'the link back to Project Management');
+        check((await first.locator('#p-name').inputValue()) === mark, 'The link opens another project of Timesheet');
+        const rows = await first.locator('main tbody tr').filter({ hasText: mark }).count();
+        check(rows === 1, `Timesheet has ${rows} projects "${mark}"`);
+        await admin.step('The administrator opened it in Timesheet twice, and there is one project, linked both ways');
+      }, async () => {
+        if (opened) {
+          // Timesheet never deletes a project, so it is closed.
+          await admin.open('timesheet', '/admin/projects');
+          await admin.page.waitForTimeout(1500);
+          const row = admin.page.locator('main tbody tr').filter({ hasText: mark });
+          if (await row.count()) {
+            await row.first().getByRole('button', { name: /^(Muokkaa|Edit)$/ }).click();
+            await admin.page.getByRole('checkbox', { name: /^(Käytössä|Active)$/ }).uncheck();
+            await admin.button(/^(Tallenna|Save)$/).click();
+            await admin.see(row.filter({ hasText: /Ei käytössä|Inactive/ }), 'the closed project');
+          }
+        }
+        if (project) await deleteProject(admin, project);
+        await deleteQuotation(supervisor, quote);
+      }, `The quotation or the project "${mark}" is left: delete it in Quotation Calculator and Project Management, and close it in Timesheet`);
+      await admin.step('The quotation and the project were deleted. The project in Timesheet was closed, and stays in its list');
+    },
+  },
+
+  invoiced: {
+    who: ['admin'],
+    writes: true,
+    async run({ admin: person }) {
+      const { page } = person;
+      const mark = `Journey ${Date.now().toString(36)}`;
+      const entries = page.locator('#i-entries');
+      const rows = entries.locator('tbody tr');
+      let days = '';
+      // What Timesheet shows with the choice: the rows, or none of them.
+      const look = async (show) => {
+        await person.open('timesheet', `/invoiced-time?show=${show}${days}`);
+        await person.see(entries, 'the approved hours and their invoicing');
+        const warning = page.locator('main .alert-warn').filter({ hasText: /Ei ole tiedossa|not known/ });
+        check(!(await warning.count()), `Timesheet does not know what has been invoiced: ${(await warning.allInnerTexts()).join(' ')}`);
+        return rows.count();
+      };
+      const free = await look('not-invoiced');
+      check(free > 0, 'No approved hours of the example data wait for an invoice');
+      const [date, who, , text] = (await rows.first().locator('td').allInnerTexts()).map((cell) => cell.trim());
+      const [from, to] = [await page.locator('#i-from').inputValue(), await page.locator('#i-to').inputValue()];
+      days = `&from=${from}&to=${to}`;
+      const alike = (all) => [date, who, text].reduce((left, part) => left.filter({ hasText: part }), all);
+      const same = await alike(rows).count();
+      await person.step(`${free} approved entries have not been invoiced`);
+
+      let invoice = null;
+      let issued = false;
+      await tidily(person, async () => {
+        await person.open('invoices', '/invoices/new');
+        await page.waitForTimeout(1500);
+        await page.locator('#add-hours').click();
+        await page.locator('#h-from').fill(from);
+        await page.locator('#h-to').fill(to);
+        await page.locator('#h-search').click();
+        const entry = alike(page.locator('#h-found tbody tr')).filter({ has: page.getByRole('checkbox') });
+        await (await person.see(entry, 'the same entry in Invoicing')).getByRole('checkbox').check();
+        await page.locator('#h-rate').fill('60');
+        await page.locator('#h-add').click();
+        await person.see(page.locator('#r-name-0'), 'the row of the hours');
+        await page.locator('#e-name').fill(`${mark} Oy`);
+        await page.locator('#e-address').fill('Koekuja 1\n00100 Helsinki');
+        await page.locator('#e-title').fill(mark);
+        await page.locator('#save').click();
+        await page.waitForURL(/\/invoices\/\d+$/, { timeout: 12_000 }).catch(() => { throw new Failure('The invoice draft was not saved'); });
+        invoice = new URL(page.url()).pathname;
+
+        const mine = rows.filter({ has: page.locator(`a[href$="${invoice}"]`) });
+        await look('draft');
+        await person.see(alike(mine), 'the entry on the invoice draft');
+        let left = await look('not-invoiced');
+        check(left === free - 1 && (await alike(rows).count()) === same - 1, `${left} entries are not invoiced, although one of ${free} is on a draft`);
+        await person.step('An entry was put on an invoice draft, and Timesheet shows the draft');
+
+        await person.open('invoices', invoice);
+        await page.waitForTimeout(1500);
+        issued = await issueInvoice(person);
+        if (!issued) return;
+        const number = (await page.getByRole('heading', { level: 1 }).innerText()).match(/\d+/)?.[0];
+        await look('issued');
+        await person.see(alike(mine).filter({ hasText: number }), `the entry on the invoice ${number}`);
+        await look('draft');
+        check(!(await mine.count()), 'The entry is still told to be on a draft');
+        await person.step(`The invoice ${number} was issued, and Timesheet shows its number`);
+      }, async () => {
+        if (!invoice) return;
+        await undoInvoice(person, invoice, issued);
+      }, `The invoice "${mark}" is left in Invoicing: delete the draft or credit the invoice`);
+      const back = await look('not-invoiced');
+      check(back === free, `${back} entries are not invoiced after the invoice was undone, ${free} before it`);
+      await person.step(issued ? 'The invoice was credited, and the entry waits for an invoice again. The invoice and its credit note stay' : 'The draft was deleted, and the entry waits for an invoice again');
+    },
+  },
+
+  details: {
+    who: ['supervisor', 'admin'],
+    writes: true,
+    async run({ supervisor: person, admin }) {
+      const { page } = person;
+      const mark = `Journey ${Date.now().toString(36)}`;
+      const name = `${mark} Oy`;
+      const [before, now] = ['Vanhakatu 1', 'Uusikatu 2'];
+      await person.open('customers', '/customers/create');
+      await page.locator('[name=name]').fill(name);
+      await page.locator('[name=address]').fill(`${before}\n00100 Helsinki`);
+      const save = page.locator('form:has([name=name]) button[type=submit]');
+      await save.click();
+      await page.waitForURL(/\/customers\/\d+$/, { timeout: 12_000 }).catch(() => { throw new Failure('The customer was not saved'); });
+      const customer = new URL(page.url()).pathname;
+      let project = null;
+      let invoice = null;
+      let issued = false;
+      await tidily(person, async () => {
+        await person.open('projects', '/projects/new');
+        await (await person.see(person.button(/^(Asiakasprojekti|Customer project)$/), 'the choice of a customer project')).click();
+        await page.getByLabel(/^(Nimi|Name)/).first().fill(mark);
+        await page.getByRole('searchbox', { name: /^(Etsi asiakas|Search for a customer)/ }).fill(mark);
+        await (await person.see(page.getByRole('listitem').getByRole('button', { name: new RegExp(mark) }), 'the new customer in Project Management')).click();
+        await person.button(/^(Luo projekti|Create project)$/).click();
+        await page.waitForURL(/\/projects\/\d+$/, { timeout: 12_000 }).catch(() => { throw new Failure('The project was not saved'); });
+        project = new URL(page.url()).pathname;
+
+        await person.open('invoices', '/invoices/new');
+        await page.waitForTimeout(1500);
+        await page.locator('#p-find').fill(mark);
+        await page.locator('#p-search').click();
+        await (await person.see(page.locator('#p-found').getByRole('button', { name: new RegExp(mark) }), 'the new customer in Invoicing')).click();
+        await page.waitForFunction((text) => document.querySelector('#e-address')?.value.includes(text), before, { timeout: 8000 })
+          .catch(() => { throw new Failure("The draft did not get the customer's address"); });
+        await page.locator('#e-title').fill(mark);
+        if (!(await page.locator('#r-name-0').count())) await page.locator('#add-row').click();
+        for (const [field, value] of [['name', mark], ['quantity', '1'], ['unit', 'h'], ['price', '10']]) await page.locator(`#r-${field}-0`).fill(value);
+        await page.locator('#save').click();
+        await page.waitForURL(/\/invoices\/\d+$/, { timeout: 12_000 }).catch(() => { throw new Failure('The invoice draft was not saved'); });
+        invoice = new URL(page.url()).pathname;
+        const notice = page.locator('#buyer-check');
+        await person.see(notice.getByText(/tiedot ovat samat|details are as in/), 'that nothing has changed yet');
+        await person.step('A new customer got a project and an invoice draft');
+
+        await person.open('customers', `${customer}/edit`);
+        await page.locator('[name=address]').fill(`${now}\n00200 Helsinki`);
+        await save.click();
+        await page.waitForURL(/\/customers\/\d+$/, { timeout: 12_000 });
+
+        await person.open('projects', project);
+        const told = page.locator('.customer-now');
+        await person.see(told.filter({ hasText: before }).filter({ hasText: now }), 'the earlier and the current address in the project');
+        await told.getByRole('button', { name: /^(Ota nykyiset tiedot käyttöön|Take the current details)$/ }).click();
+        await person.see(told.getByText(/on nyt nykyiset tiedot|now has the current details/), 'that the project has the current details');
+        await person.visit(page.url());
+        check(!(await page.locator('main').innerText()).includes(before), 'The project still has the earlier address');
+        await person.step("The project told that the customer's address had changed, and took the new one");
+
+        await person.open('invoices', `${invoice}/edit`);
+        await person.see(notice.filter({ hasText: before }).filter({ hasText: now }), 'the earlier and the current address on the draft');
+        await page.locator('#take-changes').click();
+        await page.waitForFunction((text) => document.querySelector('#e-address')?.value.includes(text), now, { timeout: 8000 })
+          .catch(() => { throw new Failure('The current address did not come to the form'); });
+        // It is not saved: the person leaves the form, and the draft is as it was.
+        await person.open('invoices', invoice);
+        await person.see(notice.filter({ hasText: before }).filter({ hasText: now }), 'the change on the page of the unsaved draft');
+        await page.locator('#keep-draft').click();
+        await person.see(notice.getByText(/tiedot pysyvät ennallaan|The draft keeps/), 'that the draft keeps its details');
+        await person.step('The invoice draft told the same, and nothing changed before saving');
+
+        issued = await issueInvoice(person);
+        if (!issued) return;
+        await person.open('invoices', invoice);
+        await page.waitForTimeout(2500);
+        const text = await page.locator('main').innerText();
+        check(text.includes(before) && !text.includes(now), 'The issued invoice has the new address');
+        check(!(await notice.count()), 'An issued invoice is compared with the customer register');
+        await person.step('The issued invoice keeps the address it was made with');
+      }, async () => {
+        if (invoice) await undoInvoice(person, invoice, issued);
+        if (project) await deleteProject(admin, project);
+        await admin.open('customers', `${customer}/delete`);
+        await admin.page.locator('[name=confirm_name]').fill(name);
+        await admin.page.locator('[name=understood]').check();
+        await admin.page.locator('form:has([name=confirm_name]) button[type=submit]').click();
+        await admin.page.waitForURL((u) => !u.pathname.startsWith(customer), { timeout: 8000 });
+      }, `The customer "${name}", its project or its invoice is left: delete them, and credit the invoice if it was issued`);
+      await person.step(`The customer and the project were deleted${issued ? '. The credited invoice and its credit note stay' : ''}`);
     },
   },
 
@@ -1423,6 +1631,8 @@ const journeys = {
   },
 };
 
+Object.assign(journeys, sales, work, care);
+
 if (list) {
   console.log(Object.keys(journeys).join('\n'));
   process.exit(0);
@@ -1443,6 +1653,18 @@ const runs = Object.entries(journeys)
 const { chromium } = createRequire(join(modules, 'package.json'))('playwright-core');
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome', headless: !headed, args: ['--disable-dev-shm-usage'] })
   .catch((e) => stop(`Could not start the browser: ${e.message.split('\n')[0]}`));
+
+// With --coverage: the pages that were opened and the requests that change something, with the ids left out. The apps that
+// draw their pages on the server send the presses of their buttons in another way, so only their pages are seen.
+const seen = new Set();
+function noteRequest(request) {
+  const url = new URL(request.url());
+  const page = request.isNavigationRequest() && request.method() === 'GET';
+  if (!url.host.includes(new URL(base).hostname) || (!page && ['GET', 'HEAD', 'OPTIONS'].includes(request.method()))) return;
+  if (/\/(auth|realms|_blazor)\//.test(`${url.pathname}/`)) return;
+  const path = `${url.pathname}${url.hash.startsWith('#/') ? url.hash : ''}`.replace(/\/(\d+|[0-9a-f-]{32,36})(?=\/|$)/g, '/:id');
+  seen.add(`${url.host.split('.')[0].replace(/:.*/, '')} ${page ? 'page' : request.method()} ${path}`);
+}
 
 // Signs in once for each person and keeps the session for the person's other journeys.
 const sessions = {};
@@ -1474,6 +1696,7 @@ async function travel({ name, who, run, writes, fresh }) {
     for (const [as, role] of Object.entries(who)) {
       const context = await browser.newContext({ locale: 'fi-FI', viewport: { width: 1280, height: 900 }, storageState: await (fresh ? signIn(role) : session(role)) });
       context.setDefaultTimeout(15_000);
+      if (coverage) context.on('request', noteRequest);
       travellers[as] = new Person(context, await context.newPage(), journey);
     }
     await run({ ...travellers, write });
@@ -1496,19 +1719,22 @@ function report(r) {
 }
 
 // Three at a time: the journeys wait for the apps most of the time, and a small server still answers quickly. The
-// journeys that change something for everyone, such as the language or the example data, come last, one at a time.
+// journeys that only look go first, as some of them compare two pages that the writing ones would change in between. Those
+// that change something for everyone, such as the language or the example data, come last, one at a time.
 const results = [];
-async function work(queue) {
+async function take(queue) {
   while (queue.length) {
     const result = await travel(queue.shift());
     results.push(result);
     report(result);
   }
 }
-const together = runs.filter((r) => !r.alone);
-await Promise.all([1, 2, 3].map(() => work(together)));
-await work(runs.filter((r) => r.alone));
+const atOnce = (queue) => Promise.all([1, 2, 3].map(() => take(queue)));
+await atOnce(runs.filter((r) => !r.alone && !r.writes));
+await atOnce(runs.filter((r) => !r.alone && r.writes));
+await take(runs.filter((r) => r.alone));
 await browser.close();
+if (coverage) await writeFile(coverage, `${[...seen].sort().join('\n')}\n`);
 const failed = results.filter((r) => r.error);
 const skipped = results.filter((r) => r.skipped);
 console.log(`\n${results.length - failed.length - skipped.length} ok, ${failed.length} failed, ${skipped.length} skipped`);

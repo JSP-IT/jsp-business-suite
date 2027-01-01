@@ -38,15 +38,41 @@ Journeys (all of them without a name):
   room          supervisor  a meeting gets a room in Office Booking and gives it up
   task          supervisor  an action item is sent, done in Business Checklists and shown as done (over a minute)
   sale          finance     from the price list to a quotation, a contract draft and the cash flow forecast
+  opening       supervisor, admin  a quotation's project is opened in Timesheet, once, and only by an administrator
+  invoiced      admin       Timesheet shows which approved hours are not invoiced, on a draft and on an invoice
+  details       supervisor, admin  a project and an invoice draft tell that the customer's address has changed
+  project       supervisor, employee, admin  a project with a member, tasks, costs and a note; a task is done in Business Checklists (2 minutes)
+  week          supervisor, employee, admin  a week of hours is sent, returned, corrected and approved, and shows in the project and for an invoice
+  staffing      hr, supervisor, employee  a new person with employment, team and leave balance; an absence is refused with a reason
+  newcomer      hr, supervisor, employee, admin  an onboarding plan from a template, its tasks, a desk and a document
+  checklist     supervisor, employee, admin  a checklist from a template is ticked, completed and reopened; a schedule is added and deleted
+  references    admin, employee  the customer and project files of three apps for Mileage Tracker agree with each other
+  invoice       admin, employee  a quotation on two invoice drafts, issued, paid and credited, in the project and the forecast
+  catalog       finance, employee  a row of an invoice draft from a price list, with the right price
+  contract      finance, admin, employee  a contract made by hand, its deadline and payments in the other apps, renewed, ended, deleted
+  customer      finance, admin, employee  a customer with a contact person and a note, a duplicate merged, archived, restored, deleted
+  import        finance, admin, employee  customers of two apps are imported to Customer Management, and not twice
+  pricing       finance, employee  a new price goes to a new quotation and not to a saved one
+  forecast      finance, admin, employee  payments added by hand and from files to the plan, and unit costs to a quotation
+  loan          admin, supervisor, employee  an item is lent to a new borrower, extended, shown in Today and returned; no second loan
+  problem       supervisor, employee, admin  a handover with a follow-up is acknowledged, and a problem is reported to Equipment Checkout once
+  document      supervisor, employee, admin  a document's renewal is sent as a task, done, renewed, archived, deleted (over a minute)
+  minutes       supervisor, employee, admin  a meeting from a template with topics, project, customer, decision and action; files, deletion
+  yearplan      supervisor, employee, admin  a deadline in Business Calendar is moved, sent as a task, done, deleted (over a minute)
+  discrepancies supervisor, employee, admin  a task file of Stock Counter is imported to Business Checklists once; damaged files are refused
+  notices       admin, supervisor, employee  a message to everyone is written, seen, closed, changed and ended; the bell counts right
   example       admin       example data is removed from every app and added again (the organisation's own data stays)
 
 Options:
   --write            also run the journeys that write. They clean up after themselves, but the history of the apps
-                     and the notifications keep a trace, a finished checklist, an archived contract draft and an
-                     inventory count stay: use a test installation.
+                     and the notifications keep a trace, and what the apps do not delete stays: credited
+                     invoices, closed projects and a team in Timesheet, a refused absence, cancelled bookings, a
+                     retired item with its loan, a handover in a team out of use, an inventory count, a finished
+                     checklist and an archived contract draft. Use a test installation.
   --env FILE         read the settings below from FILE (lines NAME=value; it is not run as a script)
   --pictures FOLDER  save a picture of each step there. A failure always saves one (default: a temporary folder).
   --headed           show the browser
+  --coverage FILE    write the pages that were opened and the requests that changed something to FILE
   --list             list the names of the journeys
 
 Settings, from the environment or --env FILE:
@@ -56,8 +82,7 @@ Settings, from the environment or --env FILE:
                              Staff Manager
   JOURNEY_FINANCE            email of a person who sees contracts, quotations and cash flow
   JOURNEY_HR                 email of a person who sees onboarding
-  JOURNEY_ADMIN              email of an administrator, for the journeys access, header, widths, projects,
-                             delivery and example
+  JOURNEY_ADMIN              email of an administrator. Many journeys with --write need one to delete what they made
   JOURNEY_PASSWORD           their password, or JOURNEY_<ROLE>_PASSWORD for each
   BROWSER_CHANNEL            chrome (default) or msedge: the locally installed browser
 A journey whose person is not set is skipped. The people must have signed in once and chosen their own password.

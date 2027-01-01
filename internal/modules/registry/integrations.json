@@ -52,7 +52,10 @@
     ],
     "journeys": [
       "tasks",
-      "task"
+      "task",
+      "project",
+      "document",
+      "yearplan"
     ],
     "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
     "network": "The calling app's server must reach the other app's server. The internet is not needed.",
@@ -109,7 +112,8 @@
       "invoicing:tests/Invoicing.Tests/SuiteReadTests.cs"
     ],
     "journeys": [
-      "meeting"
+      "meeting",
+      "minutes"
     ],
     "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
     "network": "The calling app's server must reach the other app's server. The internet is not needed.",
@@ -167,7 +171,9 @@
     ],
     "journeys": [
       "calendar",
-      "absence"
+      "absence",
+      "contract",
+      "document"
     ],
     "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
     "network": "The calling app's server must reach the other app's server. The internet is not needed.",
@@ -254,7 +260,8 @@
       "office-booking:tests/OfficeBooking.Tests/SuiteBookingsTests.cs"
     ],
     "journeys": [
-      "hr"
+      "hr",
+      "newcomer"
     ],
     "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
     "network": "The calling app's server must reach the other app's server. The internet is not needed.",
@@ -300,7 +307,9 @@
     ],
     "journeys": [
       "prices",
-      "sale"
+      "sale",
+      "catalog",
+      "pricing"
     ],
     "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
     "network": "The calling app's server must reach the other app's server. The internet is not needed.",
@@ -386,7 +395,9 @@
       "project-management:server/test/suite.test.ts"
     ],
     "journeys": [
-      "delivery"
+      "delivery",
+      "opening",
+      "invoice"
     ],
     "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
     "network": "The calling app's server must reach the other app's server. The internet is not needed.",
@@ -422,14 +433,14 @@
     "contract": "integration.md#opening-a-project-in-timesheet",
     "sources": [
       "quotation-calculator:src/QuotationCalculator.Web/Suite/QuoteDrafts.cs",
-      "timesheet:src/Timesheet/Suite/SuiteProjects.cs"
+      "timesheet:src/Timesheet/Suite/SuiteTimeProjects.cs"
     ],
     "tests": [
       "quotation-calculator:tests/QuotationCalculator.Web.Tests/QuoteDraftTests.cs",
-      "timesheet:tests/Timesheet.Tests/ConnectedAppsTests.cs"
+      "timesheet:tests/Timesheet.Tests/TimeProjectTests.cs"
     ],
     "journeys": [
-      "delivery"
+      "opening"
     ],
     "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
     "network": "The calling app's server must reach the other app's server. The internet is not needed.",
@@ -472,7 +483,8 @@
       "invoicing:tests/Invoicing.Tests/SuiteInvoiceTests.cs"
     ],
     "journeys": [
-      "delivery"
+      "delivery",
+      "invoice"
     ],
     "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
     "network": "The calling app's server must reach the other app's server. The internet is not needed.",
@@ -532,11 +544,15 @@
       "contract-reminder:tests/Feature/SuiteDirectoryTest.php",
       "meeting-minutes:server/test/suite-references.test.ts",
       "project-management:server/test/connections.test.ts",
-      "invoicing:tests/Invoicing.Tests/ConnectedAppsTests.cs"
+      "invoicing:tests/Invoicing.Tests/ConnectedAppsTests.cs",
+      "invoicing:tests/Invoicing.Tests/BuyerCheckTests.cs"
     ],
     "journeys": [
       "customers",
-      "projects"
+      "projects",
+      "details",
+      "customer",
+      "minutes"
     ],
     "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
     "network": "The calling app's server must reach the other app's server. The internet is not needed.",
@@ -633,7 +649,8 @@
       "staff-manager:server/test/suite.test.ts"
     ],
     "journeys": [
-      "delivery"
+      "delivery",
+      "project"
     ],
     "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
     "network": "The calling app's server must reach the other app's server. The internet is not needed.",
@@ -682,7 +699,9 @@
       "invoicing:tests/Invoicing.Tests/ConnectedAppsTests.cs"
     ],
     "journeys": [
-      "delivery"
+      "delivery",
+      "minutes",
+      "week"
     ],
     "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
     "network": "The calling app's server must reach the other app's server. The internet is not needed.",
@@ -724,7 +743,8 @@
       "timesheet:tests/Timesheet.Tests/ConnectedAppsTests.cs"
     ],
     "journeys": [
-      "delivery"
+      "delivery",
+      "week"
     ],
     "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
     "network": "The calling app's server must reach the other app's server. The internet is not needed.",
@@ -767,7 +787,9 @@
       "timesheet:tests/Timesheet.Tests/ConnectedAppsTests.cs"
     ],
     "journeys": [
-      "delivery"
+      "delivery",
+      "week",
+      "invoiced"
     ],
     "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
     "network": "The calling app's server must reach the other app's server. The internet is not needed.",
@@ -802,14 +824,14 @@
     "contract": "integration.md#invoiced-time",
     "sources": [
       "invoicing:src/Invoicing/Suite/SuiteRecords.cs",
-      "timesheet:src/Timesheet/Suite/SuiteSettings.cs"
+      "timesheet:src/Timesheet/Suite/SuiteInvoicedTime.cs"
     ],
     "tests": [
-      "invoicing:tests/Invoicing.Tests/ConnectedAppsTests.cs",
-      "timesheet:tests/Timesheet.Tests/ConnectedAppsTests.cs"
+      "invoicing:tests/Invoicing.Tests/SuiteInvoiceTests.cs",
+      "timesheet:tests/Timesheet.Tests/InvoicedTimeTests.cs"
     ],
     "journeys": [
-      "delivery"
+      "invoiced"
     ],
     "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
     "network": "The calling app's server must reach the other app's server. The internet is not needed.",
@@ -851,7 +873,8 @@
       "invoicing:tests/Invoicing.Tests/SuiteInvoiceTests.cs"
     ],
     "journeys": [
-      "delivery"
+      "delivery",
+      "invoice"
     ],
     "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
     "network": "The calling app's server must reach the other app's server. The internet is not needed.",
@@ -898,7 +921,8 @@
     ],
     "journeys": [
       "certificates",
-      "hr"
+      "hr",
+      "newcomer"
     ],
     "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
     "network": "The calling app's server must reach the other app's server. The internet is not needed.",
@@ -941,7 +965,8 @@
       "equipment-checkout:internal/web/suite_equipment_test.go"
     ],
     "journeys": [
-      "handover"
+      "handover",
+      "problem"
     ],
     "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
     "network": "The calling app's server must reach the other app's server. The internet is not needed.",
@@ -991,7 +1016,9 @@
     ],
     "journeys": [
       "money",
-      "sale"
+      "sale",
+      "contract",
+      "invoice"
     ],
     "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
     "network": "The calling app's server must reach the other app's server. The internet is not needed.",
@@ -1075,6 +1102,9 @@
       "cashflow-planner:test/integrations.test.ts",
       "cashflow-planner:e2e/app.spec.ts"
     ],
+    "journeys": [
+      "forecast"
+    ],
     "auth": "None: the person has the file.",
     "network": "None.",
     "isolated": "Works: a file is not a connection.",
@@ -1112,6 +1142,9 @@
     "tests": [
       "cashflow-planner:e2e/app.spec.ts"
     ],
+    "journeys": [
+      "forecast"
+    ],
     "auth": "None: the person has the file.",
     "network": "None.",
     "isolated": "Works: a file is not a connection.",
@@ -1138,7 +1171,7 @@
     "example": "The count of the storeroom misses four boxes of gloves. Mikko exports the difference, and the supervisor imports it in Business Checklists as a task for Jari.",
     "owner": "The count belongs to Stock Counter, the task to Business Checklists. Changing one does not change the other.",
     "method": "JSON file stock-counter-discrepancy-tasks, version 1, written by Stock Counter and read by Business Checklists",
-    "roles": "The holder of the phone in Stock Counter, manager or administrator in Business Checklists.",
+    "roles": "The holder of the phone in Stock Counter. In Business Checklists a manager or an administrator, and an employee for their own checklists.",
     "trigger": "The person exports and imports the file.",
     "failure": "A file with a mistake is refused as a whole and nothing is created.",
     "duplicates": "Importing the same file again tells which tasks were made from it already.",
@@ -1151,6 +1184,9 @@
     "tests": [
       "stock-counter:app/src/test/java/fi/jspit/stockcounter/tasks/DiscrepancyTaskFileTest.kt",
       "business-checklists:server/test/discrepancy-tasks.test.ts"
+    ],
+    "journeys": [
+      "discrepancies"
     ],
     "auth": "None: the person has the file.",
     "network": "None.",
@@ -1193,6 +1229,9 @@
       "expense-calculator:src/test/kotlin/fi/jspit/expensecalculator/UnitCostTest.kt",
       "quotation-calculator:tests/QuotationCalculator.Web.Tests/UnitCostFileTests.cs",
       "quotation-calculator:tests/QuotationCalculator.Web.Tests/CostImportTests.cs"
+    ],
+    "journeys": [
+      "forecast"
     ],
     "auth": "None: the person has the file.",
     "network": "None.",
@@ -1239,6 +1278,9 @@
       "project-management:server/test/projects.test.ts",
       "timesheet:tests/Timesheet.Tests/ConnectedAppsTests.cs",
       "mileage-tracker:shared/src/jvmTest/kotlin/fi/jspit/mileagetracker/ReferencesTest.kt"
+    ],
+    "journeys": [
+      "references"
     ],
     "auth": "None: the person has the file.",
     "network": "None.",
