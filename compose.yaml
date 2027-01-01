@@ -453,6 +453,8 @@ services:
       PUBLIC_URL: ${CASHFLOW_URL}
       # Apps whose expected payments the forecast shows (quotations, contracts and invoices).
       SUITE_CASHFLOW_URLS: http://quotes:8080,http://contracts:8080,http://invoices:8080
+      # Payments recorded on invoices, which a person can take to the plan's actual payments.
+      SUITE_RECORDED_PAYMENTS_URL: http://invoices:8080
       COOKIE_SECURE: ${SUITE_HTTPS:-false}
       TZ: ${SUITE_TIME_ZONE:-Europe/Helsinki}
     volumes:

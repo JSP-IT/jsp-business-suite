@@ -973,8 +973,8 @@ from a server.
   `SUITE_CATALOG_URL`, `SUITE_CONTRACT_URL`, `SUITE_DIRECTORY_URL`, `SUITE_TASK_URLS`, `SUITE_BOOKING_URL`,
   `SUITE_EQUIPMENT_URL`, `SUITE_DOCUMENTS_URL`, `SUITE_CASHFLOW_URLS`, `SUITE_CUSTOMER_RECORDS_URLS`, `SUITE_PEOPLE_URL`,
   `SUITE_PROJECTS_URL`, `SUITE_HOURS_URL`, `SUITE_BILLABLE_TIME_URL`, `SUITE_PROJECT_INVOICES_URL`, `SUITE_PROJECT_DRAFT_URL`,
-  `SUITE_INVOICE_DRAFT_URL`, `SUITE_TIME_PROJECT_URL`, `SUITE_INVOICED_TIME_URL`); `compose.yaml` sets them. Without the
-  setting, or without single sign-on, the feature is hidden and the app works alone.
+  `SUITE_INVOICE_DRAFT_URL`, `SUITE_TIME_PROJECT_URL`, `SUITE_INVOICED_TIME_URL`, `SUITE_RECORDED_PAYMENTS_URL`); `compose.yaml` sets
+  them. Without the setting, or without single sign-on, the feature is hidden and the app works alone.
 - Answers are untrusted input: the calling app checks `contract`, field types and lengths, shows text escaped and
   links only `http` and `https` addresses.
 
@@ -2418,6 +2418,55 @@ guesses this from names or amounts: a payment gives way to another only when the
   made themselves are never changed or left out.
 - When Invoicing does not answer, the last covers stay with the last items. **Take Invoicing to `SUITE_CASHFLOW_URLS` only with a Cashflow Planner
   that knows covers**: an older one ignores them and counts the same money twice.
+
+### Recorded payments
+
+Invoicing tells the payments that have been recorded on its invoices, so that a person can take them to the actual payments of Cashflow Planner. A
+paid invoice is no longer an expected payment, so its money would otherwise be missing from the forecast.
+
+```
+GET /api/suite/recorded-payments?from=2027-02-01&to=2027-02-28
+```
+
+```json
+{
+  "contract": 1,
+  "app": "invoicing",
+  "name": "Invoicing",
+  "currency": "EUR",
+  "more": false,
+  "items": [
+    {
+      "id": "payment:0c9f5f0e-6a53-4c0a-9f8b-1f2d3c4b5a69",
+      "source": "invoice:31",
+      "direction": "in",
+      "date": "2027-02-12",
+      "amount": "600.00",
+      "title": "2027-0031 Club room renovation",
+      "counterparty": "Asunto Oy Koivurinne",
+      "url": "https://invoices.example.com/invoices/31"
+    }
+  ]
+}
+```
+
+- `from` and `to` are required, both included, at most 731 days, and mean the day of the payment. At most 2000 payments, the newest first; `more` tells
+  when there were more.
+- The fields follow the rules of the [cashflow endpoint](#cashflow-endpoint). `source` is the invoice, with the same id as there, and `direction` is
+  `out` for money that was paid back.
+- **`id` never changes and is never given to another payment.** A payment does not change either: a wrong one is removed and the right one recorded,
+  with a new id. A payment that was removed is left out.
+- Any role that sees the invoices in Invoicing. Others get 403 `forbidden`. The note of a payment is not told.
+- **A person decides.** The plan is shared, but Invoicing is asked with one person's rights, and a bank statement may already have brought the same
+  money. Cashflow Planner therefore offers each payment to people who may change the plan: a new actual payment, the same money as an entry that is
+  already there, not to be added, or to be decided later. It suggests an entry of the same amount and direction within seven days.
+- **The same payment is in the plan at most once.** The entry keeps the app and the id of the payment. The server refuses a second one, also when two
+  people save at the same time.
+- A payment of the plan that is missing from the answer has been removed in Invoicing. A person then deletes the entry or keeps it. Nothing is told to
+  have been removed when `more` is `true` or an item could not be read.
+- When Invoicing does not answer, or the person has no role there, the page says so and offers nothing. Entries can still be made by hand and from a
+  bank statement.
+- The setting of Cashflow Planner is `SUITE_RECORDED_PAYMENTS_URL`. It needs Cashflow Planner 0.8.0 and Invoicing 0.3.0.
 
 ### Project reference file
 
