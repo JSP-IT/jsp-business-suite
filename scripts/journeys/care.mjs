@@ -2,7 +2,8 @@
 import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { inflateSync } from 'node:zlib';
-import { check, escape, Failure, tidily } from './tools.mjs';
+import { check, deleteProject, escape, Failure, tidily } from './tools.mjs';
+import { newProject } from './work.mjs';
 
 const newMark = () => `Journey ${Date.now().toString(36)}`;
 
@@ -970,6 +971,7 @@ export default {
       // Other journeys have records of their own in the apps at the same time.
       const notOurs = { hasNotText: /Journey/ };
       let meeting = null;
+      let project = null;
 
       await tidily(supervisor, async () => {
         await supervisor.open('meetings', '/meetings/new');
@@ -1052,14 +1054,16 @@ export default {
         await save('the agenda was');
         await supervisor.step(`Participants were added, and topics from ${topics.map((t) => t.app).join(' and ')}. The same topic did not come twice`);
 
-        await tab(/^(Perustiedot|Details)/).click();
+        // A project of its own: the supervisor sees only the projects they are in, and there may be none.
+        project = new URL(await newProject(supervisor, mark, {})).pathname;
+        await supervisor.open('meetings', `${meeting}?tab=details`);
         const chosen = {};
         for (const [kind, app, open] of [
           ['project', 'projects', /^(Valitse projekti|Choose a project)/],
           ['customer', 'customers', /^(Valitse asiakas|Choose a customer)/],
         ]) {
           await panel.getByRole('button', { name: open }).click();
-          const option = dialog.locator('.reference-results').first().locator('li').filter(notOurs).first();
+          const option = dialog.locator('.reference-results').first().locator('li').filter(kind === 'project' ? { hasText: mark } : notOurs).first();
           await supervisor.see(option, `a ${kind} to choose`);
           chosen[kind] = (await option.locator('.task-target__title').innerText()).trim();
           await dialog.getByRole('searchbox').fill(chosen[kind]);
@@ -1142,14 +1146,15 @@ export default {
         check((await row.count()) === 1, `The search of the archived found ${await row.count()} meetings`);
         await supervisor.step('It was archived: gone from the list, and found among the archived');
       }, async () => {
+        if (project) await deleteProject(admin, project);
         if (!meeting) return;
         await admin.open('meetings', meeting);
         await admin.button(/^(Poista kokous|Delete meeting)$/).click();
         await admin.page.waitForURL((u) => u.pathname === '/meetings', { timeout: 8000 });
         await admin.page.goto(new URL(meeting, admin.page.url()).href);
         await admin.see(admin.page.getByText(/Kohdetta ei löytynyt|This item was not found/), 'that the meeting is not there any more');
-      }, `The meeting "${mark}" is left in Meeting Minutes: delete it there`);
-      await admin.step('The administrator deleted the meeting');
+      }, `The meeting "${mark}" is left in Meeting Minutes or the project in Project Management: delete them there`);
+      await admin.step('The administrator deleted the meeting and the project');
     },
   },
 };

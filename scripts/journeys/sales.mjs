@@ -953,7 +953,8 @@ export default {
         if (!invoices.includes(saved)) invoices.push(saved);
         return saved;
       };
-      const rows = page.locator('main table').first().locator('tbody tr');
+      // The address changes a moment before the page, and the form has a table of its own.
+      const rows = page.locator('main:not(:has(#invoice-form)) table').first().locator('tbody tr');
       const total = async () => amount(await page.locator('.totals .total-row td').last().innerText());
 
       await tidily(person, async () => {
@@ -1010,7 +1011,7 @@ export default {
         await tab.locator('#r-name-0').waitFor({ timeout: 8000 });
 
         const first = await save();
-        check((await rows.count()) === 2, `The draft has ${await rows.count()} rows, not 2`);
+        await until(person, () => rows.count(), 2, 'The rows of the draft');
         check((await page.locator('main table').first().getByText(/^(Matka: Ajopäiväkirja|A journey from Mileage Tracker)$/).count()) === 2, 'The rows do not tell where the journeys are from');
         await tab.locator('#save').click();
         await tab.getByText(/jo toisella laskulla|already on another invoice/).waitFor({ timeout: 12_000 }).catch(() => { throw new Failure('The same journey was saved on two drafts'); });
@@ -1033,7 +1034,7 @@ export default {
         await page.locator('#j-add').click();
         await until(person, async () => (await page.locator('#r-quantity-0').inputValue()).replace(',', '.'), '60.75', 'The kilometres of the combined row');
         const second = await save();
-        check((await rows.count()) === 1, 'The combined draft has more than one row');
+        await until(person, () => rows.count(), 1, 'The rows of the combined draft');
         const sum = await total();
         await person.step('The deleted draft freed the journeys, and all three went to a new draft as one row of 60.75 km');
 
