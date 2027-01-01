@@ -63,6 +63,7 @@
   ],
   "files": [
     "Journeys of a month or a year as CSV, out",
+    "Journeys made for customers and projects, for Invoicing (JSON), out (from version 0.3.0)",
     "Journeys as CSV, in (from version 0.2.0)",
     "Customers and projects from a project reference file (JSON), in (from version 0.2.0)",
     "Backup of everything (JSON), both ways (from version 0.2.0)"
@@ -72,7 +73,8 @@
     "If a phone is lost or broken, only the backups and files that were saved elsewhere remain",
     "A phone and a computer have separate logs",
     "No PDF reports, no location tracking, no iOS app",
-    "The official rates must be entered by hand"
+    "The official rates must be entered by hand",
+    "Does not know which journeys have been invoiced"
   ],
   "situations": [
     {

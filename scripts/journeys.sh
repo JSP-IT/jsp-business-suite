@@ -54,6 +54,7 @@ Journeys (all of them without a name):
   contract      finance, admin, employee  a contract made by hand, its deadline and payments in the other apps, renewed, ended, deleted
   billing       finance, admin, employee  the months of a contract on an invoice draft, each once, in the forecast, credited and free again
   payments      finance, employee  payments of an invoice become actual payments of the plan, each once; left out, taken back, removed
+  travel        finance, admin, employee  a file of Mileage Tracker's journeys on an invoice, each once; wrong files refused, credited and free again
   customer      finance, admin, employee  a customer with a contact person and a note, a duplicate merged, archived, restored, deleted
   import        finance, admin, employee  customers of two apps are imported to Customer Management, and not twice
   pricing       finance, employee  a new price goes to a new quotation and not to a saved one

@@ -1168,7 +1168,7 @@
     "roles": "Any role in Cashflow Planner and in the other app; editors choose what is counted.",
     "trigger": "Automatic when the plan is opened in server mode, and with Refresh.",
     "failure": "The last known payments stay, marked with their time.",
-    "duplicates": "Each record has one id. A later record takes the place of the earlier one when it tells by id what it was made from; nothing is guessed from names or amounts. A payment also typed by hand is counted twice until one is left out. An invoice does not tell which period of a repeating contract it is for: when it is due inside the days of the forecast, it is taken from the earliest payment, also when it was for an earlier period. The person can count the contract in full.",
+    "duplicates": "Each record has one id. A later record takes the place of the earlier one when it tells by id what it was made from; nothing is guessed from names or amounts. A payment also typed by hand is counted twice until one is left out. An invoice made from the payments of a contract tells which one it is for. Another invoice does not: when it is due inside the days of the forecast, it is taken from the earliest payment, also when it was for an earlier period. The person can count the contract in full.",
     "settings": "SUITE_CASHFLOW_URLS in Cashflow Planner, server mode. Invoicing needs Cashflow Planner 0.7.0 or later.",
     "contract": "integration.md#cashflow-endpoint",
     "sources": [
@@ -1499,6 +1499,50 @@
     ],
     "journeys": [
       "references"
+    ],
+    "auth": "None: the person has the file.",
+    "network": "None.",
+    "isolated": "Works: a file is not a connection.",
+    "offline": "Works without a network.",
+    "status": "supported"
+  },
+  {
+    "id": "customer-journeys",
+    "name": "Journeys on an invoice",
+    "from": [
+      "mileage"
+    ],
+    "to": [
+      "invoices"
+    ],
+    "kinds": [
+      "file",
+      "snapshot"
+    ],
+    "data_flow": "to_provider",
+    "mark": "file",
+    "entities": "The business journeys of a period that have a customer or a project: day, route, purpose, distance, customer and project. No private journeys, and nothing of the vehicle, the odometer, the notes or the driver's compensation.",
+    "benefit": "The kilometres driven for a customer become rows of an invoice, and the same journey is not invoiced twice.",
+    "example": "Mikko saves the journeys of January on the phone and sends the file to Aino. She picks it in an invoice draft for Koivurinne, chooses its three visits and gives the price of a kilometre.",
+    "owner": "The journeys belong to Mileage Tracker and the invoice to Invoicing. The row keeps the journey's id, version and day.",
+    "method": "JSON file business-suite/customer-journeys, version 1",
+    "roles": "The driver exports the own journeys. An editor or an administrator of Invoicing takes them.",
+    "trigger": "The driver exports the file, and a person chooses the journeys in Invoicing.",
+    "failure": "A file with a mistake or an unknown version is refused as a whole, with the place of the mistake.",
+    "duplicates": "Each journey is on one live invoice: the file shows the invoice that has it, and the database refuses another. A deleted draft frees it, and a full credit when the person chooses so.",
+    "settings": "None. Mileage Tracker 0.3.0 and Invoicing 0.3.0 or later.",
+    "contract": "integration.md#journeys-for-invoices",
+    "sources": [
+      "mileage-tracker:shared/src/commonMain/kotlin/fi/jspit/mileagetracker/io/JourneyFile.kt",
+      "invoicing:src/Invoicing/Suite/SuiteJourneys.cs"
+    ],
+    "tests": [
+      "mileage-tracker:shared/src/commonTest/kotlin/fi/jspit/mileagetracker/JourneyFileTest.kt",
+      "mileage-tracker:desktopApp/src/test/kotlin/fi/jspit/mileagetracker/desktop/AppTest.kt",
+      "invoicing:tests/Invoicing.Tests/CustomerJourneyTests.cs"
+    ],
+    "journeys": [
+      "travel"
     ],
     "auth": "None: the person has the file.",
     "network": "None.",

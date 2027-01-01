@@ -12,7 +12,8 @@ All notable changes to this project are documented in this file. The format is b
 - The payments recorded in Invoicing can be taken to the actual payments of Cashflow Planner. A person chooses what each payment is: a new entry, the same money as an entry that came from a bank statement or by hand, or nothing. Each payment is in the plan at most once, and a payment that is removed in Invoicing is told.
 - The week in Timesheet tells on which days the person is away, from the approved absences of Staff Manager, without the type or the reason. An absence does not become hours, and hours recorded on a day of absence are told. An existing installation gets the connection from `upgrade.sh`.
 - A new employee of Staff Manager gets an onboarding plan in Employee Onboarding with one click: the name, the job title, the team, the supervisor and the first day are filled in, and a person checks them. Each employee has one plan, a plan made by hand can be connected, and the front page tells of new employees without a plan. An existing installation gets the connection from `upgrade.sh`.
-- `scripts/journeys.sh` has the journeys `billing`, `payments`, `away` and `arrival` for these.
+- The journeys of Mileage Tracker that were made for a customer or a project become rows of an invoice in Invoicing. The driver saves them as a file, which has no private journeys and nothing of the driver's compensation, and a person chooses them in Invoicing and gives the price of a kilometre. Each journey is invoiced once, and a deleted draft or a credited invoice frees it. Nothing is connected, so there is no setting.
+- `scripts/journeys.sh` has the journeys `billing`, `payments`, `away`, `arrival` and `travel` for these.
 
 ## [0.21.0] - 2027-01-01
 

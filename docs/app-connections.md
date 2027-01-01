@@ -55,6 +55,7 @@ interfaces, [data ownership](data-ownership.md) the rules for records, and
 | Stock Counter | Business Checklists (file) | What does not match in a stock count becomes a task for the person who finds out why. | ✅ Supported |
 | Expense Calculator | Quotation Calculator (file) | What an hour or a unit costs, worked out in Expense Calculator, becomes the cost of the rows of a quotation. | ✅ Supported |
 | Customer Management, Project Management, Timesheet | Mileage Tracker (file) | The driver picks the customer and the project of a journey from a list instead of typing them. | ✅ Supported |
+| Mileage Tracker | Invoicing (file) | The kilometres driven for a customer become rows of an invoice, and the same journey is not invoiced twice. | ✅ Supported |
 | CSV and Excel Toolbox | most of the other apps (file) | A list from another program becomes a file that the app takes in, and mistakes are found before the import. | ✅ Supported |
 <!-- /appdocs:benefits -->
 
@@ -142,6 +143,7 @@ the row:
 | **Invoicing** | customer ← | customer ← | customer ← |  | product ← |  |  |
 | **Expense Calculator** |  | file → |  |  |  |  |  |
 | **CSV and Excel Toolbox** |  |  |  |  | file → | file → | file → |
+| **Mileage Tracker** |  |  |  | file → |  |  |  |
 
 #### Projects, hours and journeys
 
@@ -190,11 +192,11 @@ the row:
 | [Timesheet](https://github.com/JSP-IT/timesheet) | Customer Management, Quotation Calculator, Contract Reminder, Project Management, Invoicing, Staff Manager, Mileage Tracker | Quotation Calculator, Project Management, Invoicing | A week as CSV and PDF, out; Everything about a person as JSON, out; Project reference file with the chosen projects for Mileage Tracker (JSON), out (from version 0.3.0, with single sign-on); Suite export and import document (JSON), both ways | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Customer Management](https://github.com/JSP-IT/customer-management) | Quotation Calculator, Contract Reminder, Project Management, Invoicing, Meeting Minutes, Mileage Tracker | Quotation Calculator, Contract Reminder, Timesheet, Meeting Minutes, Project Management, Invoicing | Customers and their main contacts as CSV, both ways; Customers from the export documents of Quotation Calculator, Contract Reminder and Timesheet, in; Project reference file with the chosen customers for Mileage Tracker (JSON), out; Suite export and import document (JSON), both ways | shared sign-in, figures, today, bell in the app, example data, moving to another server |
 | [Project Management](https://github.com/JSP-IT/project-management) | Business Checklists, Employee Onboarding, Customer Management, Quotation Calculator, Contract Reminder, Staff Manager, Timesheet, Invoicing, Mileage Tracker | Meeting Minutes, Business Calendar, Quotation Calculator, Customer Management, Timesheet, Invoicing | Projects and tasks as CSV, out; A project as a printed page, PDF through the browser's print dialog; Project reference file with the chosen projects for Mileage Tracker (JSON), out; Backup file of the app (JSON), both ways; Suite export and import document (JSON), both ways | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
-| [Invoicing](https://github.com/JSP-IT/invoicing) | Price List Builder, Customer Management, Quotation Calculator, Contract Reminder, Project Management, Timesheet | Meeting Minutes, Business Calendar, Quotation Calculator, Contract Reminder, Customer Management, Timesheet, Project Management, Cashflow Planner | Invoices and credit notes as PDF in Finnish or English, out; Invoices and payments of a period as CSV for accounting, out; Suite export and import document (JSON), both ways | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
+| [Invoicing](https://github.com/JSP-IT/invoicing) | Price List Builder, Customer Management, Quotation Calculator, Contract Reminder, Project Management, Timesheet | Meeting Minutes, Business Calendar, Quotation Calculator, Contract Reminder, Customer Management, Timesheet, Project Management, Cashflow Planner, Mileage Tracker | Invoices and credit notes as PDF in Finnish or English, out; Invoices and payments of a period as CSV for accounting, out; Journeys made for customers, from Mileage Tracker (JSON), in (from version 0.3.0); Suite export and import document (JSON), both ways | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Expense Calculator](https://github.com/JSP-IT/expense-calculator) | Quotation Calculator | Cashflow Planner, CSV and Excel Toolbox | Expenses as CSV, both ways; Scenario and comparison summaries as PDF, out; Unit and hourly costs for Quotation Calculator (JSON), out (from version 0.2.0) | download page |
 | [CSV and Excel Toolbox](https://github.com/JSP-IT/csv-excel-toolbox) | Mileage Tracker, Stock Counter, Price List Builder, Cashflow Planner, Expense Calculator, Equipment Checkout | – | Reads CSV, TSV, TXT, XLSX and XLSM; Writes CSV and XLSX; Imports and exports presets as JSON; Writes the import files of six apps with ready templates (from version 0.3.0) | download page |
 | [Stock Counter](https://github.com/JSP-IT/stock-counter) | Equipment Checkout, Business Checklists | CSV and Excel Toolbox | Product lists as CSV, in; Discrepancy report as CSV, out; Chosen differences of a product count as follow-up tasks for Business Checklists (JSON), out (from version 0.3.0) | download page, shared sign-in |
-| [Mileage Tracker](https://github.com/JSP-IT/mileage-tracker) | – | Customer Management, Project Management, Timesheet, CSV and Excel Toolbox | Journeys of a month or a year as CSV, out; Journeys as CSV, in (from version 0.2.0); Customers and projects from a project reference file (JSON), in (from version 0.2.0); Backup of everything (JSON), both ways (from version 0.2.0) | download page |
+| [Mileage Tracker](https://github.com/JSP-IT/mileage-tracker) | Invoicing | Customer Management, Project Management, Timesheet, CSV and Excel Toolbox | Journeys of a month or a year as CSV, out; Journeys made for customers and projects, for Invoicing (JSON), out (from version 0.3.0); Journeys as CSV, in (from version 0.2.0); Customers and projects from a project reference file (JSON), in (from version 0.2.0); Backup of everything (JSON), both ways (from version 0.2.0) | download page |
 <!-- /appdocs:all-apps -->
 
 Timesheet gives a person's own weeks that are not submitted yet, for Today and the person's calendar subscription; they
@@ -241,6 +243,7 @@ Who asks is a different thing from where the information goes: Cashflow Planner 
 | Stock Counter | Stock Counter | Business Checklists | JSON file stock-counter-discrepancy-tasks, version 1, written by Stock Counter and read by Business Checklists | [Differences of a stock count as tasks](#differences-of-a-stock-count-as-tasks) | ✅ Supported |
 | Expense Calculator | Expense Calculator | Quotation Calculator | JSON file of unit costs, version 1 | [Unit costs into a quotation](#unit-costs-into-a-quotation) | ✅ Supported |
 | Customer Management, Project Management, Timesheet | Customer Management, Project Management, Timesheet | Mileage Tracker | JSON file business-suite/project-references, version 1 | [Customers and projects for journeys](#customers-and-projects-for-journeys) | ✅ Supported |
+| Mileage Tracker | Mileage Tracker | Invoicing | JSON file business-suite/customer-journeys, version 1 | [Journeys on an invoice](#journeys-on-an-invoice) | ✅ Supported |
 | CSV and Excel Toolbox | CSV and Excel Toolbox | Mileage Tracker, Stock Counter, Price List Builder, Cashflow Planner, Expense Calculator, Equipment Checkout | CSV file in the import format of the app | [Any table into an app](#any-table-into-an-app) | ✅ Supported |
 <!-- /appdocs:technical -->
 
@@ -990,7 +993,7 @@ The cash flow forecast shows what quotations, contracts and invoices are expecte
 | **Roles** | Any role in Cashflow Planner and in the other app; editors choose what is counted. |
 | **Started by** | Automatic when the plan is opened in server mode, and with Refresh. |
 | **If it fails** | The last known payments stay, marked with their time. |
-| **Duplicates** | Each record has one id. A later record takes the place of the earlier one when it tells by id what it was made from; nothing is guessed from names or amounts. A payment also typed by hand is counted twice until one is left out. An invoice does not tell which period of a repeating contract it is for: when it is due inside the days of the forecast, it is taken from the earliest payment, also when it was for an earlier period. The person can count the contract in full. |
+| **Duplicates** | Each record has one id. A later record takes the place of the earlier one when it tells by id what it was made from; nothing is guessed from names or amounts. A payment also typed by hand is counted twice until one is left out. An invoice made from the payments of a contract tells which one it is for. Another invoice does not: when it is due inside the days of the forecast, it is taken from the earliest payment, also when it was for an earlier period. The person can count the contract in full. |
 | **Network** | The calling app's server must reach the other app's server. The internet is not needed. |
 | **Isolated mode** | Off in the app that is isolated. Existing links stay, but their status is not refreshed. |
 | **Without a connection** | Not available without the connection. Nothing is queued. |
@@ -1201,6 +1204,35 @@ The driver picks the customer and the project of a journey from a list instead o
 | **Code** | [customer-management: ProjectReferenceController.php](https://github.com/JSP-IT/customer-management/blob/main/app/Http/Controllers/ProjectReferenceController.php), [project-management: exports.ts](https://github.com/JSP-IT/project-management/blob/main/server/src/services/exports.ts), [timesheet: ReferenceFileService.cs](https://github.com/JSP-IT/timesheet/blob/main/src/Timesheet/Work/ReferenceFileService.cs), [mileage-tracker: ReferenceFile.kt](https://github.com/JSP-IT/mileage-tracker/blob/main/shared/src/commonMain/kotlin/fi/jspit/mileagetracker/io/ReferenceFile.kt) |
 | **Tests** | [customer-management: ProjectReferenceTest.php](https://github.com/JSP-IT/customer-management/blob/main/tests/Feature/ProjectReferenceTest.php), [project-management: projects.test.ts](https://github.com/JSP-IT/project-management/blob/main/server/test/projects.test.ts), [timesheet: ConnectedAppsTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/ConnectedAppsTests.cs), [mileage-tracker: ReferencesTest.kt](https://github.com/JSP-IT/mileage-tracker/blob/main/shared/src/jvmTest/kotlin/fi/jspit/mileagetracker/ReferencesTest.kt) |
 | **Journeys** | `references` |
+
+### Journeys on an invoice
+
+The kilometres driven for a customer become rows of an invoice, and the same journey is not invoiced twice.
+
+*Example:* Mikko saves the journeys of January on the phone and sends the file to Aino. She picks it in an invoice draft for Koivurinne, chooses its three visits and gives the price of a kilometre.
+
+|  |  |
+| --- | --- |
+| **Identifier** | `customer-journeys` |
+| **Initiating app** | Mileage Tracker |
+| **Other app** | Invoicing |
+| **Type** | Explicit import/export, Historical snapshot |
+| **Data** | The business journeys of a period that have a customer or a project: day, route, purpose, distance, customer and project. No private journeys, and nothing of the vehicle, the odometer, the notes or the driver's compensation. |
+| **Direction of the data** | From the initiating app to the other |
+| **Owner** | The journeys belong to Mileage Tracker and the invoice to Invoicing. The row keeps the journey's id, version and day. |
+| **Method** | JSON file business-suite/customer-journeys, version 1 ([integration contract](integration.md#journeys-for-invoices)) |
+| **Sign-in** | None: the person has the file. |
+| **Roles** | The driver exports the own journeys. An editor or an administrator of Invoicing takes them. |
+| **Started by** | The driver exports the file, and a person chooses the journeys in Invoicing. |
+| **If it fails** | A file with a mistake or an unknown version is refused as a whole, with the place of the mistake. |
+| **Duplicates** | Each journey is on one live invoice: the file shows the invoice that has it, and the database refuses another. A deleted draft frees it, and a full credit when the person chooses so. |
+| **Network** | None. |
+| **Isolated mode** | Works: a file is not a connection. |
+| **Without a connection** | Works without a network. |
+| **Settings** | None. Mileage Tracker 0.3.0 and Invoicing 0.3.0 or later. |
+| **Code** | [mileage-tracker: JourneyFile.kt](https://github.com/JSP-IT/mileage-tracker/blob/main/shared/src/commonMain/kotlin/fi/jspit/mileagetracker/io/JourneyFile.kt), [invoicing: SuiteJourneys.cs](https://github.com/JSP-IT/invoicing/blob/main/src/Invoicing/Suite/SuiteJourneys.cs) |
+| **Tests** | [mileage-tracker: JourneyFileTest.kt](https://github.com/JSP-IT/mileage-tracker/blob/main/shared/src/commonTest/kotlin/fi/jspit/mileagetracker/JourneyFileTest.kt), [mileage-tracker: AppTest.kt](https://github.com/JSP-IT/mileage-tracker/blob/main/desktopApp/src/test/kotlin/fi/jspit/mileagetracker/desktop/AppTest.kt), [invoicing: CustomerJourneyTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/CustomerJourneyTests.cs) |
+| **Journeys** | `travel` |
 
 ### Any table into an app
 
@@ -1628,11 +1660,12 @@ Every connection is optional, and the app works without the others.
 - [Invoices of a project](#invoices-of-a-project), with Project Management. The number of invoices and drafts, the invoiced sum without VAT and what is unpaid.
 - [Expected payments in the forecast](#expected-payments-in-the-forecast), with Cashflow Planner. Expected income of sent and accepted quotations, the recurring payments of contracts and the open amounts of invoices: sum, day and link. From Invoicing also which quotation or contract each invoice is about.
 - [Recorded payments as actual payments](#recorded-payments-as-actual-payments), with Cashflow Planner. The day, amount and direction of each payment, and the name, customer and link of its invoice. Not the note of the payment.
+- [Journeys on an invoice](#journeys-on-an-invoice), with Mileage Tracker. The business journeys of a period that have a customer or a project: day, route, purpose, distance, customer and project. No private journeys, and nothing of the vehicle, the odometer, the notes or the driver's compensation.
 
 |  |  |
 | --- | --- |
 | **Owns** | Invoices and credit notes; Payments of invoices; VAT rates for invoices; Customers on invoices |
-| **Files** | Invoices and credit notes as PDF in Finnish or English, out; Invoices and payments of a period as CSV for accounting, out; Suite export and import document (JSON), both ways |
+| **Files** | Invoices and credit notes as PDF in Finnish or English, out; Invoices and payments of a period as CSV for accounting, out; Journeys made for customers, from Mileage Tracker (JSON), in (from version 0.3.0); Suite export and import document (JSON), both ways |
 | **When another app is away** | The search says which app does not answer, and the details can be typed. An invoice with hours is not issued before the hours have been checked in Timesheet, unless the person confirms having checked them; the audit log has that. |
 | **In isolated mode** | The app works with its own accounts. The searches, drafts from quotations, the bell and the shared sign-in are off, and Cashflow Planner does not get the invoices. Links stay. |
 | **Synchronization** | None. What is taken from another app is copied, and an issued invoice never changes. A draft tells when its customer's details have changed in the register, and the person decides whether to take them. The hours of a draft are checked in Timesheet again before the invoice is issued. |
@@ -1696,6 +1729,10 @@ Every connection is optional, and the app works without the others.
 
 Every connection is optional, and the app works without the others.
 
+**Uses**
+
+- [Journeys on an invoice](#journeys-on-an-invoice), with Invoicing. The business journeys of a period that have a customer or a project: day, route, purpose, distance, customer and project. No private journeys, and nothing of the vehicle, the odometer, the notes or the driver's compensation.
+
 **Is used**
 
 - [Customers and projects for journeys](#customers-and-projects-for-journeys), with Customer Management, Project Management, Timesheet. The names, codes and ids of the chosen customers and projects. No addresses, contacts or money.
@@ -1704,7 +1741,7 @@ Every connection is optional, and the app works without the others.
 |  |  |
 | --- | --- |
 | **Owns** | Vehicles and odometer readings; Journeys; Compensation rates; The device's own list of customers and projects for journeys |
-| **Files** | Journeys of a month or a year as CSV, out; Journeys as CSV, in (from version 0.2.0); Customers and projects from a project reference file (JSON), in (from version 0.2.0); Backup of everything (JSON), both ways (from version 0.2.0) |
+| **Files** | Journeys of a month or a year as CSV, out; Journeys made for customers and projects, for Invoicing (JSON), out (from version 0.3.0); Journeys as CSV, in (from version 0.2.0); Customers and projects from a project reference file (JSON), in (from version 0.2.0); Backup of everything (JSON), both ways (from version 0.2.0) |
 | **When another app is away** | No effect: files are moved by the person, and no app is contacted. |
 | **Synchronization** | None. Each device has its own log. A backup of one can be restored on another, which adds what is missing or replaces the log. |
 <!-- /appdocs:connections-by-app -->

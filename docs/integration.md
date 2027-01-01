@@ -2568,6 +2568,49 @@ Management or Project Management.
 - Importing again updates the names of the references with the same `app` and `id`, adds new ones and removes none. Journeys keep the name they were
   recorded with.
 
+### Journeys for invoices
+
+Mileage Tracker works without a server, so the journeys that are invoiced from a customer go to Invoicing as a file, which the driver
+exports for a month or a year and gives to the one who invoices.
+
+```json
+{
+  "format": "business-suite/customer-journeys",
+  "version": 1,
+  "app": "mileage-tracker",
+  "exportedAt": "2027-02-19T12:00:00Z",
+  "from": "2027-02-01",
+  "to": "2027-02-28",
+  "journeys": [
+    {
+      "id": "0f4c5f0e-6f0e-4b3c-9a51-2f6f0d5f7a10",
+      "version": 1,
+      "date": "2027-02-17",
+      "origin": "Office",
+      "destination": "Customer, Newport",
+      "purpose": "Visit for a quote",
+      "meters": 41000,
+      "customer": { "app": "customer-management", "id": "customer:12", "name": "Asunto Oy Koivurinne" },
+      "project": { "app": "project-management", "id": "project:5", "name": "Club room renovation", "code": "P-2027-005" }
+    }
+  ]
+}
+```
+
+- UTF-8, at most 4 MB and 5000 journeys. `from` and `to` are the period, both included, and every `date` is in it. `id` has 1–80 of the
+  characters `A–Z`, `a–z`, `0–9`, `_`, `.`, `:` and `-`, is in the file once and never changes. `version` grows with every change of the journey. `meters` is a
+  whole number from 1 to 10,000,000.
+- **Only business journeys that have a customer or a project.** One of `customer` and `project` may be `null`, but not both. They are the references
+  that the journey got from a [project reference file](#project-reference-file), with the names it was recorded with.
+- **Never in the file:** private journeys, the vehicle, the odometer, the notes, the rates and the driver's compensation. The price that the
+  customer pays is another thing, and a person gives it in Invoicing.
+- Invoicing checks the whole file. One mistake, or an unknown `version`, refuses all of it and is told with its place. Unknown fields are ignored.
+- Invoicing shows first the journeys of the draft's project or customer, and a person chooses. Each becomes a row with its kilometres, or all of them
+  one row. **A journey is on one live invoice at a time**, which the database keeps by `app` and `id`. Another file with the same journey tells on which invoice it is. A deleted
+  draft frees the journey, and a full credit when the person chooses so.
+- Nothing goes back to Mileage Tracker, and nobody can be asked whether a journey has changed since. Invoicing keeps the `version` that was invoiced.
+- It needs Mileage Tracker 0.3.0 and Invoicing 0.3.0, and no setting.
+
 ## Industry app sets
 
 The dashboard groups the apps into industry app sets, so that a small business sees the apps that fit its field.
