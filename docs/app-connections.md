@@ -41,6 +41,7 @@ interfaces, [data ownership](data-ownership.md) the rules for records, and
 | Project Management | Timesheet | The project shows the actual hours next to the planned ones. | ✅ Supported |
 | Invoicing | Timesheet | Approved hours become rows of an invoice, and the same hour is not invoiced twice. | ✅ Supported |
 | Timesheet | Invoicing | Timesheet shows which approved hours have not been invoiced yet, so that none are forgotten. | ✅ Supported |
+| Timesheet | Staff Manager | A day without hours explains itself, and hours recorded on a day of absence are noticed before the week is approved. | ✅ Supported |
 | Contract Reminder | Invoicing | The contract shows which months are still to be invoiced, so that none are forgotten. | ✅ Supported |
 | Project Management | Invoicing | The project shows how much has been invoiced and what is still unpaid. | ✅ Supported |
 | Contract Reminder, Employee Onboarding | Document Expiry Tracker | A contract's insurance certificate or a newcomer's safety card is followed in one place, and the app it belongs to shows how it is. | ✅ Supported |
@@ -120,6 +121,7 @@ the row:
 | **Employee Onboarding** |  |  | desk ⇄ |  |  |  |
 | **Business Calendar** | task ⇄<br>day ← | task ⇄<br>day ← | day ← | day ← |  | day ← |
 | **Handover Log** | task ⇄ | task ⇄ |  |  |  |  |
+| **Timesheet** |  |  |  |  |  | absences ← |
 | **Customer Management** |  |  |  | records ← |  |  |
 | **Project Management** | task ⇄ | task ⇄ |  |  |  | people ← |
 | **Stock Counter** | file → |  |  |  |  |  |
@@ -183,8 +185,8 @@ the row:
 | [Equipment Checkout](https://github.com/JSP-IT/equipment-checkout) | – | Meeting Minutes, Business Calendar, Handover Log, Stock Counter, CSV and Excel Toolbox | CSV export of equipment, borrowers and loans; CSV import of equipment and borrowers with a preview; QR-code label sheets to print; JSON export and import through the suite (equipment-checkout-suite-export, version 1); SQLite backup | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Handover Log](https://github.com/JSP-IT/handover-log) | Business Checklists, Employee Onboarding, Equipment Checkout | Meeting Minutes, Business Calendar | exports handovers as PDF and CSV and follow-ups as CSV; exports a person's data as JSON; exports and imports the suite's export document (JSON) through the dashboard | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Cashflow Planner](https://github.com/JSP-IT/cashflow-planner) | Quotation Calculator, Contract Reminder, Invoicing, Expense Calculator | Meeting Minutes, Business Calendar, CSV and Excel Toolbox | in and out: CSV of planned payments; in: CSV of actual payments, for example a bank statement; out: CSV of the forecast; in: Expense Calculator CSV and Quotation Calculator JSON; out: Expense Calculator CSV; in and out: JSON backup (cashflow-planner-backup version 1); out: printed report, PDF through the browser's print dialog | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
-| [Staff Manager](https://github.com/JSP-IT/staff-manager) | – | Meeting Minutes, Business Calendar, Project Management | People and approved absences as CSV, out; Everything about a person as JSON, out; Suite export and import document (JSON), both ways | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
-| [Timesheet](https://github.com/JSP-IT/timesheet) | Customer Management, Quotation Calculator, Contract Reminder, Project Management, Invoicing, Mileage Tracker | Quotation Calculator, Project Management, Invoicing | A week as CSV and PDF, out; Everything about a person as JSON, out; Project reference file with the chosen projects for Mileage Tracker (JSON), out (from version 0.3.0, with single sign-on); Suite export and import document (JSON), both ways | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
+| [Staff Manager](https://github.com/JSP-IT/staff-manager) | – | Meeting Minutes, Business Calendar, Project Management, Timesheet | People and approved absences as CSV, out; Everything about a person as JSON, out; Suite export and import document (JSON), both ways | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
+| [Timesheet](https://github.com/JSP-IT/timesheet) | Customer Management, Quotation Calculator, Contract Reminder, Project Management, Invoicing, Staff Manager, Mileage Tracker | Quotation Calculator, Project Management, Invoicing | A week as CSV and PDF, out; Everything about a person as JSON, out; Project reference file with the chosen projects for Mileage Tracker (JSON), out (from version 0.3.0, with single sign-on); Suite export and import document (JSON), both ways | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Customer Management](https://github.com/JSP-IT/customer-management) | Quotation Calculator, Contract Reminder, Project Management, Invoicing, Meeting Minutes, Mileage Tracker | Quotation Calculator, Contract Reminder, Timesheet, Meeting Minutes, Project Management, Invoicing | Customers and their main contacts as CSV, both ways; Customers from the export documents of Quotation Calculator, Contract Reminder and Timesheet, in; Project reference file with the chosen customers for Mileage Tracker (JSON), out; Suite export and import document (JSON), both ways | shared sign-in, figures, today, bell in the app, example data, moving to another server |
 | [Project Management](https://github.com/JSP-IT/project-management) | Business Checklists, Employee Onboarding, Customer Management, Quotation Calculator, Contract Reminder, Staff Manager, Timesheet, Invoicing, Mileage Tracker | Meeting Minutes, Business Calendar, Quotation Calculator, Customer Management, Timesheet, Invoicing | Projects and tasks as CSV, out; A project as a printed page, PDF through the browser's print dialog; Project reference file with the chosen projects for Mileage Tracker (JSON), out; Backup file of the app (JSON), both ways; Suite export and import document (JSON), both ways | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
 | [Invoicing](https://github.com/JSP-IT/invoicing) | Price List Builder, Customer Management, Quotation Calculator, Contract Reminder, Project Management, Timesheet | Meeting Minutes, Business Calendar, Quotation Calculator, Contract Reminder, Customer Management, Timesheet, Project Management, Cashflow Planner | Invoices and credit notes as PDF in Finnish or English, out; Invoices and payments of a period as CSV for accounting, out; Suite export and import document (JSON), both ways | shared sign-in, figures, today, calendar, notifications, bell in the app, example data, moving to another server |
@@ -224,6 +226,7 @@ Who asks is a different thing from where the information goes: Cashflow Planner 
 | Project Management | Timesheet | Project Management | GET /api/suite/project-hours?ids= | [Hours of a project](#hours-of-a-project) | ✅ Supported |
 | Invoicing | Timesheet | Invoicing | GET /api/suite/billable-time?from=&to=, ?ids= | [Approved hours to an invoice](#approved-hours-to-an-invoice) | ✅ Supported |
 | Timesheet | Invoicing | Timesheet | GET /api/suite/invoiced-time?from=&to= | [Hours that have been invoiced](#hours-that-have-been-invoiced) | ✅ Supported |
+| Timesheet | Staff Manager | Timesheet | GET /api/suite/absences?from=&to=&email= | [Absences in the week of Timesheet](#absences-in-the-week-of-timesheet) | ✅ Supported |
 | Contract Reminder | Invoicing | Contract Reminder | GET /api/suite/source-invoices?app=&id= | [Payments that have been invoiced](#payments-that-have-been-invoiced) | ✅ Supported |
 | Project Management | Invoicing | Project Management | GET /api/suite/project-invoices?ids= | [Invoices of a project](#invoices-of-a-project) | ✅ Supported |
 | Contract Reminder, Employee Onboarding | Contract Reminder, Employee Onboarding | Document Expiry Tracker; the answer or status back | GET /api/suite/documents/targets, POST /api/suite/documents, GET /api/suite/documents?ids= | [Documents that expire](#documents-that-expire) | ✅ Supported |
@@ -790,6 +793,35 @@ Timesheet shows which approved hours have not been invoiced yet, so that none ar
 | **Code** | [invoicing: SuiteRecords.cs](https://github.com/JSP-IT/invoicing/blob/main/src/Invoicing/Suite/SuiteRecords.cs), [timesheet: SuiteInvoicedTime.cs](https://github.com/JSP-IT/timesheet/blob/main/src/Timesheet/Suite/SuiteInvoicedTime.cs) |
 | **Tests** | [invoicing: SuiteInvoiceTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/SuiteInvoiceTests.cs), [timesheet: InvoicedTimeTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/InvoicedTimeTests.cs) |
 | **Journeys** | `invoiced` |
+
+### Absences in the week of Timesheet
+
+A day without hours explains itself, and hours recorded on a day of absence are noticed before the week is approved.
+
+*Example:* An employee was away from Wednesday to Friday. The supervisor opens the week with two days of hours, sees why, and approves it without asking.
+
+|  |  |
+| --- | --- |
+| **Identifier** | `person-absences` |
+| **Initiating app** | Timesheet |
+| **Other app** | Staff Manager |
+| **Type** | Read-only lookup |
+| **Data** | The approved days away of the person whose week is open, and a link. Not the type, the note or the reason. |
+| **Direction of the data** | From the other app to the initiating app |
+| **Owner** | The absences belong to Staff Manager and the hours to Timesheet. Nothing is copied. |
+| **Method** | GET /api/suite/absences?from=&to=&email= ([integration contract](integration.md#absences-of-a-person)) |
+| **Sign-in** | The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts. |
+| **Roles** | Anyone who sees the week in Timesheet, and for the same person in Staff Manager's calendar: oneself, the own team, one's reports, or an administrator. |
+| **Started by** | Automatic when a week is opened in Timesheet. |
+| **If it fails** | The week tells why the absences are not known: no answer, no access, or a person who is not shown there. The hours can be recorded, sent and approved as before. |
+| **Duplicates** | Not possible: nothing is stored, and an absence does not become hours. |
+| **Network** | The calling app's server must reach the other app's server. The internet is not needed. |
+| **Isolated mode** | Off in the app that is isolated. Existing links stay, but their status is not refreshed. |
+| **Without a connection** | Not available without the connection. Nothing is queued. |
+| **Settings** | SUITE_ABSENCES_URL in Timesheet. Timesheet 0.5.0 and Staff Manager 0.4.0 or later. |
+| **Code** | [staff-manager: absences.ts](https://github.com/JSP-IT/staff-manager/blob/main/server/src/services/absences.ts), [timesheet: SuiteAbsences.cs](https://github.com/JSP-IT/timesheet/blob/main/src/Timesheet/Suite/SuiteAbsences.cs) |
+| **Tests** | [staff-manager: suite.test.ts](https://github.com/JSP-IT/staff-manager/blob/main/server/test/suite.test.ts), [timesheet: WeekAbsencesTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/WeekAbsencesTests.cs) |
+| **Journeys** | `away` |
 
 ### Payments that have been invoiced
 
@@ -1453,6 +1485,7 @@ Every connection is optional, and the app works without the others.
 - [Topics for a meeting](#topics-for-a-meeting), with Meeting Minutes. The person's coming items in the other app: title, day and link.
 - [Other apps' days on the calendar](#other-apps-days-on-the-calendar), with Business Calendar. The person's deadlines, bookings, meetings, loans, payments and absences: title, day and link.
 - [People for a project](#people-for-a-project), with Project Management. The name, team and work email of people in the staff directory. Nothing about employments or absences.
+- [Absences in the week of Timesheet](#absences-in-the-week-of-timesheet), with Timesheet. The approved days away of the person whose week is open, and a link. Not the type, the note or the reason.
 
 |  |  |
 | --- | --- |
@@ -1471,6 +1504,7 @@ Every connection is optional, and the app works without the others.
 - [Customer and partner details](#customer-and-partner-details), with Customer Management, Quotation Calculator, Contract Reminder. Name, business ID, contact person, email, phone and address; from Customer Management also the billing details and the payment term.
 - [The project of hours, meetings and invoices](#the-project-of-hours-meetings-and-invoices), with Project Management. The code, name, status, dates and customer of a project; the hourly rate only for those who see it in Project Management.
 - [Hours that have been invoiced](#hours-that-have-been-invoiced), with Invoicing. The id and version of each entry on an invoice, whether the invoice is a draft or issued, and its name and link. No amounts.
+- [Absences in the week of Timesheet](#absences-in-the-week-of-timesheet), with Staff Manager. The approved days away of the person whose week is open, and a link. Not the type, the note or the reason.
 - [Customers and projects for journeys](#customers-and-projects-for-journeys), with Mileage Tracker. The names, codes and ids of the chosen customers and projects. No addresses, contacts or money.
 
 **Is used**

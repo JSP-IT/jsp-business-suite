@@ -1135,6 +1135,177 @@ export default {
     },
   },
 
+  // An absence of Staff Manager beside the week of Timesheet: only the days, and never as hours.
+  away: {
+    who: ['supervisor', 'employee', 'admin'],
+    writes: true,
+    // The journey week uses the same team, and one of them would take it out of use while the other still needs it.
+    alone: true,
+    async run({ supervisor, employee, admin }) {
+      const { page } = supervisor;
+      const own = employee.page;
+      const mark = newMark('a');
+      const none = /^(Viikolla ei ole hyväksyttyjä poissaoloja|No approved absences this week)\.$/;
+      const cancel = /^(Peru poissaolo|Cancel the absence)$/;
+      const part = (at) => at.locator('#week-absences');
+      const days = (at) => part(at).getByRole('listitem');
+      const total = (at, wanted) => until(at, () => at.locator('#week-total').innerText(), wanted, 'The hours of the week');
+      // The absences come after the week, so the answer of Staff Manager is waited for.
+      const answered = (person) => person.see(person.page.locator('#week-absences:not([aria-busy])'), 'the absences of the week');
+      // A day as the list shows it: "ma 7.12." or "Mon 7 Dec".
+      const short = (date) => `${date.getUTCDate()}(\\.${date.getUTCMonth() + 1}\\.| ${date.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }).slice(0, 3)})`;
+      const [boss, me] = await Promise.all([whoIs(supervisor), whoIs(employee)]);
+      let week = null;
+      let weekPath = null;
+      let requested = false;
+      const mine = () => employee.open('timesheet', `/week/${week.id}`);
+      const absence = own.getByRole('listitem').filter({ hasText: mark });
+      const inStaff = card(page, 'Poissaolot|Absences').getByRole('listitem').filter({ hasText: mark });
+
+      await tidily(all({ supervisor, employee, admin }), async () => {
+        await setTeam(admin, me.name, boss.name, true);
+        await admin.open('timesheet', '/admin/users');
+        const row = admin.page.locator('tbody tr').filter({ has: admin.page.getByRole('cell', { name: me.email, exact: true }) });
+        const link = await (await admin.see(row.locator('a[href$="/personal-data.json"]'), 'the employee among the users of Timesheet')).getAttribute('href');
+
+        // An empty week from three to ten months ago, as in the journey week.
+        const first = Math.floor(Math.random() * 30);
+        for (let i = 0; i < 30 && !week; i++) {
+          const candidate = isoWeek(inDays(-7 * (14 + ((first + i) % 30))));
+          await employee.open('timesheet', `/week/${candidate.id}`);
+          await employee.see(own.locator('#week-total'), 'the week');
+          const open = (await own.locator('#week-status').getAttribute('class')).split(' ').every((c) => !['badge-ok', 'badge-brand', 'badge-warn'].includes(c));
+          if (!open || await own.locator('#week-total').innerText() !== '0:00') continue;
+          await answered(employee);
+          check(!(await own.locator('#absences-unknown').count()), `The absences are not known: ${await part(own).innerText()}`);
+          if (await part(own).getByText(none).count()) week = candidate;
+        }
+        check(week, 'The employee has no empty week without absences from three to ten months ago');
+        weekPath = `${link.replace(/personal-data\.json$/, '')}${week.id}`;
+        const [tuesday, wednesday] = [1, 2].map((n) => new Date(week.monday.getTime() + n * DAY));
+        await employee.step(`The week ${week.id} of the employee is empty, and Timesheet says that it has no approved absences`);
+
+        await employee.open('staff', '/absences');
+        await (await employee.see(employee.button(/^(Hae poissaoloa|Request absence)$/), 'the button to request an absence')).click();
+        const form = own.getByRole('form', { name: /^(Hae poissaoloa|Request absence)$/ });
+        await field(form, 'Ensimmäinen päivä|First day').fill(iso(tuesday));
+        await field(form, 'Viimeinen päivä|Last day').fill(iso(wednesday));
+        // The last type is a free day that does not use the holiday balance.
+        const choice = field(form, 'Laji|Type');
+        const last = choice.locator('option').last();
+        const type = (await last.innerText()).trim();
+        await choice.selectOption(await last.getAttribute('value'));
+        await field(form, 'Lisätieto|Note').fill(mark);
+        await form.getByRole('button', { name: /^(Lähetä hakemus|Send request)$/ }).click();
+        await employee.see(absence.filter({ hasText: /Odottaa|Waiting|Pending/ }), 'the sent request');
+        requested = true;
+
+        // A request is not an absence yet.
+        await mine();
+        await answered(employee);
+        check(await part(own).getByText(none).count() && !(await days(own).count()), `A request that waits shows in the week: ${await part(own).innerText()}`);
+        await employee.step(`The employee requested ${iso(tuesday)} and the day after in Staff Manager. The week does not show the request while it waits`);
+
+        await supervisor.open('staff', '/approvals');
+        const request = page.getByRole('region').filter({ hasText: mark });
+        await (await supervisor.see(request.getByRole('button', { name: /^(Hyväksy|Approve)/ }), 'the request in the approvals')).click();
+        await gone(request, 'The approved request is still waiting');
+
+        // The same days to the employee and to the supervisor, and nothing else of the absence.
+        const both = new RegExp(`${short(tuesday)}.*${short(wednesday)}`);
+        const shows = async (person) => {
+          await answered(person);
+          const at = person.page;
+          check(await days(at).count() === 1 && both.test(await days(at).innerText()), `The week shows the absence as ${await part(at).innerText()}`);
+          const text = await at.locator('main').innerText();
+          check(!text.includes(mark) && !(await part(at).innerText()).includes(type), 'The week of Timesheet tells the type or the note of the absence');
+        };
+        await mine();
+        await shows(employee);
+        await total(own, '0:00');
+        await supervisor.open('timesheet', weekPath);
+        await shows(supervisor);
+        await total(page, '0:00');
+        await admin.open('timesheet', weekPath);
+        await shows(admin);
+        await supervisor.step('The supervisor approved it. The week shows the days to the employee, the supervisor and the administrator, without the type or the note, and it has no hours');
+
+        // The link leads to the absence in Staff Manager.
+        const target = await days(own).getByRole('link').getAttribute('href');
+        await employee.visit(target);
+        await employee.see(absence.filter({ hasText: /Hyväksytty|Approved/ }), 'the absence in Staff Manager, from the link of the week');
+        await employee.step('The link of the days opens the absence in Staff Manager');
+
+        // Hours on a day of absence are told, and counted as they are.
+        await mine();
+        await employee.see(own.locator('#e-date'), 'the form for an entry');
+        await own.locator('#e-date').selectOption(iso(tuesday));
+        await own.locator('#e-duration').fill('1:15');
+        await own.locator('#e-text').fill(mark);
+        await employee.button(/^(Tallenna|Save)$/).click();
+        const told = own.locator('#absences-worked');
+        await employee.see(told.filter({ hasText: new RegExp(short(tuesday)) }), 'the notice of hours on a day of absence');
+        check(!new RegExp(short(wednesday)).test(await told.innerText()), `The notice names a day without hours: ${await told.innerText()}`);
+        await employee.see(own.locator('.day-row').getByText(/^(Poissa|Away)$/), 'the mark of an absence on the day');
+        await total(own, '1:15');
+        await supervisor.visit(page.url());
+        await supervisor.see(page.locator('#absences-worked').filter({ hasText: new RegExp(short(tuesday)) }), 'the notice to the supervisor');
+        await total(page, '1:15');
+        await employee.step('The employee recorded 1:15 on the first day of the absence. Both are told of it, and the week has 1:15 and not more');
+
+        // A person who is not in Staff Manager is not told to have no absences.
+        await admin.open('staff', '/');
+        await admin.see(admin.page.getByRole('heading', { level: 1 }), 'the home page of Staff Manager');
+        const listed = await admin.page.locator('main a[href^="/employees/"][href$="/edit"]').count() > 0;
+        await admin.open('timesheet', `/week/${week.id}`);
+        await answered(admin);
+        const unknown = await admin.page.locator('#absences-unknown').count() > 0;
+        check(unknown !== listed, `The administrator is ${listed ? '' : 'not '}a person of Staff Manager, and the own week tells: ${await part(admin.page).innerText()}`);
+        await admin.step(listed ? 'The administrator is a person of Staff Manager and sees the own absences'
+          : 'The administrator is not a person of Staff Manager, and the own week says that the absences are not known');
+
+        // The employee cannot take back what has been, and the supervisor can with a reason.
+        await employee.open('staff', '/absences');
+        await employee.see(absence, 'the absence of the employee');
+        check(!(await absence.getByRole('button', { name: cancel }).count()), 'The employee can cancel an absence that has been');
+        await supervisor.open('staff', me.path);
+        await (await supervisor.see(inStaff.getByRole('button', { name: cancel }), 'the button to cancel the absence')).click();
+        await field(inStaff, 'Syy|Reason').fill('Was at work after all');
+        await inStaff.getByRole('button', { name: cancel }).click();
+        await supervisor.see(inStaff.filter({ hasText: /Peruttu|Cancelled/ }), 'the cancelled absence');
+        await mine();
+        await answered(employee);
+        check(await part(own).getByText(none).count() && !(await own.locator('#absences-worked').count()), `The cancelled absence is still in the week: ${await part(own).innerText()}`);
+        await total(own, '1:15');
+        await supervisor.step('The supervisor cancelled the absence with a reason. The week shows no absence and keeps the hours');
+      }, async () => {
+        if (week) {
+          await mine();
+          await employee.see(own.locator('#week-total'), 'the week');
+          const row = own.locator('table.entries tr').filter({ hasText: mark });
+          if (await row.count()) {
+            await row.getByRole('button', { name: /^(Poista|Delete)$/ }).click();
+            await gone(row, 'The entry was not deleted');
+          }
+          await total(own, '0:00');
+        }
+        if (requested) {
+          await supervisor.open('staff', me.path);
+          await supervisor.see(inStaff, 'the absence of the journey');
+          const left = inStaff.getByRole('button', { name: cancel });
+          if (await left.count()) {
+            await left.click();
+            await field(inStaff, 'Syy|Reason').fill(mark);
+            await left.click();
+            await supervisor.see(inStaff.filter({ hasText: /Peruttu|Cancelled/ }), 'the cancelled absence');
+          }
+        }
+        await setTeam(admin, me.name, boss.name, false);
+      }, `The entry, the absence "${mark}" or the team "Journey" is left: see the week ${week?.id} in Timesheet and the absences in Staff Manager`);
+      await admin.step('The entry was deleted and the team "Journey" is out of use. The cancelled absence stays in the history of Staff Manager');
+    },
+  },
+
   references: {
     who: ['admin', 'employee'],
     writes: true,
