@@ -1,7 +1,7 @@
 {
   "id": "calendar",
-  "verified": "0.9.0",
-  "checked_on": "2026-12-31",
+  "verified": "0.9.1",
+  "checked_on": "2027-01-01",
   "stack": "Vue 3 in the browser; optional Node.js server (TypeScript, Fastify, SQLite through node:sqlite)",
   "platforms": "A modern browser on desktop or phone. Server: linux/amd64 and linux/arm64 image, or Node.js 24 or later.",
   "install": "Container ghcr.io/jsp-it/business-calendar (docker run or compose), or the release archive on any static web server.",

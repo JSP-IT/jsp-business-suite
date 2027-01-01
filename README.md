@@ -29,7 +29,7 @@ Four desktop and mobile apps are installed from the dashboard. Finnish and Engli
   licence, and every app is also a standalone product: start with one app and add the suite later, or the other way
   round.
 
-> **Status: v0.20.0.** See the [changelog](CHANGELOG.md).
+> **Status: v0.21.0.** See the [changelog](CHANGELOG.md).
 
 ![The dashboard: Today gathers deadlines, meetings, bookings and tasks from every app](docs/screenshots/dashboard.png)
 
@@ -175,6 +175,7 @@ connections on.
 | Quotation Calculator, Invoicing | Price List Builder | Quotations and invoices take products and prices from the price lists, and a quotation tells when a price has changed since. | ✅ Supported |
 | Quotation Calculator | Contract Reminder | An accepted quotation becomes a contract draft without typing it again. | ✅ Supported |
 | Quotation Calculator | Project Management | An accepted quotation becomes a planned project with its customer, budget and tasks. | ✅ Supported |
+| Quotation Calculator | Timesheet | The project made from a quotation is opened for recording hours at the same time. | ✅ Supported |
 | Quotation Calculator | Invoicing | The rows of an accepted quotation become an invoice draft, all at once or in parts, and the same row is not invoiced twice by mistake. | ✅ Supported |
 | Customer Management, Quotation Calculator, Contract Reminder, Timesheet, Meeting Minutes, Project Management, Invoicing | Customer Management, Quotation Calculator, Contract Reminder | A customer is written once in the common customer register, and the other apps fill it in from there instead of typing it again. | ✅ Supported |
 | Customer Management | most of the other apps | The customer's page shows what is going on with the customer in the other apps. | ✅ Supported |
@@ -182,6 +183,7 @@ connections on.
 | Timesheet, Meeting Minutes, Invoicing | Project Management | Hours, meetings and invoices are linked to the same project. | ✅ Supported |
 | Project Management | Timesheet | The project shows the actual hours next to the planned ones. | ✅ Supported |
 | Invoicing | Timesheet | Approved hours become rows of an invoice, and the same hour is not invoiced twice. | ✅ Supported |
+| Timesheet | Invoicing | Timesheet shows which approved hours have not been invoiced yet, so that none are forgotten. | ✅ Supported |
 | Project Management | Invoicing | The project shows how much has been invoiced and what is still unpaid. | ✅ Supported |
 | Contract Reminder, Employee Onboarding | Document Expiry Tracker | A contract's insurance certificate or a newcomer's safety card is followed in one place, and the app it belongs to shows how it is. | ✅ Supported |
 | Handover Log | Equipment Checkout | Broken equipment noted at the end of a shift goes straight to those who look after the equipment. | ✅ Supported |
@@ -223,8 +225,8 @@ You need Docker with Compose. Nothing else: no DNS changes and no certificates, 
 
 ```bash
 # Download the installation bundle (jsp-business-suite-vX.Y.Z.tar.gz) of the latest release, then:
-tar xzf jsp-business-suite-v0.20.0.tar.gz && cd jsp-business-suite-v0.20.0
-docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.20 init > .env
+tar xzf jsp-business-suite-v0.21.0.tar.gz && cd jsp-business-suite-v0.21.0
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.21 init > .env
 docker compose up -d
 ```
 
@@ -238,7 +240,7 @@ Keycloak asks you to choose a new password. The dashboard then asks once what yo
 On Windows PowerShell 5, `>` writes UTF-16, which Docker Compose cannot read. Let `cmd` write the file instead:
 
 ```powershell
-cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.20 init > .env"
+cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.21 init > .env"
 ```
 
 To stop: `docker compose down`. Your data stays in the Docker volumes. To start over from nothing:
@@ -413,7 +415,7 @@ apps.example.com.     A     203.0.113.10
 Then:
 
 ```bash
-docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.20 init \
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.21 init \
   --domain apps.example.com --https --admin-email it@example.com --organization "Example Oy" > .env
 docker compose up -d
 ```
@@ -507,11 +509,12 @@ Remove the app's address also from the other apps' integration settings, or they
   Management;
 - `SUITE_BOOKING_URL` of Meeting Minutes and Employee Onboarding;
 - `SUITE_CATALOG_URL` of Quotation Calculator and Invoicing;
-- `SUITE_CONTRACT_URL`, `SUITE_PROJECT_DRAFT_URL` and `SUITE_INVOICE_DRAFT_URL` of Quotation Calculator;
+- `SUITE_CONTRACT_URL`, `SUITE_PROJECT_DRAFT_URL`, `SUITE_INVOICE_DRAFT_URL` and `SUITE_TIME_PROJECT_URL` of Quotation Calculator;
 - `SUITE_DIRECTORY_URL` of Quotation Calculator, Contract Reminder, Timesheet, Meeting Minutes, Project Management and Invoicing,
   and `SUITE_DIRECTORY_URLS` of Customer Management;
 - `SUITE_CUSTOMER_RECORDS_URLS` of Customer Management;
 - `SUITE_PROJECTS_URL` of Timesheet, Meeting Minutes and Invoicing;
+- `SUITE_INVOICED_TIME_URL` of Timesheet;
 - `SUITE_PEOPLE_URL`, `SUITE_HOURS_URL` and `SUITE_PROJECT_INVOICES_URL` of Project Management;
 - `SUITE_BILLABLE_TIME_URL` of Invoicing;
 - `SUITE_EQUIPMENT_URL` of Handover Log;
@@ -547,13 +550,16 @@ suite's folder:
 
 ```bash
 # Appends the missing settings, with fresh client secrets, to .env
-docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.20 env-update < .env >> .env
+docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.21 env-update < .env >> .env
 docker compose pull && docker compose up -d
 # Adds the missing clients and their roles to Keycloak; clients that exist are left as they are
 docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh
 ```
 
-**From 0.19 to 0.20:** the commands above add Customer Management, Project Management and Invoicing with their addresses, secrets,
+**From 0.20 to 0.21:** there are no new apps, so `docker compose pull && docker compose up -d` is enough with the new bundle. Run also
+`upgrade.sh`: without it, Timesheet and Quotation Calculator ask a person without a role in the app they call to sign in again for nothing.
+
+**From 0.19:** the commands above add Customer Management, Project Management and Invoicing with their addresses, secrets,
 clients and roles. The script can take several minutes. The group Finance gets the role of an editor in Customer Management and Invoicing. If the DNS records of
 your domain name every address separately, add `customers`, `projects` and `invoices`. People see the new apps after their next
 sign-in to the dashboard. The customers of Quotation Calculator and Contract Reminder stay where they are. Bring them to Customer
@@ -570,7 +576,7 @@ gives `suite-portal` the optional client scope `kc-admin-api`, without which the
 Keycloak's admin API: the page then tells you to run this script.
 
 On Windows PowerShell, run the first command through `cmd`:
-`cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.20 env-update < .env >> .env"`. The script signs in
+`cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.21 env-update < .env >> .env"`. The script signs in
 as Keycloak's own administrator (`KEYCLOAK_ADMIN_USER` and `KEYCLOAK_ADMIN_PASSWORD` in `.env`); if you have
 changed that password in Keycloak, pass the new one with `docker compose exec -e KC_ADMIN_PASSWORD=... keycloak ...`.
 
@@ -760,7 +766,7 @@ go test ./...                      # unit tests
 go run ./scripts/checklicenses     # dependency licences
 go run ./scripts/appdocs           # the tables about the apps, their counts and the links (-write writes the tables)
 go run ./cmd/suite-portal init --port 8480 > .env
-docker build -t ghcr.io/jsp-it/jsp-business-suite:0.20 .
+docker build -t ghcr.io/jsp-it/jsp-business-suite:0.21 .
 docker compose up -d proxy keycloak portal
 python3 scripts/e2e_signin.py -- http://localhost:8480 admin@example.com '<SUITE_ADMIN_PASSWORD>' '<new password>'
 ```
@@ -786,7 +792,12 @@ scripts/journeys.sh --env journeys.env money meeting   # some of them
 scripts/journeys.sh --env journeys.env --write         # also the ones that add, approve and delete
 ```
 
-The journeys that change something for everyone, such as the language or the example data, run after the others. With
+Together they walk most of the paths of every app and every connection between two apps: the work from beginning to end,
+what the person has no right to, and the same thing tried twice. With `--coverage FILE` the script writes down which pages
+it opened and what it changed, so that you can see what is still missing.
+
+The journeys that only look run first, then those that write. The ones that change something for everyone, such as the
+language or the example data, run last, one at a time. With
 `--write`, the journey `example` removes the example data from every app and adds it again; your own data stays.
 A failed journey tells what it did not find and saves a picture of the page. Lines with `*` are not failures but
 things to improve, such as example data that does not match between two apps.

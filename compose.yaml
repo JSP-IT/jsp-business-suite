@@ -1,5 +1,5 @@
 # Business Suite: every module behind one reverse proxy, with single sign-on through Keycloak.
-# Create .env first:  docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.20 init > .env
+# Create .env first:  docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.21 init > .env
 # Then:               docker compose up -d
 name: jsp-business-suite
 
@@ -161,7 +161,7 @@ services:
 
   portal:
     <<: *app
-    image: ghcr.io/jsp-it/jsp-business-suite:${SUITE_VERSION:-0.20}
+    image: ghcr.io/jsp-it/jsp-business-suite:${SUITE_VERSION:-0.21}
     environment:
       PORTAL_URL: ${PORTAL_URL}
       OIDC_ISSUER: ${OIDC_ISSUER}
@@ -351,7 +351,7 @@ services:
 
   quotes:
     <<: *app
-    image: ghcr.io/jsp-it/quotation-calculator:0.13
+    image: ghcr.io/jsp-it/quotation-calculator:0.14
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: quotation-calculator
@@ -364,6 +364,8 @@ services:
       # Projects and invoice drafts of accepted quotations ("Make a project", "Make an invoice draft").
       SUITE_PROJECT_DRAFT_URL: http://projects:3000
       SUITE_INVOICE_DRAFT_URL: http://invoices:8080
+      # The same project also for recording hours ("Open the project in Timesheet too").
+      SUITE_TIME_PROJECT_URL: http://timesheet:8080
       # Customers from Customer Management and Contract Reminder's partners ("Find in another app").
       SUITE_DIRECTORY_URL: http://customers:8080,http://contracts:8080
       QuotationCalculator__ForwardedHeaders: "true"
@@ -490,7 +492,7 @@ services:
 
   timesheet:
     <<: *app
-    image: ghcr.io/jsp-it/timesheet:0.3
+    image: ghcr.io/jsp-it/timesheet:0.4
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: timesheet
@@ -502,6 +504,8 @@ services:
       Security__TrustedNetworks: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
       # Projects that the administrator links to those of Project Management, or takes from there.
       SUITE_PROJECTS_URL: http://projects:3000
+      # Which approved hours are on an invoice, from Invoicing.
+      SUITE_INVOICED_TIME_URL: http://invoices:8080
       # Customers for projects, from Customer Management and Quotation Calculator.
       SUITE_DIRECTORY_URL: http://customers:8080,http://quotes:8080
     volumes:
@@ -545,7 +549,7 @@ services:
 
   projects:
     <<: *app
-    image: ghcr.io/jsp-it/project-management:0.1
+    image: ghcr.io/jsp-it/project-management:0.2
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: project-management
@@ -572,7 +576,7 @@ services:
 
   invoices:
     <<: *app
-    image: ghcr.io/jsp-it/invoicing:0.1
+    image: ghcr.io/jsp-it/invoicing:0.2
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: invoicing

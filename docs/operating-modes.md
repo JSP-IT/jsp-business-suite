@@ -134,23 +134,23 @@ but not yet released is marked 🔜, and the last column tells the version it co
 <!-- appdocs:versions -->
 | Application | Checked version | Checked on | Comes with the next version |
 | --- | --- | --- | --- |
-| Business Checklists | [0.10.0](https://github.com/JSP-IT/business-checklists/releases/tag/v0.10.0) | 2026-12-31 |  |
+| Business Checklists | [0.10.1](https://github.com/JSP-IT/business-checklists/releases/tag/v0.10.1) | 2027-01-01 |  |
 | Meeting Minutes | [0.12.0](https://github.com/JSP-IT/meeting-minutes/releases/tag/v0.12.0) | 2026-12-31 |  |
 | Office Booking | [0.8.0](https://github.com/JSP-IT/office-booking/releases/tag/v0.8.0) | 2026-12-26 |  |
-| Contract Reminder | [0.13.0](https://github.com/JSP-IT/contract-reminder/releases/tag/v0.13.0) | 2026-12-31 |  |
+| Contract Reminder | [0.13.1](https://github.com/JSP-IT/contract-reminder/releases/tag/v0.13.1) | 2027-01-01 |  |
 | Document Expiry Tracker | [0.9.0](https://github.com/JSP-IT/document-expiry-tracker/releases/tag/v0.9.0) | 2026-12-26 |  |
-| Employee Onboarding | [0.10.0](https://github.com/JSP-IT/employee-onboarding/releases/tag/v0.10.0) | 2026-12-26 |  |
-| Quotation Calculator | [0.13.0](https://github.com/JSP-IT/quotation-calculator/releases/tag/v0.13.0) | 2026-12-31 |  |
-| Business Calendar | [0.9.0](https://github.com/JSP-IT/business-calendar/releases/tag/v0.9.0) | 2026-12-31 |  |
+| Employee Onboarding | [0.10.1](https://github.com/JSP-IT/employee-onboarding/releases/tag/v0.10.1) | 2027-01-01 |  |
+| Quotation Calculator | [0.14.0](https://github.com/JSP-IT/quotation-calculator/releases/tag/v0.14.0) | 2027-01-01 |  |
+| Business Calendar | [0.9.1](https://github.com/JSP-IT/business-calendar/releases/tag/v0.9.1) | 2027-01-01 |  |
 | Price List Builder | [0.9.0](https://github.com/JSP-IT/price-list-builder/releases/tag/v0.9.0) | 2026-12-31 |  |
 | Equipment Checkout | [0.6.0](https://github.com/JSP-IT/equipment-checkout/releases/tag/v0.6.0) | 2026-12-26 |  |
-| Handover Log | [0.5.0](https://github.com/JSP-IT/handover-log/releases/tag/v0.5.0) | 2026-12-26 |  |
-| Cashflow Planner | [0.7.0](https://github.com/JSP-IT/cashflow-planner/releases/tag/v0.7.0) | 2026-12-31 |  |
+| Handover Log | [0.5.2](https://github.com/JSP-IT/handover-log/releases/tag/v0.5.2) | 2027-01-01 |  |
+| Cashflow Planner | [0.7.1](https://github.com/JSP-IT/cashflow-planner/releases/tag/v0.7.1) | 2027-01-01 |  |
 | Staff Manager | [0.3.0](https://github.com/JSP-IT/staff-manager/releases/tag/v0.3.0) | 2026-12-31 |  |
-| Timesheet | [0.3.0](https://github.com/JSP-IT/timesheet/releases/tag/v0.3.0) | 2026-12-31 |  |
-| Customer Management | [0.1.0](https://github.com/JSP-IT/customer-management/releases/tag/v0.1.0) | 2026-12-31 |  |
-| Project Management | [0.1.0](https://github.com/JSP-IT/project-management/releases/tag/v0.1.0) | 2026-12-31 |  |
-| Invoicing | [0.1.0](https://github.com/JSP-IT/invoicing/releases/tag/v0.1.0) | 2026-12-31 |  |
+| Timesheet | [0.4.0](https://github.com/JSP-IT/timesheet/releases/tag/v0.4.0) | 2027-01-01 |  |
+| Customer Management | [0.1.1](https://github.com/JSP-IT/customer-management/releases/tag/v0.1.1) | 2027-01-01 |  |
+| Project Management | [0.2.0](https://github.com/JSP-IT/project-management/releases/tag/v0.2.0) | 2027-01-01 |  |
+| Invoicing | [0.2.0](https://github.com/JSP-IT/invoicing/releases/tag/v0.2.0) | 2027-01-01 |  |
 | Expense Calculator | [0.2.0](https://github.com/JSP-IT/expense-calculator/releases/tag/v0.2.0) | 2026-12-31 |  |
 | CSV and Excel Toolbox | [0.3.0](https://github.com/JSP-IT/csv-excel-toolbox/releases/tag/v0.3.0) | 2026-12-31 |  |
 | Stock Counter | [0.3.0](https://github.com/JSP-IT/stock-counter/releases/tag/v0.3.0) | 2026-12-31 |  |
@@ -315,7 +315,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 <!-- appdocs:modes-by-app -->
 ### Business Checklists
 
-[JSP-IT/business-checklists](https://github.com/JSP-IT/business-checklists), checked in version 0.10.0. Made with: Node.js 24 (TypeScript, Fastify), React web client, SQLite (node:sqlite).
+[JSP-IT/business-checklists](https://github.com/JSP-IT/business-checklists), checked in version 0.10.1. Made with: Node.js 24 (TypeScript, Fastify), React web client, SQLite (node:sqlite).
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -444,7 +444,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Contract Reminder
 
-[JSP-IT/contract-reminder](https://github.com/JSP-IT/contract-reminder), checked in version 0.13.0. Made with: Laravel 13, PHP 8.4+, Blade, Tailwind CSS 4, a little plain JavaScript.
+[JSP-IT/contract-reminder](https://github.com/JSP-IT/contract-reminder), checked in version 0.13.1. Made with: Laravel 13, PHP 8.4+, Blade, Tailwind CSS 4, a little plain JavaScript.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -529,7 +529,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Employee Onboarding
 
-[JSP-IT/employee-onboarding](https://github.com/JSP-IT/employee-onboarding), checked in version 0.10.0. Made with: Laravel 13, PHP 8.4+, Blade, Tailwind CSS 4, a little plain JavaScript.
+[JSP-IT/employee-onboarding](https://github.com/JSP-IT/employee-onboarding), checked in version 0.10.1. Made with: Laravel 13, PHP 8.4+, Blade, Tailwind CSS 4, a little plain JavaScript.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -572,7 +572,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Quotation Calculator
 
-[JSP-IT/quotation-calculator](https://github.com/JSP-IT/quotation-calculator), checked in version 0.13.0. Made with: C#, .NET 10, ASP.NET Core Blazor with interactive server rendering, Entity Framework Core, SQLite, PDFsharp/MigraDoc.
+[JSP-IT/quotation-calculator](https://github.com/JSP-IT/quotation-calculator), checked in version 0.14.0. Made with: C#, .NET 10, ASP.NET Core Blazor with interactive server rendering, Entity Framework Core, SQLite, PDFsharp/MigraDoc.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -595,11 +595,11 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | **Where the data is** | SQLite file quotations.db and the keys folder in the data directory (/data in Docker, volume quotation-data). No other database is supported. |
 | **Owns** | Quotations and their revisions; Customers on quotations |
 | **Refers to** | price list product of a row (Price List Builder): id and the price taken; contract made from a quotation (Contract Reminder): id and link; project and invoice drafts made from a quotation (Project Management, Invoicing): id and link; the customer or partner that a customer was copied from (Customer Management or Contract Reminder): title and link |
-| **Connections out** | Single sign-on provider (OIDC_ISSUER); Dashboard for the suite bar (SUITE_URL, SUITE_INTERNAL_URL); Price List Builder (SUITE_CATALOG_URL); Contract Reminder for drafts (SUITE_CONTRACT_URL); Apps with a directory of customers: Customer Management, Contract Reminder (SUITE_DIRECTORY_URL, from version 0.13.0 one or more addresses); Project Management for drafts (SUITE_PROJECT_DRAFT_URL); Invoicing for drafts (SUITE_INVOICE_DRAFT_URL) |
+| **Connections out** | Single sign-on provider (OIDC_ISSUER); Dashboard for the suite bar (SUITE_URL, SUITE_INTERNAL_URL); Price List Builder (SUITE_CATALOG_URL); Contract Reminder for drafts (SUITE_CONTRACT_URL); Apps with a directory of customers: Customer Management, Contract Reminder (SUITE_DIRECTORY_URL, from version 0.13.0 one or more addresses); Project Management for drafts (SUITE_PROJECT_DRAFT_URL); Timesheet for opening a project (SUITE_TIME_PROJECT_URL); Invoicing for drafts (SUITE_INVOICE_DRAFT_URL) |
 | **Synchronization** | None. Products and customers are copied once; a draft quotation can check whether a price has changed since. |
 | **Backup and restore** | Archive the data directory with the application stopped, or sqlite3 .backup of the database. |
-| **Optional connections** | [Products from the price lists](app-connections.md#products-from-the-price-lists), [A contract from a quotation](app-connections.md#a-contract-from-a-quotation), [Quotation to project](app-connections.md#quotation-to-project), [Quotation to invoice](app-connections.md#quotation-to-invoice), [Customer and partner details](app-connections.md#customer-and-partner-details), [Topics for a meeting](app-connections.md#topics-for-a-meeting), [Other apps' days on the calendar](app-connections.md#other-apps-days-on-the-calendar), [Everything about a customer](app-connections.md#everything-about-a-customer), [Expected payments in the forecast](app-connections.md#expected-payments-in-the-forecast), [Quotations into the forecast from a file](app-connections.md#quotations-into-the-forecast-from-a-file), [Unit costs into a quotation](app-connections.md#unit-costs-into-a-quotation) |
-| **Settings** | `QuotationCalculator__DataDirectory`, `PUBLIC_URL`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_CLIENT_SECRET_FILE`, `OIDC_PROVIDER_NAME`, `AUTH_LOCAL_LOGIN`, `SUITE_URL`, `SUITE_INTERNAL_URL`, `SUITE_CATALOG_URL`, `SUITE_CONTRACT_URL`, `SUITE_DIRECTORY_URL`, `SUITE_PROJECT_DRAFT_URL (from version 0.13.0)`, `SUITE_INVOICE_DRAFT_URL (from version 0.13.0)` |
+| **Optional connections** | [Products from the price lists](app-connections.md#products-from-the-price-lists), [A contract from a quotation](app-connections.md#a-contract-from-a-quotation), [Quotation to project](app-connections.md#quotation-to-project), [Quotation project to Timesheet](app-connections.md#quotation-project-to-timesheet), [Quotation to invoice](app-connections.md#quotation-to-invoice), [Customer and partner details](app-connections.md#customer-and-partner-details), [Topics for a meeting](app-connections.md#topics-for-a-meeting), [Other apps' days on the calendar](app-connections.md#other-apps-days-on-the-calendar), [Everything about a customer](app-connections.md#everything-about-a-customer), [Expected payments in the forecast](app-connections.md#expected-payments-in-the-forecast), [Quotations into the forecast from a file](app-connections.md#quotations-into-the-forecast-from-a-file), [Unit costs into a quotation](app-connections.md#unit-costs-into-a-quotation) |
+| **Settings** | `QuotationCalculator__DataDirectory`, `PUBLIC_URL`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_CLIENT_SECRET_FILE`, `OIDC_PROVIDER_NAME`, `AUTH_LOCAL_LOGIN`, `SUITE_URL`, `SUITE_INTERNAL_URL`, `SUITE_CATALOG_URL`, `SUITE_CONTRACT_URL`, `SUITE_DIRECTORY_URL`, `SUITE_PROJECT_DRAFT_URL (from version 0.13.0)`, `SUITE_INVOICE_DRAFT_URL (from version 0.13.0)`, `SUITE_TIME_PROJECT_URL (from version 0.14.0)` |
 | **Limitations** | Sends no email: the PDF is downloaded and sent by the person; SQLite only; Every signed-in user sees every quotation with its costs and margins |
 | **Tests** | Standalone: [IntegrationTests.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/tests/QuotationCalculator.Web.Tests/IntegrationTests.cs). Server: [IntegrationTests.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/tests/QuotationCalculator.Web.Tests/IntegrationTests.cs). Isolated: [IsolatedModeTests.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/tests/QuotationCalculator.Web.Tests/IsolatedModeTests.cs). Suite: [SingleSignOnTests.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/tests/QuotationCalculator.Web.Tests/SingleSignOnTests.cs), [SuiteCatalogTests.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/tests/QuotationCalculator.Web.Tests/SuiteCatalogTests.cs), [ContractDraftTests.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/tests/QuotationCalculator.Web.Tests/ContractDraftTests.cs), [SuiteDirectoryTests.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/tests/QuotationCalculator.Web.Tests/SuiteDirectoryTests.cs), [SuiteCashflowTests.cs](https://github.com/JSP-IT/quotation-calculator/blob/main/tests/QuotationCalculator.Web.Tests/SuiteCashflowTests.cs) |
 
@@ -615,7 +615,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Business Calendar
 
-[JSP-IT/business-calendar](https://github.com/JSP-IT/business-calendar), checked in version 0.9.0. Made with: Vue 3 in the browser; optional Node.js server (TypeScript, Fastify, SQLite through node:sqlite).
+[JSP-IT/business-calendar](https://github.com/JSP-IT/business-calendar), checked in version 0.9.1. Made with: Vue 3 in the browser; optional Node.js server (TypeScript, Fastify, SQLite through node:sqlite).
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -744,7 +744,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Handover Log
 
-[JSP-IT/handover-log](https://github.com/JSP-IT/handover-log), checked in version 0.5.0. Made with: C#, .NET 10, ASP.NET Core Blazor with interactive server rendering, Entity Framework Core.
+[JSP-IT/handover-log](https://github.com/JSP-IT/handover-log), checked in version 0.5.2. Made with: C#, .NET 10, ASP.NET Core Blazor with interactive server rendering, Entity Framework Core.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -787,7 +787,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Cashflow Planner
 
-[JSP-IT/cashflow-planner](https://github.com/JSP-IT/cashflow-planner), checked in version 0.7.0. Made with: React 19 in the browser; optional Node.js server (TypeScript, Fastify, SQLite through node:sqlite).
+[JSP-IT/cashflow-planner](https://github.com/JSP-IT/cashflow-planner), checked in version 0.7.1. Made with: React 19 in the browser; optional Node.js server (TypeScript, Fastify, SQLite through node:sqlite).
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -872,7 +872,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Timesheet
 
-[JSP-IT/timesheet](https://github.com/JSP-IT/timesheet), checked in version 0.3.0. Made with: C#, ASP.NET Core and Blazor Server on .NET 10, SQLite or PostgreSQL.
+[JSP-IT/timesheet](https://github.com/JSP-IT/timesheet), checked in version 0.4.0. Made with: C#, ASP.NET Core and Blazor Server on .NET 10, SQLite or PostgreSQL.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -895,11 +895,11 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | **Where the data is** | SQLite in the Compose volume data (/data), or PostgreSQL. |
 | **Owns** | Working time entries; Weekly approvals; Projects for working time; Customers of working time projects |
 | **Refers to** | Customers of Customer Management, Quotation Calculator or Contract Reminder: name, business ID and link are copied once; Projects of Project Management that the app's own projects are linked to: id and link |
-| **Connections out** | Single sign-on provider: OIDC_ISSUER; The dashboard, for the bell and messages: SUITE_URL, SUITE_INTERNAL_URL; Customers of other apps: SUITE_DIRECTORY_URL, from version 0.3.0 one or more addresses; Project Management, for linking projects: SUITE_PROJECTS_URL |
+| **Connections out** | Single sign-on provider: OIDC_ISSUER; The dashboard, for the bell and messages: SUITE_URL, SUITE_INTERNAL_URL; Customers of other apps: SUITE_DIRECTORY_URL, from version 0.3.0 one or more addresses; Project Management, for linking projects: SUITE_PROJECTS_URL; Invoicing, for what has been invoiced: SUITE_INVOICED_TIME_URL |
 | **Synchronization** | None. A customer or a project is copied once, and later changes in either app stay there. The hours are read by the other apps when they need them. |
 | **Backup and restore** | Copy the volume data (SQLite) or pg_dump (PostgreSQL), described in the README. In the suite also the suite's export and import. |
-| **Optional connections** | [Customer and partner details](app-connections.md#customer-and-partner-details), [The project of hours, meetings and invoices](app-connections.md#the-project-of-hours-meetings-and-invoices), [Customers and projects for journeys](app-connections.md#customers-and-projects-for-journeys), [Hours of a project](app-connections.md#hours-of-a-project), [Approved hours to an invoice](app-connections.md#approved-hours-to-an-invoice) |
-| **Settings** | `ISOLATED_MODE`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_CLIENT_SECRET_FILE`, `OIDC_PROVIDER_NAME`, `PUBLIC_URL`, `AUTH_LOCAL_LOGIN`, `SUITE_URL`, `SUITE_INTERNAL_URL`, `SUITE_DIRECTORY_URL`, `SUITE_PROJECTS_URL (from version 0.3.0)` |
+| **Optional connections** | [Customer and partner details](app-connections.md#customer-and-partner-details), [The project of hours, meetings and invoices](app-connections.md#the-project-of-hours-meetings-and-invoices), [Hours that have been invoiced](app-connections.md#hours-that-have-been-invoiced), [Customers and projects for journeys](app-connections.md#customers-and-projects-for-journeys), [Quotation project to Timesheet](app-connections.md#quotation-project-to-timesheet), [Hours of a project](app-connections.md#hours-of-a-project), [Approved hours to an invoice](app-connections.md#approved-hours-to-an-invoice) |
+| **Settings** | `ISOLATED_MODE`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_CLIENT_SECRET_FILE`, `OIDC_PROVIDER_NAME`, `PUBLIC_URL`, `AUTH_LOCAL_LOGIN`, `SUITE_URL`, `SUITE_INTERNAL_URL`, `SUITE_DIRECTORY_URL`, `SUITE_PROJECTS_URL (from version 0.3.0)`, `SUITE_INVOICED_TIME_URL (from version 0.4.0)` |
 | **Limitations** | No pay, overtime or flexitime calculation; No link to Staff Manager: people, teams and absences are kept separately in both; No automatic deletion of old records; Sends no email; No prices: Invoicing gets the approved hours, and the price comes from the project or the person |
 | **Tests** | Standalone: [HttpTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/HttpTests.cs), [BrowserTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/BrowserTests.cs). Server: [HttpTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/HttpTests.cs). Isolated: [IsolatedModeTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/IsolatedModeTests.cs). Suite: [SuiteReadTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/SuiteReadTests.cs), [SuiteDataTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/SuiteDataTests.cs), [SuiteBarTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/SuiteBarTests.cs), [SingleSignOnTests.cs](https://github.com/JSP-IT/timesheet/blob/main/tests/Timesheet.Tests/SingleSignOnTests.cs) |
 
@@ -914,7 +914,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Customer Management
 
-[JSP-IT/customer-management](https://github.com/JSP-IT/customer-management), checked in version 0.1.0. Made with: Laravel 13, PHP 8.4+, Blade, Tailwind CSS 4, a little plain JavaScript.
+[JSP-IT/customer-management](https://github.com/JSP-IT/customer-management), checked in version 0.1.1. Made with: Laravel 13, PHP 8.4+, Blade, Tailwind CSS 4, a little plain JavaScript.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -956,7 +956,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Project Management
 
-[JSP-IT/project-management](https://github.com/JSP-IT/project-management), checked in version 0.1.0. Made with: TypeScript, Fastify on Node.js 24, React, PostgreSQL 18.
+[JSP-IT/project-management](https://github.com/JSP-IT/project-management), checked in version 0.2.0. Made with: TypeScript, Fastify on Node.js 24, React, PostgreSQL 18.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -980,7 +980,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | **Owns** | Projects, their members and milestones; Tasks of projects; Budgets, planned hours and costs of projects; Notes and links of projects |
 | **Refers to** | The customer of a project (Customer Management, Quotation Calculator or Contract Reminder): name, business ID, contact details and link are copied once; Members from the staff directory (Staff Manager): id, name and work email; The quotation that a project was made from (Quotation Calculator): title and link; Tasks sent to Business Checklists or Employee Onboarding: link and last known status; Hours (Timesheet) and invoices (Invoicing) of a project: sums, shown and never saved |
 | **Connections out** | Single sign-on provider: OIDC_ISSUER; The dashboard, for the bell and messages: SUITE_URL, SUITE_INTERNAL_URL; Customers: SUITE_DIRECTORY_URL, one or more addresses; People of Staff Manager: SUITE_PEOPLE_URL; Hours of Timesheet: SUITE_HOURS_URL; Invoices of Invoicing: SUITE_PROJECT_INVOICES_URL; Task apps: SUITE_TASK_URLS |
-| **Synchronization** | None. Hours and invoices are asked for when a page shows them, and a task that is done in the other app becomes done here once. |
+| **Synchronization** | None. Hours and invoices are asked for when a page shows them, and a task that is done in the other app becomes done here once. A project tells when its customer's details have changed in the register, and the person decides whether to take them. |
 | **Backup and restore** | pg_dump and pg_restore, described in the README; administrators can also save and restore a backup file. In the suite also the suite's export and import. |
 | **Optional connections** | [Follow-ups as tasks](app-connections.md#follow-ups-as-tasks), [Customer and partner details](app-connections.md#customer-and-partner-details), [People for a project](app-connections.md#people-for-a-project), [Hours of a project](app-connections.md#hours-of-a-project), [Invoices of a project](app-connections.md#invoices-of-a-project), [Customers and projects for journeys](app-connections.md#customers-and-projects-for-journeys), [Topics for a meeting](app-connections.md#topics-for-a-meeting), [Other apps' days on the calendar](app-connections.md#other-apps-days-on-the-calendar), [Quotation to project](app-connections.md#quotation-to-project), [Everything about a customer](app-connections.md#everything-about-a-customer), [The project of hours, meetings and invoices](app-connections.md#the-project-of-hours-meetings-and-invoices) |
 | **Settings** | `DATABASE_URL`, `PUBLIC_URL`, `ISOLATED_MODE`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_CLIENT_SECRET_FILE`, `OIDC_PROVIDER_NAME`, `AUTH_LOCAL_LOGIN`, `SUITE_URL`, `SUITE_INTERNAL_URL`, `SUITE_DIRECTORY_URL`, `SUITE_PEOPLE_URL`, `SUITE_HOURS_URL`, `SUITE_PROJECT_INVOICES_URL`, `SUITE_TASK_URLS`, `TIME_ZONE` |
@@ -998,7 +998,7 @@ This part is written from the [registry](../internal/modules/registry) of the su
 
 ### Invoicing
 
-[JSP-IT/invoicing](https://github.com/JSP-IT/invoicing), checked in version 0.1.0. Made with: C#, ASP.NET Core and Blazor Server on .NET 10, SQLite or PostgreSQL.
+[JSP-IT/invoicing](https://github.com/JSP-IT/invoicing), checked in version 0.2.0. Made with: C#, ASP.NET Core and Blazor Server on .NET 10, SQLite or PostgreSQL.
 
 | Mode | Support | In this app |
 | --- | --- | --- |
@@ -1022,9 +1022,9 @@ This part is written from the [registry](../internal/modules/registry) of the su
 | **Owns** | Invoices and credit notes; Payments of invoices; VAT rates for invoices; Customers on invoices |
 | **Refers to** | The customer (Customer Management, Quotation Calculator or Contract Reminder): details and link are copied once; The quotation and the rows that a draft was made from (Quotation Calculator); Products of the price lists (Price List Builder): name, unit, price and VAT are copied; Approved hours (Timesheet): id, version, day and length on the invoice row; The project of an invoice (Project Management): name and link |
 | **Connections out** | Single sign-on provider: OIDC_ISSUER; The dashboard, for the bell and messages: SUITE_URL, SUITE_INTERNAL_URL; Customers: SUITE_DIRECTORY_URL, one or more addresses; Price List Builder: SUITE_CATALOG_URL; Approved hours of Timesheet: SUITE_BILLABLE_TIME_URL; Project Management: SUITE_PROJECTS_URL |
-| **Synchronization** | None. What is taken from another app is copied, and an issued invoice never changes. The hours of a draft are checked in Timesheet again before the invoice is issued. |
+| **Synchronization** | None. What is taken from another app is copied, and an issued invoice never changes. A draft tells when its customer's details have changed in the register, and the person decides whether to take them. The hours of a draft are checked in Timesheet again before the invoice is issued. |
 | **Backup and restore** | Copy the volume data (SQLite) or pg_dump (PostgreSQL), described in the README. In the suite also the suite's export and import. |
-| **Optional connections** | [Products from the price lists](app-connections.md#products-from-the-price-lists), [Customer and partner details](app-connections.md#customer-and-partner-details), [The project of hours, meetings and invoices](app-connections.md#the-project-of-hours-meetings-and-invoices), [Approved hours to an invoice](app-connections.md#approved-hours-to-an-invoice), [Topics for a meeting](app-connections.md#topics-for-a-meeting), [Other apps' days on the calendar](app-connections.md#other-apps-days-on-the-calendar), [Quotation to invoice](app-connections.md#quotation-to-invoice), [Everything about a customer](app-connections.md#everything-about-a-customer), [Invoices of a project](app-connections.md#invoices-of-a-project), [Expected payments in the forecast](app-connections.md#expected-payments-in-the-forecast) |
+| **Optional connections** | [Products from the price lists](app-connections.md#products-from-the-price-lists), [Customer and partner details](app-connections.md#customer-and-partner-details), [The project of hours, meetings and invoices](app-connections.md#the-project-of-hours-meetings-and-invoices), [Approved hours to an invoice](app-connections.md#approved-hours-to-an-invoice), [Topics for a meeting](app-connections.md#topics-for-a-meeting), [Other apps' days on the calendar](app-connections.md#other-apps-days-on-the-calendar), [Quotation to invoice](app-connections.md#quotation-to-invoice), [Everything about a customer](app-connections.md#everything-about-a-customer), [Hours that have been invoiced](app-connections.md#hours-that-have-been-invoiced), [Invoices of a project](app-connections.md#invoices-of-a-project), [Expected payments in the forecast](app-connections.md#expected-payments-in-the-forecast) |
 | **Settings** | `PUBLIC_URL`, `ISOLATED_MODE`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_CLIENT_SECRET_FILE`, `OIDC_PROVIDER_NAME`, `AUTH_LOCAL_LOGIN`, `SUITE_URL`, `SUITE_INTERNAL_URL`, `SUITE_DIRECTORY_URL`, `SUITE_CATALOG_URL`, `SUITE_BILLABLE_TIME_URL`, `SUITE_PROJECTS_URL`, `TRUSTED_PROXIES`, `TRUSTED_NETWORKS` |
 | **Limitations** | Sends nothing: no email and no e-invoices; the PDF is downloaded and sent by the person; No connection to a bank or an accounting program; payments are recorded by hand; Not bookkeeping and not a VAT return; Does not promise that an invoice follows the law; the README lists what to check; Made for Finnish invoices in euros; Hours can be taken only by administrators and supervisors of Timesheet; An invoice does not tell which period of a repeating contract it is for; The PDF files of issued invoices are in the suite's export, about 60 kB each; the dashboard's limit of 100 MB for one app comes at roughly 1,600 to 2,000 invoices, and then the database itself is moved |
 | **Tests** | Standalone: [HttpTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/HttpTests.cs), [BrowserTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/BrowserTests.cs). Server: [HttpTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/HttpTests.cs). Isolated: [IsolatedModeTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/IsolatedModeTests.cs). Suite: [SingleSignOnTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/SingleSignOnTests.cs), [SuiteReadTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/SuiteReadTests.cs), [SuiteInvoiceTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/SuiteInvoiceTests.cs), [ConnectedAppsTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/ConnectedAppsTests.cs), [SuiteBarTests.cs](https://github.com/JSP-IT/invoicing/blob/main/tests/Invoicing.Tests/SuiteBarTests.cs) |

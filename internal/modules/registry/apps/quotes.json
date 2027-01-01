@@ -1,7 +1,7 @@
 {
   "id": "quotes",
-  "verified": "0.13.0",
-  "checked_on": "2026-12-31",
+  "verified": "0.14.0",
+  "checked_on": "2027-01-01",
   "stack": "C#, .NET 10, ASP.NET Core Blazor with interactive server rendering, Entity Framework Core, SQLite, PDFsharp/MigraDoc",
   "platforms": "A server with the ASP.NET Core Runtime 10, or a container for linux/amd64 and linux/arm64; used with a browser",
   "install": "docker compose up -d --build, or the release archive with the ASP.NET Core Runtime 10",
@@ -76,6 +76,7 @@
     "Contract Reminder for drafts (SUITE_CONTRACT_URL)",
     "Apps with a directory of customers: Customer Management, Contract Reminder (SUITE_DIRECTORY_URL, from version 0.13.0 one or more addresses)",
     "Project Management for drafts (SUITE_PROJECT_DRAFT_URL)",
+    "Timesheet for opening a project (SUITE_TIME_PROJECT_URL)",
     "Invoicing for drafts (SUITE_INVOICE_DRAFT_URL)"
   ],
   "sync": "None. Products and customers are copied once; a draft quotation can check whether a price has changed since.",
@@ -95,7 +96,8 @@
     "SUITE_CONTRACT_URL",
     "SUITE_DIRECTORY_URL",
     "SUITE_PROJECT_DRAFT_URL (from version 0.13.0)",
-    "SUITE_INVOICE_DRAFT_URL (from version 0.13.0)"
+    "SUITE_INVOICE_DRAFT_URL (from version 0.13.0)",
+    "SUITE_TIME_PROJECT_URL (from version 0.14.0)"
   ],
   "files": [
     "exports a quotation as PDF (Finnish or English)",

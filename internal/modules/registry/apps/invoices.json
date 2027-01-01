@@ -1,7 +1,7 @@
 {
   "id": "invoices",
-  "verified": "0.1.0",
-  "checked_on": "2026-12-31",
+  "verified": "0.2.0",
+  "checked_on": "2027-01-01",
   "stack": "C#, ASP.NET Core and Blazor Server on .NET 10, SQLite or PostgreSQL",
   "platforms": "Any browser; the server on Linux with Docker (amd64, arm64) or the .NET runtime",
   "install": "Docker Compose (SQLite by default, PostgreSQL with a second file), or the image ghcr.io/jsp-it/invoicing",
@@ -80,7 +80,7 @@
     "Approved hours of Timesheet: SUITE_BILLABLE_TIME_URL",
     "Project Management: SUITE_PROJECTS_URL"
   ],
-  "sync": "None. What is taken from another app is copied, and an issued invoice never changes. The hours of a draft are checked in Timesheet again before the invoice is issued.",
+  "sync": "None. What is taken from another app is copied, and an issued invoice never changes. A draft tells when its customer's details have changed in the register, and the person decides whether to take them. The hours of a draft are checked in Timesheet again before the invoice is issued.",
   "backup": "Copy the volume data (SQLite) or pg_dump (PostgreSQL), described in the README. In the suite also the suite's export and import.",
   "settings": [
     "PUBLIC_URL",

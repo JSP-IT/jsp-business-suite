@@ -1,7 +1,7 @@
 {
   "id": "onboarding",
-  "verified": "0.10.0",
-  "checked_on": "2026-12-26",
+  "verified": "0.10.1",
+  "checked_on": "2027-01-01",
   "stack": "Laravel 13, PHP 8.4+, Blade, Tailwind CSS 4, a little plain JavaScript",
   "platforms": "Any current browser; server on Linux (Docker image for amd64 and arm64) or any server with PHP 8.4 or 8.5",
   "install": "Docker Compose (services app and scheduler), or a release archive on a PHP web server with a cron entry",

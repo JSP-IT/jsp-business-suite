@@ -1,7 +1,7 @@
 {
   "id": "projects",
-  "verified": "0.1.0",
-  "checked_on": "2026-12-31",
+  "verified": "0.2.0",
+  "checked_on": "2027-01-01",
   "stack": "TypeScript, Fastify on Node.js 24, React, PostgreSQL 18",
   "platforms": "Any current browser; the server on Linux with Docker (amd64, arm64), or Node.js with your own PostgreSQL",
   "install": "Docker Compose with its PostgreSQL, the image ghcr.io/jsp-it/project-management, or Node.js with your own PostgreSQL",
@@ -83,7 +83,7 @@
     "Invoices of Invoicing: SUITE_PROJECT_INVOICES_URL",
     "Task apps: SUITE_TASK_URLS"
   ],
-  "sync": "None. Hours and invoices are asked for when a page shows them, and a task that is done in the other app becomes done here once.",
+  "sync": "None. Hours and invoices are asked for when a page shows them, and a task that is done in the other app becomes done here once. A project tells when its customer's details have changed in the register, and the person decides whether to take them.",
   "backup": "pg_dump and pg_restore, described in the README; administrators can also save and restore a backup file. In the suite also the suite's export and import.",
   "settings": [
     "DATABASE_URL",

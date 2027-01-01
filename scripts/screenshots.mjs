@@ -3,6 +3,9 @@
 //   npm install --no-save playwright-core
 //   set -a; . ./.env; set +a
 //   node scripts/screenshots.mjs [base URL] [--lang en|fi] [--only name,name] [--modules <folder with node_modules>]
+//                                [--apps <folder with the repositories of the apps>]
+// With --apps it takes only the pictures of what two apps do together, which an app cannot show alone: they go to
+// <folder>/<repository>/docs/screenshots/ and its fi/, in the light theme. They are not taken without it.
 // The base URL defaults to PORTAL_URL, else http://localhost:8480. It signs in with SUITE_ADMIN_EMAIL and
 // SUITE_ADMIN_PASSWORD (the administrator must have signed in once already, so that Keycloak asks no new password).
 // Without --lang it takes both languages, English first. Uses the locally installed Microsoft Edge (set
@@ -25,9 +28,11 @@ const folders = [fileURLToPath(new URL('..', import.meta.url))];
 const positional = [];
 let languages = ['en', 'fi'];
 let only = null;
+let repositories = null;
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--modules') folders.push(args[++i]);
   else if (args[i] === '--lang') languages = [args[++i]];
+  else if (args[i] === '--apps') repositories = args[++i];
   else if (args[i] === '--only') only = new Set(args[++i].split(','));
   else positional.push(args[i]);
 }
@@ -204,6 +209,10 @@ async function run(lang) {
   if (wanted('example-data.png')) await shot(page, out, 'example-data.png', 1216, true);
 
   await setAppSet(page, 'all');
+  if (repositories) {
+    await together(page, lang);
+    return;
+  }
   if (wanted('dashboard.png')) {
     // The whole Today section, down to the middle of the space below it.
     await go(page, '/');
@@ -316,6 +325,118 @@ async function run(lang) {
     await setAppSet(page, 'retail');
     await go(page, '/customize');
     await shot(page, out, 'customize-app-set.png', 1893);
+  }
+}
+
+// What two apps do together: the forms of an accepted quotation, the hours that have not been invoiced, and a customer whose
+// details have changed. The forms are only opened, and the customer, its project and its draft are deleted at the end.
+async function together(page, lang) {
+  await page.emulateMedia({ colorScheme: 'light' });
+  const fi = lang === 'fi';
+  const save = async (repository, name, { element, height = 900 } = {}) => {
+    const out = join(repositories, repository, 'docs', 'screenshots', fi ? 'fi' : '');
+    await mkdir(out, { recursive: true });
+    if (!element) return shot(page, out, name, height);
+    await page.setViewportSize({ width: 1280, height });
+    await page.waitForTimeout(400);
+    await element.screenshot({ path: join(out, name) });
+    console.log('saved', join(out, name));
+  };
+  const button = (name) => page.getByRole('button', { name }).first();
+
+  if (wanted('project-draft.png') || wanted('invoice-draft.png')) {
+    const origin = await enterApp(page, 'quotes', lang);
+    await go(page, `${origin}/quotes`);
+    const href = await page.locator('tr', { hasText: /Height-adjustable|[Ss]ähköpöydät|[Ss]äädettävät/ }).first().locator('a[href*="quotes/"]').first().getAttribute('href');
+    await go(page, new URL(href, `${origin}/`).href);
+    for (const [form, name, file] of [['project', /^(Make a project|Tee projekti)…$/, 'project-draft.png'], ['invoice', /^(Make an invoice draft|Tee laskuluonnos)…$/, 'invoice-draft.png']]) {
+      await button(name).click();
+      const opened = page.locator(`[data-draft-form=${form}]`);
+      await opened.waitFor();
+      await settle(page);
+      if (wanted(file)) await save('quotation-calculator', file, { element: opened });
+      await go(page, page.url());
+    }
+  }
+  if (wanted('invoiced-time.png') || wanted('projects.png')) {
+    const origin = await enterApp(page, 'timesheet', lang);
+    for (const [path, file, height] of [['/invoiced-time', 'invoiced-time.png', 905], ['/admin/projects', 'projects.png', 945]]) {
+      await go(page, `${origin}${path}`);
+      await page.waitForTimeout(1500);
+      if (wanted(file)) await save('timesheet', file, { height });
+    }
+  }
+  if (wanted('customer-changed.png')) await changedCustomer(page, lang, save, button);
+}
+
+async function changedCustomer(page, lang, save, button) {
+  const fi = lang === 'fi';
+  const name = fi ? 'Kahvila Kaneli Oy' : 'Cinnamon Café Ltd';
+  const title = fi ? 'Terassin kalusteet' : 'Terrace furniture';
+  const address = (street) => `${street}\n33100 Tampere`;
+  const customers = await enterApp(page, 'customers', lang);
+  await go(page, `${customers}/customers/create`);
+  await page.fill('[name=name]', name);
+  await page.fill('[name=address]', address('Satamakatu 4'));
+  const submit = page.locator('form:has([name=name]) button[type=submit]');
+  await submit.click();
+  await page.waitForURL(/\/customers\/\d+$/);
+  const customer = page.url();
+  let project, invoice;
+  const projects = await enterApp(page, 'projects', lang);
+  const invoices = await enterApp(page, 'invoices', lang);
+  try {
+    await go(page, `${projects}/projects/new`);
+    await button(/^(Asiakasprojekti|Customer project)$/).click();
+    await page.getByLabel(/^(Nimi|Name)/).first().fill(title);
+    await page.getByRole('searchbox', { name: /^(Etsi asiakas|Search for a customer)/ }).fill(name);
+    await page.getByRole('listitem').getByRole('button', { name }).first().click();
+    await button(/^(Luo projekti|Create project)$/).click();
+    await page.waitForURL(/\/projects\/\d+$/);
+    project = page.url();
+
+    await go(page, `${invoices}/invoices/new`);
+    await page.waitForTimeout(1500);
+    await page.fill('#p-find', name);
+    await page.click('#p-search');
+    await page.locator('#p-found').getByRole('button', { name }).first().click();
+    await page.waitForFunction(() => document.querySelector('#e-address')?.value.includes('Satamakatu'));
+    await page.fill('#e-title', title);
+    if (!(await page.locator('#r-name-0').count())) await page.click('#add-row');
+    for (const [field, value] of [['name', fi ? 'Pöytäryhmä' : 'Table and chairs'], ['quantity', '6'], ['unit', fi ? 'kpl' : 'pcs'], ['price', '240']]) await page.fill(`#r-${field}-0`, value);
+    await page.click('#save');
+    await page.waitForURL(/\/invoices\/\d+$/);
+    invoice = page.url();
+
+    await go(page, `${customer}/edit`);
+    await page.fill('[name=address]', address('Hämeenkatu 12'));
+    await submit.click();
+    await page.waitForURL(/\/customers\/\d+$/);
+    await go(page, project);
+    await page.locator('.customer-now').filter({ hasText: 'Hämeenkatu' }).waitFor();
+    await save('project-management', 'customer-changed.png', { height: 745 });
+    await go(page, `${invoice}/edit`);
+    await page.locator('#buyer-check').filter({ hasText: 'Hämeenkatu' }).waitFor();
+    await save('invoicing', 'customer-changed.png', { height: 890 });
+  } finally {
+    if (invoice) {
+      await go(page, invoice);
+      await page.waitForTimeout(1500);
+      await button(/^(Poista luonnos|Delete the draft)…$/).click();
+      await button(/^(Poista luonnos|Delete the draft)$/).click();
+      await page.waitForURL((u) => !/\/invoices\/\d+/.test(u.pathname));
+    }
+    if (project) {
+      await go(page, project);
+      await button(/^(Arkistoi|Archive)$/).click();
+      await button(/^(Poista pysyvästi|Delete for good)$/).click();
+      await page.waitForURL((u) => !/\/projects\/\d+/.test(u.pathname));
+    }
+    await go(page, `${customer}/delete`);
+    await page.fill('[name=confirm_name]', name);
+    await page.check('[name=understood]');
+    await page.locator('form:has([name=confirm_name]) button[type=submit]').click();
+    await page.waitForURL((u) => !/\/customers\/\d+/.test(u.pathname));
   }
 }
 
