@@ -44,6 +44,7 @@ Journeys (all of them without a name):
   project       supervisor, employee, admin  a project with a member, tasks, costs and a note; a task is done in Business Checklists (2 minutes)
   week          supervisor, employee, admin  a week of hours is sent, returned, corrected and approved, and shows in the project and for an invoice
   staffing      hr, supervisor, employee  a new person with employment, team and leave balance; an absence is refused with a reason
+  away          supervisor, employee, admin  an approved absence shows in the week of Timesheet, without its reason and not as hours
   newcomer      hr, supervisor, employee, admin  an onboarding plan from a template, its tasks, a desk and a document
   checklist     supervisor, employee, admin  a checklist from a template is ticked, completed and reopened; a schedule is added and deleted
   references    admin, employee  the customer and project files of three apps for Mileage Tracker agree with each other
@@ -68,9 +69,9 @@ Journeys (all of them without a name):
 Options:
   --write            also run the journeys that write. They clean up after themselves, but the history of the apps
                      and the notifications keep a trace, and what the apps do not delete stays: credited
-                     invoices, closed projects and a team in Timesheet, a refused absence, cancelled bookings, a
-                     retired item with its loan, a handover in a team out of use, an inventory count, a finished
-                     checklist and an archived contract draft. Use a test installation.
+                     invoices, closed projects and a team in Timesheet, a refused and a cancelled absence, cancelled
+                     bookings, a retired item with its loan, a handover in a team out of use, an inventory count, a
+                     finished checklist and an archived contract draft. Use a test installation.
   --env FILE         read the settings below from FILE (lines NAME=value; it is not run as a script)
   --pictures FOLDER  save a picture of each step there. A failure always saves one (default: a temporary folder).
   --headed           show the browser

@@ -510,6 +510,8 @@ services:
       SUITE_PROJECTS_URL: http://projects:3000
       # Which approved hours are on an invoice, from Invoicing.
       SUITE_INVOICED_TIME_URL: http://invoices:8080
+      # The days that a person is away, from Staff Manager.
+      SUITE_ABSENCES_URL: http://staff:3000
       # Customers for projects, from Customer Management and Quotation Calculator.
       SUITE_DIRECTORY_URL: http://customers:8080,http://quotes:8080
     volumes:

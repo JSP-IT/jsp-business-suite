@@ -185,6 +185,7 @@ connections on.
 | Project Management | Timesheet | The project shows the actual hours next to the planned ones. | ✅ Supported |
 | Invoicing | Timesheet | Approved hours become rows of an invoice, and the same hour is not invoiced twice. | ✅ Supported |
 | Timesheet | Invoicing | Timesheet shows which approved hours have not been invoiced yet, so that none are forgotten. | ✅ Supported |
+| Timesheet | Staff Manager | A day without hours explains itself, and hours recorded on a day of absence are noticed before the week is approved. | ✅ Supported |
 | Contract Reminder | Invoicing | The contract shows which months are still to be invoiced, so that none are forgotten. | ✅ Supported |
 | Project Management | Invoicing | The project shows how much has been invoiced and what is still unpaid. | ✅ Supported |
 | Contract Reminder, Employee Onboarding | Document Expiry Tracker | A contract's insurance certificate or a newcomer's safety card is followed in one place, and the app it belongs to shows how it is. | ✅ Supported |
@@ -517,7 +518,7 @@ Remove the app's address also from the other apps' integration settings, or they
   and `SUITE_DIRECTORY_URLS` of Customer Management;
 - `SUITE_CUSTOMER_RECORDS_URLS` of Customer Management;
 - `SUITE_PROJECTS_URL` of Timesheet, Meeting Minutes and Invoicing;
-- `SUITE_INVOICED_TIME_URL` of Timesheet;
+- `SUITE_INVOICED_TIME_URL` and `SUITE_ABSENCES_URL` of Timesheet;
 - `SUITE_PEOPLE_URL`, `SUITE_HOURS_URL` and `SUITE_PROJECT_INVOICES_URL` of Project Management;
 - `SUITE_BILLABLE_TIME_URL` of Invoicing;
 - `SUITE_EQUIPMENT_URL` of Handover Log;

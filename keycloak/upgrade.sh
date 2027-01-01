@@ -307,6 +307,8 @@ app_audiences invoicing customer-management quotation-calculator contract-remind
 # Since 0.21.0: what has been invoiced, and a project opened in Timesheet.
 app_audiences timesheet invoicing
 app_audiences quotation-calculator timesheet
+# Since 0.22.0: the days that a person is away, in the week of Timesheet.
+app_audiences timesheet staff-manager
 
 # Since 0.15.0 the phone app Stock Counter counts Equipment Checkout's items with the person's own token: a public
 # client with PKCE, whose access tokens carry Equipment Checkout's audience and the person's roles there.

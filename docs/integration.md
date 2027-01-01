@@ -973,8 +973,8 @@ from a server.
   `SUITE_CATALOG_URL`, `SUITE_CONTRACT_URL`, `SUITE_DIRECTORY_URL`, `SUITE_TASK_URLS`, `SUITE_BOOKING_URL`,
   `SUITE_EQUIPMENT_URL`, `SUITE_DOCUMENTS_URL`, `SUITE_CASHFLOW_URLS`, `SUITE_CUSTOMER_RECORDS_URLS`, `SUITE_PEOPLE_URL`,
   `SUITE_PROJECTS_URL`, `SUITE_HOURS_URL`, `SUITE_BILLABLE_TIME_URL`, `SUITE_PROJECT_INVOICES_URL`, `SUITE_PROJECT_DRAFT_URL`,
-  `SUITE_INVOICE_DRAFT_URL`, `SUITE_TIME_PROJECT_URL`, `SUITE_INVOICED_TIME_URL`, `SUITE_RECORDED_PAYMENTS_URL`); `compose.yaml` sets
-  them. Without the setting, or without single sign-on, the feature is hidden and the app works alone.
+  `SUITE_INVOICE_DRAFT_URL`, `SUITE_TIME_PROJECT_URL`, `SUITE_INVOICED_TIME_URL`, `SUITE_RECORDED_PAYMENTS_URL`,
+  `SUITE_ABSENCES_URL`); `compose.yaml` sets them. Without the setting, or without single sign-on, the feature is hidden and the app works alone.
 - Answers are untrusted input: the calling app checks `contract`, field types and lengths, shows text escaped and
   links only `http` and `https` addresses.
 
@@ -2084,6 +2084,40 @@ GET /api/suite/people?q=aino&limit=20
 - People who no longer work are not given by a search. With `ids` they are given with `"active": false`.
 - The caller keeps the reference, the name and the email address. The email address, when it is the same as a user's, links the member to
   their account. The setting is `SUITE_PEOPLE_URL`.
+
+### Absences of a person
+
+Staff Manager tells on which days one person is away, so that Timesheet can show them beside the person's week.
+
+```
+GET /api/suite/absences?from=2027-02-01&to=2027-02-07&email=aino@example.com
+```
+
+```json
+{
+  "contract": 1,
+  "app": "staff-manager",
+  "name": "Staff Manager",
+  "from": "2027-02-01",
+  "to": "2027-02-07",
+  "person": "employee:7",
+  "items": [
+    { "id": "absence:12", "from": "2027-02-03", "to": "2027-02-07", "url": "https://staff.example.com/employees/7" }
+  ]
+}
+```
+
+- `from` and `to` are required, both included, at most 366 days. The days are cut to the period. `email` is the address of the person; without
+  it the answer is about the one who asks.
+- Only approved absences. **The type, the note and the length outside the period are never given**, so the caller cannot tell a holiday from a sick
+  leave.
+- Any role, but only the people whose days the person sees in Staff Manager's own calendar: oneself, the own team, one's reports, and everyone for an
+  administrator. `person` is `null` when there is no such person or their days are not shown, and the answer does not tell which. The
+  caller then says that the absences are not known, never that there are none.
+- The person is found by the address of their account, and otherwise by a work email that only one person has.
+- Timesheet shows the days and stores nothing of them. They do not become entries, and the hours of the week do not change. When hours have been
+  recorded on a day of absence, the week tells it and a person decides what is right.
+- The setting of Timesheet is `SUITE_ABSENCES_URL`. It needs Timesheet 0.5.0 and Staff Manager 0.4.0.
 
 ### Projects endpoint
 

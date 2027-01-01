@@ -883,6 +883,48 @@
     "status": "supported"
   },
   {
+    "id": "person-absences",
+    "name": "Absences in the week of Timesheet",
+    "from": [
+      "timesheet"
+    ],
+    "to": [
+      "staff"
+    ],
+    "kinds": [
+      "lookup"
+    ],
+    "data_flow": "to_initiator",
+    "mark": "absences",
+    "entities": "The approved days away of the person whose week is open, and a link. Not the type, the note or the reason.",
+    "benefit": "A day without hours explains itself, and hours recorded on a day of absence are noticed before the week is approved.",
+    "example": "An employee was away from Wednesday to Friday. The supervisor opens the week with two days of hours, sees why, and approves it without asking.",
+    "owner": "The absences belong to Staff Manager and the hours to Timesheet. Nothing is copied.",
+    "method": "GET /api/suite/absences?from=&to=&email=",
+    "roles": "Anyone who sees the week in Timesheet, and for the same person in Staff Manager's calendar: oneself, the own team, one's reports, or an administrator.",
+    "trigger": "Automatic when a week is opened in Timesheet.",
+    "failure": "The week tells why the absences are not known: no answer, no access, or a person who is not shown there. The hours can be recorded, sent and approved as before.",
+    "duplicates": "Not possible: nothing is stored, and an absence does not become hours.",
+    "settings": "SUITE_ABSENCES_URL in Timesheet. Timesheet 0.5.0 and Staff Manager 0.4.0 or later.",
+    "contract": "integration.md#absences-of-a-person",
+    "sources": [
+      "staff-manager:server/src/services/absences.ts",
+      "timesheet:src/Timesheet/Suite/SuiteAbsences.cs"
+    ],
+    "tests": [
+      "staff-manager:server/test/suite.test.ts",
+      "timesheet:tests/Timesheet.Tests/WeekAbsencesTests.cs"
+    ],
+    "journeys": [
+      "away"
+    ],
+    "auth": "The signed-in person's own access token of the shared sign-in, passed on by the calling app's server. No service accounts.",
+    "network": "The calling app's server must reach the other app's server. The internet is not needed.",
+    "isolated": "Off in the app that is isolated. Existing links stay, but their status is not refreshed.",
+    "offline": "Not available without the connection. Nothing is queued.",
+    "status": "supported"
+  },
+  {
     "id": "invoiced-payments",
     "name": "Payments that have been invoiced",
     "from": [
