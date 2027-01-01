@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.22.0] - 2027-01-01
+
 ### Added
 
 - The months, quarters or years of a contract that brings income become an invoice draft in Invoicing. A person chooses them on the contract's page in Contract Reminder, which shows what has been invoiced already, and checks and issues the draft in Invoicing. Each payment is invoiced once, and a deleted draft or a credited invoice frees it. The forecast of Cashflow Planner puts the invoice in the place of the right month. An existing installation gets the connection from `upgrade.sh`.
@@ -445,7 +447,8 @@ First release.
 - Container image for `linux/amd64` and `linux/arm64` on GitHub Container Registry
   (`ghcr.io/jsp-it/jsp-business-suite`) and an installation bundle in every release.
 
-[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.21.0...HEAD
+[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.22.0...HEAD
+[0.22.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.18.0...v0.19.0

@@ -1,6 +1,6 @@
 {
   "id": "invoices",
-  "verified": "0.2.0",
+  "verified": "0.3.0",
   "checked_on": "2027-01-01",
   "stack": "C#, ASP.NET Core and Blazor Server on .NET 10, SQLite or PostgreSQL",
   "platforms": "Any browser; the server on Linux with Docker (amd64, arm64) or the .NET runtime",

@@ -1,5 +1,5 @@
 # Business Suite: every module behind one reverse proxy, with single sign-on through Keycloak.
-# Create .env first:  docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.21 init > .env
+# Create .env first:  docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.22 init > .env
 # Then:               docker compose up -d
 name: jsp-business-suite
 
@@ -161,7 +161,7 @@ services:
 
   portal:
     <<: *app
-    image: ghcr.io/jsp-it/jsp-business-suite:${SUITE_VERSION:-0.21}
+    image: ghcr.io/jsp-it/jsp-business-suite:${SUITE_VERSION:-0.22}
     environment:
       PORTAL_URL: ${PORTAL_URL}
       OIDC_ISSUER: ${OIDC_ISSUER}
@@ -278,7 +278,7 @@ services:
 
   contracts:
     <<: *app
-    image: ghcr.io/jsp-it/contract-reminder:0.13
+    image: ghcr.io/jsp-it/contract-reminder:0.14
     environment: &contracts-env
       <<: *oidc
       OIDC_CLIENT_ID: contract-reminder
@@ -304,7 +304,7 @@ services:
 
   contracts-scheduler:
     <<: *app
-    image: ghcr.io/jsp-it/contract-reminder:0.13
+    image: ghcr.io/jsp-it/contract-reminder:0.14
     command: ["php", "artisan", "schedule:work"]
     environment:
       <<: *contracts-env
@@ -319,7 +319,7 @@ services:
 
   onboarding:
     <<: *app
-    image: ghcr.io/jsp-it/employee-onboarding:0.10
+    image: ghcr.io/jsp-it/employee-onboarding:0.11
     environment: &onboarding-env
       <<: *oidc
       OIDC_CLIENT_ID: employee-onboarding
@@ -340,7 +340,7 @@ services:
 
   onboarding-scheduler:
     <<: *app
-    image: ghcr.io/jsp-it/employee-onboarding:0.10
+    image: ghcr.io/jsp-it/employee-onboarding:0.11
     command: ["php", "artisan", "schedule:work"]
     environment:
       <<: *onboarding-env
@@ -447,7 +447,7 @@ services:
 
   cashflow:
     <<: *app
-    image: ghcr.io/jsp-it/cashflow-planner:0.7
+    image: ghcr.io/jsp-it/cashflow-planner:0.8
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: cashflow-planner
@@ -480,7 +480,7 @@ services:
 
   staff:
     <<: *app
-    image: ghcr.io/jsp-it/staff-manager:0.3
+    image: ghcr.io/jsp-it/staff-manager:0.4
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: staff-manager
@@ -498,7 +498,7 @@ services:
 
   timesheet:
     <<: *app
-    image: ghcr.io/jsp-it/timesheet:0.4
+    image: ghcr.io/jsp-it/timesheet:0.5
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: timesheet
@@ -584,7 +584,7 @@ services:
 
   invoices:
     <<: *app
-    image: ghcr.io/jsp-it/invoicing:0.2
+    image: ghcr.io/jsp-it/invoicing:0.3
     environment:
       <<: *oidc
       OIDC_CLIENT_ID: invoicing

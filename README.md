@@ -29,7 +29,7 @@ Four desktop and mobile apps are installed from the dashboard. Finnish and Engli
   licence, and every app is also a standalone product: start with one app and add the suite later, or the other way
   round.
 
-> **Status: v0.21.0.** See the [changelog](CHANGELOG.md).
+> **Status: v0.22.0.** See the [changelog](CHANGELOG.md).
 
 ![The dashboard: Today gathers deadlines, meetings, bookings and tasks from every app](docs/screenshots/dashboard.png)
 
@@ -231,8 +231,8 @@ You need Docker with Compose. Nothing else: no DNS changes and no certificates, 
 
 ```bash
 # Download the installation bundle (jsp-business-suite-vX.Y.Z.tar.gz) of the latest release, then:
-tar xzf jsp-business-suite-v0.21.0.tar.gz && cd jsp-business-suite-v0.21.0
-docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.21 init > .env
+tar xzf jsp-business-suite-v0.22.0.tar.gz && cd jsp-business-suite-v0.22.0
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.22 init > .env
 docker compose up -d
 ```
 
@@ -246,7 +246,7 @@ Keycloak asks you to choose a new password. The dashboard then asks once what yo
 On Windows PowerShell 5, `>` writes UTF-16, which Docker Compose cannot read. Let `cmd` write the file instead:
 
 ```powershell
-cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.21 init > .env"
+cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.22 init > .env"
 ```
 
 To stop: `docker compose down`. Your data stays in the Docker volumes. To start over from nothing:
@@ -421,7 +421,7 @@ apps.example.com.     A     203.0.113.10
 Then:
 
 ```bash
-docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.21 init \
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.22 init \
   --domain apps.example.com --https --admin-email it@example.com --organization "Example Oy" > .env
 docker compose up -d
 ```
@@ -557,14 +557,15 @@ suite's folder:
 
 ```bash
 # Appends the missing settings, with fresh client secrets, to .env
-docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.21 env-update < .env >> .env
+docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.22 env-update < .env >> .env
 docker compose pull && docker compose up -d
 # Adds the missing clients and their roles to Keycloak; clients that exist are left as they are
 docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh
 ```
 
-**From 0.20 to 0.21:** there are no new apps, so `docker compose pull && docker compose up -d` is enough with the new bundle. Run also
-`upgrade.sh`: without it, Timesheet and Quotation Calculator ask a person without a role in the app they call to sign in again for nothing.
+**From 0.20 or 0.21 to 0.22:** there are no new apps, so `docker compose pull && docker compose up -d` is enough with the new bundle. Run also
+`upgrade.sh`: without it, the connections that are new since your version, such as absences in Timesheet, do not work or ask people to
+sign in again for nothing.
 
 **From 0.19:** the commands above add Customer Management, Project Management and Invoicing with their addresses, secrets,
 clients and roles. The script can take several minutes. The group Finance gets the role of an editor in Customer Management and Invoicing. If the DNS records of
@@ -583,7 +584,7 @@ gives `suite-portal` the optional client scope `kc-admin-api`, without which the
 Keycloak's admin API: the page then tells you to run this script.
 
 On Windows PowerShell, run the first command through `cmd`:
-`cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.21 env-update < .env >> .env"`. The script signs in
+`cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.22 env-update < .env >> .env"`. The script signs in
 as Keycloak's own administrator (`KEYCLOAK_ADMIN_USER` and `KEYCLOAK_ADMIN_PASSWORD` in `.env`); if you have
 changed that password in Keycloak, pass the new one with `docker compose exec -e KC_ADMIN_PASSWORD=... keycloak ...`.
 
@@ -773,7 +774,7 @@ go test ./...                      # unit tests
 go run ./scripts/checklicenses     # dependency licences
 go run ./scripts/appdocs           # the tables about the apps, their counts and the links (-write writes the tables)
 go run ./cmd/suite-portal init --port 8480 > .env
-docker build -t ghcr.io/jsp-it/jsp-business-suite:0.21 .
+docker build -t ghcr.io/jsp-it/jsp-business-suite:0.22 .
 docker compose up -d proxy keycloak portal
 python3 scripts/e2e_signin.py -- http://localhost:8480 admin@example.com '<SUITE_ADMIN_PASSWORD>' '<new password>'
 ```
