@@ -6,6 +6,14 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+
+- Business Checklists makes tasks of the corrective actions of a security review. Security Audit Toolkit, which is not part of the suite, saves them to a file, and a person checks them before they are made. Each action becomes a task once, and nothing is sent back. Nothing is connected, so there is no setting. `scripts/journeys.sh` has the journey `corrections` for it.
+
+### Changed
+
+- Business Checklists 0.11.
+
 ## [0.22.0] - 2027-01-01
 
 ### Added

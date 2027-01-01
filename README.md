@@ -380,7 +380,9 @@ Stock Counter can also
 sign in with the suite's single sign-on to [count Equipment Checkout's
 items](docs/integration.md#inventory-counts-from-stock-counter), and Cashflow Planner imports Expense Calculator's
 costs from a CSV file. Other files go between the apps in the same way, such as the differences of a stock count to Business
-Checklists and the projects to Mileage Tracker: see [how the apps work together](docs/app-connections.md). Their tiles open
+Checklists and the projects to Mileage Tracker: see [how the apps work together](docs/app-connections.md). Business Checklists also makes
+tasks of the [corrective actions](https://github.com/JSP-IT/business-checklists/blob/main/docs/corrective-actions.md) that Security
+Audit Toolkit, which is not part of the suite, saves to a file. The tiles of the four apps open
 the dashboard's download page for the app instead of GitHub, where a person would have to pick the right file among
 archives and checksums:
 
