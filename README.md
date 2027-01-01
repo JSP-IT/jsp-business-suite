@@ -7,7 +7,7 @@
 ![Keycloak](https://img.shields.io/badge/Keycloak-26-4d4d4d)
 ![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ed)
 
-**Business Suite** brings fourteen JSP-IT business apps together into **one self-hosted suite** for a small or
+**Business Suite** brings seventeen JSP-IT business apps together into **one self-hosted suite** for a small or
 medium-sized organization: one sign-in for every app, one dashboard that shows what needs attention in each of them,
 and one Docker Compose setup that runs them all on your own server, behind a reverse proxy with automatic HTTPS.
 Four desktop and mobile apps are installed from the dashboard. Finnish and English, light and dark theme.
@@ -18,7 +18,7 @@ Four desktop and mobile apps are installed from the dashboard. Finnish and Engli
   meetings, bookings and tasks from every app, always with the person's own permissions. The same items come to
   Outlook, Google Calendar or Apple Calendar with a personal calendar subscription.
 - **Apps that work together.** Quotations take their prices from the price lists, meeting action items become
-  tasks, the cash flow forecast shows what quotations and contracts bring in, and more.
+  tasks, an accepted quotation becomes a project and an invoice, approved hours are invoiced once, and more.
 - **Notifications and messages.** One bell gathers what every app wants each person to know, and administrators
   write messages to everyone, such as a service break.
 - **The apps for your field.** The administrator tells what the business does, for example retail or construction,
@@ -29,7 +29,7 @@ Four desktop and mobile apps are installed from the dashboard. Finnish and Engli
   licence, and every app is also a standalone product: start with one app and add the suite later, or the other way
   round.
 
-> **Status: v0.19.0.** See the [changelog](CHANGELOG.md).
+> **Status: v0.20.0.** See the [changelog](CHANGELOG.md).
 
 ![The dashboard: Today gathers deadlines, meetings, bookings and tasks from every app](docs/screenshots/dashboard.png)
 
@@ -74,6 +74,9 @@ Four desktop and mobile apps are installed from the dashboard. Finnish and Engli
 | [Cashflow&nbsp;Planner](https://github.com/JSP-IT/cashflow-planner) | <code>cashflow.&#8288;&lt;domain&gt;</code> | The organisation's cash flow forecast with planned and actual payments and scenarios. |
 | [Staff Manager](https://github.com/JSP-IT/staff-manager) | <code>staff.&#8288;&lt;domain&gt;</code> | People, teams and employments, absences with approvals, and leave balances. |
 | [Timesheet](https://github.com/JSP-IT/timesheet) | <code>timesheet.&#8288;&lt;domain&gt;</code> | Working time by project, with weekly approval and reports. |
+| [Customer Management](https://github.com/JSP-IT/customer-management) | <code>customers.&#8288;&lt;domain&gt;</code> | The common customer register: contacts, notes, duplicates, and what the other apps have about each customer. |
+| [Project Management](https://github.com/JSP-IT/project-management) | <code>projects.&#8288;&lt;domain&gt;</code> | Projects with tasks, milestones and members, and planned hours and budget next to the actual ones. |
+| [Invoicing](https://github.com/JSP-IT/invoicing) | <code>invoices.&#8288;&lt;domain&gt;</code> | Invoices and credit notes as PDF, payments, and reports for accounting. |
 | Sign&#8209;in&nbsp;(Keycloak) | <code>auth.&#8288;&lt;domain&gt;</code> | Single sign-on, users, groups and passwords. |
 
 People install these themselves from the dashboard's [download page](#desktop-and-mobile-apps):
@@ -82,7 +85,7 @@ People install these themselves from the dashboard's [download page](#desktop-an
 | --- | --- | --- |
 | [Expense&nbsp;Calculator](https://github.com/JSP-IT/expense-calculator) | Windows, macOS, Linux | Operating costs, break-even and target profit, and alternative plans compared. |
 | [CSV&nbsp;Excel&nbsp;Toolbox](https://github.com/JSP-IT/csv-excel-toolbox) | Windows, macOS, Linux | Cleaning, merging, converting and splitting CSV files and Excel workbooks on your own computer. |
-| [Stock&nbsp;Counter](https://github.com/JSP-IT/stock-counter) | Android | Counts Equipment Checkout's items by their QR labels. |
+| [Stock&nbsp;Counter](https://github.com/JSP-IT/stock-counter) | Android | Counts stock from a product list, and Equipment Checkout's items by their QR labels. |
 | [Mileage Tracker](https://github.com/JSP-IT/mileage-tracker) | Windows, macOS, Linux, Android | A mileage log: journeys, odometer readings and compensation by your own rates. |
 
 Every app is also a standalone open-source product that works [without the suite](#operating-modes-and-deployment-options). The suite runs
@@ -120,13 +123,16 @@ What the released versions do. [Why, and the details of each app](docs/operating
 | [Document Expiry Tracker](https://github.com/JSP-IT/document-expiry-tracker) | ✅ | ✅ | – | – | ✅ | – | ✅ |
 | [Employee Onboarding](https://github.com/JSP-IT/employee-onboarding) | ✅ | ✅ | – | – | ✅ | – | ✅ |
 | [Quotation Calculator](https://github.com/JSP-IT/quotation-calculator) | ✅ | ✅ | – | – | ✅ | – | ✅ |
-| [Business Calendar](https://github.com/JSP-IT/business-calendar) | ✅ | ✅ | ✅ | 🟡 | 🟡 | – | ✅ |
-| [Price List Builder](https://github.com/JSP-IT/price-list-builder) | ✅ | ✅ | ✅ | 🟡 | 🟡 | ✅ | ✅ |
+| [Business Calendar](https://github.com/JSP-IT/business-calendar) | ✅ | ✅ | ✅ | ✅ | 🟡 | – | ✅ |
+| [Price List Builder](https://github.com/JSP-IT/price-list-builder) | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ | ✅ |
 | [Equipment Checkout](https://github.com/JSP-IT/equipment-checkout) | ✅ | ✅ | – | – | ✅ | – | ✅ |
 | [Handover Log](https://github.com/JSP-IT/handover-log) | ✅ | ✅ | – | – | ✅ | – | ✅ |
 | [Cashflow Planner](https://github.com/JSP-IT/cashflow-planner) | ✅ | ✅ | ✅ | ✅ | 🟡 | – | ✅ |
 | [Staff Manager](https://github.com/JSP-IT/staff-manager) | ✅ | ✅ | – | – | ✅ | – | ✅ |
 | [Timesheet](https://github.com/JSP-IT/timesheet) | ✅ | ✅ | – | – | ✅ | – | ✅ |
+| [Customer Management](https://github.com/JSP-IT/customer-management) | ✅ | ✅ | – | – | ✅ | – | ✅ |
+| [Project Management](https://github.com/JSP-IT/project-management) | ✅ | ✅ | n/a | – | ✅ | – | ✅ |
+| [Invoicing](https://github.com/JSP-IT/invoicing) | ✅ | ✅ | n/a | – | ✅ | – | ✅ |
 | [Expense Calculator](https://github.com/JSP-IT/expense-calculator) | ✅ | – | n/a | ✅ | n/a | – | 🟡 |
 | [CSV and Excel Toolbox](https://github.com/JSP-IT/csv-excel-toolbox) | ✅ | – | n/a | ✅ | n/a | ✅ | 🟡 |
 | [Stock Counter](https://github.com/JSP-IT/stock-counter) | ✅ | – | n/a | ✅ | n/a | – | ✅ |
@@ -161,20 +167,32 @@ connections on.
 <!-- appdocs:benefits -->
 | Application | Works with | Business benefit | Status |
 | --- | --- | --- | --- |
-| Meeting Minutes, Contract Reminder, Document Expiry Tracker, Business Calendar, Handover Log | Business Checklists, Employee Onboarding | What is agreed or falling due becomes a task where the work is done, and the app it came from shows when it is done. | ✅ Supported |
+| Meeting Minutes, Contract Reminder, Document Expiry Tracker, Business Calendar, Handover Log, Project Management | Business Checklists, Employee Onboarding | What is agreed or falling due becomes a task where the work is done, and the app it came from shows when it is done. | ✅ Supported |
 | Meeting Minutes | most of the other apps | Coming deadlines, bookings and other matters of the other apps are picked as topics of a meeting's agenda. | ✅ Supported |
 | Business Calendar | most of the other apps | Every app's deadlines, and who is away, are seen on one business year. | ✅ Supported |
 | Meeting Minutes | Office Booking | A free meeting room is booked while planning the meeting, and the booking follows when the meeting moves. | ✅ Supported |
 | Employee Onboarding | Office Booking | A newcomer's desk or the room of the first meeting is booked from the onboarding plan. | ✅ Supported |
-| Quotation Calculator | Price List Builder | Quotations take products and prices from the price lists, and tell when a price has changed since. | ✅ Supported |
+| Quotation Calculator, Invoicing | Price List Builder | Quotations and invoices take products and prices from the price lists, and a quotation tells when a price has changed since. | ✅ Supported |
 | Quotation Calculator | Contract Reminder | An accepted quotation becomes a contract draft without typing it again. | ✅ Supported |
-| Quotation Calculator, Contract Reminder, Timesheet | Quotation Calculator, Contract Reminder (each other) | A customer that is already in one app is filled in from there instead of typing it again. | ✅ Supported |
+| Quotation Calculator | Project Management | An accepted quotation becomes a planned project with its customer, budget and tasks. | ✅ Supported |
+| Quotation Calculator | Invoicing | The rows of an accepted quotation become an invoice draft, all at once or in parts, and the same row is not invoiced twice by mistake. | ✅ Supported |
+| Customer Management, Quotation Calculator, Contract Reminder, Timesheet, Meeting Minutes, Project Management, Invoicing | Customer Management, Quotation Calculator, Contract Reminder | A customer is written once in the common customer register, and the other apps fill it in from there instead of typing it again. | ✅ Supported |
+| Customer Management | most of the other apps | The customer's page shows what is going on with the customer in the other apps. | ✅ Supported |
+| Project Management | Staff Manager | The members of a project are chosen from the staff directory. | ✅ Supported |
+| Timesheet, Meeting Minutes, Invoicing | Project Management | Hours, meetings and invoices are linked to the same project. | ✅ Supported |
+| Project Management | Timesheet | The project shows the actual hours next to the planned ones. | ✅ Supported |
+| Invoicing | Timesheet | Approved hours become rows of an invoice, and the same hour is not invoiced twice. | ✅ Supported |
+| Project Management | Invoicing | The project shows how much has been invoiced and what is still unpaid. | ✅ Supported |
 | Contract Reminder, Employee Onboarding | Document Expiry Tracker | A contract's insurance certificate or a newcomer's safety card is followed in one place, and the app it belongs to shows how it is. | ✅ Supported |
 | Handover Log | Equipment Checkout | Broken equipment noted at the end of a shift goes straight to those who look after the equipment. | ✅ Supported |
-| Cashflow Planner | Quotation Calculator, Contract Reminder | The cash flow forecast shows what quotations and contracts are expected to bring in or cost, without typing them. | ✅ Supported |
+| Cashflow Planner | Quotation Calculator, Contract Reminder, Invoicing | The cash flow forecast shows what quotations, contracts and invoices are expected to bring in or cost, without typing them, and the same sale is counted once. | ✅ Supported |
 | Stock Counter | Equipment Checkout | Equipment is counted by its QR labels with a phone, also in a cellar without a network, and the result updates the register. | ✅ Supported |
 | Cashflow Planner | Expense Calculator (file) | The running costs worked out in Expense Calculator are brought into the cash flow plan from a file. | ✅ Supported |
 | Cashflow Planner | Quotation Calculator (file) | Without the shared sign-in, the income from quotations is brought into the cash flow plan from a file. | ✅ Supported |
+| Stock Counter | Business Checklists (file) | What does not match in a stock count becomes a task for the person who finds out why. | ✅ Supported |
+| Expense Calculator | Quotation Calculator (file) | What an hour or a unit costs, worked out in Expense Calculator, becomes the cost of the rows of a quotation. | ✅ Supported |
+| Customer Management, Project Management, Timesheet | Mileage Tracker (file) | The driver picks the customer and the project of a journey from a list instead of typing them. | ✅ Supported |
+| CSV and Excel Toolbox | most of the other apps (file) | A list from another program becomes a file that the app takes in, and mistakes are found before the import. | ✅ Supported |
 <!-- /appdocs:benefits -->
 
 For example:
@@ -205,8 +223,8 @@ You need Docker with Compose. Nothing else: no DNS changes and no certificates, 
 
 ```bash
 # Download the installation bundle (jsp-business-suite-vX.Y.Z.tar.gz) of the latest release, then:
-tar xzf jsp-business-suite-v0.19.0.tar.gz && cd jsp-business-suite-v0.19.0
-docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.19 init > .env
+tar xzf jsp-business-suite-v0.20.0.tar.gz && cd jsp-business-suite-v0.20.0
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.20 init > .env
 docker compose up -d
 ```
 
@@ -220,7 +238,7 @@ Keycloak asks you to choose a new password. The dashboard then asks once what yo
 On Windows PowerShell 5, `>` writes UTF-16, which Docker Compose cannot read. Let `cmd` write the file instead:
 
 ```powershell
-cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.19 init > .env"
+cmd /c "docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.20 init > .env"
 ```
 
 To stop: `docker compose down`. Your data stays in the Docker volumes. To start over from nothing:
@@ -231,7 +249,8 @@ To stop: `docker compose down`. Your data stays in the Docker volumes. To start 
 To see the suite with something in it, choose **Example data** on the dashboard (shown to the suite's
 administrators) and add example data to every app with one button: a small company's contracts, documents,
 checklists, meetings, bookings, onboarding plans, quotations, price lists, business year, equipment loans, shift
-handovers, cash flow plan, teams with their absences and working hours, with dates around today. The same page removes
+handovers, cash flow plan, teams with their absences and working hours, customers, projects and invoices, with dates around
+today. The same page removes
 it again, and you can add it back at any time. Example data is marked in
 every app, so removing it never touches your own data, and no app sends email about it. You need the administrator
 role in each app, which the `Administrators` group gives. The apps tell of [one example company](docs/example-company.md)
@@ -276,15 +295,15 @@ which set is in use.
 
 | Set | Apps |
 | --- | --- |
-| **Office and professional services** (consulting, accounting, IT, agencies) | Meeting Minutes, Office Booking, Contract Reminder, Document Expiry Tracker, Employee Onboarding, Staff Manager, Timesheet, Mileage Tracker, Quotation Calculator, Price List Builder, Business Calendar, Expense Calculator, Cashflow Planner, CSV and Excel Toolbox |
-| **Construction, installation and trades** | Quotation Calculator, Price List Builder, Contract Reminder, Business Checklists, Document Expiry Tracker, Staff Manager, Timesheet, Mileage Tracker, Equipment Checkout, Stock Counter, Business Calendar, Expense Calculator, Cashflow Planner |
-| **Cleaning and property maintenance** (cleaning companies, property maintenance) | Business Checklists, Handover Log, Quotation Calculator, Price List Builder, Contract Reminder, Equipment Checkout, Document Expiry Tracker, Employee Onboarding, Staff Manager, Timesheet, Mileage Tracker, Business Calendar |
+| **Office and professional services** (consulting, accounting, IT, agencies) | Meeting Minutes, Office Booking, Contract Reminder, Document Expiry Tracker, Employee Onboarding, Staff Manager, Timesheet, Mileage Tracker, Customer Management, Quotation Calculator, Price List Builder, Project Management, Invoicing, Business Calendar, Expense Calculator, Cashflow Planner, CSV and Excel Toolbox |
+| **Construction, installation and trades** | Customer Management, Quotation Calculator, Price List Builder, Project Management, Invoicing, Contract Reminder, Business Checklists, Document Expiry Tracker, Staff Manager, Timesheet, Mileage Tracker, Equipment Checkout, Stock Counter, Business Calendar, Expense Calculator, Cashflow Planner |
+| **Cleaning and property maintenance** (cleaning companies, property maintenance) | Business Checklists, Handover Log, Customer Management, Quotation Calculator, Price List Builder, Invoicing, Contract Reminder, Equipment Checkout, Document Expiry Tracker, Employee Onboarding, Staff Manager, Timesheet, Mileage Tracker, Business Calendar |
 | **Retail and shops** | Stock Counter, Price List Builder, Business Checklists, Handover Log, Business Calendar, Contract Reminder, Employee Onboarding, Staff Manager, Timesheet, Expense Calculator, Cashflow Planner, CSV and Excel Toolbox |
 | **Restaurants, cafés and accommodation** | Handover Log, Business Checklists, Stock Counter, Document Expiry Tracker, Employee Onboarding, Staff Manager, Timesheet, Business Calendar, Contract Reminder, Expense Calculator, Cashflow Planner |
 | **Care, health and wellbeing** (clinics, care homes, beauty and therapy) | Handover Log, Business Checklists, Document Expiry Tracker, Employee Onboarding, Staff Manager, Timesheet, Mileage Tracker, Equipment Checkout, Meeting Minutes, Business Calendar, Contract Reminder, Expense Calculator |
-| **Education and training** (training companies, courses, coaches) | Office Booking, Business Calendar, Meeting Minutes, Equipment Checkout, Document Expiry Tracker, Employee Onboarding, Staff Manager, Timesheet, Quotation Calculator, Contract Reminder |
-| **Maintenance, manufacturing and logistics** | Handover Log, Business Checklists, Equipment Checkout, Stock Counter, Document Expiry Tracker, Employee Onboarding, Staff Manager, Timesheet, Mileage Tracker, Meeting Minutes, Business Calendar, Contract Reminder |
-| **Events, media and rental** | Equipment Checkout, Quotation Calculator, Price List Builder, Business Calendar, Office Booking, Business Checklists, Contract Reminder, Staff Manager, Timesheet, Mileage Tracker, Expense Calculator, Cashflow Planner |
+| **Education and training** (training companies, courses, coaches) | Office Booking, Business Calendar, Meeting Minutes, Equipment Checkout, Document Expiry Tracker, Employee Onboarding, Staff Manager, Timesheet, Customer Management, Quotation Calculator, Invoicing, Contract Reminder |
+| **Maintenance, manufacturing and logistics** | Handover Log, Business Checklists, Equipment Checkout, Stock Counter, Document Expiry Tracker, Employee Onboarding, Staff Manager, Timesheet, Mileage Tracker, Project Management, Meeting Minutes, Business Calendar, Contract Reminder |
+| **Events, media and rental** | Equipment Checkout, Customer Management, Quotation Calculator, Price List Builder, Project Management, Invoicing, Business Calendar, Office Booking, Business Checklists, Contract Reminder, Staff Manager, Timesheet, Mileage Tracker, Expense Calculator, Cashflow Planner |
 | **Associations and clubs** (associations, sports clubs, volunteers) | Meeting Minutes, Business Calendar, Office Booking, Equipment Checkout, Business Checklists, Contract Reminder, Document Expiry Tracker, Cashflow Planner, Mileage Tracker, CSV and Excel Toolbox |
 | **All apps** | Every app (the default) |
 
@@ -306,8 +325,8 @@ The set only chooses what the dashboard shows. To leave an app out of the instal
 The **bell** in the top bar shows the number of the person's unread notifications, and its panel lists what the
 apps want the person to know, newest first: tasks given to the person, deadlines that are near, changes made by
 others, each with **Mark as read** and **Dismiss**. Each person chooses the apps and kinds of notifications they
-want. Ten apps send notifications of their own; Business Calendar and Price List Builder have nothing addressed to
-one person and add none.
+want. Fourteen apps send notifications of their own; Business Calendar, Price List Builder and Customer Management have
+nothing addressed to one person and add none.
 
 ![The notification panel opened from the bell: unread tasks, bookings, handovers and expired documents from Employee Onboarding, Office Booking, Handover Log and Document Expiry Tracker, each with Mark as read and Dismiss](docs/screenshots/bell-panel.png)
 
@@ -352,8 +371,10 @@ Expense Calculator and CSV and Excel Toolbox (Windows, macOS and Linux), Stock C
 Stock Counter can also
 sign in with the suite's single sign-on to [count Equipment Checkout's
 items](docs/integration.md#inventory-counts-from-stock-counter), and Cashflow Planner imports Expense Calculator's
-costs from a CSV file. Their tiles open the dashboard's download page for the app instead of GitHub, where a person
-would have to pick the right file among archives and checksums:
+costs from a CSV file. Other files go between the apps in the same way, such as the differences of a stock count to Business
+Checklists and the projects to Mileage Tracker: see [how the apps work together](docs/app-connections.md). Their tiles open
+the dashboard's download page for the app instead of GitHub, where a person would have to pick the right file among
+archives and checksums:
 
 - **The right file with one button.** The page suggests the package for the person's own system, from the browser's
   user agent, and lists the other systems below it. Each system has a button with a direct link to the latest
@@ -392,7 +413,7 @@ apps.example.com.     A     203.0.113.10
 Then:
 
 ```bash
-docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.19 init \
+docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.20 init \
   --domain apps.example.com --https --admin-email it@example.com --organization "Example Oy" > .env
 docker compose up -d
 ```
@@ -443,16 +464,20 @@ To add a person:
    sign-in.
 3. **Groups → Join group.** Choose Staff, Managers or Administrators, and Finance or HR too when they fit.
 
-| Group | Dashboard | Checklists | Meetings | Booking | Contracts | Documents | Onboarding | Quotes | Calendar | Price lists | Equipment | Handovers | Cashflow | Staff | Timesheet |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Staff** | user | employee | editor | employee | – | viewer | employee | user | viewer | viewer | user | employee | – | employee | employee |
-| **Managers** | user | manager | editor | employee | editor | editor | supervisor | user | editor | editor | user | supervisor | editor | supervisor | supervisor |
-| **Administrators** | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin |
-| **Finance** | user | – | – | – | editor | – | – | user | – | editor | – | – | editor | – | – |
-| **HR** | user | – | – | – | – | editor | admin | – | – | – | – | – | – | admin | – |
+| Group | Dashboard | Checklists | Meetings | Booking | Contracts | Documents | Onboarding | Quotes | Calendar | Price lists | Equipment | Handovers | Cashflow | Staff | Timesheet | Customers | Projects | Invoices |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Staff** | user | employee | editor | employee | – | viewer | employee | user | viewer | viewer | user | employee | – | employee | employee | viewer | employee | – |
+| **Managers** | user | manager | editor | employee | editor | editor | supervisor | user | editor | editor | user | supervisor | editor | supervisor | supervisor | editor | manager | editor |
+| **Administrators** | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin | admin |
+| **Finance** | user | – | – | – | editor | – | – | user | – | editor | – | – | editor | – | – | editor | – | editor |
+| **HR** | user | – | – | – | – | editor | admin | – | – | – | – | – | – | admin | – | – | – | – |
 
 Staff, Managers and Administrators are the basic groups: everyone belongs to one of them. **Finance** and **HR** come on
 top of it, for a person who takes care of the company's money or its people without being an administrator of everything.
+
+**Who can invoice hours:** Timesheet gives the approved hours only to its supervisors and administrators. Someone in Finance
+who makes invoices of everybody's hours therefore also needs the role `admin` of `timesheet`; a supervisor gets the hours of the
+teams they lead.
 
 In an installation from before 0.18, everyone in Staff can read the contracts and the cash flow plan. The upgrade script
 adds the new groups but takes no roles away. To take these away, open **Groups → Staff → Role mapping** in Keycloak,
@@ -478,10 +503,17 @@ dashboard shows only the apps whose `<APP>_URL` it gets, so remove that line fro
 Remove the app's address also from the other apps' integration settings, or they report it as not reachable:
 
 - `SUITE_AGENDA_URLS` of the calendar and Meeting Minutes;
-- `SUITE_TASK_URLS` of Meeting Minutes, Contract Reminder, Document Expiry Tracker, the calendar and Handover Log;
+- `SUITE_TASK_URLS` of Meeting Minutes, Contract Reminder, Document Expiry Tracker, the calendar, Handover Log and Project
+  Management;
 - `SUITE_BOOKING_URL` of Meeting Minutes and Employee Onboarding;
-- `SUITE_CATALOG_URL`, `SUITE_CONTRACT_URL` and `SUITE_DIRECTORY_URL` of Quotation Calculator;
-- `SUITE_DIRECTORY_URL` of Contract Reminder and Timesheet;
+- `SUITE_CATALOG_URL` of Quotation Calculator and Invoicing;
+- `SUITE_CONTRACT_URL`, `SUITE_PROJECT_DRAFT_URL` and `SUITE_INVOICE_DRAFT_URL` of Quotation Calculator;
+- `SUITE_DIRECTORY_URL` of Quotation Calculator, Contract Reminder, Timesheet, Meeting Minutes, Project Management and Invoicing,
+  and `SUITE_DIRECTORY_URLS` of Customer Management;
+- `SUITE_CUSTOMER_RECORDS_URLS` of Customer Management;
+- `SUITE_PROJECTS_URL` of Timesheet, Meeting Minutes and Invoicing;
+- `SUITE_PEOPLE_URL`, `SUITE_HOURS_URL` and `SUITE_PROJECT_INVOICES_URL` of Project Management;
+- `SUITE_BILLABLE_TIME_URL` of Invoicing;
 - `SUITE_EQUIPMENT_URL` of Handover Log;
 - `SUITE_DOCUMENTS_URL` of Contract Reminder and Employee Onboarding;
 - `SUITE_CASHFLOW_URLS` of Cashflow Planner.
@@ -497,6 +529,7 @@ secrets.
 
 - **Keycloak:** `docker compose exec keycloak-db pg_dump -U keycloak keycloak > keycloak.sql`
 - **Staff Manager:** `docker compose exec staff-db pg_dump -U staffmanager staffmanager > staff.sql`
+- **Project Management:** `docker compose exec projects-db pg_dump -U projectmanagement projectmanagement > projects.sql`
 - **The apps:** each app's README describes its backup. The SQLite apps can be copied while stopped:
   `docker compose stop` and copy the volumes, for example with
   `docker run --rm -v jsp-business-suite_documents-data:/data -v "$PWD":/backup alpine tar czf /backup/documents.tgz -C /data .`
@@ -514,11 +547,17 @@ suite's folder:
 
 ```bash
 # Appends the missing settings, with fresh client secrets, to .env
-docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.19 env-update < .env >> .env
+docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.20 env-update < .env >> .env
 docker compose pull && docker compose up -d
 # Adds the missing clients and their roles to Keycloak; clients that exist are left as they are
 docker compose exec keycloak bash /opt/keycloak/data/import/upgrade.sh
 ```
+
+**From 0.19 to 0.20:** the commands above add Customer Management, Project Management and Invoicing with their addresses, secrets,
+clients and roles. The script can take several minutes. The group Finance gets the role of an editor in Customer Management and Invoicing. If the DNS records of
+your domain name every address separately, add `customers`, `projects` and `invoices`. People see the new apps after their next
+sign-in to the dashboard. The customers of Quotation Calculator and Contract Reminder stay where they are. Bring them to Customer
+Management once on its page **Import**, and from then on new customers are added there.
 
 `upgrade.sh` also brings the realm's other settings up to date and can be run again at any time. It tells Keycloak where to
 tell each app that a person has signed out; without it, signing out leaves the other apps open. For the
@@ -531,7 +570,7 @@ gives `suite-portal` the optional client scope `kc-admin-api`, without which the
 Keycloak's admin API: the page then tells you to run this script.
 
 On Windows PowerShell, run the first command through `cmd`:
-`cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.19 env-update < .env >> .env"`. The script signs in
+`cmd /c "docker run --rm -i ghcr.io/jsp-it/jsp-business-suite:0.20 env-update < .env >> .env"`. The script signs in
 as Keycloak's own administrator (`KEYCLOAK_ADMIN_USER` and `KEYCLOAK_ADMIN_PASSWORD` in `.env`); if you have
 changed that password in Keycloak, pass the new one with `docker compose exec -e KC_ADMIN_PASSWORD=... keycloak ...`.
 
@@ -558,6 +597,10 @@ The dashboard asks every app for its data at the same time and gives one file,
 app failed and why. You need the administrator role in each app (the Administrators group gives it). Keep the file
 and the passphrase safe and apart from each other: anyone who has both can read everything, and nobody can open
 the file without the passphrase.
+
+**A limit:** the export takes at most 100 MB from one app. Invoicing sends the PDF file of every issued invoice, so its
+limit comes at roughly 1,600 to 2,000 invoices. The export then stops and names the app. Move the suite by copying the
+volumes and databases instead, as in [Backup, restore and upgrades](#backup-restore-and-upgrades).
 
 **To import into a new installation:**
 
@@ -626,7 +669,7 @@ The dashboard (`ghcr.io/jsp-it/jsp-business-suite`) reads environment variables;
 | --- | --- | --- |
 | `PORTAL_URL` | – | The dashboard's public address. |
 | `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` (or `_FILE`) | –, `suite-portal`, – | Keycloak realm and the dashboard's client. The secret also seals the calendar subscriptions in the database: after changing it, people create their subscription addresses again. |
-| `<APP>_URL` | – | Public address of an app; the app is shown only when this is set. `<APP>` is `CHECKLISTS`, `MEETINGS`, `BOOKING`, `CONTRACTS`, `DOCUMENTS`, `ONBOARDING`, `QUOTES`, `CALENDAR`, `PRICELISTS`, `EQUIPMENT`, `HANDOVERS`, `CASHFLOW`, `STAFF` or `TIMESHEET`. |
+| `<APP>_URL` | – | Public address of an app; the app is shown only when this is set. `<APP>` is `CHECKLISTS`, `MEETINGS`, `BOOKING`, `CONTRACTS`, `DOCUMENTS`, `ONBOARDING`, `QUOTES`, `CALENDAR`, `PRICELISTS`, `EQUIPMENT`, `HANDOVERS`, `CASHFLOW`, `STAFF`, `TIMESHEET`, `CUSTOMERS`, `PROJECTS` or `INVOICES`. |
 | `<APP>_INTERNAL_URL` | `<APP>_URL` | Where the dashboard asks a server app for its numbers, its Today items and the calendar subscriptions' agenda (inside the Compose network). |
 | `SUITE_LANGUAGE` | `fi` | Default language when the browser does not ask for Finnish or English. The language a person chooses on the dashboard, or in any app, is then their language everywhere ([contract](docs/integration.md#language)). |
 | `SUITE_ORGANIZATION` | – | Organization name in the header. |
@@ -717,7 +760,7 @@ go test ./...                      # unit tests
 go run ./scripts/checklicenses     # dependency licences
 go run ./scripts/appdocs           # the tables about the apps, their counts and the links (-write writes the tables)
 go run ./cmd/suite-portal init --port 8480 > .env
-docker build -t ghcr.io/jsp-it/jsp-business-suite:0.19 .
+docker build -t ghcr.io/jsp-it/jsp-business-suite:0.20 .
 docker compose up -d proxy keycloak portal
 python3 scripts/e2e_signin.py -- http://localhost:8480 admin@example.com '<SUITE_ADMIN_PASSWORD>' '<new password>'
 ```

@@ -1,0 +1,154 @@
+{
+  "id": "invoices",
+  "verified": "0.1.0",
+  "checked_on": "2026-12-31",
+  "stack": "C#, ASP.NET Core and Blazor Server on .NET 10, SQLite or PostgreSQL",
+  "platforms": "Any browser; the server on Linux with Docker (amd64, arm64) or the .NET runtime",
+  "install": "Docker Compose (SQLite by default, PostgreSQL with a second file), or the image ghcr.io/jsp-it/invoicing",
+  "default_mode": "Server, with the app's own accounts",
+  "modes": {
+    "standalone": {
+      "status": "supported",
+      "note": "Installed on its own server with its own accounts. Needs no other app.",
+      "tests": [
+        "tests/Invoicing.Tests/HttpTests.cs",
+        "tests/Invoicing.Tests/BrowserTests.cs"
+      ]
+    },
+    "server": {
+      "status": "supported",
+      "note": "The only way to run it: one server and its database, used with a browser by everyone.",
+      "tests": [
+        "tests/Invoicing.Tests/HttpTests.cs"
+      ]
+    },
+    "local": {
+      "status": "not_applicable",
+      "note": "The numbers come from one series, so the invoices are on a server and never only in one browser."
+    },
+    "offline": {
+      "status": "not_supported",
+      "note": "By design: the page needs the app's server, so that an invoice number is never given twice. The internet is not needed."
+    },
+    "isolated": {
+      "status": "supported",
+      "note": "ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts.",
+      "tests": [
+        "tests/Invoicing.Tests/IsolatedModeTests.cs"
+      ]
+    },
+    "headless": {
+      "status": "not_supported",
+      "note": "No command-line tool is needed. A person checks and issues every invoice; they come out as PDF and CSV."
+    },
+    "suite": {
+      "status": "supported",
+      "note": "Single sign-on, figures, the day, agenda, notifications, example data, export and import, drafts from quotations, and customers, products, projects and approved hours from the other apps.",
+      "tests": [
+        "tests/Invoicing.Tests/SingleSignOnTests.cs",
+        "tests/Invoicing.Tests/SuiteReadTests.cs",
+        "tests/Invoicing.Tests/SuiteInvoiceTests.cs",
+        "tests/Invoicing.Tests/ConnectedAppsTests.cs",
+        "tests/Invoicing.Tests/SuiteBarTests.cs"
+      ]
+    }
+  },
+  "data": "server",
+  "sign_in_kind": "shared",
+  "internet": "Nothing, when the provider of single sign-on is inside the organisation or not used.",
+  "network": "The people's browsers reach the server; with PostgreSQL the server reaches the database.",
+  "accounts": "Own accounts with passwords by default. OpenID Connect next to them or alone. In isolated mode passwords only.",
+  "storage": "SQLite in the Compose volume data (/data), or PostgreSQL. The PDF files of issued invoices are in the database.",
+  "owns": [
+    "Invoices and credit notes",
+    "Payments of invoices",
+    "VAT rates for invoices",
+    "Customers on invoices"
+  ],
+  "references": [
+    "The customer (Customer Management, Quotation Calculator or Contract Reminder): details and link are copied once",
+    "The quotation and the rows that a draft was made from (Quotation Calculator)",
+    "Products of the price lists (Price List Builder): name, unit, price and VAT are copied",
+    "Approved hours (Timesheet): id, version, day and length on the invoice row",
+    "The project of an invoice (Project Management): name and link"
+  ],
+  "outbound": [
+    "Single sign-on provider: OIDC_ISSUER",
+    "The dashboard, for the bell and messages: SUITE_URL, SUITE_INTERNAL_URL",
+    "Customers: SUITE_DIRECTORY_URL, one or more addresses",
+    "Price List Builder: SUITE_CATALOG_URL",
+    "Approved hours of Timesheet: SUITE_BILLABLE_TIME_URL",
+    "Project Management: SUITE_PROJECTS_URL"
+  ],
+  "sync": "None. What is taken from another app is copied, and an issued invoice never changes. The hours of a draft are checked in Timesheet again before the invoice is issued.",
+  "backup": "Copy the volume data (SQLite) or pg_dump (PostgreSQL), described in the README. In the suite also the suite's export and import.",
+  "settings": [
+    "PUBLIC_URL",
+    "ISOLATED_MODE",
+    "OIDC_ISSUER",
+    "OIDC_CLIENT_ID",
+    "OIDC_CLIENT_SECRET",
+    "OIDC_CLIENT_SECRET_FILE",
+    "OIDC_PROVIDER_NAME",
+    "AUTH_LOCAL_LOGIN",
+    "SUITE_URL",
+    "SUITE_INTERNAL_URL",
+    "SUITE_DIRECTORY_URL",
+    "SUITE_CATALOG_URL",
+    "SUITE_BILLABLE_TIME_URL",
+    "SUITE_PROJECTS_URL",
+    "TRUSTED_PROXIES",
+    "TRUSTED_NETWORKS"
+  ],
+  "files": [
+    "Invoices and credit notes as PDF in Finnish or English, out",
+    "Invoices and payments of a period as CSV for accounting, out",
+    "Suite export and import document (JSON), both ways"
+  ],
+  "limits": [
+    "Sends nothing: no email and no e-invoices; the PDF is downloaded and sent by the person",
+    "No connection to a bank or an accounting program; payments are recorded by hand",
+    "Not bookkeeping and not a VAT return",
+    "Does not promise that an invoice follows the law; the README lists what to check",
+    "Made for Finnish invoices in euros",
+    "Hours can be taken only by administrators and supervisors of Timesheet",
+    "An invoice does not tell which period of a repeating contract it is for",
+    "The PDF files of issued invoices are in the suite's export, about 60 kB each; the dashboard's limit of 100 MB for one app comes at roughly 1,600 to 2,000 invoices, and then the database itself is moved"
+  ],
+  "situations": [
+    {
+      "when": "The internet is away",
+      "then": "No effect on the app itself."
+    },
+    {
+      "when": "The app's own server is away",
+      "then": "The pages stop until the server answers; what was not saved is lost."
+    },
+    {
+      "when": "The dashboard is away",
+      "then": "The bell and the messages are not shown; everything else works."
+    },
+    {
+      "when": "The shared sign-in (Keycloak) is away",
+      "then": "New sign-ins through single sign-on do not succeed. Passwords work, if they are on. Open sessions go on, but the searches in other apps stop when the access token has expired."
+    },
+    {
+      "when": "Another app is away",
+      "then": "The search says which app does not answer, and the details can be typed. An invoice with hours is not issued before the hours have been checked in Timesheet, unless the person confirms having checked them; the audit log has that."
+    },
+    {
+      "when": "Isolated mode is turned on",
+      "then": "The app works with its own accounts. The searches, drafts from quotations, the bell and the shared sign-in are off, and Cashflow Planner does not get the invoices. Links stay."
+    }
+  ],
+  "dashboard": [
+    "sign_in",
+    "summary",
+    "feed",
+    "agenda",
+    "notifications",
+    "suite_bar",
+    "demo",
+    "transfer"
+  ]
+}

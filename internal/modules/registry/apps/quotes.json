@@ -1,7 +1,7 @@
 {
   "id": "quotes",
-  "verified": "0.12.0",
-  "checked_on": "2026-12-26",
+  "verified": "0.13.0",
+  "checked_on": "2026-12-31",
   "stack": "C#, .NET 10, ASP.NET Core Blazor with interactive server rendering, Entity Framework Core, SQLite, PDFsharp/MigraDoc",
   "platforms": "A server with the ASP.NET Core Runtime 10, or a container for linux/amd64 and linux/arm64; used with a browser",
   "install": "docker compose up -d --build, or the release archive with the ASP.NET Core Runtime 10",
@@ -43,7 +43,7 @@
     },
     "suite": {
       "status": "supported",
-      "note": "Single sign-on, dashboard endpoints, price lists, contract drafts, customers and expected income.",
+      "note": "Single sign-on, dashboard endpoints, price lists, contract, project and invoice drafts, customers and expected income.",
       "tests": [
         "tests/QuotationCalculator.Web.Tests/SingleSignOnTests.cs",
         "tests/QuotationCalculator.Web.Tests/SuiteCatalogTests.cs",
@@ -66,14 +66,17 @@
   "references": [
     "price list product of a row (Price List Builder): id and the price taken",
     "contract made from a quotation (Contract Reminder): id and link",
-    "the partner a customer was copied from (Contract Reminder): title and link"
+    "project and invoice drafts made from a quotation (Project Management, Invoicing): id and link",
+    "the customer or partner that a customer was copied from (Customer Management or Contract Reminder): title and link"
   ],
   "outbound": [
     "Single sign-on provider (OIDC_ISSUER)",
     "Dashboard for the suite bar (SUITE_URL, SUITE_INTERNAL_URL)",
     "Price List Builder (SUITE_CATALOG_URL)",
     "Contract Reminder for drafts (SUITE_CONTRACT_URL)",
-    "An app with a directory, normally Contract Reminder (SUITE_DIRECTORY_URL)"
+    "Apps with a directory of customers: Customer Management, Contract Reminder (SUITE_DIRECTORY_URL, from version 0.13.0 one or more addresses)",
+    "Project Management for drafts (SUITE_PROJECT_DRAFT_URL)",
+    "Invoicing for drafts (SUITE_INVOICE_DRAFT_URL)"
   ],
   "sync": "None. Products and customers are copied once; a draft quotation can check whether a price has changed since.",
   "backup": "Archive the data directory with the application stopped, or sqlite3 .backup of the database.",
@@ -90,12 +93,15 @@
     "SUITE_INTERNAL_URL",
     "SUITE_CATALOG_URL",
     "SUITE_CONTRACT_URL",
-    "SUITE_DIRECTORY_URL"
+    "SUITE_DIRECTORY_URL",
+    "SUITE_PROJECT_DRAFT_URL (from version 0.13.0)",
+    "SUITE_INVOICE_DRAFT_URL (from version 0.13.0)"
   ],
   "files": [
     "exports a quotation as PDF (Finnish or English)",
     "imports a logo (PNG or JPEG)",
-    "exports and imports the suite's export document (JSON) through the dashboard"
+    "exports and imports the suite's export document (JSON) through the dashboard",
+    "imports unit costs of Expense Calculator (JSON), from version 0.13.0"
   ],
   "limits": [
     "Sends no email: the PDF is downloaded and sent by the person",
@@ -121,11 +127,11 @@
     },
     {
       "when": "Another app is away",
-      "then": "Price List Builder away: no products can be added from it and prices are not checked; rows are typed by hand. Contract Reminder away: no draft is made and trying again is safe; customers are typed by hand. Existing links stay."
+      "then": "Price List Builder away: no products can be added from it and prices are not checked; rows are typed by hand. Contract Reminder, Project Management or Invoicing away: no draft is made there and trying again is safe. Customers are typed by hand. Existing links stay."
     },
     {
       "when": "Isolated mode is turned on",
-      "then": "The app works with its own accounts. Price lists, contract drafts and the customer search are off; rows and customers are typed by hand."
+      "then": "The app works with its own accounts. Price lists, drafts to other apps and the customer search are off; rows and customers are typed by hand. The file of unit costs works."
     },
     {
       "when": "A connection is turned off or lost",

@@ -1,7 +1,7 @@
 {
   "id": "cashflow",
-  "verified": "0.6.0",
-  "checked_on": "2026-12-26",
+  "verified": "0.7.0",
+  "checked_on": "2026-12-31",
   "stack": "React 19 in the browser; optional Node.js server (TypeScript, Fastify, SQLite through node:sqlite)",
   "platforms": "A modern browser on desktop or phone. Server: linux/amd64 and linux/arm64 image, or Node.js 24 or later.",
   "install": "Container ghcr.io/jsp-it/cashflow-planner (docker run or compose), or the release archive on any static web server.",
@@ -45,7 +45,8 @@
       "since": "0.6.0",
       "note": "Local mode is isolated as it is. The shared server mode needs an outside sign-in, so ISOLATED_MODE=true stops its start with advice to use local mode.",
       "tests": [
-        "server/test/isolated.test.ts"
+        "server/test/isolated.test.ts",
+        "e2e/isolated.spec.ts"
       ]
     },
     "headless": {
@@ -75,7 +76,8 @@
   ],
   "references": [
     "expected payments of quotations (Quotation Calculator owns them)",
-    "recurring payments of contracts (Contract Reminder owns them)"
+    "recurring payments of contracts (Contract Reminder owns them)",
+    "open invoices, and what they replace in quotations and contracts (Invoicing owns them)"
   ],
   "outbound": [
     "Local mode: none",
@@ -111,7 +113,8 @@
     "Server mode has no password sign-in and does not work offline.",
     "No bank connection and no payments.",
     "Other apps' payments are asked for at most 731 days.",
-    "The same money can be counted twice when a quotation is both imported from a file and shown from Quotation Calculator; leave one out."
+    "The same money can be counted twice when a quotation is both imported from a file and shown from Quotation Calculator; leave one out. Quotations, contracts and invoices of the suite are counted once when the later one tells what it was made from (from version 0.7.0).",
+    "An invoice of a repeating contract that is due inside the days of the forecast is taken from the earliest payment of the contract, also when it was for an earlier period; Count in full brings the payment back"
   ],
   "situations": [
     {

@@ -1,7 +1,7 @@
 {
   "id": "timesheet",
-  "verified": "0.2.0",
-  "checked_on": "2026-12-26",
+  "verified": "0.3.0",
+  "checked_on": "2026-12-31",
   "stack": "C#, ASP.NET Core and Blazor Server on .NET 10, SQLite or PostgreSQL",
   "platforms": "Any browser; the server on Linux with Docker (amd64, arm64), or packages for Linux, Windows and macOS on Apple silicon",
   "install": "Docker Compose (SQLite by default, PostgreSQL with a second file), the image ghcr.io/jsp-it/timesheet, or a release package that includes the .NET runtime.",
@@ -43,7 +43,7 @@
     },
     "suite": {
       "status": "supported",
-      "note": "Shared sign-in, figures, the day, notifications, example data, export and import, and customers from Quotation Calculator.",
+      "note": "Shared sign-in, figures, the day, notifications, example data, export and import, customers and projects from other apps, and hours for Project Management and Invoicing.",
       "tests": [
         "tests/Timesheet.Tests/SuiteReadTests.cs",
         "tests/Timesheet.Tests/SuiteDataTests.cs",
@@ -65,14 +65,16 @@
     "Customers of working time projects"
   ],
   "references": [
-    "Customers of Quotation Calculator or Contract Reminder: name, business ID and link are copied once"
+    "Customers of Customer Management, Quotation Calculator or Contract Reminder: name, business ID and link are copied once",
+    "Projects of Project Management that the app's own projects are linked to: id and link"
   ],
   "outbound": [
     "Single sign-on provider: OIDC_ISSUER",
     "The dashboard, for the bell and messages: SUITE_URL, SUITE_INTERNAL_URL",
-    "Quotation Calculator or Contract Reminder, for searching customers: SUITE_DIRECTORY_URL"
+    "Customers of other apps: SUITE_DIRECTORY_URL, from version 0.3.0 one or more addresses",
+    "Project Management, for linking projects: SUITE_PROJECTS_URL"
   ],
-  "sync": "None. A customer is copied once, and later changes in either app stay there.",
+  "sync": "None. A customer or a project is copied once, and later changes in either app stay there. The hours are read by the other apps when they need them.",
   "backup": "Copy the volume data (SQLite) or pg_dump (PostgreSQL), described in the README. In the suite also the suite's export and import.",
   "settings": [
     "ISOLATED_MODE",
@@ -85,18 +87,21 @@
     "AUTH_LOCAL_LOGIN",
     "SUITE_URL",
     "SUITE_INTERNAL_URL",
-    "SUITE_DIRECTORY_URL"
+    "SUITE_DIRECTORY_URL",
+    "SUITE_PROJECTS_URL (from version 0.3.0)"
   ],
   "files": [
     "A week as CSV and PDF, out",
     "Everything about a person as JSON, out",
+    "Project reference file with the chosen projects for Mileage Tracker (JSON), out (from version 0.3.0, with single sign-on)",
     "Suite export and import document (JSON), both ways"
   ],
   "limits": [
     "No pay, overtime or flexitime calculation",
     "No link to Staff Manager: people, teams and absences are kept separately in both",
     "No automatic deletion of old records",
-    "Sends no email"
+    "Sends no email",
+    "No prices: Invoicing gets the approved hours, and the price comes from the project or the person"
   ],
   "situations": [
     {
@@ -117,11 +122,11 @@
     },
     {
       "when": "Another app is away",
-      "then": "The customer search says that the other app does not answer, and the customer can be typed."
+      "then": "The search says which app does not answer, and a customer or a project can be typed."
     },
     {
       "when": "Isolated mode is turned on",
-      "then": "The app works with its own accounts. The customer search, the bell and the shared sign-in are off."
+      "then": "The app works with its own accounts. The searches, the bell and the shared sign-in are off, and the other apps cannot read the hours."
     }
   ],
   "dashboard": [

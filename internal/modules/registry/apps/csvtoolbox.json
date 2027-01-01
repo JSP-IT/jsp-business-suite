@@ -1,7 +1,7 @@
 {
   "id": "csvtoolbox",
-  "verified": "0.2.0",
-  "checked_on": "2026-12-26",
+  "verified": "0.3.0",
+  "checked_on": "2026-12-31",
   "stack": "C#, .NET 10, Avalonia 12 (desktop)",
   "platforms": "Windows x64, macOS 14 or later (Intel and Apple Silicon), Linux x64",
   "install": "A package from the GitHub release, extracted and started. The .NET runtime is included. No installer, no server.",
@@ -58,7 +58,8 @@
   "files": [
     "Reads CSV, TSV, TXT, XLSX and XLSM",
     "Writes CSV and XLSX",
-    "Imports and exports presets as JSON"
+    "Imports and exports presets as JSON",
+    "Writes the import files of six apps with ready templates (from version 0.3.0)"
   ],
   "limits": [
     "100 files at a time in the app",
@@ -66,7 +67,8 @@
     "1 048 576 rows per Excel sheet",
     "500 files per split export",
     "Old .xls and password-protected workbooks are not read",
-    "Export settings (format, delimiter, split) are not part of a preset"
+    "Export settings (format, delimiter, split) are not part of a preset",
+    "A template follows the import format of the app at that time; a later change in the app needs a new version of the toolbox"
   ],
   "situations": [
     {
@@ -76,10 +78,13 @@
     {
       "when": "The dashboard is away",
       "then": "No effect: only the download page is there."
+    },
+    {
+      "when": "Another app is away",
+      "then": "No effect: the file waits on the computer until the person imports it."
     }
   ],
   "dashboard": [
     "download"
-  ],
-  "no_integrations": "It works with any CSV and Excel files, also those that the other apps export, but nothing in it is made for a certain app."
+  ]
 }

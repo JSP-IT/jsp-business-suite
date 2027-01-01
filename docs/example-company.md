@@ -57,6 +57,9 @@ projector.
 2. Contract Reminder: the draft made from it with the same sum. Work starts in two weeks.
 3. Document Expiry Tracker: the liability insurance certificate the customer asks for.
 4. Meeting Minutes: the steering group with Anna Laine and its action items.
+5. Customer Management: Koivurinne with its contacts, notes and billing details.
+6. Project Management: the project with its tasks, members and milestones.
+7. Invoicing: the draft of an invoice for the first part of the work, the materials.
 
 **The maintenance of Koivurinne** (Kiinteistön huoltosopimus): the contract in Contract Reminder, the hours in
 Timesheet and the customer meeting about renewing it in Meeting Minutes.

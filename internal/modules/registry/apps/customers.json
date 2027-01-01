@@ -1,0 +1,142 @@
+{
+  "id": "customers",
+  "verified": "0.1.0",
+  "checked_on": "2026-12-31",
+  "stack": "Laravel 13, PHP 8.4+, Blade, Tailwind CSS 4, a little plain JavaScript",
+  "platforms": "Any current browser; server on Linux (Docker image for amd64 and arm64) or any server with PHP 8.4 or 8.5",
+  "install": "Docker Compose, the image ghcr.io/jsp-it/customer-management, or a release archive on a PHP web server",
+  "default_mode": "Server, with the app's own accounts",
+  "modes": {
+    "standalone": {
+      "status": "supported",
+      "note": "Installed on its own server with its own accounts. Needs no other app.",
+      "tests": [
+        "tests/Feature/AuthTest.php",
+        "tests/Feature/PagesTest.php"
+      ]
+    },
+    "server": {
+      "status": "supported",
+      "note": "The only way to run it: one server and its database, used with a browser by everyone.",
+      "tests": [
+        "tests/Feature/CustomerTest.php"
+      ]
+    },
+    "local": {
+      "status": "not_supported",
+      "note": "The data is shared and stays on the server, never in the browser."
+    },
+    "offline": {
+      "status": "not_supported",
+      "note": "By design: the records are shared, so the browser needs the app's server. The internet is not needed."
+    },
+    "isolated": {
+      "status": "supported",
+      "note": "ISOLATED_MODE=true stops every outbound connection; people sign in with the app's own accounts.",
+      "tests": [
+        "tests/Feature/IsolatedModeTest.php"
+      ]
+    },
+    "headless": {
+      "status": "not_supported",
+      "note": "No command-line tool is needed. Customers are kept up by people in the browser, and lists go in and out as CSV."
+    },
+    "suite": {
+      "status": "supported",
+      "note": "Shared sign-in, figures, the day, example data, export and import, the common customer directory, and the records of the other apps on a customer's page.",
+      "tests": [
+        "tests/Feature/SingleSignOnTest.php",
+        "tests/Feature/SuiteDirectoryTest.php",
+        "tests/Feature/SuiteCallsTest.php",
+        "tests/Feature/SuiteBarTest.php",
+        "tests/Feature/SuiteTransferTest.php"
+      ]
+    }
+  },
+  "data": "server",
+  "sign_in_kind": "shared",
+  "internet": "Nothing, when the provider of single sign-on is inside the organisation or not used.",
+  "network": "The people's browsers reach the server; with PostgreSQL the server reaches the database.",
+  "accounts": "Own accounts with passwords by default. OpenID Connect next to them or alone (AUTH_LOCAL_LOGIN=false). In isolated mode passwords only.",
+  "storage": "SQLite in /data/database.sqlite (Docker volume data) by default, or PostgreSQL.",
+  "owns": [
+    "Customers: organisations and people",
+    "Contact persons and addresses of customers",
+    "Notes, categories and tags of customers",
+    "References from a customer to records in other systems"
+  ],
+  "references": [
+    "Customers brought from Quotation Calculator, Contract Reminder or Timesheet: the id and a link back",
+    "Quotations, contracts, projects, invoices and meetings of a customer: shown, never saved"
+  ],
+  "outbound": [
+    "Single sign-on provider: OIDC_ISSUER",
+    "The dashboard, for the bell and messages: SUITE_URL, SUITE_INTERNAL_URL",
+    "Customers of Quotation Calculator and Contract Reminder, for bringing them here: SUITE_DIRECTORY_URLS",
+    "The records of a customer in the other apps: SUITE_CUSTOMER_RECORDS_URLS"
+  ],
+  "sync": "None. The other apps read a customer when they need it and keep their own copy; their records are read when a customer's page is opened.",
+  "backup": "Copy of the SQLite database with VACUUM INTO, or pg_dump, and the application key. In the suite also the suite's export and import.",
+  "settings": [
+    "APP_URL",
+    "ISOLATED_MODE",
+    "OIDC_ISSUER",
+    "OIDC_CLIENT_ID",
+    "OIDC_CLIENT_SECRET",
+    "OIDC_CLIENT_SECRET_FILE",
+    "OIDC_PROVIDER_NAME",
+    "AUTH_LOCAL_LOGIN",
+    "SUITE_URL",
+    "SUITE_INTERNAL_URL",
+    "SUITE_DIRECTORY_URLS",
+    "SUITE_CUSTOMER_RECORDS_URLS",
+    "TRUSTED_PROXIES"
+  ],
+  "files": [
+    "Customers and their main contacts as CSV, both ways",
+    "Customers from the export documents of Quotation Calculator, Contract Reminder and Timesheet, in",
+    "Project reference file with the chosen customers for Mileage Tracker (JSON), out",
+    "Suite export and import document (JSON), both ways"
+  ],
+  "limits": [
+    "No offline use",
+    "No files attached to a customer",
+    "Sends no email",
+    "Every user sees every customer",
+    "A change here does not change the copies in the other apps"
+  ],
+  "situations": [
+    {
+      "when": "The internet is away",
+      "then": "No effect on the app itself."
+    },
+    {
+      "when": "The app's own server is away",
+      "then": "The pages do not work until the server answers; a form that was not saved is lost if the page is closed. The other apps' customer search says that this app does not answer, and customers can be typed."
+    },
+    {
+      "when": "The dashboard is away",
+      "then": "The bell and the messages are not shown; everything else works."
+    },
+    {
+      "when": "The shared sign-in (Keycloak) is away",
+      "then": "New sign-ins through single sign-on do not succeed. Passwords work, if they are on. Open sessions go on, but the other apps' records stop when the access token has expired."
+    },
+    {
+      "when": "Another app is away",
+      "then": "The customer's page and the import name the app that does not answer, and show the others."
+    },
+    {
+      "when": "Isolated mode is turned on",
+      "then": "The app works with its own accounts, and all files work. The records of the other apps, the bell and the shared sign-in are off, and the other apps cannot search the customers. Links stay."
+    }
+  ],
+  "dashboard": [
+    "sign_in",
+    "summary",
+    "feed",
+    "suite_bar",
+    "demo",
+    "transfer"
+  ]
+}

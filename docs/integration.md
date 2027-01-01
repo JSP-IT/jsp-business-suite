@@ -29,6 +29,9 @@ The suite serves every module on its own host name under one base domain (`SUITE
 | `cashflow.SUITE_DOMAIN` | cashflow-planner |
 | `staff.SUITE_DOMAIN` | staff-manager |
 | `timesheet.SUITE_DOMAIN` | timesheet |
+| `customers.SUITE_DOMAIN` | customer-management |
+| `projects.SUITE_DOMAIN` | project-management |
+| `invoices.SUITE_DOMAIN` | invoicing |
 
 Apps always run at the root of their host, so no app needs sub-path support. Each app keeps its own cookies.
 
@@ -136,6 +139,9 @@ their files use the English names.
 | `cashflow-planner` | Cashflow Planner | Kassavirtasuunnittelu |
 | `staff-manager` | Staff Manager | Henkilöstö |
 | `timesheet` | Timesheet | Tuntikirjaus |
+| `customer-management` | Customer Management | Asiakkuudenhallinta |
+| `project-management` | Project Management | Projektinhallinta |
+| `invoicing` | Invoicing | Laskutus |
 | `expense-calculator` | Expense Calculator | Kululaskuri |
 | `csv-excel-toolbox` | CSV and Excel Toolbox | CSV- ja Excel-työkalut |
 | `stock-counter` | Stock Counter | Inventaariolaskuri |
@@ -200,6 +206,9 @@ know are ignored.
 | cashflow-planner | `viewer`, `editor`, `admin` |
 | staff-manager | `employee`, `supervisor`, `admin` |
 | timesheet | `employee`, `supervisor`, `admin` |
+| customer-management | `viewer`, `editor`, `admin` |
+| project-management | `employee`, `manager`, `admin` |
+| invoicing | `viewer`, `editor`, `admin` |
 
 With single sign-on on, Keycloak decides each person's role. An app that lets admins edit roles says next to the
 role that it is managed in Keycloak, and the next sign-in overwrites a local change.
@@ -673,8 +682,8 @@ Content-Type: application/json
 
 | Key | Record | Given by | Shown by |
 | --- | --- | --- | --- |
-| `quotation-clubroom` | the accepted quotation of the club room renovation | quotation-calculator | contract-reminder |
-| `contract-clubroom` | the contract draft made from it | contract-reminder | document-expiry-tracker |
+| `quotation-clubroom` | the accepted quotation of the club room renovation | quotation-calculator | contract-reminder, project-management, invoicing |
+| `contract-clubroom` | the contract draft made from it | contract-reminder | document-expiry-tracker, project-management |
 | `contract-maintenance` | the maintenance contract of Koivurinne | contract-reminder | meeting-minutes |
 | `document-clubroom-insurance` | the liability insurance certificate | document-expiry-tracker | contract-reminder |
 | `document-safety-card` | Antti Laine's occupational safety card | document-expiry-tracker | employee-onboarding |
@@ -682,6 +691,9 @@ Content-Type: application/json
 | `task-contract-deadline` | the task sent from Contract Reminder | business-checklists | contract-reminder |
 | `task-document-renewal` | the task sent from Document Expiry Tracker | business-checklists | document-expiry-tracker |
 | `handover-evening` | the evening shift's handover | handover-log | equipment-checkout |
+| `customer-koivurinne` | the customer Koivurinne in the common register | customer-management | project-management, invoicing |
+| `project-clubroom` | the project of the club room renovation | project-management | invoicing |
+| `invoice-clubroom` | the draft of the invoice for the first part of it | invoicing | project-management |
 
 ## Export and import endpoints
 
@@ -742,6 +754,9 @@ Accept-Language: fi
 - The same database gives the same document apart from `exportedAt`: arrays are sorted by id.
 - The document can be large: typically a few megabytes, and it must work up to at least 50 MB. The dashboard
   accepts at most 100 MB from one app and waits at most 5 minutes.
+- Known limit: Invoicing's document has the PDF file of every issued invoice, because an issued invoice must stay as it
+  was sent. A file takes about 60 kB in Base64, so the dashboard's limit comes at roughly 1,600 to 2,000 invoices. After
+  that Invoicing is moved by copying its database, as the "Backup and restore" section of its README tells.
 
 ### Import status
 
@@ -922,16 +937,18 @@ age -d jsp-it-business-suite-2026-12-08.json.gz.age | gunzip > export.json
 Some apps use another app's suite endpoint: Business Calendar shows the other apps' deadlines and Meeting Minutes
 adds them as agenda topics of a meeting (the agenda endpoint), Quotation Calculator takes products from Price List
 Builder and checks their prices again later (the catalog endpoint) and makes contract drafts of accepted quotations
-in Contract Reminder (the contract draft endpoint), Quotation Calculator and Contract Reminder fill in a new customer
-or partner from each other's customers and partners (the directory endpoint), Meeting Minutes, Contract Reminder,
-Document Expiry Tracker, Business Calendar and Handover Log send action items, contract deadlines, document renewals,
-activities and open follow-ups as tasks to Business Checklists and Employee Onboarding and follow their status (the
-task endpoints), Meeting Minutes and Employee Onboarding book rooms and desks from Office Booking (the booking
+in Contract Reminder (the contract draft endpoint), projects in Project Management and invoice drafts in Invoicing, the apps
+that need a customer find it in Customer Management, Quotation Calculator and Contract Reminder (the directory endpoint), Meeting
+Minutes, Contract Reminder, Document Expiry Tracker, Business Calendar, Handover Log and Project Management send action items,
+contract deadlines, document renewals, activities, open follow-ups and project tasks as tasks to Business Checklists and Employee
+Onboarding and follow their status (the task endpoints), Meeting Minutes and Employee Onboarding book rooms and desks from Office Booking (the booking
 endpoints), Handover Log reports equipment problems of a handover to Equipment Checkout (the equipment endpoints),
 Contract Reminder and Employee Onboarding add the documents that expire, such as a contract's insurance certificate
 or a newcomer's work permit, to Document Expiry Tracker and show how they are doing (the document endpoints), and
-Cashflow Planner shows the money that Quotation Calculator and Contract Reminder expect to come in or go out in its
-forecast (the cashflow endpoint). The phone app Stock Counter counts Equipment Checkout's items by their QR labels
+Cashflow Planner shows the money that Quotation Calculator, Contract Reminder and Invoicing expect to come in or go out in its
+forecast (the cashflow endpoint). Customer Management, Project Management and Invoicing also ask the other apps for a customer's records,
+the people, hours and invoices of a project, and the approved hours (see [customers, projects and
+invoices](#customers-projects-and-invoices)). The phone app Stock Counter counts Equipment Checkout's items by their QR labels
 and sends the result back as an inventory record (see [inventory counts from Stock
 Counter](#inventory-counts-from-stock-counter)); as a phone app it calls with the person's token from the phone, not
 from a server.
@@ -954,7 +971,9 @@ from a server.
   offer the endpoint; anything else is "not reachable right now".
 - The other apps' **internal** addresses come from a setting of the calling app (`SUITE_AGENDA_URLS`,
   `SUITE_CATALOG_URL`, `SUITE_CONTRACT_URL`, `SUITE_DIRECTORY_URL`, `SUITE_TASK_URLS`, `SUITE_BOOKING_URL`,
-  `SUITE_EQUIPMENT_URL`, `SUITE_DOCUMENTS_URL`, `SUITE_CASHFLOW_URLS`); `compose.yaml` sets them. Without the
+  `SUITE_EQUIPMENT_URL`, `SUITE_DOCUMENTS_URL`, `SUITE_CASHFLOW_URLS`, `SUITE_CUSTOMER_RECORDS_URLS`, `SUITE_PEOPLE_URL`,
+  `SUITE_PROJECTS_URL`, `SUITE_HOURS_URL`, `SUITE_BILLABLE_TIME_URL`, `SUITE_PROJECT_INVOICES_URL`, `SUITE_PROJECT_DRAFT_URL`,
+  `SUITE_INVOICE_DRAFT_URL`); `compose.yaml` sets them. Without the
   setting, or without single sign-on, the feature is hidden and the app works alone.
 - Answers are untrusted input: the calling app checks `contract`, field types and lengths, shows text escaped and
   links only `http` and `https` addresses.
@@ -1019,8 +1038,9 @@ GET /api/suite/catalog?ids=list-7:row-42,list-7:row-43
 
 ## Directory endpoint
 
-Quotation Calculator (its customers) and Contract Reminder (its partners) give the organizations they know for
-other apps to fill in their own forms, so the same customer is not typed twice.
+Customer Management (the common customer register), Quotation Calculator (its customers) and Contract Reminder (its partners)
+give the organizations they know for other apps to fill in their own forms, so the same customer is not typed twice. What
+Customer Management gives in addition is in [additions to the directory endpoint](#additions-to-the-directory-endpoint).
 
 ```
 GET /api/suite/directory?q=northwind&limit=20
@@ -1056,8 +1076,8 @@ Accept-Language: fi
 ```
 
 - `name` is the app's own name in the language of `Accept-Language`, for the calling app to show ("Found in …").
-- `id` stable, `^[A-Za-z0-9_.:-]{1,80}$` (`customer:<id>` in Quotation Calculator, `partner:<id>` in Contract
-  Reminder). `name` 1 to 200 characters; `businessId` at most 50, `contactPerson` at most 150, `email` at most 255,
+- `id` stable, `^[A-Za-z0-9_.:-]{1,80}$` (`customer:<id>` in Customer Management and Quotation Calculator,
+  `partner:<id>` in Contract Reminder; the same id in two apps is not the same customer). `name` 1 to 200 characters; `businessId` at most 50, `contactPerson` at most 150, `email` at most 255,
   `phone` at most 50 and `address` at most 500 (it may have line breaks); a missing detail is an empty string.
   `url` opens the record in the app. Notes, websites and other details stay in the app.
 - The calling app searches from its server with the person's own token (see [Calls between apps](#calls-between-apps)),
@@ -1070,7 +1090,7 @@ Accept-Language: fi
 
 Business Checklists and Employee Onboarding take tasks from other apps: action items from Meeting Minutes, contract
 deadlines from Contract Reminder, document renewals from Document Expiry Tracker, occurrences of activities from
-Business Calendar and open follow-ups from Handover Log.
+Business Calendar, open follow-ups from Handover Log and tasks of projects from Project Management.
 
 ```
 GET  /api/suite/tasks/targets
@@ -1205,6 +1225,7 @@ the calling app can show it and finish its own item when the task is done:
     once, with `doneAt` (or the current time if `doneAt` is later); a person who opens it again keeps it open.
   - Handover Log (asks on a handover's page and on the follow-up list): the follow-up becomes done once, in the name
     of the other app; a person who opens it again keeps it open.
+  - Project Management: the task of the project becomes done once; a person who opens it again keeps it open.
 
 ## Booking endpoints
 
@@ -1396,7 +1417,8 @@ Idempotency-Key: quotation-calculator:quote:42:contract
 - `source` is optional: `app` (`^[a-z0-9-]{1,40}$`), `title` (at most 200) and an `http` or `https` `url` (at most
   500). Unknown fields are ignored.
 - Two optional references tell the exact records: `source.id` (such as `quote:42`), from which the contract's payments get their `origin`, and
-  `partner.app` with `partner.id` (such as `customer-management` and `customer:12`), the customer in the directory. The caller sends them when it
+  `partner.app` with `partner.id` (such as `customer-management` and `customer:12`), the customer in the directory. A customer that was typed in the
+  caller is told as the caller's own record, such as `quotation-calculator` and `customer:3`. The caller sends them when it
   knows them, and an older Contract Reminder ignores them.
 - The partner: an existing partner with the same business ID (compared without spaces and case) is used; otherwise
   one with the same name (without regard to case and extra spaces), no other business ID and no reference to another customer of the same app; otherwise a new one is
@@ -1710,7 +1732,8 @@ What the callers do:
 
 Any app may give the money it expects to come in or go out, so that Cashflow Planner (server mode) can show it in its
 forecast: Quotation Calculator gives its sent and accepted quotations, Contract Reminder the payments of its
-contracts. Cashflow Planner is the caller.
+contracts and Invoicing its open invoices, with what they [replace](#the-same-money-once-additions-to-the-cashflow-endpoint).
+Cashflow Planner is the caller.
 
 ```
 GET /api/suite/cashflow?from=2027-01-01&to=2027-12-31
@@ -1933,15 +1956,11 @@ Response 201:
 
 ## Customers, projects and invoices
 
-> **Planned.** Customer Management (`customer-management`, *Asiakkuudenhallinta*), Project Management (`project-management`,
-> *Projektinhallinta*) and Invoicing (`invoicing`, *Laskutus*) have not been released, and no released app has the endpoints of this
-> section yet. The contract is agreed first, so that both ends of each connection are built to the same text. When an app is
-> released, it is registered, and its parts move to the sections above. The contract version stays **1**: everything here is an
-> addition, and an app ignores fields and records that it does not know.
-
-Hosts: `customers.SUITE_DOMAIN`, `projects.SUITE_DOMAIN` and `invoices.SUITE_DOMAIN`. Roles, least to most privileged:
-Customer Management `viewer`, `editor`, `admin`; Project Management `employee`, `manager`, `admin`; Invoicing `viewer`, `editor`,
-`admin`.
+Customer Management owns the customers, Project Management the projects and Invoicing the invoices of the suite. This section has
+the endpoints that join them with each other and with Quotation Calculator, Contract Reminder, Timesheet, Staff Manager, Meeting
+Minutes, Cashflow Planner and Mileage Tracker. The contract version is still **1**: everything here is an addition to it, and an app
+ignores fields and records that it does not know. An older version of an app answers 404, which is told to the person as "this version does
+not offer it".
 
 For every endpoint below, unless it says otherwise:
 
@@ -1952,7 +1971,7 @@ For every endpoint below, unless it says otherwise:
   days are `YYYY-MM-DD`, `url` is `http` or `https` and at most 500 characters.
 - `ids` is a comma-separated list of at most 50 ids. Records that do not exist any more, or that the person may not see, are left out of the
   answer without telling which of the two it was.
-- An app that does not answer, or has no such endpoint yet, is a normal state. The person's work continues with what they type.
+- An app that does not answer, or whose version has no such endpoint, is a normal state. The person's work continues with what they type.
 
 ### A reference to a record of another app
 
@@ -1978,7 +1997,8 @@ ids `customer:<id>`. The endpoint gets optional parts:
 - In an item: `kind` `organization` (when missing) or `person`; `customerNumber`, at most 40 characters; `billingAddress`, at most
   500 characters, empty when it is the same as `address`; `billingEmail`, at most 255; `paymentTermDays`, a whole number from 0 to 365,
   or `null`.
-- `SUITE_DIRECTORY_URL` of a calling app may have several addresses separated by commas. The caller asks them in parallel and shows the
+- `SUITE_DIRECTORY_URL` of a calling app may have several addresses separated by commas. In Customer Management, which brings customers in with
+  them, the setting is `SUITE_DIRECTORY_URLS`. The caller asks them in parallel and shows the
   results by app in that order, so Customer Management comes first where it is installed, and the others still work without it.
 - Archived and merged customers are not given by a search. With `ids` an archived one is given with `"archived": true`. The id of a
   customer that was merged into another gives the remaining customer, with `"mergedFrom": ["customer:12"]`, so old references keep
@@ -1990,12 +2010,16 @@ Customer Management shows what the other apps have about a customer: quotations,
 them when the page is opened and stores nothing.
 
 ```
-GET /api/suite/customer-records?customer=customer:12&businessId=1234567-8&limit=20
+GET /api/suite/customer-records?customer=customer:12&businessId=1234567-8&refs=quotation-calculator/customer:3,contract-reminder/partner:5&limit=20
 ```
 
 - `customer` is the id in Customer Management, required. `businessId` is optional, at most 50 characters. `limit` is from 1 to 50, by default 20.
-- A record belongs to the customer when it refers to `customer-management` and this id, or when its customer has the same business ID,
-  compared without spaces and case. A name alone is never enough: two customers may have the same one.
+- `refs` is optional: the other records that Customer Management knows to be the same customer, as `<app>/<id>` separated by commas, at
+  most 50. They are the records that the customer was imported from or linked to, and with `customer-management` as the app the
+  customers that were merged into this one. A caller with more leaves the oldest ones out. An app that does not know `refs` yet ignores it.
+- A record belongs to the customer when it refers to `customer-management` and this id, when its customer has the same business ID,
+  compared without spaces and case, or when `refs` tells its customer: the customer is the app's own record of that id, or was copied
+  from that record of another app. A name alone is never enough: two customers may have the same one.
 - Only what the person may open in the app's own pages. Newest first, and `total` tells how many there are.
 
 ```json
@@ -2183,6 +2207,7 @@ Idempotency-Key: quotation-calculator:quote:42:project
 ```
 
 - `name` (1 to 200 characters) and `source` with all of its fields are required. `customer` is optional and has the lengths of the directory.
+  Its `app` and `id` are the record the customer was copied from, or the caller's own customer when it was typed there.
   `budget` is without VAT. `tasks` at most 100, `title` 1 to 200, `estimatedHours` from 0 to 100 000 or `null`. `notes` at most 10 000.
 - The roles `manager` and `admin` may post. The person becomes the project's owner. The status is `planned`.
 - When there already is a project with the same `source`, also one made by somebody else or with another key, the answer is 409
@@ -2270,6 +2295,9 @@ guesses this from names or amounts: a payment gives way to another only when the
   then takes the place of the contract that was made from it. A payment never goes under zero, and what remains is still expected.
 - The invoice itself is an ordinary item: `id` and `source` `invoice:<id>`, `direction` `in`, `date` the due date, or today when it has passed, and `amount`
   what is still open after payments and credits. A paid invoice is not given. `status` is `issued`, `partially_paid` or `overdue`.
+- **A known limit:** no app gives `item` for an invoice yet, because nothing tells Invoicing which period of a repeating contract an
+  invoice is for. The cover of such an invoice whose `date` is inside the asked days is therefore subtracted from the earliest payment of the
+  contract in them, also when the invoice was for an earlier period. The person can turn the cover off, as the next point tells.
 - The person sees which payments were covered and by what, and can turn a cover off for a record. Plans, payments and records that the person
   made themselves are never changed or left out.
 - When Invoicing does not answer, the last covers stay with the last items. **Take Invoicing to `SUITE_CASHFLOW_URLS` only with a Cashflow Planner
@@ -2306,15 +2334,15 @@ the set or not.
 
 | Id | Set | Apps (module ids) |
 | --- | --- | --- |
-| `office` | Office and professional services (consulting, accounting, IT, agencies) | `meetings`, `booking`, `contracts`, `documents`, `onboarding`, `staff`, `timesheet`, `mileage`, `quotes`, `pricelists`, `calendar`, `expenses`, `cashflow`, `csvtoolbox` |
-| `trades` | Construction, installation and trades | `quotes`, `pricelists`, `contracts`, `checklists`, `documents`, `staff`, `timesheet`, `mileage`, `equipment`, `stock`, `calendar`, `expenses`, `cashflow` |
-| `cleaning` | Cleaning and property maintenance (cleaning companies, property maintenance) | `checklists`, `handovers`, `quotes`, `pricelists`, `contracts`, `equipment`, `documents`, `onboarding`, `staff`, `timesheet`, `mileage`, `calendar` |
+| `office` | Office and professional services (consulting, accounting, IT, agencies) | `meetings`, `booking`, `contracts`, `documents`, `onboarding`, `staff`, `timesheet`, `mileage`, `customers`, `quotes`, `pricelists`, `projects`, `invoices`, `calendar`, `expenses`, `cashflow`, `csvtoolbox` |
+| `trades` | Construction, installation and trades | `customers`, `quotes`, `pricelists`, `projects`, `invoices`, `contracts`, `checklists`, `documents`, `staff`, `timesheet`, `mileage`, `equipment`, `stock`, `calendar`, `expenses`, `cashflow` |
+| `cleaning` | Cleaning and property maintenance (cleaning companies, property maintenance) | `checklists`, `handovers`, `customers`, `quotes`, `pricelists`, `invoices`, `contracts`, `equipment`, `documents`, `onboarding`, `staff`, `timesheet`, `mileage`, `calendar` |
 | `retail` | Retail and shops | `stock`, `pricelists`, `checklists`, `handovers`, `calendar`, `contracts`, `onboarding`, `staff`, `timesheet`, `expenses`, `cashflow`, `csvtoolbox` |
 | `hospitality` | Restaurants, cafés and accommodation | `handovers`, `checklists`, `stock`, `documents`, `onboarding`, `staff`, `timesheet`, `calendar`, `contracts`, `expenses`, `cashflow` |
 | `care` | Care, health and wellbeing (clinics, care homes, beauty and therapy) | `handovers`, `checklists`, `documents`, `onboarding`, `staff`, `timesheet`, `mileage`, `equipment`, `meetings`, `calendar`, `contracts`, `expenses` |
-| `education` | Education and training (training companies, courses, coaches) | `booking`, `calendar`, `meetings`, `equipment`, `documents`, `onboarding`, `staff`, `timesheet`, `quotes`, `contracts` |
-| `operations` | Maintenance, manufacturing and logistics | `handovers`, `checklists`, `equipment`, `stock`, `documents`, `onboarding`, `staff`, `timesheet`, `mileage`, `meetings`, `calendar`, `contracts` |
-| `events` | Events, media and rental | `equipment`, `quotes`, `pricelists`, `calendar`, `booking`, `checklists`, `contracts`, `staff`, `timesheet`, `mileage`, `expenses`, `cashflow` |
+| `education` | Education and training (training companies, courses, coaches) | `booking`, `calendar`, `meetings`, `equipment`, `documents`, `onboarding`, `staff`, `timesheet`, `customers`, `quotes`, `invoices`, `contracts` |
+| `operations` | Maintenance, manufacturing and logistics | `handovers`, `checklists`, `equipment`, `stock`, `documents`, `onboarding`, `staff`, `timesheet`, `mileage`, `projects`, `meetings`, `calendar`, `contracts` |
+| `events` | Events, media and rental | `equipment`, `customers`, `quotes`, `pricelists`, `projects`, `invoices`, `calendar`, `booking`, `checklists`, `contracts`, `staff`, `timesheet`, `mileage`, `expenses`, `cashflow` |
 | `associations` | Associations and clubs (associations, sports clubs, volunteers) | `meetings`, `calendar`, `booking`, `equipment`, `checklists`, `contracts`, `documents`, `cashflow`, `mileage`, `csvtoolbox` |
 | `all` | All apps | every app |
 
@@ -2356,8 +2384,10 @@ modes that need them:
 
 Of the others: **standalone** is required of every app, so nothing of this contract may be needed for an app's own work.
 **Server** mode means that the app's server owns the records and checks every change; a client keeps no editable copy. **Offline** is for
-desktop and phone apps whose data is on the device. Business Calendar and Price List Builder are not made to start offline, and
-a service worker is not added for local mode's sake.
+desktop and phone apps whose data is on the device, and for the local mode of Business Calendar, Price List Builder and Cashflow
+Planner: after the first visit over `https` or on `localhost` a service worker keeps a copy of the app's own files, so the page also
+opens without a network. The rules of local mode hold for it too. It never stores answers of `/api/` or shared data, a new version is
+taken into use only as a whole and never in the middle of work, and server mode does not work offline.
 
 Local and isolated mode are guarantees, so each is backed by a test, not only by settings that happen to be empty.
 Both are about connections; what people may see and do inside the app is decided by its roles as always.
@@ -2389,12 +2419,14 @@ The tests:
   the settings and both languages. It records every request of the page and fails on a request to another origin,
   on any method other than `GET`, and on any request to `/api/` other than the mode check. Requests to other origins
   are also blocked in the test, and the app must work the same.
+- An app that says that its local mode works offline has a browser test that closes the network after the first visit, opens the page again
+  and goes on with the saved data.
 
 ### Isolated mode
 
 Isolated mode is for every app with a server: Business Checklists, Meeting Minutes, Office Booking, Contract
 Reminder, Document Expiry Tracker, Employee Onboarding, Quotation Calculator, Equipment Checkout, Handover Log,
-Staff Manager and Timesheet. The servers of Business Calendar, Price List Builder and Cashflow Planner follow the same rules, with the exception
+Staff Manager, Timesheet, Customer Management, Project Management and Invoicing. The servers of Business Calendar, Price List Builder and Cashflow Planner follow the same rules, with the exception
 below.
 
 **The setting.** `ISOLATED_MODE` is `true` or `false` (the default). Like the other [settings](#settings) of this
@@ -2402,9 +2434,9 @@ contract, the name is the same in every app, whatever its framework:
 
 | Stack | Apps | Where the setting is read |
 | --- | --- | --- |
-| Node.js | Business Checklists, Meeting Minutes, Staff Manager, and the servers of Business Calendar, Price List Builder and Cashflow Planner | `server/src/config.ts`, from the environment, with the same yes/no parsing as `TRUST_PROXY` |
-| ASP.NET Core | Office Booking, Quotation Calculator, Handover Log, Timesheet | the configuration key `ISOLATED_MODE` (an environment variable or `appsettings.json`), read in `Suite/SuiteSettings.cs` beside `OIDC_ISSUER`; not a `Section__Key` name, so that it is the same as in the other apps |
-| Laravel | Contract Reminder, Employee Onboarding | `env('ISOLATED_MODE', false)` once in a configuration file (beside `config/oidc.php`), and `config()` everywhere else, so that it works with a cached configuration |
+| Node.js | Business Checklists, Meeting Minutes, Staff Manager, Project Management, and the servers of Business Calendar, Price List Builder and Cashflow Planner | `server/src/config.ts`, from the environment, with the same yes/no parsing as `TRUST_PROXY` |
+| ASP.NET Core | Office Booking, Quotation Calculator, Handover Log, Timesheet, Invoicing | the configuration key `ISOLATED_MODE` (an environment variable or `appsettings.json`), read in `Suite/SuiteSettings.cs` beside `OIDC_ISSUER`; not a `Section__Key` name, so that it is the same as in the other apps |
+| Laravel | Contract Reminder, Employee Onboarding, Customer Management | `env('ISOLATED_MODE', false)` once in a configuration file (beside `config/oidc.php`), and `config()` everywhere else, so that it works with a cached configuration |
 | Go | Document Expiry Tracker, Equipment Checkout | the configuration loader in `cmd/<app>/main.go`, beside `OIDC_ISSUER` |
 | Desktop and Android | Expense Calculator, CSV and Excel Toolbox, Stock Counter, Mileage Tracker | no setting: these apps make no connections, or only the one that the person sets up in the app (Stock Counter's connection to Equipment Checkout) |
 
@@ -2417,7 +2449,8 @@ installation connecting out.
   sign in with the app's own accounts, as when `OIDC_ISSUER` is empty;
 - **the suite:** no calls to the dashboard (the [suite bar](#suite-bar)) and no [calls to other
   apps](#calls-between-apps) (`SUITE_AGENDA_URLS`, `SUITE_CATALOG_URL`, `SUITE_CONTRACT_URL`, `SUITE_DIRECTORY_URL`,
-  `SUITE_TASK_URLS`, `SUITE_BOOKING_URL`, `SUITE_EQUIPMENT_URL`, `SUITE_DOCUMENTS_URL`, `SUITE_CASHFLOW_URLS`);
+  `SUITE_TASK_URLS`, `SUITE_BOOKING_URL`, `SUITE_EQUIPMENT_URL`, `SUITE_DOCUMENTS_URL`, `SUITE_CASHFLOW_URLS` and the others of that
+  list);
 - **email:** no connection to a mail server or a mail service. Reminders and notices are still shown in the app;
 - **webhooks** and any other delivery to an address that an administrator has entered;
 - **anything else:** update or release checks, telemetry, logging to another server (such as Laravel's Slack or

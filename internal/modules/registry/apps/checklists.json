@@ -1,7 +1,7 @@
 {
   "id": "checklists",
-  "verified": "0.9.0",
-  "checked_on": "2026-12-26",
+  "verified": "0.10.0",
+  "checked_on": "2026-12-31",
   "stack": "Node.js 24 (TypeScript, Fastify), React web client, SQLite (node:sqlite)",
   "platforms": "Any server with Docker (linux/amd64, linux/arm64) or Node.js 24; used with a browser on a computer or phone",
   "install": "One container (docker compose or ghcr.io/jsp-it/business-checklists), from source, or from the release archive. No database server.",
@@ -64,7 +64,8 @@
   ],
   "references": [
     "Tasks from other apps: the sender's app id, the title of the source record and its link; the source record stays in the sending app",
-    "People: name, email and role come from the identity provider when single sign-on is used"
+    "People: name, email and role come from the identity provider when single sign-on is used",
+    "Tasks from a stock count: product code, name, location, unit and the two quantities, from a file of Stock Counter"
   ],
   "outbound": [
     "Identity provider: discovery, keys, token, refresh (OIDC_ISSUER)",
@@ -90,13 +91,14 @@
   "files": [
     "PDF of a checklist (export)",
     "CSV of a checklist and of the filtered history (export)",
-    "No file import in the app itself; the JSON document of the suite's export and import"
+    "Follow-up tasks of a stock count from Stock Counter (JSON), in (from version 0.10.0)",
+    "The JSON document of the suite's export and import, both ways"
   ],
   "limits": [
     "No email, reminders or webhooks",
     "Designed for one server process",
     "After downtime the missed scheduled checklists of the last 7 days are created",
-    "A task from another app becomes a checklist with one item; tasks cannot be added to an existing checklist"
+    "A task from another app becomes a checklist with one item; only tasks from a stock count file can be added to an existing checklist"
   ],
   "situations": [
     {

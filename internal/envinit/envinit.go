@@ -169,9 +169,11 @@ func Write(w io.Writer, o Options, now time.Time) error {
 		}
 	}
 	line("")
-	line("# Database of Staff Manager")
-	if err := secret("STAFF_DB_PASSWORD"); err != nil {
-		return err
+	line("# Databases of Staff Manager and Project Management")
+	for _, name := range []string{"STAFF_DB_PASSWORD", "PROJECTS_DB_PASSWORD"} {
+		if err := secret(name); err != nil {
+			return err
+		}
 	}
 	line("")
 	line("# Client secrets shared by Keycloak and each app")

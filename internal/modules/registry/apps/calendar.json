@@ -1,7 +1,7 @@
 {
   "id": "calendar",
-  "verified": "0.8.0",
-  "checked_on": "2026-12-26",
+  "verified": "0.9.0",
+  "checked_on": "2026-12-31",
   "stack": "Vue 3 in the browser; optional Node.js server (TypeScript, Fastify, SQLite through node:sqlite)",
   "platforms": "A modern browser on desktop or phone. Server: linux/amd64 and linux/arm64 image, or Node.js 24 or later.",
   "install": "Container ghcr.io/jsp-it/business-calendar (docker run or compose), or the release archive on any static web server.",
@@ -34,8 +34,12 @@
       ]
     },
     "offline": {
-      "status": "partial",
-      "note": "A page that is open goes on working and saving without a network in local mode, but it cannot be opened without one."
+      "status": "supported",
+      "since": "0.9.0",
+      "note": "Local mode also starts without a network after the first visit, on an https address or on localhost. Server mode needs the server.",
+      "tests": [
+        "e2e/offline.spec.js"
+      ]
     },
     "isolated": {
       "status": "partial",
@@ -102,7 +106,7 @@
   "limits": [
     "Local mode: one plan per browser and device; clearing the site's data deletes it.",
     "One shared plan per server.",
-    "Server mode has no password sign-in.",
+    "Server mode has no password sign-in and does not work offline.",
     "People in the plan are names, not users, so the calendar sends no notifications.",
     "The layer of other apps' deadlines is read-only and not in the PDF, iCalendar or backup files."
   ],
@@ -113,7 +117,7 @@
     },
     {
       "when": "The app's own server is away",
-      "then": "Local mode: an open page works on, reloading fails until the web server is back; the plan is safe in the browser. Server mode: unsaved changes stay in the open page and are sent again; the page cannot be opened."
+      "then": "Local mode: the page still opens and works after the first visit; the plan is in the browser. Server mode: unsaved changes stay in the open page and are sent again; a page opened then says that the server cannot be reached."
     },
     {
       "when": "The dashboard is away",
@@ -133,7 +137,7 @@
     },
     {
       "when": "A connection is turned off or lost",
-      "then": "An open page in local mode keeps saving; reloading needs the web server."
+      "then": "Local mode works fully, also after a reload."
     }
   ],
   "dashboard": [

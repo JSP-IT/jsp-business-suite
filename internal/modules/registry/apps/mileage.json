@@ -1,7 +1,7 @@
 {
   "id": "mileage",
-  "verified": "0.1.1",
-  "checked_on": "2026-12-26",
+  "verified": "0.2.0",
+  "checked_on": "2026-12-31",
   "stack": "Kotlin Multiplatform, Compose Multiplatform, SQLite",
   "platforms": "Android 8.0 or later, Windows 10 and 11, macOS on Apple Silicon, Linux x64",
   "install": "A package or an APK from the GitHub release. No server exists.",
@@ -53,19 +53,23 @@
   "owns": [
     "Vehicles and odometer readings",
     "Journeys",
-    "Compensation rates"
+    "Compensation rates",
+    "The device's own list of customers and projects for journeys"
   ],
-  "sync": "None. Each device has its own log, and logs cannot be merged.",
-  "backup": "On a computer: close the app and copy mileage.db; put it back to restore. On Android: cloud backup is off, and there is no backup file. The CSV export is for a spreadsheet and cannot be imported.",
+  "sync": "None. Each device has its own log. A backup of one can be restored on another, which adds what is missing or replaces the log.",
+  "backup": "One backup file from the settings, the same on Android, Windows, macOS and Linux (from version 0.2.0). Restoring checks the whole file first and shows what is in it. Android's cloud backup is off.",
   "settings": [
     "MILEAGE_TRACKER_DATA (computers only)"
   ],
   "files": [
-    "Journeys of a month or a year as CSV, out only"
+    "Journeys of a month or a year as CSV, out",
+    "Journeys as CSV, in (from version 0.2.0)",
+    "Customers and projects from a project reference file (JSON), in (from version 0.2.0)",
+    "Backup of everything (JSON), both ways (from version 0.2.0)"
   ],
   "limits": [
-    "No import of any kind",
-    "If an Android phone is lost or broken, the journeys are lost; only the CSV files that were saved elsewhere remain",
+    "Backups are made by hand; the app does not remind of them",
+    "If a phone is lost or broken, only the backups and files that were saved elsewhere remain",
     "A phone and a computer have separate logs",
     "No PDF reports, no location tracking, no iOS app",
     "The official rates must be entered by hand"
@@ -78,10 +82,16 @@
     {
       "when": "The dashboard is away",
       "then": "No effect: only the download page is there."
+    },
+    {
+      "when": "Another app is away",
+      "then": "No effect: files are moved by the person, and no app is contacted."
     }
   ],
   "dashboard": [
     "download"
   ],
-  "no_integrations": "The mileage log is for one person and has nowhere to send journeys yet; they come out as CSV."
+  "references": [
+    "Customers and projects from a project reference file of Customer Management, Project Management or Timesheet: app, id, name and code; a journey keeps the name it was recorded with"
+  ]
 }

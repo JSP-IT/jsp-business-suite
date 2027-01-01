@@ -417,6 +417,9 @@ button.button { font: inherit; cursor: pointer; }
 .m-cashflow { --hue: 170; --hue-l: 31%; }
 .m-staff { --hue: 245; --hue-d: 72%; }
 .m-timesheet { --hue: 200; --hue-l: 35%; }
+.m-customers { --hue: 325; }
+.m-projects { --hue: 278; --hue-d: 70%; }
+.m-invoices { --hue: 140; --hue-l: 32%; }
 .m-expenses { --hue: 0; }
 .m-csvtoolbox { --hue: 125; --hue-l: 32%; }
 .m-stock { --hue: 290; }

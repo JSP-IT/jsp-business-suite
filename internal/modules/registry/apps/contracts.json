@@ -1,7 +1,7 @@
 {
   "id": "contracts",
-  "verified": "0.12.0",
-  "checked_on": "2026-12-26",
+  "verified": "0.13.0",
+  "checked_on": "2026-12-31",
   "stack": "Laravel 13, PHP 8.4+, Blade, Tailwind CSS 4, a little plain JavaScript",
   "platforms": "Any current browser; server on Linux (Docker image for amd64 and arm64) or any server with PHP 8.4 or 8.5",
   "install": "Docker Compose (services app and scheduler), or a release archive on a PHP web server with a cron entry",
@@ -63,7 +63,7 @@
     "Suppliers and other partners on contracts"
   ],
   "references": [
-    "Customers copied once from Quotation Calculator's directory, with a link back",
+    "Customers copied once from Customer Management or Quotation Calculator, with a link back",
     "Quotations of Quotation Calculator that drafts were made from (title and link)",
     "Tasks in Business Checklists or Employee Onboarding (title, link, last known status)",
     "Documents in Document Expiry Tracker (title, link, last known expiry and status)"
@@ -71,7 +71,7 @@
   "outbound": [
     "OpenID Connect provider (OIDC_ISSUER)",
     "Suite dashboard, for the suite bar (SUITE_URL, SUITE_INTERNAL_URL)",
-    "Directory of another app (SUITE_DIRECTORY_URL)",
+    "Customers of other apps (SUITE_DIRECTORY_URL, from version 0.13.0 one or more addresses)",
     "Task apps (SUITE_TASK_URLS)",
     "Document Expiry Tracker (SUITE_DOCUMENTS_URL)",
     "Mail server (MAIL_MAILER, MAIL_HOST and the other MAIL_* settings; the default writes to the log)",
