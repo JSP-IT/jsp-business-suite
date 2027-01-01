@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.20.0] - 2027-01-01
+
 ### Added
 
 - Three new apps join the suite. **Customer Management** (Asiakkuudenhallinta) is the common customer register, **Project Management** (Projektinhallinta) has the projects with their tasks, members and budgets, and **Invoicing** (Laskutus) makes the invoices as PDF and follows the payments. To an existing installation, add them with `env-update` and `upgrade.sh` as the [README](README.md#backup-restore-and-upgrades) tells.
@@ -414,7 +416,8 @@ First release.
 - Container image for `linux/amd64` and `linux/arm64` on GitHub Container Registry
   (`ghcr.io/jsp-it/jsp-business-suite`) and an installation bundle in every release.
 
-[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.19.0...HEAD
+[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.20.0...HEAD
+[0.20.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.16.0...v0.17.0
