@@ -1260,6 +1260,156 @@ export default {
     },
   },
 
+  tables: {
+    who: ['finance', 'admin', 'employee'],
+    writes: true,
+    async run({ finance: person, admin, employee }) {
+      const { page } = person;
+      const mark = newMark();
+      const dialog = page.getByRole('dialog');
+      // A file as CSV and Excel Toolbox writes it for a Finnish app. A cell that a spreadsheet would run as a formula has an apostrophe.
+      const file = (...lines) => `\uFEFF${lines.join('\r\n')}\r\n`;
+      const bring = dialog.locator('.button-primary');
+      const take = async () => {
+        await until(person, () => bring.isEnabled(), true, 'The button that imports the rows');
+        await bring.click();
+        await until(person, () => dialog.count(), 0, 'The open windows');
+      };
+      const importCsv = /^(Tuo CSV|Import CSV)$/;
+      let list = null;
+      // The actual payments: the page also compares them with the plan in a table of its own.
+      const entries = page.locator('main table tbody tr').filter({ hasText: mark }).filter({ has: page.getByRole('button', { name: /^(Poista|Delete): / }) });
+
+      // Equipment Checkout checks the whole file first, and saves only what the person accepts.
+      const upload = async (kind, content) => {
+        await admin.open('equipment', `/import?kind=${kind}`);
+        await admin.page.locator('input[type=file][name=file]').setInputFiles({ name: `${kind}.csv`, mimeType: 'text/csv', buffer: Buffer.from(content) });
+        await admin.button(/^(Tarkista tiedosto|Check the file)$/).click();
+      };
+      const says = (text) => admin.see(admin.page.getByText(text), `the text ${text}`);
+      const accept = async (result) => {
+        await (await admin.see(admin.button(/^(Tallenna tuonti|Save the import)$/), 'the button to save the import')).click();
+        await says(result);
+      };
+      const found = async (kind, text) => {
+        await admin.open('equipment', `/${kind}?q=${encodeURIComponent(text)}`);
+        const links = admin.page.locator(`main table tbody a[href^="/${kind}/"]`).filter({ hasText: text });
+        return [...new Set(await links.evaluateAll((all) => all.map((a) => a.getAttribute('href').split(/[?#]/)[0])))];
+      };
+      const deleteAll = async (kind, button) => {
+        for (const path of await found(kind, mark)) {
+          await admin.open('equipment', path);
+          await admin.button(button).click();
+          await admin.page.waitForURL((u) => u.pathname === `/${kind}`, { timeout: 8000 });
+        }
+      };
+
+      await tidily(person, async () => {
+        list = await makePriceList(person, mark, 10);
+        const prices = (...rows) => file('Kategoria;Nimi;Kuvaus;Yksikkö;Hinta alv 0;Hinta sis. alv;Alv;Alkaen', ...rows);
+        const names = () => page.locator('.row-name').evaluateAll((all) => all.map((i) => i.value).sort().join(' | '));
+        await person.button(importCsv).first().click();
+        await importFile(person, importCsv, 'rows.csv', file('Kategoria;Kuvaus', `${mark};ei nimeä`));
+        await person.see(dialog.getByText(/ei ole Nimi-saraketta|no Name column/i), 'the refusal of a file without names');
+        check(await bring.isDisabled(), 'A file without names can be imported');
+        await importFile(person, importCsv, 'rows.csv', prices(`${mark};${mark} väärä;;h;;ei hintaa;25,5;`, `${mark};${mark} kanta;;h;10,00;19,90;99;`, `${mark};${mark} pesu;"Lattiat; kerran viikossa";h;32,00;40,16;25,5;`, `${mark} muut;${mark} kurssi;'-10 % ryhmille;hlö;100,00;125,50;25,5;kyllä`));
+        await until(person, () => dialog.locator('.error-list li').count(), 2, 'The rows with a mistake');
+        await savedList(person, take, `${mark} kurssi`);
+        await until(person, names, [mark, `${mark} kurssi`, `${mark} pesu`].sort().join(' | '), 'The rows of the price list');
+        const price = async (name) => {
+          const row = page.locator('[data-testid=row-editor]').filter({ has: page.locator(`.row-name[value="${name}"]`) });
+          return [amount(await row.locator('.row-price input').inputValue()), await row.locator('.row-description').inputValue()];
+        };
+        check((await price(`${mark} pesu`)).join() === '40.16,Lattiat; kerran viikossa', `The row of cleaning is ${await price(`${mark} pesu`)}`);
+        check((await price(`${mark} kurssi`)).join() === '125.5,-10 % ryhmille', `The row of the course is ${await price(`${mark} kurssi`)}`);
+        await go(employee, 'pricelists', list);
+        await employee.settle();
+        check(!(await employee.button(importCsv).count()), 'An employee is offered the import of price list rows');
+        await person.step('Two rows of a table came to a price list with their prices, and two with a mistake were left out and told');
+
+        await go(person, 'cashflow', '/#/plan');
+        await person.button(importCsv).click();
+        await importFile(person, importCsv, 'plan.csv', file('Nimi;Suunta;Summa;Päivä;Toisto;Välein;Päättyy;Viikonloppu;Skenaario',
+          `${mark} vuokra;meno;2150,00;${inDays(5)};kuukausittain;1;;edellinen arkipäivä;`,
+          `${mark} erä;tulo;18000,00;${inDays(20)};kerran;;;;`,
+          `${mark} väärä;meno;5,00;${inDays(20)};kerran;;;;${mark}`));
+        await until(person, () => dialog.locator('.import-problems li').count(), 1, 'The row with a scenario that the plan does not have');
+        await take();
+        await until(person, () => planRow(page, mark).count(), 2, 'The planned payments of the file');
+        check(amount(await planRow(page, `${mark} vuokra`).locator('td.num').innerText()) === 2150, 'The planned rent has another amount');
+        await person.settle();
+
+        await go(person, 'cashflow', '/#/actuals');
+        await person.button(importCsv).click();
+        await importFile(person, importCsv, 'bank.csv', file('Päivä;Summa', `${inDays(0)};ei summaa`));
+        await until(person, () => bring.isDisabled(), true, 'The import of a file whose only row has a mistake');
+        await importFile(person, importCsv, 'bank.csv', file('Päivä;Nimi;Summa;Muistiinpanot', `${inDays(-2)};${mark} vuokra;-2150,00;Vuokra`, `${inDays(-1)};${mark} asiakas;18000,00;"1. erä, ""ovet"""`));
+        await take();
+        await until(person, () => entries.count(), 2, 'The actual payments of the file');
+        const rent = await entries.filter({ hasText: `${mark} vuokra` }).locator('td.num').innerText();
+        check(amount(rent) === 2150 && /[-−]/.test(rent), `The rent of the bank statement is ${rent}`);
+        await person.settle();
+        await closed(employee, `${await person.app('cashflow')}/#/actuals`, mark);
+        await person.step('Planned payments and a bank statement came to Cashflow Planner, and a row with a mistake was left out of each');
+
+        const head = 'Välinetunnus;Nimi;Luokka;Sarjanumero;Säilytyspaikka;Kunto;Käyttötila;Kuvaus;Tarkastuspäivä';
+        const drill = `${mark} A;${mark} pora;${mark};000123;Verstas;Tyydyttävä;Huollossa;"Istukka; 13 mm";${inDays(60)}`;
+        await upload('equipment', file(head, drill, `${mark} A;${mark} sama tunnus;;;;Uusi;Käytössä;;`, `${mark} B;${mark} tikkaat;;;;Ihan ok;Käytössä;;`));
+        await says(/Mitään ei tallennettu|Nothing was saved/);
+        check(!(await admin.button(/^(Tallenna tuonti|Save the import)$/).count()), 'A file with mistakes can be saved');
+        check(!(await found('equipment', mark)).length, 'A file with mistakes added an item');
+        const items = file(head, drill, `${mark} B;${mark} tikkaat;;;Verstas;Uusi;Käytössä;'=mitattu;`);
+        await upload('equipment', items);
+        await says(/^\s*(2 lisättävää, 0 päivitettävää, 0 virheellistä|2 to add, 0 to update, 0 with errors)/);
+        await accept(/2 lisätty, 0 päivitetty|2 added, 0 updated/);
+        const paths = await found('equipment', mark);
+        check(paths.length === 2, `The register has ${paths.length} items of the file, not 2`);
+        await upload('equipment', items.replace('tikkaat', 'tikkaat 6 m'));
+        await accept(/0 lisätty, 1 päivitetty, 1 ennallaan|0 added, 1 updated, 1 unchanged/);
+        const [ladder] = await found('equipment', `${mark} tikkaat 6 m`);
+        check(ladder && (await found('equipment', mark)).length === 2, 'The same file again did not update the item');
+        await admin.open('equipment', ladder);
+        await says(/^\s*=mitattu\s*$/);
+        await admin.step('A file with mistakes saved nothing. The corrected one added two items, and again it updated one of them');
+
+        await upload('borrowers', file('Nimi;Viite;Ryhmä;Sähköposti;Aktiivinen;Muistiinpanot', `${mark} henkilö;${mark};Asennus, pohjoinen;henkilo@example.com;Kyllä;"Avain 12; ""varasto"""`, `${mark} kesä;;;;Ei;`));
+        await accept(/2 lisätty, 0 päivitetty|2 added, 0 updated/);
+        check((await found('borrowers', `${mark} henkilö`)).length === 1, 'The register does not have the borrower of the file');
+        await closed(employee, `${await admin.app('equipment')}/import`, mark);
+        await admin.step('Borrowers came from a file, and the import is closed to an employee');
+      }, async () => {
+        await deleteAll('equipment', /^(Poista väline|Delete item)$/);
+        for (const query of [`${mark} henkilö`, `${mark} kesä`]) {
+          for (const path of await found('borrowers', query)) {
+            await admin.open('equipment', path);
+            await admin.button(/^(Poista lainaaja|Delete borrower)$/).click();
+            await admin.page.waitForURL((u) => u.pathname === '/borrowers', { timeout: 8000 });
+          }
+        }
+        await admin.open('equipment', '/categories');
+        const category = admin.page.locator('main tbody tr').filter({ hasText: mark });
+        if (await category.count()) {
+          await category.locator('a[href$="/edit"]').click();
+          await admin.button(/^(Poista luokka|Delete category)$/).click();
+          await until(admin, () => category.count(), 0, 'The category of the journey');
+        }
+        await go(person, 'cashflow', '/#/plan');
+        await person.see(person.button(importCsv), 'the plan');
+        await deletePlanned(person, mark);
+        await go(person, 'cashflow', '/#/actuals');
+        await person.see(person.button(importCsv), 'the actual payments');
+        for (let left = await entries.count(); left > 0; left--) {
+          await entries.first().getByRole('button', { name: /^(Poista|Delete): / }).click();
+          await dialog.getByRole('button', { name: /^(Poista|Delete)$/ }).click();
+          await until(person, () => entries.count(), left - 1, 'The actual payments of the journey');
+        }
+        await person.settle();
+        if (list) await deletePriceList(person, mark);
+      }, `Records "${mark}" are left in Price List Builder, Cashflow Planner or Equipment Checkout: delete them there`);
+      await person.step('Everything the files brought was deleted');
+    },
+  },
+
   pricing: {
     who: ['finance', 'employee'],
     writes: true,

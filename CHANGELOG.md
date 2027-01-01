@@ -13,7 +13,7 @@ All notable changes to this project are documented in this file. The format is b
 - The week in Timesheet tells on which days the person is away, from the approved absences of Staff Manager, without the type or the reason. An absence does not become hours, and hours recorded on a day of absence are told. An existing installation gets the connection from `upgrade.sh`.
 - A new employee of Staff Manager gets an onboarding plan in Employee Onboarding with one click: the name, the job title, the team, the supervisor and the first day are filled in, and a person checks them. Each employee has one plan, a plan made by hand can be connected, and the front page tells of new employees without a plan. An existing installation gets the connection from `upgrade.sh`.
 - The journeys of Mileage Tracker that were made for a customer or a project become rows of an invoice in Invoicing. The driver saves them as a file, which has no private journeys and nothing of the driver's compensation, and a person chooses them in Invoicing and gives the price of a kilometre. Each journey is invoiced once, and a deleted draft or a credited invoice frees it. Nothing is connected, so there is no setting.
-- `scripts/journeys.sh` has the journeys `billing`, `payments`, `away`, `arrival` and `travel` for these.
+- `scripts/journeys.sh` has the journeys `billing`, `payments`, `away`, `arrival` and `travel` for these. `tables` takes the files of CSV and Excel Toolbox to the apps that read them in a browser: a price list, the plan of Cashflow Planner, and the equipment and borrowers of Equipment Checkout.
 
 ## [0.21.0] - 2027-01-01
 

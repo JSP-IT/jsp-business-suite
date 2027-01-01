@@ -1587,6 +1587,9 @@
     "tests": [
       "csv-excel-toolbox:tests/CsvExcelToolbox.Core.Tests/SuiteTemplateTests.cs"
     ],
+    "journeys": [
+      "tables"
+    ],
     "auth": "None: the person has the file.",
     "network": "None.",
     "isolated": "Works: a file is not a connection.",

@@ -1261,6 +1261,7 @@ A list from another program becomes a file that the app takes in, and mistakes a
 | **Settings** | None |
 | **Code** | [csv-excel-toolbox: SuiteTemplates.cs](https://github.com/JSP-IT/csv-excel-toolbox/blob/main/src/CsvExcelToolbox.Core/Suite/SuiteTemplates.cs), [csv-excel-toolbox: suite-templates.md](https://github.com/JSP-IT/csv-excel-toolbox/blob/main/docs/suite-templates.md) |
 | **Tests** | [csv-excel-toolbox: SuiteTemplateTests.cs](https://github.com/JSP-IT/csv-excel-toolbox/blob/main/tests/CsvExcelToolbox.Core.Tests/SuiteTemplateTests.cs) |
+| **Journeys** | `tables` |
 <!-- /appdocs:details -->
 
 ## App by app
