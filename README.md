@@ -223,6 +223,7 @@ is copied in the background, and every record has [one owner](docs/data-ownershi
 - [How the apps work together](docs/app-connections.md): who uses whom, every connection in detail, and ideas for the future
 - [Integration contract](docs/integration.md): the technical interfaces
 - [Operating modes](docs/operating-modes.md): where each app runs and keeps its data
+- [Moving a suite by copying its volumes](docs/moving.md): when Export and import does not fit
 
 ## Quick start on your own computer
 
@@ -627,8 +628,8 @@ and the passphrase safe and apart from each other: anyone who has both can read 
 the file without the passphrase.
 
 **A limit:** the export takes at most 100 MB from one app. Invoicing sends the PDF file of every issued invoice, so its
-limit comes at roughly 1,600 to 2,000 invoices. The export then stops and names the app. Move the suite by copying the
-volumes and databases instead, as in [Backup, restore and upgrades](#backup-restore-and-upgrades).
+limit comes at roughly 1,600 to 2,000 invoices. The export then stops and names the app. Move the suite by
+[copying the volumes and databases](docs/moving.md) instead.
 
 **To import into a new installation:**
 

@@ -291,13 +291,15 @@ into an app that is empty.
 2. See that everyone has the same email address in the app and in Keycloak. The first shared sign-in joins the person to
    their earlier account by the verified address, and the role comes from Keycloak from then on. People with another address would
    get a new, empty account.
-3. Stop the app in the suite, restore the backup into its volume, and start it.
+3. Stop the app in the suite, restore the backup into its volume, and start it. If the app used another Keycloak before, remove the mark of
+   it first, as in [Moving](moving.md#the-data-of-the-apps-into-another-installation).
 4. Check the counts, a few records and that an ordinary person sees only what they should. Then turn off the old installation,
    and keep it with its backup until you are sure.
 
 **A whole suite to another server** goes with [Export and import](../README.md#no-lock-in-moving-to-another-server). It checks the
 file and shows what is in it before anything changes, imports only into empty apps, keeps the identifiers of the records, moves the
-links between the apps to the new addresses, and imports each app completely or not at all.
+links between the apps to the new addresses, and imports each app completely or not at all. When it does not fit, for example because
+of its size or because all that you have is a copy of the volumes, see [Moving a suite by copying its volumes](moving.md).
 
 **A browser app** moves with its backup file: export it in the browser and import it in server mode, or the other way round.
 
