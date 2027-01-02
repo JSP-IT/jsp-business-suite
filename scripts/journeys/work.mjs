@@ -16,11 +16,11 @@ function isoWeek(date) {
   const number = 1 + Math.floor((thursday - Date.UTC(thursday.getUTCFullYear(), 0, 1)) / (7 * DAY));
   return { id: `${thursday.getUTCFullYear()}-W${String(number).padStart(2, '0')}`, monday };
 }
-// The apps write a day as 3.1.2027 or 3 Jan 2027, so a day is looked for in either form.
+// The apps write a day as 3.1.2027 or 3 Jan 2027, so a day is looked for in either form. Some keep it on one line with no-break spaces.
 const shownDay = (date) => {
   const [day, month, year] = [date.getUTCDate(), date.getUTCMonth() + 1, date.getUTCFullYear()];
   const name = date.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }).slice(0, 3);
-  return new RegExp(`(?<!\\d)(${day}\\.${month}\\.${year}|${day} ${name}\\w* ${year})`);
+  return new RegExp(`(?<!\\d)(${day}\\.${month}\\.${year}|${day}\\s${name}\\w*\\s${year})`);
 };
 
 // What Project Management and Business Checklists tell of a record that is not for the person.
@@ -1153,7 +1153,7 @@ export default {
       // The absences come after the week, so the answer of Staff Manager is waited for.
       const answered = (person) => person.see(person.page.locator('#week-absences:not([aria-busy])'), 'the absences of the week');
       // A day as the list shows it: "ma 7.12." or "Mon 7 Dec".
-      const short = (date) => `${date.getUTCDate()}(\\.${date.getUTCMonth() + 1}\\.| ${date.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }).slice(0, 3)})`;
+      const short = (date) => `${date.getUTCDate()}(\\.${date.getUTCMonth() + 1}\\.|\\s${date.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }).slice(0, 3)})`;
       const [boss, me] = await Promise.all([whoIs(supervisor), whoIs(employee)]);
       let week = null;
       let weekPath = null;
