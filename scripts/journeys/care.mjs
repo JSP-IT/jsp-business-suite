@@ -19,8 +19,8 @@ function written(date, { year = true } = {}) {
   const [y, m, d] = date.split('-');
   const month = (locale) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' })
     .formatToParts(new Date(`${date}T12:00:00Z`)).find((p) => p.type === 'month').value;
-  const fi = `${+d}\\.(${+m}\\.| ${month('fi')} )${year ? y : ''}`;
-  return new RegExp(`(?<!\\d)(${fi}|0?${+d} ${month('en-GB').slice(0, 3)}[a-z]*${year ? ` ${y}` : ''}${year ? `|${d}/${m}/${y}|${date}` : ''})(?!\\d)`);
+  const fi = `${+d}\\.(${+m}\\.|\\s${month('fi')}\\s)${year ? y : ''}`;
+  return new RegExp(`(?<!\\d)(${fi}|0?${+d}\\s${month('en-GB').slice(0, 3)}[a-z]*${year ? `\\s${y}` : ''}${year ? `|${d}/${m}/${y}|${date}` : ''})(?!\\d)`);
 }
 
 // Gives a page the content as the file that another application has saved.
