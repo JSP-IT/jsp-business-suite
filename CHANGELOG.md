@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+
+- [Moving a suite by copying its volumes](docs/moving.md): how to move a whole suite as it is to another computer, and how to bring a copy of the
+  apps' volumes and databases into an installation that has its own addresses, Keycloak and people.
+
 ## [0.23.0] - 2027-01-01
 
 ### Added

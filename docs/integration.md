@@ -175,8 +175,8 @@ Each user table gets an `oidc_subject` column (unique, nullable): the token's `s
 
 1. A user whose `oidc_subject` equals `sub` is that person.
 2. Otherwise, a user whose email equals the token's `email` (case-insensitive) is linked, but only when
-   `email_verified` is `true`. If the email is taken and not verified, sign-in is refused with a translated
-   message.
+   `email_verified` is `true` and the user has no other `oidc_subject`. Otherwise sign-in is refused with a translated
+   message. ([Moving the apps' data](moving.md#the-data-of-the-apps-into-another-installation) to another Keycloak clears the column first.)
 3. Otherwise a new user is created.
 
 On every sign-in the app updates the user's name, email and role from the token. A user deactivated in the app
