@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [0.23.1] - 2027-01-02
+
 ### Added
 
 - [Moving a suite by copying its volumes](docs/moving.md): how to move a whole suite as it is to another computer, and how to bring a copy of the
@@ -15,6 +17,8 @@ All notable changes to this project are documented in this file. The format is b
 
 - The dashboard no longer signs a person out when two pages, or a page and the bar of an app, renew the sign-in at the same moment. Keycloak took
   the second one for a stolen token. A page that was left while it was loading could do the same.
+- Cashflow Planner 0.8.1 and Meeting Minutes 0.13.1: links to the other apps work also when the addresses have a common beginning, such as
+  `acme-contracts.example.com`. `docker compose pull` brings them.
 - `scripts/journeys.sh` works also when the addresses of the apps have a common beginning, such as `acme-contracts.example.com`, and when the
   language of the suite is English.
 
@@ -472,7 +476,8 @@ First release.
 - Container image for `linux/amd64` and `linux/arm64` on GitHub Container Registry
   (`ghcr.io/jsp-it/jsp-business-suite`) and an installation bundle in every release.
 
-[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.23.0...HEAD
+[Unreleased]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.23.1...HEAD
+[0.23.1]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.23.0...v0.23.1
 [0.23.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/JSP-IT/jsp-business-suite/compare/v0.20.0...v0.21.0

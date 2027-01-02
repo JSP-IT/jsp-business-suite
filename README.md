@@ -29,7 +29,7 @@ Four desktop and mobile apps are installed from the dashboard. Finnish and Engli
   licence, and every app is also a standalone product: start with one app and add the suite later, or the other way
   round.
 
-> **Status: v0.23.0.** See the [changelog](CHANGELOG.md).
+> **Status: v0.23.1.** See the [changelog](CHANGELOG.md).
 
 ![The dashboard: Today gathers deadlines, meetings, bookings and tasks from every app](docs/screenshots/dashboard.png)
 
@@ -232,7 +232,7 @@ You need Docker with Compose. Nothing else: no DNS changes and no certificates, 
 
 ```bash
 # Download the installation bundle (jsp-business-suite-vX.Y.Z.tar.gz) of the latest release, then:
-tar xzf jsp-business-suite-v0.23.0.tar.gz && cd jsp-business-suite-v0.23.0
+tar xzf jsp-business-suite-v0.23.1.tar.gz && cd jsp-business-suite-v0.23.1
 docker run --rm ghcr.io/jsp-it/jsp-business-suite:0.23 init > .env
 docker compose up -d
 ```
