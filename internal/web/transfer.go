@@ -146,11 +146,17 @@ func (s *Server) adminTokens(ctx context.Context, sess *auth.Session) *auth.Toke
 	if time.Until(t.Expiry) > 30*time.Second {
 		return t
 	}
+	defer sess.Renewing()()
+	if t = sess.AdminTokens(); t == nil || time.Until(t.Expiry) > 30*time.Second {
+		return t
+	}
 	if t.RefreshToken == "" {
 		sess.SetAdminTokens(nil)
 		return nil
 	}
-	nt, err := s.oidc.Refresh(ctx, t.RefreshToken)
+	rctx, cancel := renewal(ctx)
+	defer cancel()
+	nt, err := s.oidc.Refresh(rctx, t.RefreshToken)
 	if err != nil || !nt.HasScope(adminAPIScope) || nt.Subject != t.Subject {
 		s.log.Info("admin API token refresh failed", "err", err)
 		sess.SetAdminTokens(nil)

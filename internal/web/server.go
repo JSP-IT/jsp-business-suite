@@ -246,16 +246,29 @@ func (s *Server) tokens(ctx context.Context, sess *auth.Session) *auth.Tokens {
 	if time.Until(t.Expiry) > 30*time.Second {
 		return t
 	}
+	// Pages of several tabs and the bars of the apps ask at the same time. The first one refreshes, and the others take its tokens.
+	defer sess.Renewing()()
+	if t = sess.Tokens(); time.Until(t.Expiry) > 30*time.Second {
+		return t
+	}
 	if t.RefreshToken == "" {
 		return nil
 	}
-	nt, err := s.oidc.Refresh(ctx, t.RefreshToken)
+	rctx, cancel := renewal(ctx)
+	defer cancel()
+	nt, err := s.oidc.Refresh(rctx, t.RefreshToken)
 	if err != nil {
 		s.log.Info("token refresh failed", "err", err)
 		return nil
 	}
 	sess.SetTokens(nt)
 	return sess.Tokens()
+}
+
+// renewal is the context of a refresh. It goes on when the browser has left the page: the old refresh token may already be
+// used, and the new one would be lost.
+func renewal(ctx context.Context) (context.Context, context.CancelFunc) {
+	return context.WithTimeout(context.WithoutCancel(ctx), 15*time.Second)
 }
 
 func (s *Server) setCookie(w http.ResponseWriter, name, value string, maxAge int, sameSite http.SameSite) {

@@ -775,7 +775,8 @@ const journeys = {
       const host = new URL(first.href);
       const closed = [];
       for (const id of ['contracts', 'cashflow', 'invoices'].filter((id) => !shown.includes(id))) {
-        const url = first.href.replace(host.host, host.host.replace(/^[^.]+/, id));
+        // The addresses may have a common beginning: acme-checklists.example.com and acme-contracts.example.com.
+        const url = first.href.replace(host.host, host.host.replace(/^[^.]+/, (own) => (own.endsWith(`-${first.id}`) ? own.slice(0, -first.id.length) : '') + id));
         const response = await page.goto(url).catch(() => null);
         await person.settle();
         const text = await page.locator('body').innerText();
@@ -1616,7 +1617,7 @@ const journeys = {
       // The page is interactive only when its connection is up, so what is typed before that is lost.
       await page.waitForTimeout(1500);
       const save = await person.see(person.button(/^(Tallenna|Save)$/), 'the form for an entry (is the week already sent?)');
-      await page.getByLabel(/^(tai pelkkä kesto|or only the duration|or just the duration)$/i).fill('0:15');
+      await page.getByLabel(/^(tai pelkkä kesto|or only a duration)$/i).fill('0:15');
       await page.getByLabel(/^(Kuvaus|Description)$/).last().fill(mark);
       await save.click();
       const row = page.getByRole('row').or(page.getByRole('listitem')).filter({ hasText: mark });

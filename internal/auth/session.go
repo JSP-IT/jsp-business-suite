@@ -20,6 +20,16 @@ type Session struct {
 	// adminTokens are the tokens with the Keycloak admin API's audience (scope kc-admin-api) that the export and
 	// import get through a second sign-in. They are used only for the admin API and never sent to the apps.
 	adminTokens *Tokens
+
+	renewing sync.Mutex
+}
+
+// Renewing waits until no other request refreshes the tokens of the session, and returns the function that lets the next
+// one in. The sign-in service accepts each refresh token once and ends the sign-in when one is used again, so the tokens
+// must be read again after this.
+func (s *Session) Renewing() (done func()) {
+	s.renewing.Lock()
+	return s.renewing.Unlock
 }
 
 // Tokens returns the session's current tokens.
