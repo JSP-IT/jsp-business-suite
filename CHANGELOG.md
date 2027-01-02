@@ -11,6 +11,13 @@ All notable changes to this project are documented in this file. The format is b
 - [Moving a suite by copying its volumes](docs/moving.md): how to move a whole suite as it is to another computer, and how to bring a copy of the
   apps' volumes and databases into an installation that has its own addresses, Keycloak and people.
 
+### Fixed
+
+- The dashboard no longer signs a person out when two pages, or a page and the bar of an app, renew the sign-in at the same moment. Keycloak took
+  the second one for a stolen token. A page that was left while it was loading could do the same.
+- `scripts/journeys.sh` works also when the addresses of the apps have a common beginning, such as `acme-contracts.example.com`, and when the
+  language of the suite is English.
+
 ## [0.23.0] - 2027-01-01
 
 ### Added

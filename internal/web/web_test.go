@@ -32,6 +32,7 @@ type fakeOIDC struct {
 	exchangeOK bool
 	down       bool
 	refreshed  int
+	slow       time.Duration
 	lastNonce  string
 	lastScopes []string
 	// The offline tokens of calendar subscriptions: an exchange that asked for offline_access gives the next
@@ -92,9 +93,14 @@ func (f *fakeOIDC) newOffline(subject string) string {
 	return rt
 }
 
-func (f *fakeOIDC) Refresh(_ context.Context, rt string) (*auth.Tokens, error) {
+func (f *fakeOIDC) Refresh(ctx context.Context, rt string) (*auth.Tokens, error) {
+	time.Sleep(f.slow) // the way to the sign-in service and back
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	if ctx.Err() != nil {
+		f.refreshed++ // the old refresh token was used, and nobody was there to get the new one
+		return nil, fmt.Errorf("%w: %v", auth.ErrNoProvider, ctx.Err())
+	}
 	t := *f.tokens
 	t.Expiry = time.Now().Add(5 * time.Minute)
 	t.IDToken = ""
@@ -500,6 +506,55 @@ func TestAdminAndRefresh(t *testing.T) {
 	if !strings.Contains(body, "https://auth.example.test/admin/jsp-suite/console/") {
 		t.Error("admin lacks the user management link")
 	}
+	if e.oidc.refreshed != 1 {
+		t.Errorf("refreshed %d times", e.oidc.refreshed)
+	}
+}
+
+// Two refreshes with the same refresh token would make Keycloak end the sign-in.
+func TestPagesAtTheSameTimeRefreshOnce(t *testing.T) {
+	e := newTestEnv(t)
+	e.chooseAppSet("all")
+	e.oidc.tokens.Expiry = time.Now().Add(10 * time.Second)
+	b := e.browser()
+	b.signIn("/")
+	e.oidc.slow = 50 * time.Millisecond
+	var wg sync.WaitGroup
+	for range 8 {
+		wg.Go(func() {
+			resp, err := b.c.Get(e.ts.URL + "/")
+			if err != nil {
+				t.Error(err)
+				return
+			}
+			defer resp.Body.Close()
+			if body, _ := io.ReadAll(resp.Body); !strings.Contains(string(body), "/auth/logout") {
+				t.Errorf("status %d, and the page is not that of a signed-in person", resp.StatusCode)
+			}
+		})
+	}
+	wg.Wait()
+	if e.oidc.refreshed != 1 {
+		t.Errorf("refreshed %d times", e.oidc.refreshed)
+	}
+}
+
+// A browser that leaves the page while the tokens are refreshed must not lose the new ones.
+func TestRefreshGoesOnWithoutTheBrowser(t *testing.T) {
+	e := newTestEnv(t)
+	e.chooseAppSet("all")
+	e.oidc.tokens.Expiry = time.Now().Add(10 * time.Second)
+	b := e.browser()
+	b.signIn("/")
+	e.oidc.slow = 100 * time.Millisecond
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Millisecond)
+	defer cancel()
+	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, e.ts.URL+"/", nil)
+	if resp, err := b.c.Do(req); err == nil {
+		resp.Body.Close()
+		t.Fatal("the page was ready too early for this test")
+	}
+	b.get("/")
 	if e.oidc.refreshed != 1 {
 		t.Errorf("refreshed %d times", e.oidc.refreshed)
 	}
