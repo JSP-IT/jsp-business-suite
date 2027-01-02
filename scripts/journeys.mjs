@@ -1592,8 +1592,9 @@ const journeys = {
         if (!wasOn) await layer.check();
         const nextYear = plan.getByRole('button', { name: /^(Seuraava|Next)$/ });
         for (let year = new Date().getFullYear(); year < day.getUTCFullYear(); year++) await nextYear.click();
-        const marker = plan.locator(`.wheel-layer-marker[aria-label*="${shown}"], .wheel-layer-marker[aria-label*="${date}"]`)
-          .or(plan.locator('.wheel-layer-marker').filter({ hasText: shown }));
+        // 7.12.2027 in Finnish and 7 Dec 2027 in English (and Sept for September). The space keeps 17 Dec from being taken for 7 Dec.
+        const english = `${day.getUTCDate()} ${day.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }).slice(0, 3)}`;
+        const marker = plan.locator([shown, english].map((d) => `.wheel-layer-marker[aria-label*=" ${d}"]`).join(', '));
         await supervisor.see(marker, `the absence of ${shown} in Business Calendar`);
         await supervisor.step("Business Calendar shows it among the other apps' deadlines");
         if (!wasOn) await layer.uncheck();
